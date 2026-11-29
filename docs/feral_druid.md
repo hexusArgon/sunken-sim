@@ -20,7 +20,7 @@ Feral Druid O00R. Сила 14 + 1,4, ловкость 25 + 2,5, интеллек
 | Savage Bite, A0CN | 10 с, 10 маны, одна цель |
 | Stampeding Roar, A068 | 12 с, 20 маны, баф 7 с |
 | Rake, A0MN | пассив, дебафф A0MO на 4 с |
-| Survival Instincts, A0C4 | лечение, в бою не жмётся |
+| Survival Instincts, A0C4 | лечение; ядро выбирает: не жать / по откату / перед концом Stampeding Roar (Dreamwalker) — `docs/defense-model.md` |
 
 Каст общий: эффект через 0,15 с, ещё 0,30 с герой не атакует и не начинает следующий каст. Кулдаун начинается в момент нажатия. Пять целей стоят в одной точке. Порядок кнопок: Swipe, Savage Bite, Stampeding Roar.
 

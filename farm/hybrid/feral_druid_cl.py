@@ -104,6 +104,7 @@ KERNEL = r"""
 #define T_SHRED (1u<<11)
 #define T_FRESH (1u<<12)
 #define T_LUNAR (1u<<13)
+#define T_DREAM (1u<<20)  /* Dreamwalker I0KN: Survival Instincts heals x1.3 and, in B05L, recasts the Roar bloodlust */
 
 #define G_UNSL (1u<<0)
 #define G_GLASS (1u<<1)
@@ -179,6 +180,7 @@ typedef struct {
   double q_w[MAXQ]; uint q_s[MAXQ]; int q_k[MAXQ]; int q_p[MAXQ]; int qn; uint seq;
   double rake[MAXT];
   double ready[3];
+  int si; double ready_si;  /* Survival Instincts: 0 never, 1 on cooldown, 2 to extend the Roar buff (Dreamwalker) */
   double mana, mana_time, fer, fer_time;
   double berserk_until, roar_until, maim_until, bite_window, swipe_window, next_hit_bonus;
   double fer_max, fer_rate, rake_period, crit_bonus, rating_bonus;
@@ -763,7 +765,13 @@ double cls_hit(const Row* r, St* s, double now) {
   return 1.0 - (0.02 * 1.0 + 0.01 * (0.10 * (double)(int)r->str));
 }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
-void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+/* PreDamage_Reduce, an avoided attack: Survival Instincts cooldown - 1 s (Dynamic_CDR, not below 0) */
+void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
+  (void)r; (void)j;
+  if (!s->si || evaded <= 0.0 || s->ready_si <= now) return;
+  double v = s->ready_si - evaded;
+  s->ready_si = (v > now) ? v : now;
+}
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -773,11 +781,58 @@ void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)t
 
 @INC_C2@
 
+/* Survival Instincts A0C4 (rank 1, instant, 15 mana, 9 s): heal 50 + 50 x level + 0.8 AGI + 8% max HP (own Healing
+ * Type, Dreamwalker x1.3); OnSpellcast_Heroes sets the next-hit bonus to Strength of the Wild only (25 + 0.75 AGI or 0);
+ * Dreamwalker in B05L (the Stampeding Roar bloodlust) recasts A036: the Roar buff lasts 7 s more; arms Sulfuras */
+double si_bonus(const Row* r, const St* s) { return s->wild ? 25.0 + 0.75 * r->agi : 0.0; }
+
+int si_want(const Row* r, const St* s, double t) {
+  if (!s->si || s->ready_si > t + 1e-9) return 0;
+  if (s->next_hit_bonus > si_bonus(r, s)) return 0;  /* do not overwrite a larger pending bonus (Stampeding Roar) */
+  if (s->si == 2) return t < s->roar_until && s->roar_until - t <= 0.5;
+  return 1;
+}
+
+/* the next moment Survival Instincts may be wanted (FIGHT if none) */
+double si_wake(const St* s, double t) {
+  if (!s->si) return FIGHT;
+  if (s->si == 1) return (s->ready_si > t + 1e-9) ? s->ready_si : FIGHT;
+  if (s->roar_until <= t) return FIGHT;
+  double w = s->roar_until - 0.5;
+  if (s->ready_si > w) w = s->ready_si;
+  return (w > t + 1e-9 && w < s->roar_until) ? w : FIGHT;
+}
+
+void cast_si(const Row* r, St* s, double t) {
+  if (!pay(s, r, 15.0, t)) { s->ready_si = t + 0.25; return; }
+  act(s, t, 3);
+  s->tnow = t;
+  cast_heal(r, s, t, 15.0);
+  s->ready_si = t + cooldown(r, s, 9.0, 3, s->wild ? 1.0 : 0.0);
+  s->next_hit_bonus = si_bonus(r, s);
+  if (TM(r, T_DREAM) && t < s->roar_until) s->roar_until = t + 7.0;
+  if ((r->mask & S_SULF) && !s->armed) s->armed = 1;
+  if (s->hp_on) {
+    double amount = (50.0 + 50.0 * 1.0) + (0.80 * (double)(int)r->agi + 0.08 * s->hp_max);
+    if (TM(r, T_DREAM)) amount *= 1.30;
+    heal_mod(r, s, amount, 1.0, 1, 1, 1);
+  }
+}
+
+/* can a Survival Instincts cast change the damage? */
+int si_useful(const Row* r) {
+  if (TM(r, T_WILD) || (r->mask & S_SULF)) return 1;
+  if (TM(r, T_DREAM) && (TM(r, T_SROAR) || (r->mask & S_PACK))) return 1;
+  if (r->imask & I_HP_DEP) return 1;
+  if (r->cast_refund_flat != 0.0 || r->cast_refund_mastery != 0.0) return 1;
+  return 0;
+}
+
 /* feral_druid._simulate_feral(build, targets, spec, bound) -> total damage */
 #if REPORT
-double sim_bound(const Row* r, int bound, int* status_out, St* keep_s, Sco* keep_q) {
+double sim_bound(const Row* r, int bound, int si, int* status_out, St* keep_s, Sco* keep_q) {
 #else
-double sim_bound(const Row* r, int bound, int* status_out) {
+double sim_bound(const Row* r, int bound, int si, int* status_out) {
 #endif
   St s;
   Sco q;
@@ -787,6 +842,7 @@ double sim_bound(const Row* r, int bound, int* status_out) {
 #endif
   if (r->targets > MAXT) { *status_out = 3; return 0.0; }
   s.targets = r->targets; s.status = 0; s.bound = bound;
+  s.si = si; s.ready_si = 0.0;
   s.qn = 0; s.seq = 0u;
   s.shifted = SP_BEAR || SP_CAT;
   s.ferocity_on = SP_PRIMAL || (SP_BEAR && TM(r, T_GRIZZLY));
@@ -821,7 +877,7 @@ double sim_bound(const Row* r, int bound, int* status_out) {
   s.mana = r->mana_max; s.mana_time = 0.0; s.fer = 0.0; s.fer_time = 0.0;
   s.lm = 1.0 + r->luck; s.tnow = 0.0; s.q = &q;
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
-  inc_init(r, &s, r->targets, 0, 0);
+  inc_init(r, &s, r->targets, 0, si ? 1 : 0);  /* Survival Instincts: avoided attacks cut its cooldown */
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -843,6 +899,7 @@ double sim_bound(const Row* r, int bound, int* status_out) {
     double next_inc = (s.hits_on || s.hp_on) ? inc_next(&s, s.targets, &hit_j, &hit_k) : 1.0e9;
     if (next_inc < moment) moment = next_inc;
     if (hero_ready <= moment && hero_ready < FIGHT) {
+      if (si_want(r, &s, hero_ready)) { cast_si(r, &s, hero_ready); continue; }
       int spell = -1;
       for (int b = 0; b < 3; b++) if (s.ready[b] <= hero_ready) { spell = b; break; }
       if (spell >= 0) {
@@ -866,6 +923,8 @@ double sim_bound(const Row* r, int bound, int* status_out) {
         if (t > hero_ready + 1e-9) { if (!any || t < wake) wake = t; any = 1; }
       }
       if (!any) wake = FIGHT;
+      double sw = si_wake(&s, hero_ready);
+      if (sw < wake) wake = sw;
       if (wake <= moment) { hero_ready = wake; continue; }
       double mw = (wake < FIGHT) ? wake : FIGHT;
       hero_ready = (hero_ready >= mw) ? hero_ready : mw;
@@ -904,29 +963,30 @@ double sim_bound(const Row* r, int bound, int* status_out) {
 #if REPORT
 double fight(const Row* r, int* status_out, St* keep_s, Sco* keep_q, int* bound_out) {
   St ts; Sco tq;
-#define SIM(b, st) sim_bound(r, b, st, &ts, &tq)
-#define KEEP(b) do { *keep_s = ts; *keep_q = tq; *bound_out = (b); } while (0)
+#define SIM(b, m, st) sim_bound(r, b, m, st, &ts, &tq)
+#define KEEP(b, m) do { *keep_s = ts; *keep_q = tq; *bound_out = (b) + 4 * (m); } while (0)
 #else
 double fight(const Row* r, int* status_out) {
-#define SIM(b, st) sim_bound(r, b, st)
-#define KEEP(b) do { } while (0)
+#define SIM(b, m, st) sim_bound(r, b, m, st)
+#define KEEP(b, m) do { } while (0)
 #endif
-  if (r->mask & S_RING) {
-    double best = 0.0;
-    int have = 0;
-    for (int b = 0; b < 3; b++) {
+  /* the player's choices: the Diamond Ring binding, and whether / how to press Survival Instincts (best wins, first
+   * on ties; never pressing it is the old fight) */
+  int nm = 1;
+#ifndef SI_OFF  /* tests only: never press Survival Instincts, as before 2026-11-30 */
+  if (si_useful(r)) nm = (TM(r, T_DREAM) && (TM(r, T_SROAR) || (r->mask & S_PACK))) ? 3 : 2;
+#endif
+  int b0 = (r->mask & S_RING) ? 0 : -1, b1 = (r->mask & S_RING) ? 3 : 0;
+  double best = 0.0;
+  int have = 0;
+  for (int m = 0; m < nm; m++)
+    for (int b = b0; b < ((b1 > b0) ? b1 : b0 + 1); b++) {
       int st = 0;
-      double d = SIM(b, &st) / FIGHT;
+      double d = SIM(b, m, &st) / FIGHT;
       if (st) { *status_out = st; return 0.0; }
-      if (!have || d > best) { best = d; have = 1; KEEP(b); }
+      if (!have || d > best) { best = d; have = 1; KEEP(b, m); }
     }
-    return best;
-  }
-  int st = 0;
-  double d = SIM(-1, &st) / FIGHT;
-  if (st) { *status_out = st; return 0.0; }
-  KEEP(-1);
-  return d;
+  return best;
 }
 #undef SIM
 #undef KEEP
@@ -1276,8 +1336,9 @@ SPECIAL_BITS = {
 TALENT_BITS = {
     "I0KJ": 0, "I0NO": 1, "I0MN": 2, "I0KL": 3, "I0PX": 4, "I0PZ": 5, "I0RU": 6, "I0Q0": 7, "I09M": 8,
     "I0KM": 9, "I0KI": 10, "I0PY": 11, "I0AE": 12, "I0RT": 13,
-    # feral_druid.IGNORED_TALENTS and the talent pages: no effect on the fight
-    "I0KN": 20, "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
+    "I0KN": 20,  # Dreamwalker: Survival Instincts (2026-11-30)
+    # IGNORED_TALENTS and the talent pages: no effect on the fight
+    "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
 }
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
 NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN", "I0OH"}
@@ -1297,7 +1358,7 @@ TALENT_NAMES = {
     "I0KI": "Open Wounds", "I0PY": "Shred", "I0AE": "Fresh Wound", "I0RS": "Primal Instinct",
     "I0RT": "Lunar Inspiration",
 }
-IGNORED_TALENTS = frozenset({"I0KN", "I0KK", "I0A1", "I0RS"})
+IGNORED_TALENTS = frozenset({"I0KK", "I0A1", "I0RS"})
 DIAMOND = "I00D"
 HEALTH_RE = re.compile(r"\+(\d+) (?:Maximum )?(?:Health|HP)\b", re.I)
 
@@ -1346,7 +1407,7 @@ class FeralDruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
                     "Bloodlord's Regalia", "Ice Cleaver")
-    ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar")
+    ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
@@ -1358,8 +1419,11 @@ class FeralDruidCL(C.ExactCL):
         from sunken_sim.shadow import ORB_MODE
 
         rep = super().report(codes, talents, glyphs, points)
-        bound = int(rep["stats"].pop("bound"))
+        code = int(rep["stats"].pop("bound"))  # binding + 4 x Survival Instincts mode
+        si = (code + 1) // 4
+        bound = code - 4 * si
         rep["bound_spell"] = self.ACTION_NAMES[bound] if bound >= 0 else None
+        rep["survival_instincts"] = ("never", "on cooldown", "extend Stampeding Roar")[si]
         rep["orb_mode"] = next((name for code, name in ORB_MODE.items() if code in set(codes)), None)
         rep["stats"]["healing_power"] = float(int((points or {}).get("healing_power", 0)))
         rep["stats"]["pet_damage"] = 0.015 * int((points or {}).get("pet_damage", 0))

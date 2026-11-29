@@ -61,7 +61,9 @@ KERNEL = r"""
 #define CAST_POINT 0.15
 #define CAST_BACKSWING 0.30
 #define CAST_TIME (CAST_POINT + CAST_BACKSWING)
-#define ASPECT 0.10
+/* Aspect of the Eagle (PreDamage_Increase): x (1 + min(0.13, distance / 50 / 100)) on all damage of the Hunter's
+ * units; the Hunter stands at its attack range (500, Dark Ranger's Longbow I08J +150 -> 0.13) */
+#define ASPECT (r->aspect)
 #define RANKF 1.0
 #define WHITE_BASE 30.0
 #define MAXE 6
@@ -99,6 +101,7 @@ KERNEL = r"""
 #define S_BEASTI (1UL<<20)
 #define S_VOID (1UL<<21)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
 #define S_ICLV (1UL<<22)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour */
+#define S_LBOW (1UL<<23)   /* Dark Ranger's Longbow I08J: +150 attack range */
 
 #define T_TALON (1u<<0)
 #define T_UNLEASH (1u<<1)
@@ -191,6 +194,7 @@ typedef struct {
   uint tmask, gmask;
   ulong mask;
   int pool_on;
+  double aspect;
 @INC_ROW_FIELDS@
 } Row;
 
@@ -1092,6 +1096,11 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     }
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
+  {
+    double range = 500.0 + ((mask & S_LBOW) ? 150.0 : 0.0);
+    double bonus = (range / 50.0) / 100.0;
+    r->aspect = (bonus > 0.13) ? 0.13 : bonus;
+  }
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (GM(r, G_FORT)) agility += 34.0;
   if (GM(r, G_SUPR)) mastery += 20.0;
@@ -1294,7 +1303,7 @@ KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_C
 SPECIAL_BITS = {
     "I0BR": 0, "I07O": 1, "I0JO": 2, "I0QT": 3, "I0JA": 4, "I096": 5, "I03C": 6, "I00L": 7, "I00Y": 8,
     "I07P": 9, "I048": 10, "I0FW": 11, "I0AV": 12, "I0QN": 13, "I0T6": 14, "I0T7": 15, "I0T8": 16, "I0T9": 17,
-    "I06B": 18, "I05W": 19, "I0OH": 20, "I07Y": 21, "I055": 22,
+    "I06B": 18, "I05W": 19, "I0OH": 20, "I07Y": 21, "I055": 22, "I08J": 23,
 }
 TALENT_BITS = {
     "I03P": 0, "I0K8": 1, "I092": 2, "I02X": 3, "I0KD": 4, "I0T3": 5, "I0K9": 6, "I0KB": 7, "I0KC": 8,
@@ -1427,4 +1436,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
 MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
-                             "I0BR"})
+                             "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)

@@ -703,13 +703,21 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
   if (tl->mask & S_SULF) {
     if (s->armed) {
       s->armed = 0;
-      double raw = tl->intel;
-      if (raw != 0.0) {
-        double amount = raw * (double)tg * magical(sc, now, MAST(sc, s), 0.0);
+      /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
+      double ws = wisp_count(s, now) / (double)tg;
+      double dealt = 0.0;
+      for (int k = 0; k < 2; k++) {
+        double share = (k == 0) ? ws : 1.0 - ws;
+        if (share <= 0.0) continue;
+        double amount = (tl->intel + sc->potency) * (double)tg * share * magical(sc, now, MAST(sc, s), 0.0);
         if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
-        amount *= q->tk[P_MAG][0] * exec_factor(sc, now);
+        amount *= q->tk[P_MAG][k == 0] * exec_factor(sc, now);
+        if (sc->pool_on) amount *= pool_share(sc, s, now, k == 0);
         if (amount != 0.0) add_src(q, N_SULF, amount);
+        dealt += amount;
       }
+      after_damage(s, tl, now, (double)tg);
+      if (s->hp_on) inc_dealt(tl, s, now, dealt / (double)tg, (double)tg);
     }
     double raw = ad;
     if (raw != 0.0) {
@@ -1112,4 +1120,5 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh"})
+MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+                             "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)

@@ -984,10 +984,8 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
       double execute = exec_factor(r, moment);
       if (s.armed) {
         s.armed = 0;
-        double splash = s.strength * typed(r, &s, 1, moment) * taken(r, &s, 0, moment, P_MAG) * execute * (double)s.targets;
-        if (r->spell_crit) splash *= crit_factor(r->crit, r->spell_mult + r->rating);
-        add_src(&s, N_SULF, splash);
-        note_damage_mana(r, &s, (double)s.targets);
+        /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
+        hero_hit(r, &s, N_SULF, s.strength, moment, 0, s.targets, 1, 0, 1.0, 1.0, 1, 1, 1.0);
       }
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double echo = power * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
@@ -1499,4 +1497,5 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh"})
+MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+                             "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)

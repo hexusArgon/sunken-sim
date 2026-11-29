@@ -820,10 +820,14 @@ double fight(const Row* r, int* status) {
         double execute = exec_factor(r, moment);
         if (s.armed) {
           s.armed = 0;
+          /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
           double ty = typed(r, &s, 1, moment);
-          double splash = r->str * ty * s.spell_critf * taken_magic(r, &s, side, moment) * execute * (double)targets;
-          double extra = pool_extra(r, &s, side, moment);
-          if (extra != 0.0) splash *= 1.0 + extra;
+          double pot = potency_now(r, &s, moment);
+          double splash = 0.0;
+          for (int t = 0; t < targets; t++)
+            splash += (r->str + pot + plague_flat(r, &s, t, moment)) * increase(r, &s, t, moment)
+                      * taken_magic(r, &s, t, moment);
+          splash *= ty * s.spell_critf * execute;
           add_src(&s, N_SULF, splash);
           dk_dealt(r, &s, moment, splash, (double)targets);
           note_damage_mana(r, &s, (double)targets);
@@ -1289,3 +1293,8 @@ self_check = C.self_check
 # item of this set) and are checked by farm/hybrid/test_incoming.py instead.
 INCOMING_TALENTS = frozenset({"I0CU", "I03W", "I03X", "I05O"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
+
+
+# map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
+# gets Potency and the DamageIncrease pool per dummy (2026-11-30)
+MODEL_FIX_ITEMS = frozenset({"I0BR"})

@@ -265,7 +265,7 @@ Physical Type per point of HP regeneration. Class integration in farm/hybrid/fer
 | Lifesteal on the Razor Claws shares | AfterDamage_Global on IsDamageAttack (Swipe / Rake parts dealt as ATTACK_TYPE_HERO attacks) | | yes (expected share) |
 | Guardian of Elune I0KK | PreDamage_Enemies, only IsDamageSpell | heal 1.5% max HP + mana | no: the dummies attack |
 | Survival of the Fittest I0A1 | ArmorDamage_Reduce | damage reduction | no |
-| Survival Instincts cast (heal 50 x level + 0.8 AGI + 8% max HP; Dreamwalker I0KN x1.3 and, in B05L, bloodlust A036) | active ability, Q | | no: not in the cast rotation (an open question for the user) |
+| Survival Instincts cast A0C4 (instant, 15 mana, 9 s; heal 100 + 0.8 AGI + 8% max HP, Dreamwalker I0KN x1.3 and, in B05L, the Roar bloodlust A036 again: +7 s) | Survival_Instincts, OnSpellcast_Heroes (next-hit bonus = Strength of the Wild only), Dynamic_CDR (-1 s per avoided attack) | | yes (2026-11-30): the kernel picks the best of never / on cooldown / just before the Roar buff ends (Dreamwalker with Savage Roar or I0RY); Sulfuras arming, cast heals |
 
 Map fixes with this class (GPU only): Swipe, Savage Bite and Rake are ATTACK_TYPE_NORMAL (Spells), so the item penetration
 only reaches the auto attack and the Razor Claws shares (ATTACK_TYPE_HERO, with Iron Cleaver); Physical Type spells get
@@ -306,8 +306,9 @@ changed items bit for bit. One-slot bare unchanged (243.3 / 221.2 / 265.4); ente
 Dragonscale Chestplate, Shoulderpads of Crimson Fury, Shield of Death, Topaz Amulet, Sunstrider Crown, Ice Cleaver
 (Marksmanship), Primalist Ring (Beast Mastery, Survival). Speed (CPU pocl, 2^14 top-150 rows): Marksmanship 28k -> 17k,
 Beast Mastery 29k -> 17k, Survival 29k -> 18k rows/s.
-Open question: Aspect of the Eagle reads the distance to the target (+1% per 50, at most 13%); the kernel keeps the old
-500 (+10%, Marksmanship attack cooldown x 0.90). With the dummies right next to the hero it would be 0.
+Aspect of the Eagle reads the distance to the target (+1% per 50, at most 13%): the Hunter stands at its attack range
+(user decision 2026-11-30), 500, Dark Ranger's Longbow I08J +150 (the only range source in the map) -> 13% on all damage
+of the Hunter's units and Marksmanship attack cooldown x 0.87. Every other distance (the dummies' hits) is melee.
 
 ## Shared layer fix (2026-11-27, with Feral Druid / Hunter)
 
@@ -315,3 +316,12 @@ On-evade damage (Shado-Pan Faceguard I07C 100 untyped, I0BM 50 magical) did not 
 other hit effects (Death Knight, Druid, Berserker without its talents, Demon Hunter Havoc / Devourer) never counted it.
 `I_HIT_DEP` now includes them: Death Knight 19, Demon Hunter 13, Druid 8 frozen fights marked "incoming"; Shado-Pan
 Faceguard entered the one-slot top 150 of every spec except Vengeance (it already had hits).
+
+## Sulfuras splash Potency (2026-11-30, all GPU classes with the incoming model)
+
+The Sulfuras splash is Magical Type DAMAGE_TYPE_NORMAL: PreDamage_Increase adds Potency (x the Potency modifier) and the
+DamageIncrease pool per dummy (it skips only ENHANCED / UNIVERSAL). Berserker, Death Knight, Demon Hunter, Dragon Sentinel
+and Druid now deal it per dummy through their class damage (Potency, the type bonus, the class DamageIncrease entries,
+penetration by kind, damage procs); before it was primary x dummies. Fixtures marked "model_fix" (I0BR in
+MODEL_FIX_ITEMS): Berserker 5, Death Knight 147, Demon Hunter 14, Dragon Sentinel / Druid already marked; refinements with
+Sulfuras re-frozen (+0.1% to +5%, one Ruby build +4%). One-slot bare and top 150 unchanged.

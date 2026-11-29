@@ -433,7 +433,7 @@ class FeralDruidIncoming(unittest.TestCase):
                        for spec in ("primal", "guardian") for t in (1, 5)}
 
         class Off(FD.FeralDruidCL):
-            KERNEL = "#define INC_OFF 1\n" + FD.KERNEL
+            KERNEL = "#define INC_OFF 1\n#define SI_OFF 1\n" + FD.KERNEL
 
         cls.off = Off(space, items, src, 5, None, "primal")
 
@@ -499,7 +499,7 @@ class FeralDruidIncoming(unittest.TestCase):
         space, items = C.full_space("feral_druid", "FeralDruid", self.FD.TALENT_NAMES)
 
         class Off(self.FD.FeralDruidCL):
-            KERNEL = "#define INC_OFF 1\n" + self.FD.KERNEL
+            KERNEL = "#define INC_OFF 1\n#define SI_OFF 1\n" + self.FD.KERNEL
 
         return Off(space, items, R.source_map(items), 5, None, spec).report(codes, talents)["dps"]
 
@@ -518,6 +518,27 @@ class FeralDruidIncoming(unittest.TestCase):
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
         self.assertGreater(len(cases), 50)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_survival_instincts_cast(self) -> None:
+        # Dreamwalker + Savage Roar: pressing Survival Instincts just before the Roar bloodlust ends keeps it 7 s more
+        FD = self.FD
+        from farm import runner as R
+        from farm.hybrid import class_cl as C
+
+        space, items = C.full_space("feral_druid", "FeralDruid", FD.TALENT_NAMES)
+
+        class NoSI(FD.FeralDruidCL):
+            KERNEL = "#define SI_OFF 1\n" + FD.KERNEL
+
+        e = self.engines["primal", 5]
+        off = NoSI(space, items, R.source_map(items), 5, None, "primal")
+        rep = e.report((), ("I0KN", "I0MN"))
+        self.assertEqual(rep["survival_instincts"], "extend Stampeding Roar")
+        self.assertGreater(rep["dps"], off.report((), ("I0KN", "I0MN"))["dps"])
+        # nothing that a cast could change: never pressed, the old fight
+        plain = e.report((), ("I0MN",))
+        self.assertEqual(plain["survival_instincts"], "never")
+        self.assertEqual(plain["dps"], off.report((), ("I0MN",))["dps"])
 
 
 class HunterIncoming(unittest.TestCase):
@@ -585,6 +606,22 @@ class HunterIncoming(unittest.TestCase):
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
         self.assertGreater(len(cases), 50)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_aspect_of_the_eagle_at_attack_range(self) -> None:
+        # Dark Ranger's Longbow +150 range: 650 / 50 / 100 = 13% instead of 10% on every damage of the Hunter's units
+        HU = self.HU
+
+        class NoBow(HU.HunterCL):
+            def tables(self, space, items, sources):
+                t = super().tables(space, items, sources)
+                t["pmask"] = t["pmask"] & ~np.uint64(1 << 23)
+                return t
+
+        e = HU.HunterCL(self.space, self.items, self.src, 5, None, "beast_mastery")
+        nobow = NoBow(self.space, self.items, self.src, 5, None, "beast_mastery")
+        a, b = e.report(("I08J",)), nobow.report(("I08J",))
+        for name in ("Автоатака", "Serpent Sting", "Multi-Shot", "Spike"):
+            self.assertAlmostEqual(a["sources"][name] / b["sources"][name], 1.13 / 1.10, places=9, msg=name)
 
 
 if __name__ == "__main__":

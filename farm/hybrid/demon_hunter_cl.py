@@ -846,11 +846,10 @@ double fight(const Row* r, int* status_out) {
       double armor = pen_taken(&s, 15.0, 0.0, (r->mask & S_VOID) ? 2.0 : 0.0);
       if (s.armed) {
         s.armed = 0;
-        double splash = r->agi * (1.0 + r->magic_add) * (r->glass ? 1.15 : 1.0) * armor * execute * (double)s.targets;
-        if (r->spell_crit) splash *= crit_factor(crit_chance(r, &s), r->spell_mult + r->rating);
-        add_src(&s, N_SULF, splash);
-        note_damage_mana(r, &s, (double)s.targets);
+        /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
+        for (int t = 0; t < s.targets; t++) deal(r, &s, N_SULF, r->agi, t, moment, 2, 0, 1.0, 1.0);
       }
+      (void)armor;
       double echo = power * armor_mult(&s, 15.0) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
     }
@@ -1309,3 +1308,8 @@ self_check = C.self_check
 # Builds whose fight can depend on the incoming hits / hero health (docs/defense-model.md, Demon Hunter)
 INCOMING_TALENTS = frozenset({"I05S", "I04X"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
+
+
+# map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
+# gets Potency and the DamageIncrease pool per dummy (2026-11-30)
+MODEL_FIX_ITEMS = frozenset({"I0BR"})
