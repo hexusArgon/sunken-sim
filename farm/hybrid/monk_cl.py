@@ -456,12 +456,18 @@ void sg_expire(St* s, double now) {
   }
 }
 
-/* D = damage the Monk takes (user model: a dummy hit is 5% of max HP after reductions) */
-void stagger_add(const Row* r, St* s, double now, double d) {
-  if (d <= 0.0) return;
+/* GetStaggerReduction: 0.25 + 0.003% of max HP (Brewmaster 0.005%) */
+#define STAGGER_R(s) (0.25 + (SP_BREW ? 0.00005 : 0.00003) * (s)->hp_max)
+/* ArmorDamage_Reduce takes r of the damage off (the Monk loses 1 - r of it at once), StaggerCalculation stores
+ * D x (1 / (1 - r) - 1) of the reduced D = r of the incoming damage x (user decision 2026-12-04: as on the map; x = the
+ * dummy hit of 5% max HP, no other reduction modelled) */
+#define CLS_TAKEN_SCALE(r, s) (1.0 - STAGGER_R(s))
+void stagger_add(const Row* r, St* s, double now, double x) {
+  if (x <= 0.0) return;
   (void)r;
   sg_expire(s, now);
-  double red = 0.25 + (SP_BREW ? 0.00005 : 0.00003) * s->hp_max;
+  double red = STAGGER_R(s);
+  double d = x * (1.0 - red);
   double c = d * ((1.0 / (1.0 - red)) - 1.0);
   s->sg += c;
   double until = now + 5.0;
@@ -1034,7 +1040,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     if (r->imask & I_SERA) {
-      if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
+      if (s.hp_on) hp_add(&s, -0.01 * s.hp_max * CLS_TAKEN_SCALE(r, &s));
       taken_event(r, &s, moment, 1.0, 0.0);
       inc_dirty = 1;
       if (s.hits_on) stagger_add(r, &s, moment, 0.01 * s.hp_max);

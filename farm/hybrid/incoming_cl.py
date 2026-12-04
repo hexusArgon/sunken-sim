@@ -368,6 +368,10 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
 """
 
 INC_C2 = r"""
+/* the share of a landed dummy hit the hero loses at once (Monk: 1 - Stagger reduction; the rest goes into Stagger) */
+#ifndef CLS_TAKEN_SCALE
+#define CLS_TAKEN_SCALE(r, s) 1.0
+#endif
 /* Ice Cleaver (OnChill / OnFreeze, CC_Hero = the hero): every chill 3%, every freeze 6% of max mana as magical
  * damage to the chilled / frozen unit; w = expected number of such applications. Classes call it for their own
  * chills and freezes (Frost Orb, Ice Nova, class spells); the Icecrown Ring freeze of an attacker is here. */
@@ -464,7 +468,7 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
       double each = 0.15 * hit * land / (double)r->targets;
       for (int i = 0; i < r->targets; i++) item_dmg(r, s, N_SUNS, each, i, now, 1, land / (double)r->targets);
     }
-    if (s->hp_on) hp_add(s, -land * hit);
+    if (s->hp_on) hp_add(s, -land * hit * CLS_TAKEN_SCALE(r, s));
     if (r->imask & I_JADE) heal_ht(r, s, land * chance01(0.20 * s->lm) * 0.40 * hit, 1);
   }
   int k0 = 0;
