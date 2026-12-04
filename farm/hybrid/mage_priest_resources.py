@@ -1,7 +1,8 @@
 """Scoped Mage/Priest resource safety; no changes to Fire/other class semantics."""
 from __future__ import annotations
 import math
-SCOPED_SPECS = frozenset({("mage", "frost"), ("mage", "arcane"), ("priest", "shadow"), ("priest", "discipline"), ("priest", "holy")})
+# the Mage left with its Python fight model (2026-12-04): it runs on the exact OpenCL kernel only
+SCOPED_SPECS = frozenset({("priest", "shadow"), ("priest", "discipline"), ("priest", "holy")})
 
 def notice(message):
     try:

@@ -91,10 +91,6 @@ def _module(hero: str):
 
 
 def _fight(hero: str, spec: str, targets: int, build: Build) -> float:
-    if hero == "mage":
-        from sunken_sim.mage import simulate
-
-        return simulate(build, targets, spec=spec, use_history=False).dps
     if hero == "priest":
         from sunken_sim.shadow import simulate
 
@@ -103,8 +99,6 @@ def _fight(hero: str, spec: str, targets: int, build: Build) -> float:
 
 
 def score_build(hero: str, spec: str, targets: int, build: Build) -> tuple[float, dict[str, int], int]:
-    if hero == "mage":
-        return _mage(spec, targets, build)
     if hero == "priest":
         return _priest(spec, targets, build)
     return _generic(hero, spec, targets, build)
@@ -145,14 +139,3 @@ def _priest(spec: str, targets: int, build: Build) -> tuple[float, dict[str, int
     return dps, points_payload(pts), SKILL_POINTS * len(ESC_ATTRS)
 
 
-def _mage(spec: str, targets: int, build: Build) -> tuple[float, dict[str, int], int]:
-    from sunken_sim.esc import apply_points, greedy_points, points_payload
-    from sunken_sim.mage import simulate
-
-    def score(pts: dict) -> float:
-        trial = apply_points(build, pts)
-        report = simulate(trial, targets, spec=spec, use_history=False)
-        return report.dps
-
-    dps, pts = greedy_points(score)
-    return dps, points_payload(pts), SKILL_POINTS * len(ESC_ATTRS)

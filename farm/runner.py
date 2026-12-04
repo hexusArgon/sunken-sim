@@ -699,8 +699,9 @@ def _record_fire_execution(job, payload):
 
 
 def run_job(job: dict, box: dict, tick, eval_fn=None, *, _fire_cpu_fallback=False, _fire_broker=None) -> dict:
-    """Optional span scorer; fresh Fire delegates hybrid, other specs retain CPU."""
-    if (job.get('hero'),job.get('spec'))==('mage','fire') and eval_fn is None and not _fire_cpu_fallback:
+    """Optional span scorer; classes without a Python fight model delegate to hybrid (OpenCL), the rest keep CPU."""
+    from farm.protocol import GPU_ONLY
+    if (str(job.get('hero', '')).strip().lower() in GPU_ONLY) and eval_fn is None and not _fire_cpu_fallback:
         from farm.hybrid.runner import run_job as hybrid_job
         return hybrid_job(job,box,tick)
     from sunken_sim.history import release

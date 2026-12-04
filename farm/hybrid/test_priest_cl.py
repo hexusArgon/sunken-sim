@@ -175,12 +175,13 @@ class PriestCLTest(unittest.TestCase):
             self.assertTrue(wanted(dict(hero="priest", spec="shadow", backend="opencl")))
             self.assertTrue(wanted(dict(hero="priest", spec="holy", opencl=True)))
             self.assertTrue(wanted(dict(hero="mage", spec="fire", fire_backend="opencl")))
-            self.assertFalse(wanted(dict(hero="mage", spec="fire", fire_backend="hybrid", opencl=False)))
+            # the Mage has no Python fight model (2026-12-04): always OpenCL
+            self.assertTrue(wanted(dict(hero="mage", spec="fire", fire_backend="hybrid", opencl=False)))
             self.assertFalse(wanted(dict(hero="warlock", spec="affliction", backend="opencl")))
             os.environ["FARM_OPENCL"] = "priest,mage:frost"
             self.assertTrue(wanted(dict(hero="priest", spec="discipline")))
             self.assertTrue(wanted(dict(hero="mage", spec="frost")))
-            self.assertFalse(wanted(dict(hero="mage", spec="arcane")))
+            self.assertTrue(wanted(dict(hero="mage", spec="arcane")))
             self.assertFalse(wanted(dict(hero="priest", spec="shadow", opencl=False)))
         finally:
             os.environ.pop("FARM_OPENCL", None)

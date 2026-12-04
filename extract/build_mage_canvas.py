@@ -89,7 +89,7 @@ def run_object(run: dict, indent: str) -> str:
 
 def catalog_text() -> str:
     from sunken_sim.library import load_items
-    from sunken_sim.mage import TALENTS
+    from farm.hybrid.mage_cl import TALENT_NAMES as TALENTS
     from sunken_sim.search import GLYPHS
 
     items = {item.rawcode: item for item in load_items()}

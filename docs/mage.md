@@ -1,6 +1,8 @@
 # Маг
 
-Общие правила боя, предметов, кулдаунов и бафов — в `docs/guide.md`. Здесь маг, уровень 6, 30 секунд, ожидаемый урон.
+Общие правила боя, предметов, кулдаунов и бафов — в `docs/guide.md`. Здесь маг, уровень 15, 30 секунд, ожидаемый урон.
+
+С 2026-12-04 маг считается только точным OpenCL-ядром `farm/hybrid/mage_cl.py` (Python-модель `sunken_sim/mage.py`, гибрид DirectML и Fire-брокер удалены). Эталоны — `farm/hybrid/fixtures/mage.json` (2760 боёв Python == GPU + 18 доводок), отчёт для HTML — режим report ядра (`tools/mage_html_enrich.py`), одиночная таблица — `python3.11 extract/one_slot_classes.py mage`.
 
 Предыдущий поиск остановлен: формулы Ring of Frost, Greater Pyroblast и Iceflow Mantle были неверные, сид талантов был один на все спеки, и бой не держал длительность Evocation и Cold Splinters. Старые JSON и канвас Mage sims удалены.
 

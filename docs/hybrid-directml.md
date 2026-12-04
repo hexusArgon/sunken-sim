@@ -134,7 +134,7 @@ Mage fire/frost: true GPU timeline (see below).
 Everyone else: CPU timeline + GPU kind-score (hybrid-compile).
 
 ## Mage Fire / Frost
-Код: `farm/hybrid/fight.py` + `mage_gpu_timeline.py` + `sunken_sim/mage.py`.
+(Удалено 2026-12-04: маг только на точном OpenCL-ядре `farm/hybrid/mage_cl.py`.)
 Status: **gpu-timeline** (pending+choose, MAX_BOMB_CHAINS=4, MAX_HYDRA=256 + expired reclaim).
 Staff CD-reset only stacks on Overpowered/pads (CPU gate). Opt out: `FARM_HYBRID_GPU_TIMELINE=0`.
 Parity 2026-11-05: 8×fire + 8×frost = 16/16 vs CPU simulate (RX 6800 XT DirectML).

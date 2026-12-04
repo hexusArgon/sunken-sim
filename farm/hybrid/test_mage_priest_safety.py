@@ -76,13 +76,8 @@ class Lifecycle(unittest.TestCase):
     def test_actual_child_lifecycle_with_cpu_backend(self):
         from farm.hybrid.mage_priest_preflight import isolated_preflight
         with mock.patch.dict(os.environ,{"FARM_HYBRID_DEVICE":"cpu"}):
-            out=isolated_preflight(dict(hero="mage",spec="frost"),timeout=30)
+            out=isolated_preflight(dict(hero="priest",spec="holy"),timeout=30)
         self.assertFalse(out["ok"]);self.assertTrue(out["lifecycle"]["exited"]);self.assertEqual(out["lifecycle"]["exitcode"],0)
-    def test_locked_arcane_never_preflights(self):
-        from farm.hybrid import runner as H
-        from farm import runner as R
-        with mock.patch.dict(os.environ,{"FARM_HYBRID_ARCANE_GPU":"0"}),mock.patch("farm.hybrid.mage_priest_preflight.isolated_preflight",side_effect=AssertionError("locked touched")),mock.patch.object(R,"run_job",return_value={}):
-            H.run_job(dict(hero="mage",spec="arcane",worker="local-hybrid"),{},lambda _:None)
     def test_timeout_cleans_only_owned_mock_handle(self):
         from farm.hybrid import mage_priest_preflight as P
         receive=mock.Mock();receive.poll.return_value=False;send=mock.Mock();process=mock.Mock();process.is_alive.side_effect=[True,False]

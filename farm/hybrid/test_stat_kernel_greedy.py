@@ -87,7 +87,7 @@ class StructuralGuardTests(unittest.TestCase):
                 K._attr_read_in_sources.cache_clear()
 
     def test_box_sources_keep_known_skips(self):
-        for hero in ("windmaster", "warrior", "priest", "mage"):
+        for hero in ("windmaster", "warrior", "priest"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset({"healing_power", "pet_damage"}), hero)
 
 

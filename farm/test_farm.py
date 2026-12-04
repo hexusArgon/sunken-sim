@@ -376,16 +376,5 @@ class BoardTest(unittest.TestCase):
             self.assertEqual(list(pool.map(add_one, [1, 2, 3])), [2, 3, 4])
 
 
-class HistoryFlagTest(unittest.TestCase):
-    def test_mage_can_skip_history(self) -> None:
-        import inspect
-
-        from sunken_sim.mage import simulate
-
-        parameter = inspect.signature(simulate).parameters["use_history"]
-        self.assertEqual(parameter.default, True)
-        self.assertEqual(parameter.kind, inspect.Parameter.KEYWORD_ONLY)
-
-
 if __name__ == "__main__":
     unittest.main()

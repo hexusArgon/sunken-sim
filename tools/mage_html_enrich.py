@@ -8,7 +8,8 @@ Reads a finished top-80 farm result (level 15, ESC 30 greedy; by default the
 GPU run in sunken-sim-runs/fire-opencl-top80-gpu or mage-<spec>-opencl-top80-gpu),
 re-sims every displayed run (top = "Shop + drop", top_shop, top_random per
 .cursor/rules/sim-canvas.mdc; top_shop_random is not shown; 5 targets, the run's
-ESC points) with sunken_sim.mage.simulate(spec=MAGE_SPEC) and writes Report fields
+ESC points) with the report mode of the exact OpenCL kernel (farm/hybrid/mage_cl.py; the Python model was removed
+2026-12-04) and writes Report fields
 (sources, actions, stats, mana_left, bound_spell) plus in-context talent / glyph
 scans to docs/sim-html/sources/mage-<spec>-enriched.json.
 
@@ -17,8 +18,7 @@ every button and keeps the best one; that choice is reported as bound_spell.
 Talent scan: every combo of the spec's farm talents (3, or 4 with Mind
 Amplifier) with the run's items, glyphs and ESC. Talent DPS = best combo that
 contains it. Glyph scan: every 3-glyph combo with the run's items/talents/ESC.
-The scans use the exact OpenCL Mage kernel (farm/hybrid/mage_cl.py, bit-identical
-to simulate) when an OpenCL float64 device is present; MAGE_ENRICH_CL=0 forces Python.
+The scans use the same kernel (an OpenCL float64 device is required).
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ RUN_DIR = ROOT.parent / "sunken-sim-runs" / ("fire-opencl-top80-gpu" if (SPEC, T
 os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
 from farm.catalog import load  # noqa: E402
-from sunken_sim.mage import FIGHT, LEVEL, simulate  # noqa: E402
+from farm.hybrid.mage_cl import FIGHT, LEVEL  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
 from sunken_sim.shadow import MIND_AMPLIFIER, Build  # noqa: E402
@@ -76,7 +76,7 @@ def _engine():
     global _CL
     if _CL is None:
         _CL = False
-        if os.environ.get("MAGE_ENRICH_CL", "1") != "0":
+        if True:
             try:
                 from farm.hybrid.mage_cl import MageCL
                 from farm.runner import source_map
@@ -84,7 +84,7 @@ def _engine():
                 _CL = MageCL(space, items, source_map(items), TARGETS, spec=SPEC)
                 print("talent/glyph scans on", _CL.name, flush=True)
             except Exception as exc:
-                print(f"OpenCL unavailable ({type(exc).__name__}: {exc}); Python scans", flush=True)
+                raise SystemExit(f"mage: no Python model, the report needs an OpenCL float64 device ({type(exc).__name__}: {exc})")
     return _CL or None
 
 
@@ -95,7 +95,24 @@ def scan(entry, items, combos) -> list[float]:
     if engine is not None and chunk is not None and 0 <= int(chunk) < SPACE.total \
             and list(SPACE.decode(int(chunk))[0]) == [it.rawcode for it in items]:
         return engine.scores(int(chunk), combos)
-    return [simulate(build_of(items, t, g, p), TARGETS, spec=SPEC).dps for t, g, p in combos]
+    codes = [it.rawcode for it in items]
+    dps, _g, status = engine.pick([engine.picks_of(codes)] * len(combos), [engine.talent_mask(t) for t, _g2, _p in combos],
+                                  [engine.glyph_mask(g) for _t, g, _p in combos],
+                                  [[int(p.get(a, 0)) for a in ESC_ATTRS] for _t, _g2, p in combos])
+    if status.any():
+        raise SystemExit(f"mage: kernel declined {int((status != 0).sum())} scan rows")
+    return [float(d) for d in dps]
+
+
+def fresh_sim(items, talents, glyphs, points):
+    """The kernel's report: sources, casts, mana left, the sheet, the Diamond Ring binding, the Elemental Orb mode."""
+    from types import SimpleNamespace
+
+    rep = _engine().report([it.rawcode for it in items], talents, glyphs, points)
+    stats = dict(rep["stats"])
+    if SPEC == "fire":
+        stats["swing"] = stats["attack_base"]  # mage.simulate: the Fire Mage's own swing keeps the base cooldown
+    return SimpleNamespace(**dict(rep, stats=stats))
 
 
 def build_of(items, talents, glyphs, points) -> Build:
@@ -154,7 +171,7 @@ def enrich(entry: dict) -> dict:
     talents = [TALENT_CODE[n] for n in entry["talents"]]
     glyphs = [GLYPH_CODE[n] for n in entry["glyphs"]]
     points = {k: int(entry["points"].get(k, 0)) for k in ESC_ATTRS}
-    report = simulate(build_of(items, talents, glyphs, points), TARGETS, spec=SPEC)
+    report = fresh_sim(items, talents, glyphs, points)
     sources = sorted(((name, round(total / FIGHT, 1)) for name, total in report.sources.items() if total > 0), key=lambda r: -r[1])
     actions = []
     if report.orb_mode:

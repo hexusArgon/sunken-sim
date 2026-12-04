@@ -3,13 +3,13 @@
 Every class and spec runs here (farm.hybrid.registry has the status matrix):
 
   v1 (all specs but locked): GPU (DirectML) batched item-stat prep + parity check.
-  hybrid-timeline (Mage Fire/Frost) and hybrid-compile (Priest): fights go through
+  GPU-only classes (no Python fight model: Mage, Berserker, ...): the exact OpenCL kernels (farm.hybrid.mage_cl.run_job).
+  hybrid-compile (Priest): fights go through
      farm.hybrid.engine.eval_span with the spec's engine (registry.make_engine):
      CPU timeline, GPU compile sums, CPU closed-form score. A parent parity check
      vs the CPU sim (farm.score._fight) must pass, else the job runs the old CPU
      path; every worker process also self-checks its first fights.
   cpu-only: fights are the module's own CPU simulate (same payload).
-  locked (Arcane Mage): old CPU runner, no device detection, no torch import.
 """
 
 from __future__ import annotations
@@ -88,13 +88,13 @@ def run_job(job: dict, box: dict, tick) -> dict:
     from farm import admission as A
     job = dict(job, admission_policy=A.policy(job))
     from farm import runner as cpu_runner
+    from farm.protocol import GPU_ONLY
 
-    from farm.hybrid.fire_broker import config as broker_config
-    if broker_config(job) is not None:
-        from farm.hybrid.fire_broker_path import run_job as broker_job
-        return broker_job(job, box, tick)
     hero, spec = job["hero"], job["spec"]
-    fire_count = cpu_runner.fire_dml_worker_count(job) if (hero, spec) == ("mage", "fire") else 1
+    if hero in GPU_ONLY:
+        # No Python fight model (Mage since 2026-12-04, ...): every fight on the exact OpenCL kernel.
+        from farm.hybrid.mage_cl import run_job as opencl_job
+        return opencl_job(job, box, tick)
     meta = {
         "worker": job.get("worker", HYBRID_WORKER),
         "status": registry.status(hero, spec),
@@ -113,25 +113,13 @@ def run_job(job: dict, box: dict, tick) -> dict:
             meta.update(device='cpu',name='cpu',gpu_fights=False)
         meta["fallback"] = reason
         tick({"hybrid": meta})
-        if (hero,spec)==('mage','fire'):
-            meta['actual_planner']='cpu-oracle-fallback'
-            return cpu_runner.run_job(dict(job,hybrid=dict(meta)),box,tick,_fire_cpu_fallback=True)
         return cpu_runner.run_job(dict(job, hybrid=dict(meta)), box, tick)
 
     from farm.hybrid.opencl_route import wanted as opencl_wanted
     if opencl_wanted(job):
-        # Exact float64 OpenCL for every fight (Mage Fire/Frost/Arcane, Priest); opt-in only.
+        # Exact float64 OpenCL for every fight (Priest, Shaman, Paladin, ...); opt-in only.
         from farm.hybrid.mage_cl import run_job as opencl_job
         return opencl_job(job, box, tick)
-    from farm.hybrid.fire_route import select
-    selection = select(job)
-    if selection is not None and selection.get('selected') == 'opencl':
-        from farm.hybrid.mage_cl import run_job as opencl_job
-        return opencl_job(job, box, tick)
-    if selection is not None:
-        meta['selection'] = selection
-        import os
-        meta['planner'] = os.environ.get('FARM_FIRE_PLANNER', 'scalar')
     from farm.hybrid.mage_priest_resources import scoped, worker_count as scoped_worker_count
     scoped_job = scoped(hero, spec)
     if scoped_job:
@@ -141,16 +129,7 @@ def run_job(job: dict, box: dict, tick) -> dict:
         return cpu(f"{hero}/{spec} locked to CPU")
     if not registry.gpu_engine_for(hero, spec):
         return cpu(f"{hero}/{spec}: no supported hybrid fight engine")
-    if (hero, spec) == ("mage", "fire") and fire_count > 1:
-        # Keep no coordinator GPUcontext alive alongside the explicitly requested workers.
-        from farm.hybrid.preflight import isolated_fire_preflight
-        checked = isolated_fire_preflight(job)
-        if not checked["ok"]:
-            raise RuntimeError("Requested Fire DML workers: preflight failed: " + checked["reason"])
-        meta.update(checked["meta"])
-        meta["preflight"] = checked["lifecycle"]
-        from farm.hybrid.engine import eval_span as hybrid_eval_span
-    elif scoped_job:
+    if scoped_job:
         from farm.hybrid.mage_priest_preflight import isolated_preflight
         checked = isolated_preflight(job)
         if not checked["ok"]:
@@ -184,18 +163,16 @@ def run_job(job: dict, box: dict, tick) -> dict:
         except Exception as exc:
             return cpu(f"fight parity failed: {type(exc).__name__}: {exc}")
     meta["gpu_fights"] = True
-    if meta.get('selection') is not None:
-        meta['selection'] = dict(meta['selection'],actual='hybrid')
-        meta['actual_planner'] = 'scalar' if meta['planner'] in ('auto','scalar') or os.environ.get('FARM_HYBRID_GPU_TIMELINE','auto').strip().lower() in ('0','false','off','cpu') else 'vector+exact-scalar-verification'
     tick({"hybrid": meta})
     return cpu_runner.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=hybrid_eval_span)
 
 
 def dispatch(job: dict):
-    """Fire always uses hybrid; other specs retain worker-name routing."""
+    """Classes without a Python fight model always use run_job (OpenCL); others retain worker-name routing."""
     from farm import runner as cpu_runner
+    from farm.protocol import GPU_ONLY
 
-    if (job.get('hero'),job.get('spec'))==('mage','fire'):
+    if str(job.get("hero", "")).strip().lower() in GPU_ONLY:
         return run_job
     if job.get("worker") == HYBRID_WORKER and not cpu_locked(job["hero"], job["spec"]):
         return run_job

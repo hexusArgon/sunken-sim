@@ -145,7 +145,7 @@ Berserker (Headhunter, Poison, Fury), PoCL, 2026-11-12: Top-150, по 400 слу
 
 ## Ограничения
 
-- Механика ядер повторяет `sunken_sim/mage.py`, `sunken_sim/shadow.py`, `sunken_sim/shaman.py`, `sunken_sim/paladin.py`, `sunken_sim/druid.py`, `sunken_sim/berserker.py` и правила предметов на 2026-11-10. После правки этих файлов ядро нужно обновить. Тесты `test_fire_cl` / `test_priest_cl` / `test_class_cl` и сверка при старте поймают расхождение, и задание откатится на гибрид.
+- Механика ядер повторяет (маг — удалённую 2026-12-04, эталоны `farm/hybrid/fixtures/mage.json`) `sunken_sim/mage.py`, `sunken_sim/shadow.py`, `sunken_sim/shaman.py`, `sunken_sim/paladin.py`, `sunken_sim/druid.py`, `sunken_sim/berserker.py` и правила предметов на 2026-11-10. После правки этих файлов ядро нужно обновить. Тесты `test_fire_cl` / `test_priest_cl` / `test_class_cl` и сверка при старте поймают расхождение, и задание откатится на гибрид.
 - Таланты и глифы, которых ядро не знает, останавливают сборку таблиц, и задание идёт гибридом. Пустые выборы: `I0EJ`, `I0EN` (и `I0Q8` у мага) никто не читает.
 - Python 3.12+ суммирует `sum()` с компенсацией, и некоторые суммы оракула изменились бы. Фарм работает на 3.11, ядро повторяет её обычное сложение.
 - Остальные классы (Feral Druid, охотник, разбойник, воин, чернокнижник и др.) идут прежним гибридом.

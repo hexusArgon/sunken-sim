@@ -42,6 +42,10 @@ def wanted(job: dict) -> bool:
     spec = str(job.get("spec", "")).strip().lower()
     if (hero, spec) not in SPECS:
         return False
+    from farm.protocol import GPU_ONLY
+
+    if hero in GPU_ONLY:  # no Python fight model: the exact kernel is the only engine
+        return True
     flag = job.get("opencl")
     if flag is False:
         return False

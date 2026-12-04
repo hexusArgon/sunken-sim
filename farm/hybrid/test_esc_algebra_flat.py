@@ -73,14 +73,12 @@ class FlatAlgebraTest(unittest.TestCase):
         self.assertEqual(warrior._TIMELINE, before)
         self.assertNotIn("crit_points", tr.fields)
 
-    def test_mage_priest_all_specs_match_full_greedy(self):
-        self.assertIn("mage", A.FLAT_SOURCE_HEROES)
+    def test_priest_all_specs_match_full_greedy(self):
         self.assertIn("shadow", A.FLAT_SOURCE_HEROES)
         self.assertIn("priest", A.ALGEBRA_HEROES)
-        self.assertIn("mage", A.ALGEBRA_HEROES)
         self.assertNotIn("shadow", A.ALGEBRA_HEROES)
-        for hero, specs in (("mage", ("frost", "fire", "arcane")),
-                            ("priest", ("shadow", "discipline", "holy"))):
+        self.assertNotIn("mage", A.ALGEBRA_HEROES)  # GPU only since 2026-12-04
+        for hero, specs in (("priest", ("shadow", "discipline", "holy")),):
             for spec in specs:
                 with self.subTest(hero=hero, spec=spec):
                     build = _catalog_build(hero, spec, 0)

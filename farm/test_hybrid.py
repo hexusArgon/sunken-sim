@@ -12,7 +12,7 @@ from farm.hybrid import HYBRID_WORKER, cpu_locked, detect
 from farm.hybrid import runner as hybrid_runner
 from farm.hybrid.device import DeviceInfo
 from farm.hybrid.kernel import decode_rows, item_table, parity, stat_fields, totals_cpu, totals_device
-from farm.hybrid.lock import GpuLocked, assert_gpu_allowed
+
 from sunken_sim.library import Item
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,56 +46,6 @@ def _job(hero, spec, worker=HYBRID_WORKER):
     return {"id": "t", "fire_backend": "hybrid", "worker": worker, "hero": hero, "spec": spec, "pool": "mixed", "start": 0, "end": 0, "targets": 1}
 
 
-class LockTest(unittest.TestCase):
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
-    def test_arcane_locked(self):
-        self.assertTrue(cpu_locked("mage", "arcane"))
-        self.assertTrue(cpu_locked(" Mage ", "ARCANE"))
-        self.assertFalse(cpu_locked("mage", "fire"))
-        self.assertFalse(cpu_locked("priest", "shadow"))
-        with self.assertRaises(GpuLocked):
-            assert_gpu_allowed("mage", "arcane")
-        assert_gpu_allowed("mage", "fire")
-
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
-    def test_arcane_detect_is_cpu_even_when_dml_forced(self):
-        with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "dml"}):
-            info = detect("mage", "arcane")
-        self.assertEqual(info.kind, "cpu")
-        self.assertFalse(info.gpu)
-
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
-    def test_dispatch(self):
-        self.assertIs(hybrid_runner.dispatch(_job("mage", "arcane")), cpu_runner.run_job)
-        self.assertIs(hybrid_runner.dispatch(_job("mage", "arcane", "local-esc")), cpu_runner.run_job)
-        self.assertIs(hybrid_runner.dispatch(_job("mage", "fire", "local-esc")), hybrid_runner.run_job)
-        self.assertIs(hybrid_runner.dispatch(_job("mage", "fire")), hybrid_runner.run_job)
-
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
-    def test_arcane_run_job_never_detects_device(self):
-        with mock.patch.object(cpu_runner, "run_job", return_value={"ok": 1}) as old, \
-             mock.patch.object(hybrid_runner, "detect", side_effect=AssertionError("GPU path touched")) as detection, \
-             mock.patch.object(hybrid_runner, "prep_check", side_effect=AssertionError("GPU path touched")) as prep:
-            ticks = []
-            out = hybrid_runner.run_job(_job("mage", "arcane"), {}, ticks.append)
-        self.assertEqual(out, {"ok": 1})
-        old.assert_called_once()
-        detection.assert_not_called()
-        prep.assert_not_called()
-        self.assertEqual(len(ticks), 1)
-        self.assertEqual(ticks[0]["hybrid"]["status"], "locked")
-        self.assertFalse(ticks[0]["hybrid"]["gpu_fights"])
-        self.assertEqual(ticks[0]["hybrid"]["fallback"], "mage/arcane locked to CPU")
-
-    def test_arcane_scripts_stay_on_local_esc(self):
-        for name in ("run_mage_arcane_top80_esc.py", "resume_mage_arcane_top80_esc.py"):
-            path = ROOT / "tools" / name
-            if not path.exists():
-                continue
-            text = path.read_text(encoding="utf-8")
-            self.assertNotIn("hybrid", text, name)
-
-
 class FallbackTest(unittest.TestCase):
     def test_cpu_env(self):
         with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "cpu"}):
@@ -121,7 +71,7 @@ class FallbackTest(unittest.TestCase):
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
              mock.patch.object(hybrid_runner, "fight_check", side_effect=RuntimeError("no fights here")):
             ticks = []
-            out = hybrid_runner.run_job(_job("mage", "fire"), {}, ticks.append)
+            out = hybrid_runner.run_job(_job("paladin", "retribution"), {}, ticks.append)
         self.assertEqual(out, {"done": 1})
         old.assert_called_once()
         self.assertEqual(ticks[0]["hybrid"]["device"], "cpu")
@@ -171,90 +121,6 @@ class KernelParityTest(unittest.TestCase):
         self.assertFalse(parity(ref, bad)[0])
 
 
-class FightTest(unittest.TestCase):
-    """GPU fight stage (farm.hybrid.fight): lock, wiring, CPU-sim parity."""
-
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
-    def test_arcane_never_gets_gpu_fights(self):
-        from farm.hybrid.fight import GpuFights, gpu_fights_for
-        from farm.hybrid.device import DeviceInfo
-
-        self.assertFalse(gpu_fights_for("mage", "arcane"))
-        self.assertTrue(gpu_fights_for("mage", "fire"))
-        self.assertTrue(gpu_fights_for("mage", "frost"))
-        self.assertFalse(gpu_fights_for("priest", "shadow"))
-        with self.assertRaises(GpuLocked):
-            GpuFights(DeviceInfo("cpu", "cpu"), "mage", "arcane", 5)
-
-    def test_hybrid_fire_passes_gpu_eval_span(self):
-        from farm.hybrid import fight
-
-        with mock.patch.object(hybrid_runner, "detect", return_value=DeviceInfo("dml", "fixture")), \
-             mock.patch.object(cpu_runner, "run_job", return_value={"done": 1}) as old, \
-             mock.patch.object(hybrid_runner, "prep_check", return_value={"parity": True}), \
-             mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
-             mock.patch.object(hybrid_runner, "fight_check", return_value={"ok": True, "n": 1}):
-            ticks = []
-            hybrid_runner.run_job(_job("mage", "fire"), {}, ticks.append)
-        self.assertIs(old.call_args.kwargs.get("eval_fn"), fight.eval_span)
-        self.assertTrue(ticks[0]["hybrid"]["gpu_fights"])
-
-    def test_hybrid_fire_parity_fail_is_cpu(self):
-        with mock.patch.object(hybrid_runner, "detect", return_value=DeviceInfo("dml", "fixture")), \
-             mock.patch.object(cpu_runner, "run_job", return_value={"done": 1}) as old, \
-             mock.patch.object(hybrid_runner, "prep_check", return_value={"parity": True}), \
-             mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
-             mock.patch.object(hybrid_runner, "fight_check", return_value={"ok": False, "n": 1}):
-            ticks = []
-            hybrid_runner.run_job(_job("mage", "fire"), {}, ticks.append)
-        self.assertNotIn("eval_fn", old.call_args.kwargs)
-        self.assertFalse(ticks[0]["hybrid"]["gpu_fights"])
-
-    def _parity(self, spec, info):
-        from farm.catalog import load
-        from farm.hybrid.fight import GpuFights, compare, cpu_dps
-        from sunken_sim.esc import apply_points, empty_points
-        from sunken_sim.shadow import Build
-        import random
-
-        try:
-            space, items = load("mage", spec, "mixed", None, 80)
-        except Exception as exc:  # catalog cache missing on this box
-            self.skipTest(f"catalog: {exc}")
-        rng = random.Random(7)
-        builds = []
-        for i in range(12):
-            equipped = tuple(items[c] for c in space.decode(rng.randrange(space.total))[0])
-            talents = frozenset(rng.sample(list(space.talents), space.picks_with)) if i % 2 else frozenset()
-            build = Build(talents, frozenset(), equipped, 0, 0, 0, 0)
-            if i % 3 == 0:
-                points = empty_points()
-                for name in list(points)[:4]:
-                    points[name] = 5
-                build = apply_points(build, points)
-            builds.append(build)
-        ref = [cpu_dps(b, 5, spec) for b in builds]
-        got = GpuFights(info, "mage", spec, 5).dps_many(builds)
-        res = compare(ref, got)
-        self.assertTrue(res["ok"], res)
-
-    @unittest.skipUnless(HAS_TORCH, "torch not installed")
-    def test_fire_frost_torch_cpu_parity(self):
-        from farm.hybrid.device import DeviceInfo
-
-        for spec in ("fire", "frost"):
-            with self.subTest(spec=spec):
-                self._parity(spec, DeviceInfo("cpu", "cpu"))
-
-    def test_fire_frost_dml_parity_if_present(self):
-        info = detect("mage", "fire")
-        if not info.gpu:
-            self.skipTest(f"no DirectML: {info.reason}")
-        for spec in ("fire", "frost"):
-            with self.subTest(spec=spec):
-                self._parity(spec, info)
-
-
 def _sample(hero, spec, n, seed, points_every=3):
     from farm.catalog import load
     from sunken_sim.esc import apply_points, empty_points
@@ -281,14 +147,11 @@ def _sample(hero, spec, n, seed, points_every=3):
 class RegistryTest(unittest.TestCase):
     """farm.hybrid.registry: one status per hero/spec, Arcane locked."""
 
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
     def test_statuses(self):
         from farm.hybrid import registry
 
-        self.assertEqual(registry.status("mage", "arcane"), registry.LOCKED)
-        self.assertEqual(registry.status("Mage", " Arcane "), registry.LOCKED)
-        self.assertEqual(registry.status("mage", "fire"), registry.GPU_TIMELINE)
-        self.assertEqual(registry.status("mage", "frost"), registry.GPU_TIMELINE)
+        # the Mage has no Python fight model (2026-12-04): no hybrid engine, it runs on OpenCL only
+        self.assertEqual(registry.status("mage", "fire"), registry.CPU)
         for spec in registry.PRIEST_SPECS:
             self.assertEqual(registry.status("priest", spec), registry.GPU_TIMELINE)
         # every real spec is ported; cpu-only is what an unknown spec falls back to
@@ -296,10 +159,9 @@ class RegistryTest(unittest.TestCase):
         for hero, (specs, _cls) in registry.KIND_HEROES.items():
             for spec in specs:
                 self.assertEqual(registry.status(hero, spec), registry.GPU_TIMELINE)
-        self.assertFalse(registry.gpu_engine_for("mage", "arcane"))
+        self.assertFalse(registry.gpu_engine_for("mage", "fire"))
         self.assertTrue(registry.gpu_engine_for("priest", "holy"))
 
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
     def test_matrix_covers_every_class(self):
         from farm.hybrid import registry
 
@@ -308,15 +170,14 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(heroes, set(registry.MODULES))
         self.assertTrue(all(row["status"] in registry.STATUSES for row in table))
         locked = [(r["hero"], r["spec"]) for r in table if r["status"] == registry.LOCKED]
-        self.assertEqual(locked, [("mage", "arcane")])
+        self.assertEqual(locked, [])
 
-    @mock.patch.dict(os.environ, {"FARM_HYBRID_ARCANE_GPU": "0"})
     def test_make_engine_refuses(self):
         from farm.hybrid import registry
         from farm.hybrid.device import DeviceInfo
 
-        with self.assertRaises(GpuLocked):
-            registry.make_engine(DeviceInfo("cpu", "cpu"), "mage", "arcane", 5)
+        with self.assertRaises(ValueError):
+            registry.make_engine(DeviceInfo("cpu", "cpu"), "mage", "fire", 5)
         with self.assertRaises(ValueError):
             registry.make_engine(DeviceInfo("cpu", "cpu"), "paladin", "no_such_spec", 5)
 
@@ -419,143 +280,6 @@ class PriestTest(unittest.TestCase):
         if not info.gpu:
             self.skipTest(f"no DirectML: {info.reason}")
         self._parity(info)
-
-
-class TimelineCacheTest(unittest.TestCase):
-    """Mage exact timeline cache: same events + stats as a fresh simulate."""
-
-    def test_cache_equals_fresh_simulate(self):
-        from farm.hybrid import fight
-        from sunken_sim.esc import ESC_ATTRS, apply_points, empty_points
-
-        for spec in ("fire", "frost"):
-            with self.subTest(spec=spec):
-                try:
-                    bases = _sample("mage", spec, 6, 21, points_every=99)
-                except Exception as exc:
-                    self.skipTest(f"catalog: {exc}")
-                fight._TL_CACHE.clear()
-                before = fight.TL_COUNTS["hit"]
-                for base in bases:
-                    for name in ESC_ATTRS:
-                        points = empty_points()
-                        points[name] = 1
-                        build = apply_points(base, points)
-                        cached = fight.timelines(build, 5, spec)
-                        fresh = fight.timelines(build, 5, spec, cache=False)
-                        self.assertEqual(len(cached), len(fresh))
-                        for a, b in zip(cached, fresh):
-                            self.assertEqual(a.events, b.events, (spec, name, a.bound))
-                            self.assertEqual(a.stats, b.stats, (spec, name, a.bound))
-                            self.assertEqual((a.spec, a.evocation, a.bound), (b.spec, b.evocation, b.bound))
-                self.assertGreater(fight.TL_COUNTS["hit"], before)
-
-    def _timeline_reads(self):
-        """Track actual scheduler reads, not raw damage/scoring or key construction.
-
-        CPU simulate uses stats_of (an alias, NOT a call through mage.sheet).
-        The vector scheduler copies mappings; patch only its dict constructor so
-        reads from prepared_stats and Fire's copy remain observable.
-        """
-        from farm.hybrid import fight, mage_gpu_timeline as mt
-        from sunken_sim import mage
-
-        seen = set()
-        tracking = [True]
-
-        class Track(dict):
-            def __getitem__(self, key):
-                if tracking[0]: seen.add(key)
-                return super().__getitem__(key)
-            def get(self, key, default=None):
-                if tracking[0]: seen.add(key)
-                return super().get(key, default)
-            def __contains__(self, key):
-                if tracking[0]: seen.add(key)
-                return super().__contains__(key)
-
-        old_sheet, old_raws = mage.sheet, mage._raws
-        def sheet(build):
-            return Track(old_sheet(build))
-        def raws(stats, build):
-            tracking[0] = False
-            try: return old_raws(dict(stats), build)
-            finally: tracking[0] = True
-
-        samples = []
-        for spec in ("fire", "frost"):
-            builds = _sample("mage", spec, 40, 5)
-            samples.extend(builds)
-            seen.clear()
-            with mock.patch.object(mage, "sheet", sheet), \
-                 mock.patch.object(mage, "stats_of", sheet), \
-                 mock.patch.object(mage, "_raws", raws), fight._capture():
-                for build in builds:
-                    mage.simulate(build, 5, None, None, spec, use_history=False)
-            cpu_reads = set(seen)
-            self.assertTrue(cpu_reads, spec)
-            seen.clear()
-            with mock.patch.object(mt, "dict", Track, create=True):
-                mt._mage_batch(torch, torch.device("cpu"), torch.float64,
-                               builds, spec, 5, [None]*len(builds),
-                               prepared_stats=[old_sheet(b) for b in builds])
-            vector_reads = set(seen)
-            self.assertTrue(vector_reads, spec)
-            yield spec, samples[-len(builds):], cpu_reads, vector_reads
-
-    def _assert_key_covers(self, key, build, stats, reads):
-        original = key(build, stats, None)
-        for name in sorted(reads):
-            changed = dict(stats)
-            changed[name] = stats.get(name, 0) + 1
-            self.assertNotEqual(original, key(build, changed, None), name)
-
-    def test_timeline_stats_cover_reads(self):
-        """Both current vector/tape and CPU fallback caches cover every observed read."""
-        from farm.hybrid import fight
-        from farm.hybrid.mage_reuse import TapeLRU
-        from sunken_sim import mage
-        tape = TapeLRU()
-        tape.split = True  # exercise the verified (potency-omitting) key
-        for spec, builds, cpu_reads, vector_reads in self._timeline_reads():
-            for build in builds:
-                stats = mage.sheet(build)
-                # Force the conditional crit-AS branch on for the sensitivity
-                # check; otherwise crit is intentionally absent from CPU keys.
-                stats.update(crit_as=0.2, crit_as_duration=5)
-                self._assert_key_covers(lambda b,s,k: fight._tl_key(b,s,5,spec,k),
-                                        build, stats, cpu_reads)
-                self._assert_key_covers(tape.key, build, stats, vector_reads)
-            # Mutation proof: an omitted read key MUST be detected, for each cache.
-            with mock.patch.object(fight, "TIMELINE_STATS",
-                                   tuple(k for k in fight.TIMELINE_STATS if k != "mana_max")):
-                with self.assertRaisesRegex(AssertionError, "mana_max"):
-                    self._assert_key_covers(lambda b,s,k: fight._tl_key(b,s,5,spec,k),
-                                            build, stats, cpu_reads)
-            original = tape.key
-            def missing_mana(b, s, k):
-                return original(b, {n:v for n,v in s.items() if n != "mana_max"}, k)
-            with self.assertRaisesRegex(AssertionError, "mana_max"):
-                self._assert_key_covers(missing_mana, build, stats, vector_reads)
-
-    def test_sheet_once_uses_stats_alias_and_restores(self):
-        from farm.hybrid import fight
-        from sunken_sim import mage
-        build = _sample("mage", "frost", 1, 5)[0]
-        old_sheet, old_stats = mage.sheet, mage.stats_of
-        stats = mage.sheet(build)
-        stats["mana_max"] *= 0.12
-        stats["mana_regen"] *= 0.12
-        try:
-            with fight._sheet_once(build, stats), fight._capture() as sink:
-                mage.simulate(build, 5, None, None, "frost", use_history=False)
-                self.assertEqual(sink[0][2]["mana_max"], stats["mana_max"])
-                self.assertEqual(mage.sheet(build), stats)
-                raise RuntimeError("restore on exception")
-        except RuntimeError:
-            pass
-        self.assertIs(mage.sheet, old_sheet)
-        self.assertIs(mage.stats_of, old_stats)
 
 
 if __name__ == "__main__":

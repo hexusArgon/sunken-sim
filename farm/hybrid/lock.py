@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import os
 
-# Arcane Mage: long running farm on the old CPU sim. Locked by default.
-# The GPU timeline matches the CPU sim exactly for Arcane (Evocation, mana ticks,
-# reset chance, Blast stacks; tools/_parity_mage_arcane.py, events max diff ~1e-13),
-# so the GPU path is the default now; FARM_HYBRID_ARCANE_GPU=0 locks it back to CPU.
-CPU_LOCKED: frozenset[tuple[str, str]] = frozenset({("mage", "arcane")})
-UNLOCK_ENV = {("mage", "arcane"): "FARM_HYBRID_ARCANE_GPU"}
+# Nothing is locked: the Arcane Mage lock went with the Python Mage model (2026-12-04, GPU only now).
+CPU_LOCKED: frozenset[tuple[str, str]] = frozenset()
+UNLOCK_ENV: dict = {}
 
 
 def _unlocked(key: tuple[str, str]) -> bool:

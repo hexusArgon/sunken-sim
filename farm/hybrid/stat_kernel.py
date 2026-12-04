@@ -100,7 +100,6 @@ _SHARED = (
     "farm/hybrid/kindscore.py",
     "farm/hybrid/engine.py",
     "farm/hybrid/timeline_gpu.py",
-    "farm/hybrid/fight.py",
 )
 
 

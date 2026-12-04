@@ -130,10 +130,6 @@ def main() -> None:
                 }
             )
         report["finish"] = rows
-    if registry.status(hero, args.spec) == registry.TIMELINE:
-        from farm.hybrid.fight import TL_COUNTS
-
-        report["timeline_cache"] = dict(TL_COUNTS)
 
     out = Path(os.environ["FARM_DATA"]) / f"parity-{hero}-{args.spec}-{device.kind}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

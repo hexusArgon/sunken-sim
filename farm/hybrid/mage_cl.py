@@ -1,10 +1,11 @@
-"""Exact float64 OpenCL kernel for Mage fights (Fire, Frost, Arcane): the bare scan and the refinement.
+"""Exact float64 OpenCL kernel for Mage fights (Fire, Frost, Arcane): the bare scan, the refinement and the report.
 
-One work-item scores one fight: unrank the six items of a chunk, fold the sheet
-the way ``sunken_sim.shadow.character`` + ``sunken_sim.mage.sheet`` do (talents,
-glyphs and ESC points included), run ``sunken_sim.mage.simulate`` for the job's
+One work-item scores one fight: unrank the six items of a chunk (or take explicit pieces), fold the sheet
+the way ``sunken_sim.shadow.character`` + the removed ``sunken_sim.mage.sheet`` did (talents,
+glyphs and ESC points included), run the removed ``mage.simulate`` for the job's
 spec (every Diamond Ring binding), compile the events in the order of
-``mage._compile`` and score them as ``mage._score``.
+``mage._compile`` and score them as ``mage._score``. GPU only since 2026-12-04: the frozen fights in
+farm/hybrid/fixtures/mage.json are the reference; report mode (-DREPORT=1) gives sources, casts, mana, sheet.
 
 * ``MageCL.bare`` - item-only DPS of a range of chunks (the admission scan).
 * ``MageCL.rows`` - arbitrary (chunk, talents, glyphs, ESC points) fights.
@@ -16,21 +17,22 @@ the Priest engine of ``farm.hybrid.priest_cl``: ``make_engine`` picks the
 engine by hero, and each engine module brings its own ``self_check``.
 
 Exactness: float64 everywhere, ``FP_CONTRACT OFF`` (no fused multiply-add),
-the operation order of the Python oracle, ``pow`` values precomputed by the
-host Python.  A fight the kernel cannot reproduce (event queue or hydra
-overflow, negative armour, out-of-order health query) returns a non-zero
-status and is re-scored by the Python oracle on the host.
+the operation order of the old Python oracle, ``pow`` values precomputed by the
+host Python (negative armour: the shadow.armor_taken table; an earlier health query replays the health table).
+An event queue or hydra overflow returns a non-zero status: an error (no Python oracle any more).
 """
 
 from __future__ import annotations
 
 import itertools
+import re
 import os
 import sys
 
 import numpy as np
 
 from farm.hybrid import attack_procs_cl as AP
+from farm.hybrid import class_cl as C
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -46,6 +48,13 @@ KERNEL = r"""
 #define SP_FIRE (SPEC == 0)
 #define SP_FROST (SPEC == 1)
 #define SP_ARCANE (SPEC == 2)
+/* REPORT 1: the report kernel also keeps the best binding's final state (sources in Ledger order, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
+#define NSRC 21
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define FIGHT 30.0
 #define CAST_POINT 0.15
@@ -177,11 +186,13 @@ typedef struct {
   int spell_crit, nexec, targets, frenzy;
   uint tmask, gmask;
   ulong mask;
+  double agi;
+  __global const double* negt;
 } Row;
 
 typedef struct {
   int trivial, done, last_q;
-  double maxh, ceiling, health, next_hit, next_heal; int slot, targets;
+  double maxh, ceiling, health, next_hit, next_heal; int slot, targets, slot0;
 } HP;
 
 typedef struct {
@@ -204,7 +215,21 @@ typedef struct {
   uint seq;
   int hn, nh, hydra_ticking, charges, max_charges, armed, status;
   AP ap;
+#if REPORT
+  double src[NSRC]; int ord[NSRC]; int nord;
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
 } St;
+
+/* actions: the spec's buttons B_LB, B_HY (Hydra / Blizzard / Evocation), B_AB, B_RF (host ACTION_NAMES) */
+void act(St* s, double now, int id) {
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = id; }
+  s->nact++;
+#else
+  (void)s; (void)now; (void)id;
+#endif
+}
 
 inline double target_hp(double t) {
   double v = 1.0 - t / FIGHT;
@@ -218,10 +243,12 @@ inline double crit_factor(double chance, double mult) {
   return 1.0 + c * (mult - 1.0);
 }
 
-inline double armor_taken(double armor, int* status) {
+/* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+inline double armor_taken(const Row* r, double armor) {
   if (armor > 0.0) return 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor);
-  if (armor < 0.0) { *status = 4; return 1.0; }
-  return 1.0;
+  if (armor == 0.0) return 1.0;
+  if (armor == (double)(long)armor && -armor <= (double)NNEG) return r->negt[(int)(-armor) - 1];
+  return 2.0 - pow(1.0 - 0.04, -armor);
 }
 
 /* pressure.hit_time / pressure.slot_hits: dummy j hits at 0.2 * (j % 5 + 1) + k seconds */
@@ -245,6 +272,7 @@ void hp_init(HP* h, double str, double flat_health, int crimson, int targets) {
   if (targets <= 0) { h->trivial = 1; return; }
   h->slot = 0;
   while (hp_slot_hits(h->slot, targets) == 0) h->slot++;
+  h->slot0 = h->slot;
   h->next_hit = hp_hit_time(h->slot);
   h->next_heal = 3.0;
 }
@@ -254,7 +282,11 @@ double hp_ratio(HP* h, double t, int* status) {
   int q = (int)(t * 100.0 + 1e-6);
   if (q < 0) q = 0;
   if (q > 3000) q = 3000;
-  if (q < h->last_q) *status = 5;
+  if (q < h->last_q) {
+    /* an earlier moment: pressure._hp_table is a pure function of time, replay it from the start */
+    (void)status;
+    h->health = h->maxh; h->slot = h->slot0; h->next_hit = hp_hit_time(h->slot); h->next_heal = 3.0; h->done = 0;
+  }
   h->last_q = q;
   if (q >= 3000) return 1.0;
   while (!h->done) {
@@ -703,9 +735,29 @@ void begin_cast(St* s, Row* r, int name, double now) {
     s->ready[target] = now + rem * (1.0 - chance);
   }
   push(s, now + CAST_POINT, E_FIN0 + name);
+  act(s, now, name);
 }
 
-double score(Row* r, Comp* c, int* status) {
+/* sources of mage._score in Ledger order (host SOURCE_NAMES) */
+#define N_AUTO 0
+#define N_SPLASH 1
+#define N_B0 2      /* + bucket: Living Bomb .. Blizzard */
+#define N_PYRO 13
+#define N_HYDRA 14
+#define N_CLEAVE 15
+#define N_SULF 16
+#define N_ECHO 17
+#define N_HELL 18
+#define N_BLOOD 19
+#define N_STAB 20
+#if REPORT
+#define RPUT(q, id, v) do { (q)->src[id] = (v); (q)->ord[(q)->nord++] = (id); } while (0)
+#else
+#define RPUT(q, id, v) do { } while (0)
+#endif
+
+double score(Row* r, Comp* c, int* status, St* q) {
+  (void)q; (void)status;
   double potency = r->potency, crit = r->crit, mastery = r->mastery, intel = r->intel, arch = r->arch;
   double spell_crit = r->spell_crit ? crit_factor(crit, r->spell_mult + r->rating) : 1.0;
   double attack_crit = crit_factor(crit, 2.0 + r->rating);
@@ -725,22 +777,22 @@ double score(Row* r, Comp* c, int* status) {
   raws[10] = (5.0 + 0.50 * intel * arch) * (TM(r, T_SHARDS) ? 1.20 : 1.0);
   double raw_pyro = TM(r, T_GREATER) ? (10.0 + 0.08 * intel * arch) : (10.0 + 0.10 * intel * arch);
   double raw_hydra = 5.0 + floor(0.40 * intel * arch);
-  double pen = armor_taken(15.0 - r->armor_pen, status);
-  double full = armor_taken(15.0, status);
+  double pen = armor_taken(r, 15.0 - r->armor_pen);
+  double full = armor_taken(r, 15.0);
   double total = 0.0;
   double A = 0.0; int ap = 0;
   double a1 = (r->ad + potency * r->attack_potency) * r->auto_pct * attack_crit * c->auto_w;
   if (a1 != 0.0) { A = A + a1; ap = 1; }
   double a2 = r->soul_rate * 5300.0 * r->auto_pct * attack_crit * c->soul_w;
   if (a2 != 0.0) { A = A + a2; ap = 1; }
-  if (ap) total += A * pen;
+  if (ap) { total += A * pen; RPUT(q, N_AUTO, A * pen); }
   double sp = (20.0 + 0.35 * intel) * c->splash;
-  if (sp != 0.0) total += sp * pen;
+  if (sp != 0.0) { total += sp * pen; RPUT(q, N_SPLASH, sp * pen); }
   for (int k = 0; k < NB; k++) {
     double mag = c->base[k] + c->slope[k] * mastery;
     double pot = c->pbase[k] + c->pslope[k] * mastery;
     double amt = spell_crit * (raws[k] * mag + potency * pot);
-    if (amt != 0.0) total += amt * pen;
+    if (amt != 0.0) { total += amt * pen; RPUT(q, N_B0 + k, amt * pen); }
   }
   double pyro_mag = c->pyro_b + c->pyro_s * mastery + (c->pyro_mb + c->pyro_ms * mastery) * mastery;
   double pyro_pot = c->pyro_pb + c->pyro_ps * mastery;
@@ -749,23 +801,23 @@ double score(Row* r, Comp* c, int* status) {
   if (p1 != 0.0) { P = P + p1; pp = 1; }
   double p2 = raw_pyro * (c->pyro_raw + c->pyro_rawm * mastery);
   if (p2 != 0.0) { P = P + p2; pp = 1; }
-  if (pp) total += P * full;
+  if (pp) { total += P * full; RPUT(q, N_PYRO, P * full); }
   double hy = glass * (raw_hydra * c->hyd_b + potency * r->attack_potency * c->hyd_p);
-  if (hy != 0.0) total += hy * full;
+  if (hy != 0.0) { total += hy * full; RPUT(q, N_HYDRA, hy * full); }
   double cl = glass * (raw_hydra * c->clv_b + potency * r->attack_potency * c->clv_p);
-  if (cl != 0.0) total += cl * full;
+  if (cl != 0.0) { total += cl * full; RPUT(q, N_CLEAVE, cl * full); }
   double smag = c->sulf_b + c->sulf_s * mastery;
   double su = spell_crit * intel * smag;
-  if (su != 0.0) total += su * pen;
+  if (su != 0.0) { total += su * pen; RPUT(q, N_SULF, su * pen); }
   double se = r->ad * c->echo;
-  if (se != 0.0) total += se * full;
+  if (se != 0.0) { total += se * full; RPUT(q, N_ECHO, se * full); }
   if (c->hell_w != 0.0) {
     double hv = (c->hell_raw + potency) * glass * c->hell_w;
-    if (hv != 0.0) total += hv * pen;
+    if (hv != 0.0) { total += hv * pen; RPUT(q, N_HELL, hv * pen); }
   }
   if (c->blood != 0.0) {
     double bv = 0.03 * (20.0 + 1.6 * intel + potency) * glass * c->blood;
-    if (bv != 0.0) total += bv * pen;
+    if (bv != 0.0) { total += bv * pen; RPUT(q, N_BLOOD, bv * pen); }
   }
   if (r->stab_chance != 0.0 && c->auto_w != 0.0) {
     double chance = r->stab_chance * (1.0 + r->luck);
@@ -773,12 +825,20 @@ double score(Row* r, Comp* c, int* status) {
     double stab = (stab_raw + potency * r->attack_potency) * r->auto_pct * attack_crit * 1.25 * chance * c->auto_w;
     double v = 0.0 + stab * full;
     total += v * full;
+    RPUT(q, N_STAB, v * full);
   }
   return total;
 }
 
+#if REPORT
+double fight(Row* r, int bound, int* status_out, __global const double* p120, __global const double* p115, St* keep) {
+#else
 double fight(Row* r, int bound, int* status_out, __global const double* p120, __global const double* p115) {
+#endif
   St s; HP h; Comp c;
+#if REPORT
+  s.nact = 0; s.nord = 0;
+#endif
   hp_init(&h, r->str, r->flat_health, (r->mask & S_CRIM) != 0, r->targets);
   double base_cd[4] = {8.0, 13.0, 8.0, 13.0};
   double extra[4] = {0.0, 0.0, 0.0, 0.0};
@@ -906,8 +966,12 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
     }
   }
   int st = s.status;
-  double total = score(r, &c, &st);
+  double total = score(r, &c, &st, &s);
   if (st) *status_out = st;
+#if REPORT
+  recover_mana(&s, r, FIGHT);
+  *keep = s;
+#endif
   return total / FIGHT;
 }
 
@@ -919,7 +983,7 @@ typedef struct {
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   int nmag; __global const int* mag_kind; __global const int* mag_id; __global const double* mag_amt;
   int nphy; __global const int* phy_kind; __global const int* phy_id; __global const double* phy_amt;
-  __global const double* p120; __global const double* p115; __global const double* base;
+  __global const double* p120; __global const double* p115; __global const double* base; __global const double* negt;
 } Tab;
 
 /* farm chunk -> six piece ids; 0 on success */
@@ -984,6 +1048,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -1098,29 +1163,49 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->cast_refund = 1.0 - keep; r->cast_refund_flat = rflat; r->cast_refund_mastery = rmast;
   r->attack_mana = aflat; r->attack_mana_pct = apct; r->attack_mana_crit = acrit ? 1.0 : 0.0; r->damage_mana_pct = dpct;
   r->bomb_period = period; r->mag_sum = mag_sum; r->phys_sum = phys_sum; r->flat_health = flat_h; r->arch = arch;
+  r->agi = agility; r->negt = T->negt;
   r->spell_crit = sc; r->nexec = nexec; r->targets = targets; r->frenzy = GM(r, G_FREN) ? 1 : 0;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
 }
 
+/* every Diamond Ring binding (not Evocation), the best one (the first on ties) */
+#if REPORT
+double best_fight(Row* r, Tab* T, int* status, St* keep, int* bound_out) {
+  St ts;
+#define FIGHT_B(b) fight(r, b, status, T->p120, T->p115, &ts)
+#define KEEP_B(b) do { *keep = ts; *bound_out = (b); } while (0)
+#else
+double best_fight(Row* r, Tab* T, int* status) {
+#define FIGHT_B(b) fight(r, b, status, T->p120, T->p115)
+#define KEEP_B(b) do { } while (0)
+#endif
+  double best = 0.0;
+  if (r->mask & S_RING) {
+    int first = 1;
+    for (int b = 0; b < 4; b++) {
+      if (SP_ARCANE && b == B_HY) continue;
+      double d = FIGHT_B(b);
+      if (first || d > best) { best = d; KEEP_B(b); }
+      first = 0;
+    }
+  } else {
+    best = FIGHT_B(-1);
+    KEEP_B(-1);
+  }
+  return best;
+}
+#undef FIGHT_B
+#undef KEEP_B
+
+#if !REPORT
 double row_dps(Tab* T, long index, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group) {
   int chosen[6];
   if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
   Row r;
   sheet(T, &r, chosen, tmask, gmask, pts, targets, group);
-  double best = 0.0;
-  if (r.mask & S_RING) {
-    int first = 1;
-    for (int b = 0; b < 4; b++) {
-      if (SP_ARCANE && b == B_HY) continue;
-      double d = fight(&r, b, status, T->p120, T->p115);
-      if (first || d > best) best = d;
-      first = 0;
-    }
-  } else {
-    best = fight(&r, -1, status, T->p120, T->p115);
-  }
-  return best;
+  return best_fight(&r, T, status);
 }
+#endif
 
 #define TAB_ARGS \
     __global const long* dp0, __global const long* dp1, const long count_without, const long total, \
@@ -1128,16 +1213,17 @@ double row_dps(Tab* T, long index, uint tmask, uint gmask, const int* pts, int t
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
     const int nmag, __global const int* mag_kind, __global const int* mag_id, __global const double* mag_amt, \
     const int nphy, __global const int* phy_kind, __global const int* phy_id, __global const double* phy_amt, \
-    __global const double* p120, __global const double* p115, __global const double* base
+    __global const double* p120, __global const double* p115, __global const double* base, __global const double* negt
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
   T.nmag = nmag; T.mag_kind = mag_kind; T.mag_id = mag_id; T.mag_amt = mag_amt; \
   T.nphy = nphy; T.phy_kind = phy_kind; T.phy_id = phy_id; T.phy_amt = phy_amt; \
-  T.p120 = p120; T.p115 = p115; T.base = base;
+  T.p120 = p120; T.p115 = p115; T.base = base; T.negt = negt;
 
-__kernel void fire_bare(const long start, const int n, const int targets, TAB_ARGS,
+#if !REPORT
+__kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
 {
   int gid = get_global_id(0);
@@ -1152,8 +1238,9 @@ __kernel void fire_bare(const long start, const int n, const int targets, TAB_AR
   out_status[gid] = (uchar)status;
 }
 
-__kernel void fire_rows(const int n, const int targets, __global const long* chunks, __global const uint* tmasks,
-    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+/* tlpoints: unused (the Mage has no timeline cache) */
+__kernel void cls_rows(const int n, const int targets, __global const long* chunks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, __global const int* tlpoints, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
 {
   int gid = get_global_id(0);
@@ -1167,6 +1254,82 @@ __kernel void fire_rows(const int n, const int targets, __global const long* chu
   out_group[gid] = (uchar)group;
   out_status[gid] = (uchar)status;
 }
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen and any build outside the pool's 6-item ranks. */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+#if !REPORT
+__kernel void cls_pick(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    Row r;
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = best_fight(&r, &T, &status);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+}
+#else
+#define NSTAT 23
+__kernel void cls_report(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6], bound = -1;
+  double d = 0.0;
+  St ks; Row r;
+  ks.nact = 0; ks.mana = 0.0; ks.nord = 0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = best_fight(&r, &T, &status, &ks, &bound);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+  out_nord[gid] = ks.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < ks.nord) ? ks.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < ks.nord) ? ks.src[ks.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.intel; o[1] = r.str; o[2] = r.agi; o[3] = r.ad; o[4] = r.potency; o[5] = r.mastery; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.luck; o[11] = r.mana_max; o[12] = r.mana_regen;
+    o[13] = r.bomb_period; o[14] = r.cd_temp; o[15] = r.flat_cdr; o[16] = r.armor_pen; o[17] = r.spell_mult;
+    o[18] = r.attack_potency; o[19] = r.auto_pct; o[20] = r.attack_base; o[21] = r.arch;
+    o[22] = (double)bound;
+  }
+}
+#endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
@@ -1203,9 +1366,35 @@ def _pad(values, fill, what, code):
     return values + [fill] * (MULTI - len(values))
 
 
+# Level-15 Mage O00G (map 2.5.2c), moved from the removed sunken_sim.mage model: 10/8/32 + 1.0/0.8/3.2 per level,
+# white hit 10 + 1 die, health 230 + 15 per strength
+LEVEL = 15
+BASE_STR = int(10 + (LEVEL - 1) * 1.0)
+BASE_AGI = int(8 + (LEVEL - 1) * 0.8)
+BASE_INT = int(32 + (LEVEL - 1) * 3.2)
+WHITE_BASE = 11.0
+BASE_HP = 230.0
+HERO_CLASS = "Mage"
+FIGHT = 30.0
+_FLAT_HEALTH = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
+TALENT_NAMES = {
+    "I0KQ": "Pyromaniac", "I0O0": "Amplification", "I0QA": "Ice Lance", "I0KP": "Supernova", "I0KO": "Ice Shards",
+    "I0KS": "Firestarter", "I0KU": "Archmage", "I0Q7": "Freezeburn", "I0UP": "Lava Spawn", "I0NZ": "Burning Fury",
+    "I0Q8": "Runemastery", "I0KT": "Frostbite", "I0UQ": "Greater Pyroblast", "I0QB": "Overpowered",
+    "I0UO": "Frostfire Bolt", "I0KV": "Arcane Surge", "I0KR": "Blazing Soul", "I0Q9": "Cold Splinters",
+}
+TALENTS = TALENT_NAMES
+IGNORED_TALENTS = frozenset()
+NNEG = 32
+# the buttons of each spec (mage._buttons): kernel ids B_LB, B_HY, B_AB, B_RF
+BUTTONS = {"fire": ("Living Bomb", "Hydra", "Arcane Blast", "Ring of Frost"),
+           "frost": ("Living Bomb", "Blizzard", "Arcane Blast", "Ring of Frost"),
+           "arcane": ("Living Bomb", "Evocation", "Arcane Blast", "Ring of Frost")}
+
+
 def tables(space, items: dict, sources: dict) -> dict:
     """Per-piece arrays in the exact form the kernel folds. Pure function of the catalog."""
-    from sunken_sim import mage, shadow
+    from sunken_sim import shadow
     from sunken_sim.stacking import stack_fields
 
     pieces = space.pieces
@@ -1214,7 +1403,7 @@ def tables(space, items: dict, sources: dict) -> dict:
         raise ValueError("duplicate rawcodes in the chunk space")
     if space.slots != 6:
         raise ValueError("kernel expects six slots")
-    if shadow.LEVEL != 15 or mage.FIGHT != 30.0:
+    if shadow.LEVEL != LEVEL or shadow.FIGHT != FIGHT:
         raise ValueError("kernel constants assume shadow.LEVEL 15 and a 30 s fight")
     clash = set(codes) & (set(TALENT_BITS) | set(GLYPH_BITS) | UNSUPPORTED_CODES)
     if clash:
@@ -1293,7 +1482,7 @@ def tables(space, items: dict, sources: dict) -> dict:
             item.execute_pct if item.execute_pct > 0 else 0.0,
             1.0 if item.spell_crit else 0.0,
             1.0 if (item.spell_crit and "65%" in tip) else 0.0,
-            sum(float(match) for match in mage._FLAT_HEALTH.findall(tip)),
+            sum(float(match) for match in _FLAT_HEALTH.findall(tip)),
             shadow._MANA_REGEN_RATE.get(code, 0.0),
         ]
         row += _pad([float(m.replace(",", ".")) for m in shadow._MP5.findall(tip)], 0.0, "mp5", code)
@@ -1349,12 +1538,15 @@ def tables(space, items: dict, sources: dict) -> dict:
         "phy_amt": np.asarray([m[2] for m in phy] or [0.0], dtype=np.float64),
         "p120": np.asarray([1.20 ** k for k in range(9)], dtype=np.float64),
         "p115": np.asarray([1.15 ** k for k in range(9)], dtype=np.float64),
-        "base": np.asarray([mage.BASE_INT, mage.BASE_STR, mage.BASE_AGI], dtype=np.float64),
+        "base": np.asarray([BASE_INT, BASE_STR, BASE_AGI], dtype=np.float64),
+        # negative armour (armour penetration above the dummy's 15): the Python value itself
+        "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64),
     }
 
 
 TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "p120", "p115", "base")
+              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "p120", "p115", "base",
+              "negt")
 SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32, "nphy": np.int32}
 
 
@@ -1413,112 +1605,57 @@ def glyph_mask(codes) -> int:
     return mask
 
 
-SPECS = {"fire": 0, "frost": 1, "arcane": 2}
+SPECS = {"frost": 1, "arcane": 2, "fire": 0}  # farm.protocol.MAGE_SPECS order; values = the kernel SPEC
 
 
-class MageCL:
-    """Compiled kernels plus device-resident catalog tables for one Mage spec and chunk space."""
+class MageCL(C.ExactCL):
+    """Compiled kernels plus device-resident catalog tables for one Mage spec and chunk space (GPU only since
+    2026-12-04: the frozen fights in farm/hybrid/fixtures/mage.json replace the Python model)."""
 
     hero = "mage"
+    PYTHON = False
+    KERNEL = KERNEL
+    SPECS = SPECS
+    TALENT_BITS = TALENT_BITS
+    GLYPH_BITS = GLYPH_BITS
+    NO_EFFECT = NO_EFFECT
+    KEY_FREE = ()  # no timeline cache
+    TABLE_KEYS = TABLE_KEYS
+    SCALARS = SCALARS
+    SOURCE_NAMES = ("Автоатака", "Всплеск огня", "Living Bomb", "Взрыв Living Bomb", "Fire Bomb", "Ring of Frost",
+                    "Arcane Blast", "Supernova", "Ice Lance", "Frostfire Bolt", "Всплеск Frostfire", "Thunder",
+                    "Blizzard", "Pyroblast", "Hydra", "Клив Hydra", "Sulfuras", "Sulfuras (удар)", "Hellfire",
+                    "Blood Violence", "Удар тьмы")
+    STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
+                 "mana_max", "mana_regen", "bomb_period", "cd_temp", "flat_cdr", "armor_pen", "spell_mult",
+                 "attack_potency", "auto_pct", "attack_base", "arch", "bound")
+    BOOL_STATS = ()
+    NSRC, MAXA = 21, 160
 
-    def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "fire") -> None:
-        if spec not in SPECS:
-            raise ValueError(f"mage spec {spec!r} is not modelled by the kernel")
-        cl = _import_cl()
-        self.cl = cl
-        self.spec = spec
-        self.space = space
-        self.items = items
-        self.device = device or pick_device(cl)
-        self.ctx = cl.Context([self.device])
-        self.queue = cl.CommandQueue(self.ctx)
-        # Two builds of one source: the item-only scan compiles every talent and glyph branch out.
-        opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[spec]}"]
-        self.p_bare = cl.Program(self.ctx, KERNEL).build(options=opts + ["-DTALENTS=0"])
-        self.p_full = cl.Program(self.ctx, KERNEL).build(options=opts + ["-DTALENTS=1"])
-        self.k_bare = cl.Kernel(self.p_bare, "fire_bare")
-        self.k_rows = cl.Kernel(self.p_full, "fire_rows")
-        self.targets = int(targets)
-        if not 1 <= self.targets <= 8:
-            raise ValueError("kernel supports 1..8 targets")
-        self.t = tables(space, items, sources)
-        mf = cl.mem_flags
-        self.tab_args = []
-        for key in TABLE_KEYS:
-            value = self.t[key]
-            if key in SCALARS:
-                self.tab_args.append(SCALARS[key](value))
-            else:
-                self.tab_args.append(cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=value))
-        self._cap = 0
-        self.name = f"{self.device.name.strip()} ({self.device.platform.name.strip()})"
-        self.counts = {"bare_rows": 0, "rows": 0, "oracle_rows": 0, "refined": 0}
+    @property
+    def ACTION_NAMES(self):  # noqa: N802 - the class attribute of the other engines
+        return BUTTONS[self.spec]
 
-    def _ensure(self, n: int) -> None:
-        if n <= self._cap:
-            return
-        cl = self.cl
-        mf = cl.mem_flags
-        self._cap = max(n, 1 << 16)
-        self.out_dps = cl.Buffer(self.ctx, mf.WRITE_ONLY, 8 * self._cap)
-        self.out_group = cl.Buffer(self.ctx, mf.WRITE_ONLY, self._cap)
-        self.out_status = cl.Buffer(self.ctx, mf.WRITE_ONLY, self._cap)
+    @staticmethod
+    def module():
+        raise RuntimeError("mage: the Python fight model was removed (2026-12-04)")
 
-    def _read(self, n):
-        dps = np.empty(n, dtype=np.float64)
-        group = np.empty(n, dtype=np.uint8)
-        status = np.empty(n, dtype=np.uint8)
-        self.cl.enqueue_copy(self.queue, dps, self.out_dps)
-        self.cl.enqueue_copy(self.queue, group, self.out_group)
-        self.cl.enqueue_copy(self.queue, status, self.out_status)
-        self.queue.finish()
-        return dps, group, status
+    def tables(self, space, items, sources):
+        return tables(space, items, sources)
 
-    def bare(self, start: int, n: int):
-        """(dps float64[n], group uint8[n], status uint8[n]) for item-only chunks [start, start+n)."""
-        self._ensure(n)
-        self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args,
-                             self.out_dps, self.out_group, self.out_status)
-        self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, (n,), None)
-        self.counts["bare_rows"] += n
-        return self._read(n)
+    def timeline_key(self, build):
+        from dataclasses import fields
 
-    def rows(self, chunks, tmasks, gmasks, points):
-        """DPS of explicit fights: chunk, talent mask, glyph mask, ESC points (ESC_ATTRS order)."""
-        cl = self.cl
-        n = len(chunks)
-        if n == 0:
-            return np.empty(0), np.empty(0, np.uint8), np.empty(0, np.uint8)
-        self._ensure(n)
-        mf = cl.mem_flags
-        c = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.asarray(chunks, dtype=np.int64))
-        t = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.asarray(tmasks, dtype=np.uint32))
-        g = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.asarray(gmasks, dtype=np.uint32))
-        p = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR,
-                      hostbuf=np.ascontiguousarray(np.asarray(points, dtype=np.int32).reshape(n, NP)))
-        self.k_rows.set_args(np.int32(n), np.int32(self.targets), c, t, g, p, *self.tab_args,
-                             self.out_dps, self.out_group, self.out_status)
-        cl.enqueue_nd_range_kernel(self.queue, self.k_rows, (n,), None)
-        self.counts["rows"] += n
-        return self._read(n)
+        return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))
 
-    def oracle_bare(self, chunk: int) -> float:
-        return oracle(self.space, self.items, self.targets, chunk, self.spec)
-
-    def scores(self, chunk: int, builds: list) -> list[float]:
-        """Exact DPS for (talents, glyphs, points dict) of one chunk; oracle for declined rows."""
-        from sunken_sim.esc import ESC_ATTRS
-
-        chunks = [chunk] * len(builds)
-        tm = [talent_mask(t) for t, _g, _p in builds]
-        gm = [glyph_mask(g) for _t, g, _p in builds]
-        pts = [[int(p.get(a, 0)) for a in ESC_ATTRS] for _t, _g, p in builds]
-        dps, _group, status = self.rows(chunks, tm, gm, pts)
-        out = [float(v) for v in dps]
-        for j in np.nonzero((status != 0) | ~np.isfinite(dps))[0]:
-            out[int(j)] = oracle_fight(self.space, self.items, self.targets, chunk, *builds[int(j)], spec=self.spec)
-            self.counts["oracle_rows"] += 1
-        return out
+    def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
+        """One fight (the best Diamond Ring binding) with the sources in Ledger order, the casts, mana left, the sheet."""
+        rep = super().report(codes, talents, glyphs, points)
+        bound = int(rep["stats"].pop("bound"))
+        rep["bound_spell"] = BUTTONS[self.spec][bound] if bound >= 0 else None
+        mode = next((name for code, name in ORB_MODE_NAMES().items() if code in set(codes)), None)
+        rep["orb_mode"] = mode
+        return rep
 
     def refine(self, chunk: int, equipped: tuple, talent_codes, glyph_codes, picks_without, picks_with, glyph_picks):
         """farm.score.finish_sextuple for this Mage spec, every fight on the device."""
@@ -1572,44 +1709,22 @@ def FireCL(space, items: dict, sources: dict, targets: int, device=None) -> Mage
     return MageCL(space, items, sources, targets, device=device, spec="fire")
 
 
-def oracle(space, items: dict, targets: int, index: int, spec: str = "fire") -> float:
-    """The Python reference for one chunk: farm.score.item_dps."""
-    from farm.score import item_dps
+def ORB_MODE_NAMES() -> dict:
+    from sunken_sim.shadow import ORB_MODE
 
-    codes = space.decode(index)[0]
-    return item_dps("mage", spec, targets, tuple(items[c] for c in codes))
+    return dict(ORB_MODE)
+
+
+def oracle(space, items: dict, targets: int, index: int, spec: str = "fire") -> float:
+    raise RuntimeError("mage: the Python fight model was removed (2026-12-04)")
 
 
 def oracle_fight(space, items: dict, targets: int, index: int, talents, glyphs, points: dict, spec: str = "fire") -> float:
-    """mage.simulate(...).dps for one chunk with talents, glyphs and ESC points."""
-    from sunken_sim import mage
-    from sunken_sim.esc import apply_points
-    from sunken_sim.shadow import Build
-
-    codes = space.decode(index)[0]
-    build = apply_points(Build(frozenset(talents), frozenset(glyphs), tuple(items[c] for c in codes), 0, 0, 0, 0), points)
-    return mage.simulate(build, targets, spec=spec, use_history=False).dps
+    raise RuntimeError("mage: the Python fight model was removed (2026-12-04)")
 
 
-def parity(engine: "MageCL", space, items: dict, sources: dict, targets: int, indices) -> dict:
-    """Bit-exact comparison of the bare scan against the Python oracle (dps and source group)."""
-    from farm.runner import build_group
-
-    bad = []
-    fallback = 0
-    indices = [int(i) for i in indices]
-    for index in indices:
-        dps, group, status = engine.bare(int(index), 1)
-        ref = oracle(space, items, targets, int(index), getattr(engine, "spec", "fire"))
-        if status[0]:
-            fallback += 1
-            continue
-        codes = space.decode(int(index))[0]
-        ref_group = build_group([sources.get(c, "drop") for c in codes])
-        if float(dps[0]).hex() != float(ref).hex() or GROUP_NAMES[int(group[0])] != ref_group:
-            bad.append({"chunk": int(index), "kernel": float(dps[0]), "oracle": float(ref)})
-    return {"rows": len(indices), "mismatches": len(bad), "status_rows": fallback,
-            "examples": bad[:5], "ok": not bad}
+parity = C.parity
+parity_full = C.parity_full
 
 
 def random_builds(space, count: int, seed: int) -> list:
@@ -1669,11 +1784,9 @@ def sample(space, count: int, seed: int) -> list[int]:
     return sorted(out)
 
 
-def self_check(engine: "MageCL", space, items: dict, sources: dict, targets: int, rows: int, full: int, seed: int):
-    """(bare parity, fight parity) on random chunks and random talent/glyph/ESC fights."""
-    check = parity(engine, space, items, sources, targets, sample(space, rows, seed))
-    fights = parity_full(engine, space, items, targets, random_builds(space, full, seed + 1))
-    return check, fights
+def self_check(engine, space, items: dict, sources: dict, targets: int, rows: int, full: int, seed: int):
+    """(bare check, fight check): the frozen fights of a GPU-only engine (farm/hybrid/fixtures/<hero>.json)."""
+    return C.self_check(engine, space, items, sources, targets, rows, full, seed)
 
 
 OPENCL_SPECS = ({("mage", spec) for spec in SPECS} | {("priest", spec) for spec in ("shadow", "discipline", "holy")}
@@ -2039,6 +2152,10 @@ def run_job(job: dict, box: dict, tick) -> dict:
         checked = dict(ok=False, reason=f"{type(exc).__name__}: {exc}")
     if not checked.get("ok"):
         reason = checked.get("reason") or f"parity failed: {checked.get('parity')} {checked.get('parity_full')}"
+        from farm.protocol import GPU_ONLY
+
+        if str(hero).strip().lower() in GPU_ONLY:  # no Python fight model to fall back to
+            raise RuntimeError(f"{hero}-{spec}-opencl preflight failed (no CPU model to fall back to): " + reason)
         print(f"{hero}-{spec}-opencl preflight failed, hybrid route kept: " + reason, flush=True)
         from farm.hybrid.runner import run_job as hybrid_job
         return hybrid_job(dict(job, fire_backend="hybrid", opencl=False, opencl_fallback=reason), box, tick)

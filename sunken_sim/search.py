@@ -78,9 +78,7 @@ def _score_stats(compiled: dict, stats: dict, potency: float, crit: float, maste
 
 def _best_points(counter: dict, build: Build) -> tuple[float, dict[str, int]]:
     if counter.get("engine") == "mage":
-        from sunken_sim.mage import best_points
-
-        return best_points(counter, build)
+        raise RuntimeError("mage: the Python fight model was removed (2026-12-04); search it with the OpenCL farm")
     targets = counter.get("targets", 1)
     spec = counter.get("spec", _SPEC)
 
@@ -109,9 +107,7 @@ def _best_points(counter: dict, build: Build) -> tuple[float, dict[str, int]]:
 
 def _call_sim(build: Build, targets: int, counter: dict, bound: str | None = None):
     if _SIM_ENGINE == "mage":
-        from sunken_sim.mage import simulate as mage_simulate
-
-        return mage_simulate(build, targets, counter, bound, _SPEC)
+        raise RuntimeError("mage: the Python fight model was removed (2026-12-04); search it with the OpenCL farm")
     return simulate(build, targets, counter, bound, _SPEC)
 
 
@@ -127,9 +123,7 @@ def _evaluate(build: Build, targets: int) -> tuple[float, dict[str, int]]:
     """One fight with zero skill points. Points are chosen once, on the winning build."""
     bare = Build(build.talents, build.glyphs, build.items, 0, 0, 0, 0)
     if _SIM_ENGINE == "mage":
-        from sunken_sim.mage import simulate as mage_simulate
-
-        return mage_simulate(bare, targets, spec=_SPEC).dps, (0, 0, 0, 0)
+        raise RuntimeError("mage: the Python fight model was removed (2026-12-04); search it with the OpenCL farm")
     return simulate(bare, targets, spec=_SPEC).dps, (0, 0, 0, 0)
 
 

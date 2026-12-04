@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "mage": "mage",
     "necromancer": "necromancer",
     "paladin": "paladin",
     "priest": "shadow",
@@ -64,7 +63,6 @@ GPU_TIMELINE_SPECS = frozenset(
     {("warrior", spec) for spec in WARRIOR_SPECS}
     | {("paladin", spec) for spec in PALADIN_SPECS}
     | {("shaman", spec) for spec in SHAMAN_SPECS}
-    | {("mage", "fire"), ("mage", "frost"), ("mage", "arcane")}  # arcane: only when unlocked (lock.py)
     | {("priest", spec) for spec in PRIEST_SPECS}
     | {("rogue", spec) for spec in ROGUE_SPECS}
     | {("warlock", spec) for spec in WARLOCK_SPECS}
@@ -127,14 +125,8 @@ def make_engine(device, hero: str, spec: str, targets: int):
     hero, spec = _norm(hero, spec)
     kind = status(hero, spec)
     if kind == TIMELINE:
-        from farm.hybrid.fight import GpuFights
-
-        return GpuFights(device, hero, spec, targets)
+        raise ValueError(f"{hero}/{spec}: the CPU-timeline engine was the Mage's (removed 2026-12-04)")
     if kind in (COMPILE, GPU_TIMELINE):
-        if hero == "mage":
-            from farm.hybrid.fight import GpuFights
-
-            return GpuFights(device, hero, spec, targets)
         if hero == "paladin":
             from farm.hybrid.paladin import PaladinFights
 
@@ -189,7 +181,7 @@ def specs_of(hero: str) -> tuple[str, ...]:
 _NOTES = {
     LOCKED: "CPU sim, GpuLocked, torch never imported",
     TIMELINE: "CPU timeline + exact timeline cache, GPU compile sums, CPU score",
-    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warrior/Paladin/Shaman/Priest x3, Mage fire/frost, Rogue x2, Druid x2, Hunter x3, Warlock x3, Feral Druid x3, Berserker x3, Death Knight x3, Demon Hunter x3, Dragon Sentinel x3, Monk x3, Necromancer x3, Siren x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
+    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warrior/Paladin/Shaman/Priest x3, Rogue x2, Warlock x3, Necromancer x3, Siren x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
     COMPILE: "CPU timeline (module _TIMELINE), GPU compile sums, CPU score (none — kind-heroes done)",
     CPU: "local-hybrid runner + v1 stat parity; fights = module simulate (no compile split yet)",
 }

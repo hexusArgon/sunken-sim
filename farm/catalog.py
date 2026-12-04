@@ -101,7 +101,7 @@ def _from_disk(hero: str, spec: str, pool: str, preset: str | None = None, top: 
 
 def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int | None = None):
     from sunken_sim.library import load_items
-    from sunken_sim.mage import TALENTS as MAGE_TALENTS
+    from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
     from sunken_sim.search import GLYPHS, TALENTS, _item_kind, pools_for
     from sunken_sim.shadow import MIND_AMPLIFIER
 
@@ -204,7 +204,7 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
 def _preset_parts(hero: str, spec: str, preset: str, by_code: dict):
     from pathlib import Path
 
-    from sunken_sim.mage import TALENTS as MAGE_TALENTS
+    from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
     from sunken_sim.paladin import TALENTS as PALADIN_TALENTS
     from sunken_sim.search import GLYPHS, TALENTS, _item_kind
     from sunken_sim.shaman import TALENTS as SHAMAN_TALENTS
