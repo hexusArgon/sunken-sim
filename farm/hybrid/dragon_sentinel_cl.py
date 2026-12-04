@@ -990,6 +990,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double echo = power * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
+      inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, r->crit);
     next_attack = moment + attack_interval(r, &s, moment);

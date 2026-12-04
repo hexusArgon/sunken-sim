@@ -75,7 +75,7 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 22
+#define NSRC 23
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
@@ -174,6 +174,7 @@ KERNEL = r"""
 #define N_EVADE 19
 #define N_BLOOD 20
 #define N_ICE 21
+#define N_LBOW 22  /* Dark Ranger's Longbow arrows */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, Split Shot and the
  * Steel Arrowheads Multi-Shot, ATTACK_TYPE_PIERCE); the hunter's spells are ATTACK_TYPE_NORMAL (Spells); pets and
@@ -508,6 +509,8 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     afrac = (pre != 0.0) ? attack * attack_pre / pre : 0.0;
     if (armed != 0.0) s->quiver -= armed * count;
     if (TM(r, T_POISON)) wmaybe(&s->stung[index], now, 10.0, attack * count);
+    /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
+    if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
   }
   double w = pre * count;
   double dealt = 0.0;
@@ -964,6 +967,7 @@ double fight(const Row* r, int* status_out) {
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
       double echo_w = power * taken_for(&s, 0, moment, P_PLAIN) * (0.10 * (1.0 + r->luck));
       if (echo_w != 0.0) emit(r, &s, N_ECHO, moment, echo_w, KD_EXEC);
+      inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, hero_crit(r, &s, moment));
     next_attack = moment + hunter_interval(r, &s, moment);
@@ -1391,13 +1395,14 @@ class HunterCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Serpent Sting", "Serpent Sting (тики)", "Multi-Shot", "Split Shot", "Steel Trap",
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
-                    "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver")
+                    "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
+                    "Dark Ranger's Longbow")
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
                  "mana_max", "mana_regen", "hp", "galactic", "spell_crit")
     BOOL_STATS = ()  # hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 22, 160
+    NSRC, MAXA = 23, 160
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS

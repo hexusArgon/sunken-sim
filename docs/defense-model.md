@@ -325,3 +325,45 @@ and Druid now deal it per dummy through their class damage (Potency, the type bo
 penetration by kind, damage procs); before it was primary x dummies. Fixtures marked "model_fix" (I0BR in
 MODEL_FIX_ITEMS): Berserker 5, Death Knight 147, Demon Hunter 14, Dragon Sentinel / Druid already marked; refinements with
 Sulfuras re-frozen (+0.1% to +5%, one Ruby build +4%). One-slot bare and top 150 unchanged.
+
+## Dark Ranger's Longbow I08J (2026-12-04, all GPU classes with the incoming model)
+
+OnDamage_Items_Glyphs, IsDamageAttack and (IsDamageRanged or IsDamageCode): the attack Curses the target (A0IY, 3 s; only
+the Ancient Voodoo Doll reads it: the dummies' damage reduction is not modelled); a critical one makes the n06L dummy fan
+(A0GQ: up to 2 targets within 800) and PreDamage_Dummies has the hero deal 0.40 x DCS to each (ATTACK_TYPE_NORMAL untyped
+code damage: Potency, Glass Cannon, the pool, no penetration, no crit) and Curse it. All dummies stand by the hero: each
+gets 2 / targets of the arrows. Which attacks count: ranged auto attacks (Hunter, Druid, Berserker Headhunter / Poison,
+Demon Hunter in Metamorphosis) and the code attacks (Hunter Split Shot and the Steel Arrowheads Multi-Shot, Berserker
+throwing axes, Demon Hunter Throw Glaive and the F-ability chaos attacks, the Feral Razor Claws shares, the Sulfuras echo:
+Curse only, it cannot crit). Melee auto attacks never. The +150 range feeds Aspect of the Eagle (Hunter).
+Layer: incoming_cl `inc_longbow`, `inc_echo_curse`, the Curse mass in `pool_of`. One-slot (Longbow row): Hunter
+289 / 252 / 301 -> 305 / 258 / 306, Berserker Headhunter / Poison +14, Demon Hunter +1..2, Druid +2, Feral unchanged
+alone (needs the Razor Claws talent).
+
+## Feral Druid: Primal Instinct I0RS (2026-12-04)
+
+PrimalInstinctsCheck: the Feral Druid in Cat Form (O00J) or Bear Form (O01B) with I0RS counts as a summon (Savage and
+Guardian; nothing in Primal, O00R). Modelled:
+- PreDamage_Increase: every damage x (1 + Pet Damage) x 0.90 (Pet Damage = item "+N% Pet Damage" + 1.5% per point);
+  no Physical / Magical Type bonus (both blocks need PrimalInstincts == false; Glass Cannon stays); the summon crit block
+  instead of the hero's (chance 0 + Beastfury I0OH 25, crit damage x 2.0 + Predaplant Thorn 0.20; attacks and Magical
+  Type with I0TM / I04F); DamageIncrease + 0.18 Mark of the Wild I06B, + 0.50 on attacks Rexxar's Fury (I04A -> A0PP ->
+  B049); Tiger's Visage's hero entry skipped.
+- ArmorDamage_Increase: item penetration stays (it reads the source's items), Voidseeker / Iron Cleaver not.
+- Attack speed: Packleader's Talisman I0GQ + 25%, Huntmaster's Sigil I0NL + 15%; Mark of the Wild + 40 max mana.
+- Skyfeather Gloves I0T2: the hero restores 1% of summon damage x (1 + 1% per 25 max mana).
+Also fixed for the hero without the talent: Tiger's Visage schl gives + 50% of the item Pet Damage as DamageIncrease.
+Not modelled (no class models them yet, hero branch included): Dinokeeper's Warmace I0P2 (a summon deals 160% AD on 25%
+x Luck of attacks), Saberclaws I06K, Shugi's Swimsuit I0FF, Frostwolf Insignia I09F, Apocalypse I07U, I0H7 / I0TY heals,
+Skyfeather's mana-scaled Pet Damage; see the open item gaps below.
+One-slot: Primal Instinct alone Guardian 166.4 -> 149.8, Savage 193.9 -> 169.5 (x 0.90, no crit); with pet items and
+points it gains (bare Savage + Rexxar's / Mark of the Wild / Packleader's / Huntmaster's / Predaplant / Tiger's,
+20 pet points, Beastfury: 600 -> 1286). The one-slot screen does not put it into the top talents (it needs pet items):
+TALENT_INCLUDE / ITEM_INCLUDE for it wait for the user's decision.
+
+## Open item gaps found 2026-12-04 (all classes)
+
+Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (untyped non-attack damage x 1.5, all
+other x 0.5), Saberclaws I06K (50% x Luck on attack: 1.5 AGI, the player's crit), Dinokeeper's Warmace I0P2, Shugi's
+Swimsuit I0FF, Apocalypse I07U (Mark of War / faerie fire by type), Glyph of Blood Violence I0H6 (3% x Luck: 20 + 1.6
+primary). Waiting for the user.

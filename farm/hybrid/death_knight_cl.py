@@ -835,6 +835,7 @@ double fight(const Row* r, int* status) {
         /* DAMAGE_TYPE_ENHANCED: no DamageIncrease */
         double echo = power * taken(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
+        inc_echo_curse(r, &s, moment);
         dk_dealt(r, &s, moment, echo, 0.10 * (1.0 + r->luck));
       }
       next_attack = moment + interval;

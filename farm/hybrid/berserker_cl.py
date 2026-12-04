@@ -60,7 +60,7 @@ KERNEL = r"""
 #define MAXT 8
 #define MAXP 16
 #define VK 8
-#define NSRC 16
+#define NSRC 17
 #define LEVEL 15.0
 #define TROPHIES 200.0
 
@@ -132,6 +132,7 @@ KERNEL = r"""
 #define N_EVADE 13
 #define N_BLOOD 14
 #define N_ICE 15
+#define N_LBOW 16  /* Dark Ranger's Longbow arrows */
 /* armour penetration kinds (ArmorDamage_Increase): none, Magical Type, Physical Type, attack (+ Physical Type) */
 #define PK_NONE 0
 #define PK_MAG 1
@@ -372,6 +373,11 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   }
   double ph = physical(r, when);
   finish(r, s, name, expected * ph, index, when, count, pot_coeff * ph, PK_ATK);
+  /* Dark Ranger's Longbow: the ranged auto attack (O005; Fury O01R is melee) and the throwing axes (code attacks) */
+  if ((r->imask & I_LBOW) && (name == N_AXE || (name == N_AUTO && !SP_FURY))) {
+    double c1 = (100.0 <= chance) ? 100.0 : chance;
+    inc_longbow(r, s, when, index, count, count * (((0.0 >= c1) ? 0.0 : c1) / 100.0), dcs(r), r->targets);
+  }
   return 0.0;
 }
 
@@ -709,6 +715,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
         }
         double echo = power * armor_for(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
         add_src(&s, N_ECHO, echo * fury_mult);
+        inc_echo_curse(r, &s, moment);
       }
       ap_attack(&s.ap, moment, attack_crit(r, &s, moment));
       double swing = 1.6 * ((r->mask & S_GALA) ? 1.20 : 1.0);
@@ -1342,11 +1349,11 @@ class BerserkerCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Toxic Sack", "Skull Split", "Venomous Axes", "Surge of Toxins", "Way of the Snake",
                     "Axe Mastery", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
     ACTION_NAMES = ("Toxic Sack", "Skull Split")
     STAT_KEYS = ("agi", "str", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
-    NSRC, MAXA = 16, 64
+    NSRC, MAXA = 17, 64
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""
@@ -1414,4 +1421,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)

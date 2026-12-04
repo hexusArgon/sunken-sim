@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define NSRC 17
+#define NSRC 18
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -133,6 +133,7 @@ KERNEL = r"""
 #define N_EVADE 14
 #define N_BLOOD 15
 #define N_ICE 16
+#define N_LBOW 17  /* Dark Ranger's Longbow arrows */
 
 /* nxt[] keys, in demon_hunter.simulate order */
 #define K_META 0
@@ -402,7 +403,9 @@ void dh_dealt(const Row* r, St* s, double now, double amount, double w) {
 }
 
 /* kind: 0 plain, 1 attack, 2 magic. Returns the crit share. */
-double deal(const Row* r, St* s, int name, double raw, int t, double now, int kind, int chaos, double count, double w) {
+double dcs(const Row* r, const St* s, double now);
+/* deal_core: one damage event; deal adds the Dark Ranger's Longbow reaction (item_dmg uses deal_core: no recursion) */
+double deal_core(const Row* r, St* s, int name, double raw, int t, double now, int kind, int chaos, double count, double w) {
   int attack = kind == 1;
   double scale = (attack ? r->attack_potency : 1.0) + (SP_HAVOC ? 0.35 : 0.0);
   raw = raw + potency_bonus(r, s) * scale;
@@ -439,6 +442,15 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
   return share;
 }
 
+double deal(const Row* r, St* s, int name, double raw, int t, double now, int kind, int chaos, double count, double w) {
+  double share = deal_core(r, s, name, raw, t, now, kind, chaos, count, w);
+  /* Dark Ranger's Longbow: the ranged auto attack in Metamorphosis (E00B) and the code attacks (Throw Glaive, the
+   * chaos attacks of the F ability) */
+  if (kind == 1 && (r->imask & I_LBOW) && (name != N_AUTO || s->meta))
+    inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
+  return share;
+}
+
 /* Feast on Blood (Bloodlet, A0RG level 15): +17 + 3 x level attack damage for 7 s */
 double dcs(const Row* r, const St* s, double now) {
   double v = 32.0 + 0.75 * r->agi + r->damage;
@@ -449,7 +461,7 @@ double dcs(const Row* r, const St* s, double now) {
 /* item_dmg of the incoming layer: one DH damage instance per count (Potency per instance, fury, Fallout, ...) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   if (count <= 0.0) return;
-  deal(r, s, name, raw / count, t, when, magical ? 2 : 0, 0, 1.0, count);
+  deal_core(r, s, name, raw / count, t, when, magical ? 2 : 0, 0, 1.0, count);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -852,6 +864,7 @@ double fight(const Row* r, int* status_out) {
       (void)armor;
       double echo = power * armor_mult(&s, 15.0) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
+      inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, crit_chance(r, &s));
     next_attack = moment + attack_interval(r, &s, moment);
@@ -1276,13 +1289,14 @@ class DemonHunterCL(C.ExactCL):
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "spell_crit")
     BOOL_STATS = ()  # demon_hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 17, 160
+    NSRC, MAXA = 18, 160
 
     @property
     def SOURCE_NAMES(self):
         return ("Автоатака", "Immolation Aura", "The Hunt", F_NAMES[self.spec], "Chaos Blade", "Throw Glaive",
                 "Chaos Nova", "Singularity", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Отражение урона",
-                "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver")
+                "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
+                "Dark Ranger's Longbow")
 
     @staticmethod
     def module():
@@ -1312,4 +1326,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)

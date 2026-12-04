@@ -52,7 +52,7 @@ Feral Druid O00R. Сила 14 + 1,4, ловкость 25 + 2,5, интеллек
 
 Восемнадцать талантов. В урон входят Primal Fury (I0KJ), Razor Claws (I0NO), Savage Roar (I0MN), Maim (I0KL), Feral Frenzy (I0PX), Strength of the Wild (I0PZ), Grizzly Bear (I0RU), Savage Momentum (I0Q0), Rend and Tear (I09M), Son of Ursoc (I0KM), Open Wounds (I0KI), Shred (I0PY), Fresh Wound (I0AE), Lunar Inspiration (I0RT).
 
-Dreamwalker, Guardian of Elune, Survival of the Fittest и Primal Instinct в этом бою урон не поднимают.
+Guardian of Elune и Survival of the Fittest в этом бою урон не поднимают. Dreamwalker работает через Survival Instincts, Primal Instinct (в облике кошки / медведя урон как у призыва: Pet Damage, ×0,90, крит призывов) — `docs/defense-model.md` (2026-12-04).
 
 Классовые вещи: Ashamane's Claw (Swipe ×1,25), Shapeshifter's Guise (Mastery при смене облика — бой начинается в облике, не считается), Ursoc's Shoulderpads (включает Son of Ursoc), Packleader's Belt (под Roar физический урон +15%), Cenarion Guardian's Stave (оглушение Swipe, урон не поднимает). Пул вещей: класс `FeralDruid`.
 

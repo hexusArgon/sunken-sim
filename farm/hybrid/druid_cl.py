@@ -104,7 +104,7 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 16
+#define NSRC 17
 
 #define S_RING (1UL<<0)
 #define S_SULF (1UL<<1)
@@ -190,6 +190,7 @@ KERNEL = r"""
 #define N_EVADE 13
 #define N_BLOOD 14
 #define N_ICE 15
+#define N_LBOW 16  /* Dark Ranger's Longbow arrows */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on the auto attack; every druid spell is
  * ATTACK_TYPE_NORMAL (Spells); summons get no item penetration */
@@ -661,6 +662,13 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
   double before = q->src[N_AUTO] * ((q->seen & (1u << N_AUTO)) ? 1.0 : 0.0);
   deal(s, tl, sc, q, N_AUTO, ad, now, auto_count, 1, main_wisp(s, now), 1.0);
   if (s->hp_on) attack_heal(tl, s, now, q->src[N_AUTO] - before);
+  /* the ranged auto attack (E009, 800): Dark Ranger's Longbow Curse, arrows on critical strikes */
+  if (tl->imask & I_LBOW) {
+    double cc = (sc->crit < 100.0) ? sc->crit : 100.0;
+    cc = (cc > 0.0) ? cc / 100.0 : 0.0;
+    inc_longbow(tl, s, now, 0, auto_count, auto_count * cc, sc->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0),
+                s->targets);
+  }
   if (tl->imask & I_SERA) {
     if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
     taken_event(tl, s, now, 1.0, 0.0);
@@ -724,6 +732,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double amount = raw * 1.0 * q->tk[P_PLAIN][0] * exec_factor(sc, now) * q->echo_ch;
       if (amount != 0.0) add_src(q, N_SULF_ECHO, amount);
+      inc_echo_curse(tl, s, now);
     }
   }
 }
@@ -1067,12 +1076,12 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 16, 160
+    NSRC, MAXA = 17, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1121,4 +1130,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
 MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
-                             "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)
+                             "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)

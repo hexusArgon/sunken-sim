@@ -3,7 +3,8 @@
     python3.11 tools/refreeze_fixtures.py <hero> [--fix-note TEXT] [--incoming-note TEXT] [--refine-note TEXT]
 
 For every case of farm/hybrid/fixtures/<hero>.json the current kernel (pocl CPU, exact float64) is run:
-- an unmarked case whose DPS changed is marked "model_fix" (it wears one of the module's MODEL_FIX_ITEMS)
+- an unmarked case whose DPS changed is marked "model_fix" (it wears one of the module's MODEL_FIX_ITEMS or has one of
+  its MODEL_FIX_TALENTS)
   or "incoming"; the Python == GPU value in "dps" is kept;
 - every marked case gets "now": the current kernel's DPS, which class_cl.fixture_check (the GPU preflight) and
   test_fixtures replay;
@@ -46,6 +47,7 @@ def main() -> int:
     full, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
     src = R.source_map(items)
     fix = getattr(mod, "MODEL_FIX_ITEMS", frozenset())
+    fix_tal = set(getattr(mod, "MODEL_FIX_TALENTS", ()))
     groups: dict = {}
     for c in data["cases"]:
         groups.setdefault((c["spec"], c["targets"]), []).append(c)
@@ -64,7 +66,7 @@ def main() -> int:
                 if value == c["dps"]:
                     count["same"] += 1
                     continue
-                if set(c["items"]) & fix:
+                if set(c["items"]) & fix or set(c["talents"]) & fix_tal:
                     c["model_fix"] = args.fix_note
                     count["marked_model_fix"] += 1
                 else:

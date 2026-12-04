@@ -24,7 +24,7 @@ from farm.hybrid import attack_procs_cl as AP
 from farm.hybrid import class_cl as C
 from farm.hybrid import incoming_cl as INC
 
-NPAL = 2
+NPAL = 3
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -61,10 +61,10 @@ KERNEL = r"""
 #define NF 15
 #define NU 48
 #define NP 11
-#define NPAL 2
+#define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 14
+#define NSRC 15
 #define BS 8
 
 #define S_RING (1UL<<0)
@@ -89,6 +89,14 @@ KERNEL = r"""
 #define S_CATH (1UL<<19)
 #define S_VOID (1UL<<20)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
 #define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour */
+/* summon items (Primal Instinct) */
+#define S_PREDA (1UL<<22)  /* Predaplant Thorn I05W: summon crit damage +20% */
+#define S_REXX (1UL<<23)   /* Rexxar's Hunting Guise I04A: Rexxar's Fury B049, +50% DamageIncrease on attacks */
+#define S_MOTW (1UL<<24)   /* Mark of the Wild I06B: summons +18% DamageIncrease, +40 max mana */
+#define S_TIGER (1UL<<25)  /* Tiger's Visage schl: the hero gets 50% of the item Pet Damage as DamageIncrease */
+#define S_PACKT (1UL<<26)  /* Packleader's Talisman I0GQ: summons +25% attack speed */
+#define S_HUNTS (1UL<<27)  /* Huntmaster's Sigil I0NL: summons +15% attack speed */
+#define S_SKYF (1UL<<28)   /* Skyfeather Gloves I0T2: summon damage restores hero mana */
 
 #define T_PFURY (1u<<0)
 #define T_RAZOR (1u<<1)
@@ -104,6 +112,7 @@ KERNEL = r"""
 #define T_SHRED (1u<<11)
 #define T_FRESH (1u<<12)
 #define T_LUNAR (1u<<13)
+#define T_PINST (1u<<23)  /* Primal Instinct I0RS: in Cat / Bear Form the Feral Druid deals damage as a summon */
 #define T_DREAM (1u<<20)  /* Dreamwalker I0KN: Survival Instincts heals x1.3 and, in B05L, recasts the Roar bloodlust */
 
 #define G_UNSL (1u<<0)
@@ -115,6 +124,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BEAST (1u<<9)  /* Beastfury I0OH: summons +25% crit chance */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -149,6 +159,7 @@ KERNEL = r"""
 #define N_EVADE 11
 #define N_BLOOD 12
 #define N_ICE 13
+#define N_LBOW 14  /* Dark Ranger's Longbow arrows */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack and the Razor Claws
  * shares dealt as ATTACK_TYPE_HERO attacks); Swipe / Savage Bite / Rake are ATTACK_TYPE_NORMAL (Spells) */
@@ -169,6 +180,7 @@ typedef struct {
   uint tmask, gmask;
   ulong mask;
   double hp; int pool_on;
+  int prim; double pet_items, pet_total, pool_base;  /* Primal Instinct in form; Pet Damage; class DamageIncrease */
 @INC_ROW_FIELDS@
 } Row;
 
@@ -303,6 +315,7 @@ void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 
 /* shadow._magical_multiplier(codes, when, mastery) */
 double magical(const Row* r, const St* s, double t) {
+  if (r->prim) return s->glass ? 1.15 : 1.0;  /* no Magical Type bonus for summons */
   double ta = r->mag_sum;
   if (r->mask & S_SULG) ta += 0.13 + 0.25 * target_hp(t);
   double bonus = 1.0 + ta + 0.0;
@@ -397,11 +410,28 @@ double dcs(const Row* r, const St* s, double now) {
 }
 
 double crit_of(const Row* r, const St* s) {
+  /* Primal Instinct: the summon crit block (PreDamage_Increase): 0 + Beastfury 25 (I06B's 7% needs no mana) */
+  if (r->prim) return GM(r, G_BEAST) ? 25.0 : 0.0;
   double v = r->crit + s->crit_bonus;
   return (100.0 <= v) ? 100.0 : v;
 }
 
+/* the summon crit damage: x 2.0, Predaplant Thorn + 0.20 */
+double srating(const Row* r) { return 2.0 + ((r->mask & S_PREDA) ? 0.20 : 0.0); }
+
+/* Primal Instinct: x (1 + Pet Damage) x 0.90 on every damage of the Feral Druid in form (PreDamage_Increase) */
+double pmul(const Row* r) { return r->prim ? (1.0 + r->pet_total) * 0.90 : 1.0; }
+
+/* class DamageIncrease entries: Primal Instinct: Mark of the Wild + 0.18, Rexxar's Fury + 0.50 on attacks; else Tiger's
+ * Visage + 50% of the item Pet Damage. afrac = attack share of the hit */
+double pool_extra(const Row* r, double afrac) {
+  double d = r->pool_base;
+  if (r->prim && (r->mask & S_REXX)) d += 0.50 * afrac;
+  return d;
+}
+
 double physical(const Row* r, const St* s, double now) {
+  if (r->prim) return s->glass ? 1.15 : 1.0;  /* no Physical Type bonus for summons; Glass Cannon is general */
   double extra = TM(r, T_PFURY) ? 0.10 : 0.0;
   if ((r->mask & S_PACK) && now < s->roar_until) extra += 0.15;
   double ta = r->phy_sum;
@@ -471,6 +501,18 @@ double attack_inc(const Row* r, const St* s) {
   return a;
 }
 
+/* Skyfeather Gloves (OnDamage_Items_Glyphs, summon damage): the hero restores 1% of it x (1 + 1% per 25 max mana) */
+void sky_mana(const Row* r, St* s, double dealt) {
+  if (dealt <= 0.0) return;
+  double v = s->mana + 0.01 * dealt * (1.0 + 0.01 * (r->mana_max / 25.0));
+  s->mana = (r->mana_max <= v) ? r->mana_max : v;
+}
+
+/* the whole DamageIncrease factor on dummy t for a non-attack hit (item damage, splashes) */
+double pool_t2(const Row* r, St* s, int t, double now) {
+  return (pool_t(r, s, t, now) + pool_extra(r, 0.0)) * pmul(r);
+}
+
 /* magical: -1 = None (Lunar Inspiration decides), 0 = False, 1 = True */
 void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double count, int attack, double main_share,
           double attack_share, int magical_flag, double potency_scale, int auto_hit, uint others) {
@@ -480,6 +522,10 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   double co = crit_of(r, s);
   double attack_mult = (1.0 + attack_inc(r, s)) * crit_factor(co, 2.0 + r->rating + s->rating_bonus);
   double spell_mult = r->spell_crit ? crit_factor(co, r->spell_mult + r->rating + s->rating_bonus) : 1.0;
+  if (r->prim) {  /* summon crit: attacks, and Magical Type with I0TM / I04F (spell_crit) */
+    attack_mult = (1.0 + attack_inc(r, s)) * crit_factor(co, srating(r));
+    spell_mult = (r->spell_crit && is_magic) ? crit_factor(co, srating(r)) : 1.0;
+  }
   double share = (1.0 <= main_share) ? 1.0 : main_share;
   share = (0.0 >= share) ? 0.0 : share;
   /* the attack part (ATTACK_TYPE_HERO) gets the item penetration, the spell part only Voidseeker / Iron Cleaver */
@@ -502,7 +548,16 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   if (weight != 0.0 || pc != 0.0) {
     if (auto_hit && r->auto_pct != 1.0) { weight = weight * r->auto_pct; pc = pc * r->auto_pct; }
     double pool = r->pool_on ? pool_mix(r, s, now, share, others) : 1.0;
+    if (r->pool_on && (r->prim || r->pool_base != 0.0)) {
+      double fa = afrac;
+      if (!attack && attack_share > 0.0) {
+        double wa = attack_share * attack_mult, wx = (1.0 - attack_share) * spell_mult;
+        fa = (wa + wx > 0.0) ? wa / (wa + wx) : 0.0;
+      }
+      pool = (pool + pool_extra(r, fa)) * pmul(r);
+    }
     dealt = emit(r, s, q, name, now, weight, is_magic ? KD_MAG : KD_PHYS, pc, pool);
+    if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, dealt);
   } else if (auto_hit && r->auto_pct != 1.0) {
     s->status = 6;  /* Python would rescale the previous event */
   }
@@ -514,6 +569,17 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     inc_dealt(r, s, now, dealt / count, count);
     double ac = attack ? count : count * attack_share;
     if (!auto_hit && ac > 0.0) attack_damage_heal(r, s, now, dealt * afrac, ac);
+  }
+  /* Dark Ranger's Longbow: the Razor Claws shares are code attacks (the melee auto attack is not) */
+  if (!attack && attack_share > 0.0 && (r->imask & I_LBOW)) {
+    double ac = count * attack_share, cc = co / 100.0;
+    cc = (cc > 0.0) ? cc : 0.0;
+    int n_others = 0;
+    for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
+    for (int t = 0; t < s->targets; t++) {
+      double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
+      if (f > 0.0) inc_longbow(r, s, now, t, ac * f, ac * f * cc, dcs(r, s, now), s->targets);
+    }
   }
 }
 
@@ -621,6 +687,8 @@ double attack_interval(const Row* r, St* s, double now) {
   speed += ap_bonus(&s->ap, now);
   /* Warlord's Battlemask +28% attack speed 6 s; Bloodhowl base cooldown x (1 - 0.30 x missing health) */
   if (r->imask & I_BMASK) speed += 0.28 * bm_active(s, now);
+  /* Primal Instinct: the summon attack-speed items (Attack_Speed_Tooltip) */
+  if (r->prim) speed += ((r->mask & S_PACKT) ? 0.25 : 0.0) + ((r->mask & S_HUNTS) ? 0.15 : 0.0);
   speed = ap_speed(speed);
   double base = r->attack_base;
   if (r->imask & I_BHOWL) base *= 1.0 - (1.0 - hero_ratio(s, now)) * 0.30;
@@ -675,8 +743,9 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     for (int t = 0; t < tg; t++) {
       double amount = (20.0 + 0.35 * r->agi + r->potency) * (s->glass ? 1.15 : 1.0);
       amount *= s->tk[P_PLAIN][(t == 0 && now < s->maim_until) ? 1 : 0] * exec_factor(r, now);
-      if (r->pool_on) amount *= pool_t(r, s, t, now);
+      if (r->pool_on) amount *= pool_t2(r, s, t, now);
       if (amount != 0.0) add_src(q, N_FIRE, amount);
+      if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
       dealt += amount;
     }
     if (r->damage_mana_pct != 0.0) {
@@ -690,13 +759,14 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       s->armed = 0;
       /* Sulfuras splash: Magical Type DAMAGE_TYPE_NORMAL, AGI + Potency per dummy (PreDamage_Increase), Voidseeker,
        * the DamageIncrease pool, spell crit */
-      double cf = r->spell_crit ? crit_factor(crit_of(r, s), r->spell_mult + r->rating) : 1.0;
+      double cf = r->spell_crit ? crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating) : 1.0;
       double dealt = 0.0;
       for (int t = 0; t < tg; t++) {
         double amount = (r->agi + r->potency) * magical(r, s, now) * cf;
         amount *= s->tk[P_MAG][(t == 0 && now < s->maim_until) ? 1 : 0] * exec_factor(r, now);
-        if (r->pool_on) amount *= pool_t(r, s, t, now);
+        if (r->pool_on) amount *= pool_t2(r, s, t, now);
         if (amount != 0.0) add_src(q, N_SULF, amount);
+        if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
         dealt += amount;
       }
       if (r->damage_mana_pct != 0.0) {
@@ -708,6 +778,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
     double echo_w = dcs(r, s, now) * s->tk[P_PLAIN][0] * (0.10 * (1.0 + r->luck));
     if (echo_w != 0.0) emit(r, s, q, N_SULF_ECHO, now, echo_w, KD_EXEC, 0.0, 1.0);
+    inc_echo_curse(r, s, now);
   }
   ap_attack(&s->ap, now, crit_of(r, s));
 }
@@ -746,11 +817,12 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   double amount = raw / count + r->potency;
   if (magical_type) {
     amount *= magical(r, s, when);
-    if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->spell_mult + r->rating + s->rating_bonus);
+    if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
   amount *= s->tk[magical_type ? P_MAG : P_PLAIN][(t == 0 && when < s->maim_until) ? 1 : 0] * exec_factor(r, when) * count;
-  if (r->pool_on) amount *= pool_t(r, s, t, when);
+  if (r->pool_on) amount *= pool_t2(r, s, t, when);
   if (amount != 0.0) add_src(s->q, name, amount);
+  if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
   if (r->damage_mana_pct != 0.0) {
     double v = s->mana + r->damage_mana_pct * r->mana_max * count;
     s->mana = (r->mana_max <= v) ? r->mana_max : v;
@@ -862,6 +934,11 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
     s.tk[P_MAG][w] = (r->mask & S_VOID) ? pen_taken(a, 0.0, 2.0) : s.tk[P_PLAIN][w];
     s.tk[P_ATK][w] = pen_taken(a, r->armor_pen, (r->mask & S_ICLV) ? 3.0 : 0.0);
     s.tk[P_PHYS][w] = (r->mask & S_ICLV) ? pen_taken(a, 0.0, 3.0) : s.tk[P_PLAIN][w];
+    if (r->prim) {  /* ArmorDamage_Increase: Voidseeker / Iron Cleaver need PrimalInstincts == false; item penetration stays */
+      s.tk[P_MAG][w] = s.tk[P_PLAIN][w];
+      s.tk[P_PHYS][w] = s.tk[P_PLAIN][w];
+      s.tk[P_ATK][w] = pen_taken(a, r->armor_pen, 0.0);
+    }
   }
   if (st) { *status_out = st; return 0.0; }
   s.fer_max = s.ferocity_on ? (100.0 + r->mastery + (TM(r, T_PFURY) ? 25.0 : 0.0)) : 0.0;
@@ -1123,7 +1200,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   cd_temp *= cd_inc;
   double cast_lock = 0.0, armor_pen = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0;
   double keep = 1.0, rflat = 0.0, rmast = 0.0, persec = 0.0, aflat = 0.0, apct = 0.0, dpct = 0.0;
-  double item_armor = 0.0, item_health = 0.0;
+  double item_armor = 0.0, item_health = 0.0, pet_items = 0.0;
   int acrit = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     if (!first[si]) continue;
@@ -1146,6 +1223,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     for (int j = 0; j < 4; j++) dpct += u[44 + j];
     item_armor += a[0];
     item_health += a[1];
+    pet_items += a[2];
     INC_FOLD(r, T->pinc + (long)chosen[si] * NINC);
   }
   double mag_sum = 0.0;
@@ -1193,6 +1271,17 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double regen_stat = inc_sheet_finish(r, health);
   if (r->imask & I_PRIM) r->phy_sum += 0.005 * regen_stat;
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
+  /* Primal Instinct I0RS (Cat / Bear Form only: PrimalInstinctsCheck): the Feral Druid deals damage as a summon;
+   * Pet Damage = item Pet Damage + 1.5% per point (Pet_Damage_Tooltip); Mark of the Wild gives a summon with mana
+   * +40 max mana (A03M) */
+  r->prim = (TM(r, T_PINST) && (SP_CAT || SP_BEAR)) ? 1 : 0;
+  r->pet_items = pet_items;
+  r->pet_total = pet_items + 0.015 * (double)pts[10];
+  r->pool_base = 0.0;
+  if (r->prim) {
+    if (mask & S_MOTW) { r->pool_base += 0.18; r->mana_max += 40.0; }
+  } else if (mask & S_TIGER) r->pool_base += 0.50 * pet_items;
+  if (r->prim || r->pool_base != 0.0) r->pool_on = 1;
 }
 
 #if !REPORT
@@ -1332,6 +1421,7 @@ SPECIAL_BITS = {
     "I00D": 0, "I0BR": 1, "I07O": 2, "I0JO": 3, "I0QT": 4, "tlum": 5, "I0JA": 6, "I096": 7, "I03C": 8,
     "I00L": 9, "I00Y": 10, "I07P": 11, "I048": 12, "I0FW": 13, "I0RV": 14, "I0RW": 15, "I0RY": 16, "I0QN": 17,
     "I0PU": 18, "I0PS": 19, "I07Y": 20, "I055": 21,
+    "I05W": 22, "I04A": 23, "I06B": 24, "schl": 25, "I0GQ": 26, "I0NL": 27, "I0T2": 28,  # summon items (Primal Instinct)
 }
 TALENT_BITS = {
     "I0KJ": 0, "I0NO": 1, "I0MN": 2, "I0KL": 3, "I0PX": 4, "I0PZ": 5, "I0RU": 6, "I0Q0": 7, "I09M": 8,
@@ -1340,8 +1430,9 @@ TALENT_BITS = {
     # IGNORED_TALENTS and the talent pages: no effect on the fight
     "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+              "I0OH": 9}  # I0OH Beastfury: summons +25% crit (Primal Instinct)
+NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
 SPECS = {"primal": 0, "guardian": 1, "savage": 2}
 
 # Level-15 Feral Druid O00R (map 2.5.2c), moved from the removed sunken_sim.feral_druid model
@@ -1358,9 +1449,10 @@ TALENT_NAMES = {
     "I0KI": "Open Wounds", "I0PY": "Shred", "I0AE": "Fresh Wound", "I0RS": "Primal Instinct",
     "I0RT": "Lunar Inspiration",
 }
-IGNORED_TALENTS = frozenset({"I0KK", "I0A1", "I0RS"})
+IGNORED_TALENTS = frozenset({"I0KK", "I0A1"})
 DIAMOND = "I00D"
 HEALTH_RE = re.compile(r"\+(\d+) (?:Maximum )?(?:Health|HP)\b", re.I)
+PET_RE = re.compile(r"\+(\d+)% Pet Damage\b")
 
 
 def feral_druid_tables(space, items, sources) -> dict:
@@ -1393,7 +1485,8 @@ def feral_druid_tables(space, items, sources) -> dict:
         armor = item.armor
         if float(armor) != int(armor):
             raise ValueError(f"{code}: fractional item armour {armor}")
-        pal[i] = [float(armor), float(sum(float(v) for v in HEALTH_RE.findall(item.tip or "")))]
+        pal[i] = [float(armor), float(sum(float(v) for v in HEALTH_RE.findall(item.tip or ""))),
+                  sum(int(v) for v in PET_RE.findall(item.tip or "")) / 100.0]
     t["fold"] = np.ascontiguousarray(fold.reshape(-1))
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))
     t.update(INC.inc_tables(space, items))
@@ -1406,13 +1499,13 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 14, 160
+    NSRC, MAXA = 15, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1464,8 +1557,10 @@ self_check = C.self_check
 
 # Talents / items whose effect depends on the incoming-hit model (docs/defense-model.md)
 INCOMING_TALENTS = frozenset({"I0AE"})
+# talents whose model changed after the fixtures were frozen (Primal Instinct, 2026-12-04)
+MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
 MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
-                             "I0BR"})
+                             "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)

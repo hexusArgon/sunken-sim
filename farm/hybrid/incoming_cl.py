@@ -76,6 +76,7 @@ INC_BITS = {
     "lgdh": 46,   # Ice Cleaver: 18% x Luck Ice Nova on attack; chilling 3% / freezing 6% max mana magical damage
     "I0NS": 47,   # Elemental Orb (Frost): attacks Chill the target 4 s (gg_trg_Chill)
     "I0SU": 48,   # Dark Veil Mantle: evading an attack restores 4% max mana
+    "I08J": 49,   # Dark Ranger's Longbow: ranged attacks Curse 3 s; ranged crits fire 2 arrows, 40% attack damage
 }
 
 # per-piece doubles (pinc), first copy only
@@ -130,7 +131,8 @@ def _defines() -> str:
              18: "SERA", 19: "EVD", 20: "BLOOD", 21: "TITAN", 22: "CSKULL", 23: "REDC", 24: "GORE", 25: "BREAV",
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
-             42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL"}
+             42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
+             49: "LBOW"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -149,6 +151,7 @@ INC_ST_FIELDS = r"""
   double ice_ready;
   double rg_t, bl_store, ida_end, ida_next;
   double tnow;  /* moment of the event being processed (class hooks without a time argument) */
+  double cu_e[MAXT][5], cu_m[MAXT][5]; int cu_n[MAXT];  /* Dark Ranger's Longbow Curse A0IY (3 s) per dummy */
 """
 
 INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -299,11 +302,38 @@ void regen_adv(const Row* r, St* s, double t) {
 /* DamageIncrease_Amount: 1 + hero-health entries + Voodoo Doll + Ancient Voodoo Doll (4% + 2% per other
  * buff on the target) + Giantsbane 0.75% per point of target armor. */
 double cls_buffs(const Row* r, St* s, int i, double now);
+/* Dark Ranger's Longbow Curse: expected number of curse debuffs on dummy t (one buff, so at most 1) */
+double inc_curse_mass(const St* s, int t, double now) {
+  double m = 0.0;
+  for (int k = 0; k < s->cu_n[t]; k++) if (now <= s->cu_e[t][k]) m += s->cu_m[t][k];
+  return (m < 1.0) ? m : 1.0;
+}
+
+/* a Curse with probability p at `now` (3 s): the older windows keep (1 - p) of their mass */
+void inc_curse(St* s, int t, double now, double p) {
+  if (p <= 0.0) return;
+  if (p > 1.0) p = 1.0;
+  int c = 0;
+  for (int k = 0; k < s->cu_n[t]; k++)
+    if (now <= s->cu_e[t][k]) { s->cu_e[t][c] = s->cu_e[t][k]; s->cu_m[t][c] = s->cu_m[t][k] * (1.0 - p); c++; }
+  if (c == 5) {  /* merge the two earliest windows into the later one */
+    s->cu_m[t][1] += s->cu_m[t][0];
+    for (int k = 0; k < 4; k++) { s->cu_e[t][k] = s->cu_e[t][k + 1]; s->cu_m[t][k] = s->cu_m[t][k + 1]; }
+    c = 4;
+  }
+  s->cu_e[t][c] = now + 3.0; s->cu_m[t][c] = p; c++;
+  s->cu_n[t] = c;
+}
+
 double pool_of(const Row* r, St* s, int i, double now, double armor) {
   if (!(r->imask & I_GIANT) && r->pool_flat == 0.0 && r->voodoo == 0.0 && s->dinc == 0.0) return 1.0;
   double d = 1.0 + s->dinc + r->pool_flat;
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * armor;
-  if (r->voodoo != 0.0) d += 0.04 + 0.02 * cls_buffs(r, s, i, now);
+  if (r->voodoo != 0.0) {
+    double buffs = cls_buffs(r, s, i, now);
+    if (r->imask & I_LBOW) buffs += inc_curse_mass(s, i, now);
+    d += 0.04 + 0.02 * buffs;
+  }
   return d;
 }
 
@@ -322,6 +352,7 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->hits_on = s->hp_on || (r->imask & I_HIT_DEP) || cls_hits;
   s->hp_next_heal = 3.0;
   s->bm_n = 0; s->ice_ready = 0.0;
+  for (int j = 0; j < MAXT; j++) s->cu_n[j] = 0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -330,6 +361,10 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
     if (j < targets) s->dm[j][0] = 1.0;
   }
 }
+void inc_echo_curse(const Row* r, St* s, double now);
+#ifdef N_LBOW
+void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets);
+#endif
 """
 
 INC_C2 = r"""
@@ -340,6 +375,31 @@ void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze) {
   if ((r->imask & I_ICLE) && w > 0.0)
     item_dmg(r, s, N_ICE, (freeze ? 0.06 : 0.03) * r->mana_max * w, t, now, 1, w);
 }
+
+/* the Sulfuras echo is a code attack (NextDamageIsAttack): Dark Ranger's Longbow Curses the main target; the echo cannot
+ * crit, so no arrows */
+void inc_echo_curse(const Row* r, St* s, double now) {
+  if ((r->imask & I_LBOW) && r->voodoo != 0.0 && now < FIGHT) inc_curse(s, 0, now, 1.0);
+}
+
+#ifdef N_LBOW
+/* Dark Ranger's Longbow (OnDamage_Items_Glyphs, IsDamageAttack and ranged / code): every such attack on dummy t Curses
+ * it (A0IY, 3 s: only the Ancient Voodoo Doll reads it); a critical one makes the n06L dummy fan up to 2 arrows at
+ * enemies within 800 (all dummies stand by the hero: each of them with 2 / targets), and PreDamage_Dummies has the hero
+ * deal 0.40 x DCS to each (ATTACK_TYPE_NORMAL untyped code damage: Potency, the pool, no penetration, no crit) and
+ * Curse it. hit_n / crit_n = expected attacks / critical attacks, dcs = the hero's attack damage (DCS). */
+void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets) {
+  if (!(r->imask & I_LBOW) || now >= FIGHT) return;
+  if (r->voodoo != 0.0) inc_curse(s, t, now, hit_n);
+  if (crit_n <= 0.0 || targets <= 0) return;
+  double k = (targets < 2) ? (double)targets : 2.0;
+  double w = crit_n * k / (double)targets;
+  for (int u = 0; u < targets; u++) {
+    item_dmg(r, s, N_LBOW, 0.40 * dcs * w, u, now, 0, w);
+    if (r->voodoo != 0.0) inc_curse(s, u, now, w);
+  }
+}
+#endif
 
 /* PreDamage_Enemies (PreDamageEvent 4, before evasion): one damage instance of mass m taken at now.
  * axe = the class's Axe-Mastery-like chance of this instance (passed through to cls_taken). */

@@ -540,6 +540,22 @@ class FeralDruidIncoming(unittest.TestCase):
         self.assertEqual(plain["survival_instincts"], "never")
         self.assertEqual(plain["dps"], off.report((), ("I0MN",))["dps"])
 
+    def test_primal_instinct(self) -> None:
+        # Cat / Bear Form: the Feral Druid deals damage as a summon: x (1 + Pet Damage) x 0.90; nothing in Primal (O00R)
+        zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                               "mastery", "luck", "pet_damage")}
+        from farm import runner as R
+        from farm.hybrid import class_cl as C
+
+        space, items = C.full_space("feral_druid", "FeralDruid", self.FD.TALENT_NAMES)
+        savage = self.FD.FeralDruidCL(space, items, R.source_map(items), 5, None, "savage")
+        a = savage.report((), ("I0RS",), (), zero)["sources"]
+        b = savage.report((), ("I0RS",), (), dict(zero, pet_damage=20))["sources"]
+        for name in ("Swipe", "Savage Bite", "Rake", "Автоатака"):
+            self.assertAlmostEqual(b[name] / a[name], 1.30, places=9, msg=name)
+        e = self.engines["primal", 5]
+        self.assertEqual(e.report((), ("I0RS",))["dps"], e.report((), ())["dps"])
+
 
 class HunterIncoming(unittest.TestCase):
     @classmethod
@@ -622,6 +638,14 @@ class HunterIncoming(unittest.TestCase):
         a, b = e.report(("I08J",)), nobow.report(("I08J",))
         for name in ("Автоатака", "Serpent Sting", "Multi-Shot", "Spike"):
             self.assertAlmostEqual(a["sources"][name] / b["sources"][name], 1.13 / 1.10, places=9, msg=name)
+
+    def test_longbow_arrows(self) -> None:
+        # ranged crits fire 2 arrows (40% DCS each): Hunter yes; arrows only on critical attacks
+        rep = self.engines["beast_mastery"].report(("I08J",))
+        self.assertGreater(rep["sources"]["Dark Ranger's Longbow"], 0.0)
+        zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                               "mastery", "luck", "pet_damage")}
+        self.assertGreater(self.engines["beast_mastery"].report(("I08J",), points=zero)["sources"]["Dark Ranger's Longbow"], 0.0)
 
 
 if __name__ == "__main__":
