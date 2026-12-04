@@ -648,5 +648,102 @@ class HunterIncoming(unittest.TestCase):
         self.assertGreater(self.engines["beast_mastery"].report(("I08J",), points=zero)["sources"]["Dark Ranger's Longbow"], 0.0)
 
 
+class MonkIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, monk_cl as MO
+
+        space, items = C.full_space("monk", "Monk", MO.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.MO, cls.space, cls.items, cls.src = MO, space, items, src
+        cls.engines = {spec: MO.MonkCL(space, items, src, 5, None, spec) for spec in ("windwalker", "brewmaster", "mistweaver")}
+
+        class Off(MO.MonkCL):
+            KERNEL = "#define INC_OFF 1\n" + MO.KERNEL
+
+        cls.off = {spec: Off(space, items, src, 5, None, spec) for spec in ("windwalker", "mistweaver")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_tigereye_counter_per_evade(self) -> None:
+        # every evaded attack: Faceguard 100 untyped; Tigereye 40% x Luck Fist of the White Tiger, 1 x AGI physical attack
+        # with the attack crit (x 2 + rating) on the same armour 15: the two sources keep the exact ratio
+        rep = self.engines["mistweaver"].report(("I07C",), ("I0KY",), points=self.zero)
+        st = rep["stats"]
+        crit = min(100.0, max(0.0, st["crit"])) / 100.0
+        want = 0.40 * (1.0 + st["luck"]) * int(st["agi"]) * (1.0 + crit * (2.0 + st["rating"] - 1.0)) / 100.0
+        got = rep["sources"]["Tigereye Brew (контратака)"] / rep["sources"]["Shado-Pan Faceguard"]
+        self.assertAlmostEqual(got, want, places=9)
+
+    def test_brewmaster_evades_more(self) -> None:
+        # Brewmaster: + 4% + 0.2% Mastery and every Celestial attack since the last evade lowers the hit chance
+        b = self.engines["brewmaster"].report(("I07C",), points=self.zero)["sources"]["Shado-Pan Faceguard"]
+        m = self.engines["mistweaver"].report(("I07C",), points=self.zero)["sources"]["Shado-Pan Faceguard"]
+        self.assertGreater(b, 1.2 * m)
+
+    def test_shado_pan_takes_stagger(self) -> None:
+        on = self.engines["windwalker"].report((), ("I09U",), points=self.zero)
+        off = self.off["windwalker"].report((), ("I09U",), points=self.zero)
+        self.assertGreater(on["sources"]["Power Strike"], off["sources"]["Power Strike"])
+        self.assertEqual(off["dps"], self.off["windwalker"].report((), (), points=self.zero)["dps"])
+
+    def test_fists_of_fury_gains_from_healing(self) -> None:
+        # Mistweaver: Renewing Mist ticks and the Shoulderpads heal feed Fists of Fury (10% of the Monk's healing)
+        on = self.engines["mistweaver"].report(("I0UD",), ("I0KX",), points=self.zero)
+        off = self.off["mistweaver"].report(("I0UD",), ("I0KX",), points=self.zero)
+        self.assertGreater(on["dps"], off["dps"])
+
+    def test_penetration_only_on_attacks(self) -> None:
+        MO = self.MO
+
+        class NoPen(MO.MonkCL):
+            def tables(self, space, items, sources):
+                t = super().tables(space, items, sources)
+                u = t["uniq"].reshape(len(space.pieces), -1).copy()
+                u[:, 3] = 0.0
+                t["uniq"] = np.ascontiguousarray(u.reshape(-1))
+                return t
+
+        nopen = NoPen(self.space, self.items, self.src, 5, None, "brewmaster")
+        pen = self.engines["brewmaster"].report(("I0NT",), points=self.zero)
+        flat = nopen.report(("I0NT",), points=self.zero)
+        self.assertGreater(pen["stats"]["armor_pen"], 0.0)
+        self.assertEqual(pen["sources"]["Power Strike"], flat["sources"]["Power Strike"])
+        self.assertGreater(pen["sources"]["Автоатака"], flat["sources"]["Автоатака"])
+
+    def test_fire_orb_splash_strength_and_potency(self) -> None:
+        # per dummy (20 + 0.35 STR + Potency) x armour 15 per attack: 10 Potency adds 10 / (20 + 0.35 STR)
+        e = self.engines["brewmaster"]
+        a = e.report(("I07O",), points=self.zero)
+        b = e.report(("I07O",), points=dict(self.zero, potency=20))
+        self.assertEqual(len(a["actions"]), len(b["actions"]))
+        want = 10.0 / (20.0 + 0.35 * a["stats"]["str"])
+        self.assertAlmostEqual(b["sources"]["Всплеск огня"] / a["sources"]["Всплеск огня"] - 1.0, want, places=9)
+
+    def test_sulfuras_splash_gets_potency(self) -> None:
+        e = self.engines["brewmaster"]
+        a = e.report(("I0BR",), points=self.zero)
+        b = e.report(("I0BR",), points=dict(self.zero, potency=10))
+        self.assertGreater(b["sources"]["Sulfuras"], a["sources"]["Sulfuras"])
+        self.assertEqual(b["sources"]["Sulfuras (удар)"], a["sources"]["Sulfuras (удар)"])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "monk.json").read_text(encoding="utf-8"))
+        skip = self.MO.MODEL_FIX_ITEMS | self.MO.INCOMING_ITEMS
+        cases = [c for c in data["cases"] if c["spec"] == "windwalker" and c["targets"] == 5
+                 and not set(c["items"]) & skip and not set(c["talents"]) & self.MO.MODEL_FIX_TALENTS]
+        e = self.off["windwalker"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

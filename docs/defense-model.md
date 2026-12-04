@@ -310,6 +310,44 @@ Aspect of the Eagle reads the distance to the target (+1% per 50, at most 13%): 
 (user decision 2026-11-30), 500, Dark Ranger's Longbow I08J +150 (the only range source in the map) -> 13% on all damage
 of the Hunter's units and Marksmanship attack cooldown x 0.87. Every other distance (the dummies' hits) is melee.
 
+## Monk: incoming hits and healing (inventory 2026-12-04, map 2.5.2c)
+
+Item pool: 336 items, all screened (`tools/one_slot_gpu.py monk`). Strength hero (model heal from an ally), melee (N04R),
+health 300 + 15 STR + items, armour 0.1 AGI + items (base armour not in the map files: 0). Primalist Ring 0.4% Physical
+Type per point of HP regeneration. Class effects of incoming hits (all ranks 1, A040 = 1 / 2 / 3 for Windwalker /
+Brewmaster / Mistweaver):
+
+| Effect | Script | Model |
+|---|---|---|
+| Fortifying Brew passive evasion (A0IL) | PreDamage_Reduce: hit chance x (1 - P), P = 4% + 2% + 0.1% x AGI; Brewmaster + 4% + 0.2% x Mastery; B05X (the A0IL roar, 4 s after the cast) x 1.5; every Celestial attack since the last evade x (1 - 0.5 P) (Brewmaster: every Monk attack, code attacks included, + Flurry Strikes 40% x Luck), every empowered Niuzao-stance attack x (1 - P); an evade resets the counts | the counts are a distribution (components (c, e, mass), at most 12, the lightest joins its nearest neighbour); Seal Mastery moves P |
+| Tigereye Brew I0KY | on an evaded attack 40% x Luck (100% vs A0J1 sources: none here) Fist of the White Tiger: code attack (NextDamageIsAttack, ATTACK_TYPE_SIEGE) 1 x AGI on the attacker | Potency, Fists of Fury (expected share consumed), attack crit, Physical bonus, item penetration, pool, Warstaff cut, Dark Ranger's Longbow, lifesteal; PreDamage_Heroes: Windwalker Celestial attack (+ Flurry), Shado-Pan drain, Brewmaster counts, Mistweaver 40% mist. It does not take the Power Strike buff or Wrath of Xuen (not modelled) |
+| Stagger (StaggerCalculation, OnDamageEvent 4.01) | every damage the Monk takes (not from the Stagger dummy) adds D x (1 / (1 - r) - 1), r = 0.25 + 0.00003 x max HP (Brewmaster 0.00005), taken back 5 s later (at least 0); Stagger_Periodic every 1 s: the h02G dummy (Player 11, an enemy) deals 20% of it to the Monk | D = the landed share of 5% max HP (user model: no reduction; question to the user, variant a); Seraph self-damage too. Each tick: health loss and a damage-taken event (Battlemask, Seal, Idrassil) |
+| Shado-Pan Teachings I09U | GetPowerStrikeDamage (not the Windwalker echo): + 18% of Stagger, Stagger x 0.82; it is called by Power Strike, by every Celestial attack check (Xuen stance or Windwalker, code attacks too) and by Fortifying Brew under Avatar of Xuen | the same calls |
+| Celestial Wrath of Niuzao (A0R7, Brewmaster) | Stagger x 0.60 | yes |
+| Scepter of Niuzao I0U9 | Fortifying Brew heals 40% of Stagger, Stagger x 0.60; hit chance x 0.90 | yes (the 0.90 in the shared layer) |
+| Renewing Mist (A0F7) on the Monk | B014 6 s (Mistweaver's Bloom I0UB 8 s, heal x 1.15); Renewing_Mist_Periodic every 1 s: (20 + 0.25 STR + 0.5% max HP [x 2 Expel Harm]) x (1 + 0.5% INT), Rising Mist I04Y x 1.5 on 40% x Luck; Mistweaver heals twice on (5 + 0.8 Mastery)%; Expel Harm I0L2 Stagger x 0.96 per heal. A Yu'lon-stance attack runs it (full), a Mistweaver attack (code attacks too) at 40%; Power Strike under Avatar of Yu'lon twice | yes (heals only with the health model; Expel Harm's Stagger part with hits) |
+| Shoulderpads I0UD | Renewing Mist cast heals 3 x the tick | yes |
+| Coming of Yu'lon I0PN / Celestial Wrath of Yu'lon (A0R6) | Wrath of Yu'lon on the Monk: 30 + 1.5 STR + 2 INT (x 0.5 from Coming of Yu'lon) | yes (the A0R6 point is taken at the Monk) |
+| Avatar of Yu'lon I0U7 | Renewing Mist: PowerStrike_Avatar = 0, Avatar = Yu'lon; Fortifying Brew under it: the Yu'lon dummy heals 50 + 12% max HP + 12% max mana | yes (the cleared Power Strike avatar is a map fix: model_fix) |
+| Fists of Fury I0KX | 10% of the Monk's magical damage (OnDamage_Heroes) and of the Monk's healing on heroes in combat (Trig_Healing, after the multipliers), at most 50 x level | the healing part needs the health model: on with the talent; the Sulfuras splash and magical item damage now feed it too |
+| Drunken Haze I0L1 | dummies miss (an engine miss, no avoided-damage event) | not modelled (own damage reduction) |
+| Power Strike stun / taunt | 1 s stun on the target (Avatar of Niuzao 2.5 s, all within 250) | not modelled (the dummies' attack stream ignores the Monk's stuns) |
+
+Map fixes with this class (GPU only): the auto attack, the Fortifying Brew attack and the counter attack are attacks (item
+penetration + Iron Cleaver); Power Strike, its echo, Celestial attacks, White Tiger and Wrath of Xuen are Spells Magical Type
+(Voidseeker); Fire Orb splash 20 + 0.35 STR + Potency per dummy with Glass Cannon and the pool (Inner Harmony is a
+DamageIncrease entry); Sulfuras splash STR + Potency per dummy (+ Fists of Fury); the echo without penetration; Frost Orb /
+Ice Cleaver chills; Dark Ranger's Longbow on the code attacks (Fortifying Brew attack, counter; the Monk's autos are
+melee). Brew_first policies are skipped without Avatar of Xuen (they fight exactly like the others: bit-identical).
+
+Fixtures: 1391 of 2760 unchanged, 749 "incoming", 620 "model_fix"; all 18 refinements re-frozen (Brewmaster and
+Mistweaver no longer equal). `-DINC_OFF=1` replays the Part-A fights without changed items / talents bit for bit (1095).
+One-slot bare unchanged (166.8 / 96.2 / 96.2); entered the top 150: Shado-Pan Faceguard, Shield of Death, Sunstrider
+Crown, Shoulderpads of Crimson Fury, Ursal's Mighty Plate, The Furnace, Dragonscale Chestplate / Topaz Amulet
+(Windwalker), Ice Cleaver (Brewmaster, Mistweaver), Volcanic Shield (Mistweaver); talents Shado-Pan Teachings and Tigereye
+Brew in every spec. Speed (CPU pocl, 4096 random top-150 rows, 24 rotation policies per row): Windwalker 8.1k -> 3.4k,
+Brewmaster 8.7k -> 2.9k, Mistweaver 7.4k -> 3.3k rows/s (about half the rows wear an incoming item).
+
 ## Shared layer fix (2026-11-27, with Feral Druid / Hunter)
 
 On-evade damage (Shado-Pan Faceguard I07C 100 untyped, I0BM 50 magical) did not switch the hit stream on: classes without

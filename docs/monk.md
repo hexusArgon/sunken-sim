@@ -73,7 +73,7 @@ Inner Harmony: весь урон Monk `+0,2% × min(сила, ловкость, 
 | Jab | I0PO | каждая 5-я трата стойки — полный Power Strike по цели |
 | Flurry Strikes | I0PR | WW: 40% × удача на атаку — ещё Celestial Attack |
 
-Игнорируются: страницы I0MD / I0MC; Avatar of Yu'lon I0U7, Expel Harm I0L2, Coming of Yu'lon I0PN, Rising Mist I04Y (лечение), Drunken Haze I0L1 (замедление и уклонение), Tigereye Brew I0KY (контратака от уклонения), Shado-Pan Teachings I09U (добавка от Stagger, по манекену 0).
+С 2026-12-04 (входящие удары манекенов, `docs/defense-model.md`, раздел Monk) считаются: Tigereye Brew I0KY (контратака 1 × AGI на 40% × удача от уклонения), Shado-Pan Teachings I09U (18% Stagger в Power Strike), Avatar of Yu'lon I0U7, Expel Harm I0L2, Coming of Yu'lon I0PN, Rising Mist I04Y (лечение монаха; оно же копит Fists of Fury). Игнорируются: страницы I0MD / I0MC, Drunken Haze I0L1 (промахи манекенов — своё снижение урона не моделируется).
 
 ## Предметы класса
 
@@ -81,9 +81,9 @@ Inner Harmony: весь урон Monk `+0,2% × min(сила, ловкость, 
 |---|---|---|
 | Xuen's Gaze | I0UA | +25% AS, +10% haste; Power Strike бьёт White Tiger 0,15 PS |
 | Warstaff of Chi'Ji | I0UC | +20 урона, +9% крита; крит −0,3 с Celestial Wrath |
-| Scepter of Niuzao | I0U9 | только статы (лечение от Stagger не считается) |
-| Mistweaver's Bloom | I0UB | только статы (+15% AS) |
-| Shoulderpads of Remedy | I0UD | только статы (+7 силы, +7 интеллекта) |
+| Scepter of Niuzao | I0U9 | Fortifying Brew лечит 40% Stagger, Stagger × 0,60; шанс попадания по монаху × 0,90 |
+| Mistweaver's Bloom | I0UB | +15% AS; Renewing Mist 8 с, лечение × 1,15 |
+| Shoulderpads of Remedy | I0UD | +7 силы, +7 интеллекта; каст Renewing Mist сразу лечит 3 тика |
 
 ## Голый DPS (5 целей, 30 с)
 
@@ -101,7 +101,7 @@ Brewmaster и Mistweaver совпадают: их Celestial Wrath и бонус�
 
 - Цели стоят в радиусе 250 — White Tiger и Wrath of Xuen бьют все 5.
 - Шансы считаются ожиданием (повтор WW, Flurry); крит — ожиданием, кроме Red Crane.
-- Renewing Mist кастуется на себя; лечение, Stagger, таунт и оглушение не считаются.
+- Renewing Mist кастуется на себя; лечение и Stagger считаются с моделью входящих ударов (2026-12-04), таунт и оглушение манекенов — нет.
 - Множитель типа атаки SIEGE против брони манекена не моделируется — как у других классов, только броня 15.
 - Глифы Arc Striking, Blood Violence, Hellfire, Thunder в сим не заведены (как у Warrior / Hunter) — равны голому.
 
