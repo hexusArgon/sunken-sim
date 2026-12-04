@@ -25,7 +25,8 @@ CLASS = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL"),
          "dragon_sentinel": ("DragonSentinel", "farm.hybrid.dragon_sentinel_cl", "DragonSentinelCL"),
          "druid": ("Druid", "farm.hybrid.druid_cl", "DruidCL"),
          "feral_druid": ("FeralDruid", "farm.hybrid.feral_druid_cl", "FeralDruidCL"),
-         "hunter": ("Hunter", "farm.hybrid.hunter_cl", "HunterCL")}
+         "hunter": ("Hunter", "farm.hybrid.hunter_cl", "HunterCL"),
+         "monk": ("Monk", "farm.hybrid.monk_cl", "MonkCL")}
 REFINE = 6  # HTML top builds per spec: Python finish_sextuple == GPU refine (talents, glyphs, ESC points)
 RANDOM = 400
 

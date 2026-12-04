@@ -34,6 +34,8 @@ HEROES = {
                         all_talents=True, bind=("I00D",), out="feral-druid-one-slot.json"),
     "hunter": dict(class_name="Hunter", module="farm.hybrid.hunter_cl", engine="HunterCL",
                    specs=(("Marksmanship", "marksmanship"), ("Beast Mastery", "beast_mastery"), ("Survival", "survival"))),
+    "monk": dict(class_name="Monk", module="farm.hybrid.monk_cl", engine="MonkCL",
+                 specs=(("Windwalker", "windwalker"), ("Brewmaster", "brewmaster"), ("Mistweaver", "mistweaver"))),
     "death_knight": dict(class_name="DeathKnight", module="farm.hybrid.death_knight_cl", engine="DeathKnightCL",
                          specs=(("Frost", "frost"), ("Blood", "blood"), ("Unholy", "unholy")),
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)

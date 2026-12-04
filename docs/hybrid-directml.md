@@ -23,7 +23,7 @@
 | locked | только CPU, torch не импортируется | mage/arcane |
 | hybrid-timeline | (retired for mage) | — |
 | hybrid-compile | CPU-таймлайн (без кэша), GPU compile, CPU score | priest×3, shaman×3, warlock×3, rogue×2, hunter×3, druid×2, feral_druid×3 + ledger kind-heroes |
-| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/warlock/feral/berserker/DK/DH/DS/monk/necro/siren/tide/tinker/wind/wd |
+| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/warlock/feral/berserker/DK/DH/DS/necro/siren/tide/tinker/wind/wd |
 | cpu-only | local-hybrid (device + v1 stat-parity), бои = simulate модуля | остальные |
 
 Дальше GPU-compile для остальных нужен split simulate → events → compile → score
@@ -229,7 +229,7 @@ Parity 2026-11-05: 8 builds × 3 specs = 24/24 GPU timeline+kind vs CPU simulate
 
 ## Monk Windwalker / Brewmaster / Mistweaver
 Status: **gpu-timeline**. Best-of POLICIES with CPU-exact fight loop; cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/monk_gpu_timeline.py` + wire `farm/hybrid/monk.py`.
+Sulfuras → CPU. (Removed 2026-12-04: Monk is GPU-only, `farm/hybrid/monk_cl.py`.)
 Parity 2026-11-05: 8 builds × 3 specs = 24/24 GPU timeline+kind vs CPU simulate (abs≤1e-3 or rel≤1e-4).
 
 

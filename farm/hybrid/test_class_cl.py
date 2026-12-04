@@ -16,7 +16,6 @@ from farm.hybrid import mage_cl
 
 CASES = (("shaman", "restoration"), ("shaman", "enhancement"), ("shaman", "elemental"),
          ("paladin", "retribution"), ("paladin", "protection"), ("paladin", "holy"),
-         ("monk", "windwalker"), ("monk", "brewmaster"), ("monk", "mistweaver"),
          ("necromancer", "bone"), ("necromancer", "blood"), ("necromancer", "essence"))
 _ENGINES = {}
 
@@ -94,7 +93,6 @@ class ClassCLTest(unittest.TestCase):
 
     def test_refine_matches_finish_sextuple(self):
         specials = {"shaman": ("I00D", "I0BR"), "paladin": ("I0BR", "I0R0"),
-                    "monk": ("I0BR", "I0UA", "I0UC", "I0U9", "I0QN", "I04F"),
                     "necromancer": ("I0BR", "I0R5", "I0R6", "I0R7", "I0R8", "I0UN", "I06B", "I05W", "I0QN")}
         for hero, spec in CASES:
             engine, space, items, _sources = _engine(hero, spec)
@@ -113,7 +111,6 @@ class ClassCLTest(unittest.TestCase):
 
     def test_span_payload_and_gate_match_cpu_runner(self):
         for hero, spec in (("shaman", "enhancement"), ("paladin", "retribution"),
-                           ("monk", "windwalker"),
                            ("necromancer", "blood")):
             _engine(hero, spec)
             from farm.catalog import load

@@ -1,4 +1,4 @@
-"""Re-sim class farm top runs (Shaman, Paladin, Druid, Berserker, Hunter, Death Knight, Demon Hunter, Dragon Sentinel, Feral Druid) for docs/sim-html/<hero>.html.
+"""Re-sim class farm top runs (Shaman, Paladin, Druid, Berserker, Hunter, Death Knight, Demon Hunter, Dragon Sentinel, Feral Druid, Monk) for docs/sim-html/<hero>.html.
 
     HERO=shaman SPEC=elemental TOP=150 python tools/class_html_enrich.py
     HERO=paladin SPEC=holy FARM=<results json> python tools/class_html_enrich.py 10
@@ -46,7 +46,7 @@ from sunken_sim.library import load_items  # noqa: E402
 from sunken_sim.shadow import FIGHT, LEVEL, MIND_AMPLIFIER, Build  # noqa: E402
 
 # Classes whose Python fight model was removed: reports come from the exact kernel's report mode.
-GPU_ONLY = frozenset({"berserker", "death_knight", "demon_hunter", "dragon_sentinel", "druid", "feral_druid", "hunter"})
+GPU_ONLY = frozenset({"berserker", "death_knight", "demon_hunter", "dragon_sentinel", "druid", "feral_druid", "hunter", "monk"})
 MOD = importlib.import_module(f"farm.hybrid.{HERO}_cl" if HERO in GPU_ONLY else f"sunken_sim.{HERO}")
 
 

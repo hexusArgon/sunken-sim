@@ -1,16 +1,18 @@
 """Exact float64 OpenCL kernel for Monk fights (Windwalker, Brewmaster, Mistweaver).
 
-One work-item scores one fight: unrank the six items, fold the sheet like
-``sunken_sim.monk.stats_of`` (strength primary, Inner Harmony, Frenzied Assault) and run
-all 24 rotation policies of ``monk.simulate`` (hold x plain_mist x brew_first), keeping the
+One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like the
+removed ``sunken_sim.monk.stats_of`` (strength primary, Inner Harmony, Frenzied Assault) and run
+all 24 rotation policies of the removed ``monk.simulate`` (hold x plain_mist x brew_first), keeping the
 best (``dps > best + 1e-9``), with Ledger sums in insertion order (eight seeded sources, then
 Sulfuras / Sulfuras echo in order of first write). Windwalker Power Strike echoes are a
 small (time, chance) queue popped in tuple order; Battle Frenzy / Silent Messenger:
 farm.hybrid.attack_procs_cl.
 
-``monk.simulate`` has no timeline cache, so every row is its own fight.
-Rows the kernel cannot score (more than MAXT targets, negative armour, echo queue overflow)
-return a non-zero status and are re-scored by the Python oracle. Host side: farm.hybrid.class_cl.
+The Python model had no timeline cache, so every row is its own fight. Report mode (-DREPORT=1) keeps the
+best policy's sources in Ledger order, casts, mana left and the stat sheet. Negative armour: the host's
+shadow.armor_taken table. Rows with more than MAXT targets or an echo queue overflow return a non-zero
+status (no Python fallback: the model was removed 2026-12-04, frozen fights in farm/hybrid/fixtures/monk.json).
+Host side: farm.hybrid.class_cl.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ import numpy as np
 from farm.hybrid import attack_procs_cl as AP
 from farm.hybrid import class_cl as C
 
-NPAL = 6
+NPAL = 10
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -34,6 +36,11 @@ KERNEL = r"""
 #define SPEC 0
 #endif
 #define SP_WW (SPEC == 0)
+/* REPORT 1: the report kernel also keeps the best policy's final state (sources in Ledger order, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
 
 #define FIGHT 30.0
 #define CAST_POINT 0.15
@@ -42,12 +49,13 @@ KERNEL = r"""
 #define NF 15
 #define NU 48
 #define NP 11
-#define NPAL 6
+#define NPAL 10
 #define NSRC 10
 #define MAXT 8
 #define MAXQ 8
 #define RANK 1.0
 #define FAR 300.0
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
 #define S_ORB  (1UL<<1)
@@ -120,12 +128,13 @@ KERNEL = r"""
 typedef struct {
   double str, agi, intel, potency, mastery, damage, crit, rating, haste, aspd;
   double magic_add, phys_add, armor_pen, spell_mult, auto_pct, attack_potency, cd_temp, flat_cdr, increase;
-  double luck, mana_max, mana_regen, cast_lock;
+  double luck, mana_max, mana_regen, cast_lock, hp;
   double cast_refund, cast_refund_flat, cast_refund_mastery, attack_mana, attack_mana_pct, attack_mana_crit, damage_mana_pct;
   double ex_thr[MAXE], ex_pct[MAXE];
   int nexec, targets, glass, spell_crit;
   uint tmask, gmask;
   ulong mask;
+  __global const double* negt;
 } Row;
 
 typedef struct {
@@ -137,7 +146,20 @@ typedef struct {
   int stance, emp, jab, fb_attack, avatar, ps_avatar, armed, status, targets;
   int hold, plain_mist, brew_first;
   AP ap;
+#if REPORT
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
 } St;
+
+/* actions: Power Strike, Celestial Wrath, Fortifying Brew, Renewing Mist (host ACTION_NAMES, ids = K_*) */
+void act(St* s, double now, int id) {
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = id; }
+  s->nact++;
+#else
+  (void)s; (void)now; (void)id;
+#endif
+}
 
 double target_hp(double t) {
   double v = 1.0 - t / FIGHT;
@@ -371,8 +393,15 @@ double max3(double a, double b, double c) {
 }
 
 /* monk._simulate(build, targets, spec, policy) -> dps */
+#if REPORT
+double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* status_out, St* keep) {
+#else
 double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* status_out) {
+#endif
   St s;
+#if REPORT
+  s.nact = 0;
+#endif
   if (r->targets > MAXT) { *status_out = 3; return 0.0; }
   s.targets = r->targets; s.status = 0; s.armed = 0;
   s.hold = hold; s.plain_mist = plain_mist; s.brew_first = brew_first;
@@ -382,9 +411,12 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
   s.agility = (double)(int)r->agi;
   s.mastery_i = (double)(int)r->mastery;
   {
-    double armor = 15.0 - r->armor_pen;
-    if (armor < 0.0) { *status_out = 4; return 0.0; }
-    s.taken = (armor > 0.0) ? 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor) : 1.0;
+    /* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+    double a = 15.0 - r->armor_pen;
+    if (a > 0.0) s.taken = 1.0 - (a * 0.04) / (1.0 + 0.04 * a);
+    else if (a == 0.0) s.taken = 1.0;
+    else if (a == (double)(long)a && -a <= (double)NNEG) s.taken = r->negt[(int)(-a) - 1];
+    else s.taken = 2.0 - pow(1.0 - 0.04, -a);
   }
   s.mana = r->mana_max; s.mana_time = 0.0;
   s.stance = X_NONE; s.emp = 0; s.jab = 0; s.ps_buff_until = -1.0; s.fb_attack = 0;
@@ -428,6 +460,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       int key = choice;
       if (!pay(r, &s, 12.0, moment)) { s.nxt[key] = moment + 0.25; continue; }
       double hit_at = moment + CAST_POINT;
+      act(&s, moment, key);
       busy = moment + cast_time + r->cast_lock;
       if (r->mask & S_SULF) { if (!s.armed) s.armed = 1; }
       if (key == K_PS) {
@@ -511,23 +544,38 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
   if (s.status) { *status_out = s.status; return 0.0; }
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
+#if REPORT
+  recover(r, &s, FIGHT);
+  *keep = s;
+#endif
   return total / FIGHT;
 }
 
 /* monk.simulate: best of the 24 policies, (hold, plain_mist, brew_first) in monk.POLICIES order */
+#if REPORT
+double fight(const Row* r, int* status_out, St* keep_s) {
+  St ts;
+#define SIM(h, p, b, st) sim_policy(r, h, p, b, st, &ts)
+#define KEEP() do { *keep_s = ts; } while (0)
+#else
 double fight(const Row* r, int* status_out) {
+#define SIM(h, p, b, st) sim_policy(r, h, p, b, st)
+#define KEEP() do { } while (0)
+#endif
   double best = 0.0;
   int have = 0;
   for (int hold = 0; hold < 6; hold++)
     for (int pm = 1; pm >= 0; pm--)
       for (int bf = 1; bf >= 0; bf--) {
         int st = 0;
-        double d = sim_policy(r, hold, pm, bf, &st);
+        double d = SIM(hold, pm, bf, &st);
         if (st) { *status_out = st; return 0.0; }
-        if (!have || d > best + 1e-9) { best = d; have = 1; }
+        if (!have || d > best + 1e-9) { best = d; have = 1; KEEP(); }
       }
   return best;
 }
+#undef SIM
+#undef KEEP
 
 #define IDX(item, slots, leg, orb, amp) (((((long)(item) * 7 + (slots)) * 2 + (leg)) * 2 + (orb)) * 2 + (amp))
 
@@ -535,7 +583,7 @@ typedef struct {
   __global const long* dp0; __global const long* dp1; long count_without; long total;
   int npieces; __global const int* pkind; __global const int* pamp;
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
-  __global const double* pal; __global const double* base;
+  __global const double* pal; __global const double* base; __global const double* negt;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -584,7 +632,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -596,6 +644,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -636,9 +685,10 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
       if (u[2] != 0.0) attack_potency = 2.0;
       mana_flat += f[10];
       luck += a[5];
+      for (int j = 0; j < 4; j++) health_flat += a[6 + j];
     }
   }
-  r->tmask = tmask; r->gmask = gmask; r->mask = mask;
+  r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (TM(r, T_INNER)) { strength += 5.0; agility += 5.0; intel += 5.0; }
   if (GM(r, G_FORT)) strength += 34.0;
@@ -697,12 +747,14 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->auto_pct = auto_pct; r->attack_potency = attack_potency; r->increase = increase;
   r->cd_temp = cd_temp; r->flat_cdr = flat_cdr; r->luck = luck; r->mana_max = mana_max; r->mana_regen = stat * 0.80;
   r->cast_lock = cast_lock;
+  r->hp = (T->base[3] + 15.0 * strength) + health_flat;  /* pressure.max_hp(300, STR) + item health lines */
   r->cast_refund = 1.0 - keep; r->cast_refund_flat = rflat; r->cast_refund_mastery = rmast;
   r->attack_mana = aflat; r->attack_mana_pct = apct; r->attack_mana_crit = acrit ? 1.0 : 0.0; r->damage_mana_pct = dpct;
   r->nexec = nexec; r->targets = targets;
   r->glass = (GM(r, G_GLASS) || (mask & S_GLAS)) ? 1 : 0;
 }
 
+#if !REPORT
 double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group) {
   int chosen[6];
   if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
@@ -710,18 +762,20 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
   sheet(T, &r, chosen, tmask, gmask, pts, targets, group);
   return fight(&r, status);
 }
+#endif
 
 #define TAB_ARGS \
     __global const long* dp0, __global const long* dp1, const long count_without, const long total, \
     const int npieces, __global const int* pkind, __global const int* pamp, \
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
-    __global const double* pal, __global const double* base
+    __global const double* pal, __global const double* base, __global const double* negt
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base;
+  T.pal = pal; T.base = base; T.negt = negt;
 
+#if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
 {
@@ -748,6 +802,83 @@ __kernel void cls_rows(const int n, const int targets, __global const long* chun
   double d = row_value(&T, chunks[gid], tmasks[gid], gmasks[gid], pts, targets, &status, &group);
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen and any build outside the pool's 6-item ranks. */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+#if !REPORT
+__kernel void cls_pick(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    Row r;
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = fight(&r, &status);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+}
+#else
+#define NSTAT 27
+__kernel void cls_report(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  St ks; Row r;
+  ks.nact = 0; ks.mana = 0.0; ks.nord = 0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = fight(&r, &status, &ks);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+  out_nord[gid] = ks.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < ks.nord) ? ks.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < ks.nord) ? ks.src[ks.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.str; o[1] = r.agi; o[2] = r.intel; o[3] = r.potency; o[4] = r.mastery; o[5] = r.damage; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.magic_add; o[11] = r.phys_add; o[12] = r.armor_pen;
+    o[13] = r.cd_temp; o[14] = r.flat_cdr; o[15] = r.luck; o[16] = r.mana_max; o[17] = r.mana_regen;
+    o[18] = r.increase; o[19] = r.auto_pct; o[20] = r.attack_potency; o[21] = r.spell_mult;
+    o[22] = r.spell_crit ? 1.0 : 0.0; o[23] = (r.mask & S_GALA) ? 1.0 : 0.0; o[24] = r.glass ? 1.0 : 0.0;
+    o[25] = r.cast_lock; o[26] = r.hp;
+  }
+}
+#endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
@@ -764,25 +895,42 @@ TALENT_BITS = {
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
 NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN", "I0OH"}
 SPECS = {"windwalker": 0, "brewmaster": 1, "mistweaver": 2}
+NNEG = 32
+
+# Level-15 Monk N04R (map 2.5.2c), moved from the removed sunken_sim.monk model
+LEVEL = 15
+BASE_STR = int(24 + (LEVEL - 1) * 2.4)
+BASE_AGI = int(13 + (LEVEL - 1) * 1.3)
+BASE_INT = int(13 + (LEVEL - 1) * 1.3)
+BASE_HP = 300.0
+HERO_CLASS = "Monk"
+WHITE_BASE = 14.0  # N04R ua1b 13 + 1d1
+SWING = 1.85  # N04R ua1c
+TALENT_NAMES = {
+    "I0U6": "Avatar of Xuen", "I0PP": "Avatar of Niuzao", "I0U7": "Avatar of Yu'lon", "I0U8": "Avatar of Chi'Ji",
+    "I0KW": "Martial Artist", "I0L2": "Expel Harm", "I0KX": "Fists of Fury", "I0HX": "Way of the Tiger",
+    "I0L0": "Inner Harmony", "I0KZ": "Legacy of the Emperor", "I0PN": "Coming of Yu'lon", "I0PQ": "Frenzied Assault",
+    "I0PO": "Jab", "I0L1": "Drunken Haze", "I09U": "Shado-Pan Teachings", "I04Y": "Rising Mist",
+    "I0KY": "Tigereye Brew", "I0PR": "Flurry Strikes",
+}
+# Pages are UI. The rest only heal, mitigate, slow or need Stagger / evasion (no hits on a dummy before Part B).
+IGNORED_TALENTS = frozenset({"I0MD", "I0MC", "I0U7", "I0L2", "I0PN", "I0L1", "I09U", "I04Y", "I0KY"})
 
 
 def monk_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the strength primary fold and the Monk per-piece columns."""
-    from sunken_sim import monk as M, shadow
+    import re
+
+    from sunken_sim import pressure, shadow
     from sunken_sim.stacking import stack_fields
 
-    want_policies = tuple((h, p, b) for h in ("all", "all1.4", "all0.7", "spent2", "filler", "none")
-                          for p in (True, False) for b in (True, False))
-    if (M.WHITE_BASE, M.SWING, M.BASE_MANA, M.RANK, M.SPELL_CD, M.SPELL_MANA, M.PS_BUFF, M.WRATH_XUEN_BUFF, M.BLESSING,
-            M.BLESSING_XUEN_AS, M.BLESSING_YULON_CDR, M.STANCE_AS, M.WW_PROC_DELAY, M.CHIJI_CW_CUT, M.POLICIES,
-            M.BASE_STR, M.BASE_AGI, M.BASE_INT, shadow.LEVEL) != \
-            (14.0, 1.85, 120.0, 1, 6.0, 12.0, 4.0, 3.0, 6.0, 0.40, 0.18, 0.40, 0.50, 0.30, want_policies, 57, 31, 31, 15):
-        raise ValueError("kernel constants assume the 2026-11-14 monk")
-    if (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
-        raise ValueError("kernel constants assume cast 0.15 + 0.30")
+    if shadow.LEVEL != LEVEL:
+        raise ValueError("kernel constants assume the level-15 monk")
+    if (shadow.CAST_POINT, shadow.CAST_BACKSWING, pressure.STR_HP) != (0.15, 0.30, 15.0):
+        raise ValueError("kernel constants assume cast 0.15 + 0.30 and 15 health per strength")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(M.BASE_INT), float(M.BASE_STR), float(M.BASE_AGI), float(M.BASE_HP)], "Monk")
+                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Monk")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()
@@ -806,34 +954,47 @@ def monk_tables(space, items, sources) -> dict:
             item.damage_pct / 100.0 - item.source_pct / 100.0,
             1.0 if (code in shadow.MAGICAL_ADDS or code in shadow.PHYSICAL_ADDS) else 0.0,
             shadow.item_luck(item),
+            *C.pad([float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)], 0.0, "health", code),
         ]
     t["fold"] = np.ascontiguousarray(fold.reshape(-1))
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))
+    # negative armour (armour penetration above the dummy's 15): the Python value itself
+    t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
     return t
 
 
 class MonkCL(C.ExactCL):
     hero = "monk"
+    PYTHON = False  # sunken_sim.monk fight model removed 2026-12-04: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
     KEY_FREE = ()  # no timeline cache: every ESC trial is its own fight
+    SOURCE_NAMES = ("Автоатака", "Fortifying Brew (удар)", "Power Strike", "Power Strike (WW-повтор)",
+                    "Celestial Attack (Xuen)", "White Tiger", "Wrath of Xuen", "Всплеск огня", "Sulfuras",
+                    "Sulfuras (удар)")
+    ACTION_NAMES = ("Power Strike", "Celestial Wrath", "Fortifying Brew", "Renewing Mist")
+    STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
+                 "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
+                 "increase", "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass",
+                 "cast_stun_lock", "hp")
+    BOOL_STATS = ()  # monk.stats_of keeps 1.0 / 0.0
+    NSRC, MAXA = 10, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-                  "pal", "base")
+                  "pal", "base", "negt")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
 
     @staticmethod
     def module():
-        from sunken_sim import monk
-
-        return monk
+        raise RuntimeError("monk: the Python fight model was removed (2026-12-04)")
 
     def tables(self, space, items, sources):
         return monk_tables(space, items, sources)
 
     def timeline_key(self, build):
+        # the removed monk model had no timeline cache: every ESC point is its own fight
         from dataclasses import fields
 
         return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))

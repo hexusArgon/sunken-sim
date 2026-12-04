@@ -32,7 +32,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 # hero name in jobs -> sunken_sim module
 MODULES = {
     "mage": "mage",
-    "monk": "monk",
     "necromancer": "necromancer",
     "paladin": "paladin",
     "priest": "shadow",
@@ -55,7 +54,6 @@ WARRIOR_SPECS = ("protection", "arms", "fury")
 ROGUE_SPECS = ("subtlety", "combat")
 WARLOCK_SPECS = ("demonology", "destruction", "affliction")
 BERSERKER_SPECS = ("headhunter", "poison", "fury")
-MONK_SPECS = ("windwalker", "brewmaster", "mistweaver")
 NECROMANCER_SPECS = ("bone", "blood", "essence")
 SIREN_SPECS = ("sharpshooter", "watershaper", "seagrace")
 TIDEWARRIOR_SPECS = ("myrmidon", "guardian")
@@ -70,7 +68,6 @@ GPU_TIMELINE_SPECS = frozenset(
     | {("priest", spec) for spec in PRIEST_SPECS}
     | {("rogue", spec) for spec in ROGUE_SPECS}
     | {("warlock", spec) for spec in WARLOCK_SPECS}
-    | {("monk", spec) for spec in MONK_SPECS}
     | {("necromancer", spec) for spec in NECROMANCER_SPECS}
     | {("siren", spec) for spec in SIREN_SPECS}
     | {("tidewarrior", spec) for spec in TIDEWARRIOR_SPECS}
@@ -85,7 +82,6 @@ COMPILE_SPECS = frozenset(
 # Ledger kind-score heroes (sunken_sim/ledger.py + farm/hybrid/kindscore.py):
 # hero -> (specs, engine class in farm/hybrid/<hero>.py)
 KIND_HEROES = {
-    "monk": (('windwalker', 'brewmaster', 'mistweaver'), "MonkFights"),
     "necromancer": (('bone', 'blood', 'essence'), "NecromancerFights"),
     "siren": (('sharpshooter', 'watershaper', 'seagrace'), "SirenFights"),
     "tidewarrior": (('myrmidon', 'guardian'), "TidewarriorFights"),

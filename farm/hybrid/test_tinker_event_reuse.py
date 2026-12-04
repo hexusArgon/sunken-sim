@@ -249,13 +249,6 @@ class DeferredEligibilityTests(unittest.TestCase):
         a=w.simulate(b,5,"upheaval");c=w.simulate(replace(b,potency_points=20),5,"upheaval")
         self.assertNotEqual([(e[0],e[1]) for e in a.events],[(e[0],e[1]) for e in c.events])
 
-    def test_monk_capped_fists_of_fury_is_not_affine(self):
-        from sunken_sim import monk as m
-        b=Build(frozenset({m.TALENT_FISTS_OF_FURY}),frozenset(),
-                (Item("TEST","cap threshold","",strength=715),),0,0)
-        v=[m._simulate(replace(b,potency_points=p),10,"windwalker",("all",True,True)).sources["Автоатака"]
-           for p in (0,10,20)]
-        self.assertGreater(abs(v[2]-2*v[1]+v[0]),1e-6)
 
 
 if __name__=="__main__":
