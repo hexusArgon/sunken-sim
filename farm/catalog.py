@@ -198,7 +198,11 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
     if len(pieces) < 6:
         raise RuntimeError(f"в топ-{top} меньше шести предметов")
     picks_with = 4 if any(piece.amp for piece in pieces) else 3
-    return pieces, talents, sorted(GLYPHS), talent_names, dict(GLYPHS), items, picks_with
+    from farm.top import GLYPH_INCLUDE
+
+    glyph_names = dict(GLYPHS)
+    glyph_names.update(GLYPH_INCLUDE.get((hero, spec), {}))
+    return pieces, talents, sorted(glyph_names), talent_names, glyph_names, items, picks_with
 
 
 def _preset_parts(hero: str, spec: str, preset: str, by_code: dict):

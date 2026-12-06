@@ -397,7 +397,9 @@ Skyfeather's mana-scaled Pet Damage; see the open item gaps below.
 One-slot: Primal Instinct alone Guardian 166.4 -> 149.8, Savage 193.9 -> 169.5 (x 0.90, no crit); with pet items and
 points it gains (bare Savage + Rexxar's / Mark of the Wild / Packleader's / Huntmaster's / Predaplant / Tiger's,
 20 pet points, Beastfury: 600 -> 1286). The one-slot screen does not put it into the top talents (it needs pet items):
-TALENT_INCLUDE / ITEM_INCLUDE for it wait for the user's decision.
+Since 2026-12-06 (user decision) the Savage / Guardian search pools always add Primal Instinct
+(TALENT_INCLUDE), the summon and 15%+ Pet Damage items (ITEM_INCLUDE: I05W, I04A, I06B, schl, I0GQ, I0NL, I0T2,
+I0SV, I0P2, I0TY) and the Beastfury glyph I0OH (GLYPH_INCLUDE, farm/top.py; Primal is unchanged).
 
 ## Open item gaps found 2026-12-04 (all classes)
 

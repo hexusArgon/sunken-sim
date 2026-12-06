@@ -22,12 +22,21 @@ TALENT_EXCLUDE = {"mage": {RUNEMASTERY}}
 # Talents that only gain together with items (a lone-talent screen never shows them): always in the pool.
 # Death Knight Blood Feast heals on every damage instance: damage through Bloodlord's Regalia and the
 # health-dependent items (user decision 2026-11-27).
-TALENT_INCLUDE = {"death_knight": {"I0CU"}}
+TALENT_INCLUDE = {"death_knight": {"I0CU"},
+                  # Primal Instinct: the Feral Druid's forms count as summons (Savage, Guardian; user decision 2026-12-06)
+                  ("feral_druid", "savage"): {"I0RS"}, ("feral_druid", "guardian"): {"I0RS"}}
 # Items always added to the top-N pool (after it, like Mind Amplifier) so such talents meet their partners:
 # Bloodlord's Regalia, Mask of the Blood Hungerer (Blood Feast as an item) and the items whose damage depends
 # on the hero's health (Crimson Fury, Immortal Gladiator's Mask, The Furnace, Belt of Living Strength,
 # Bloodhowl, Dark Iron Ale, Icecrown Ring).
 ITEM_INCLUDE = {"death_knight": ("I05V", "I0NJ", "I024", "arsc", "I079", "fgun", "I05N", "I06J", "I015")}
+# Primal Instinct's partners (Savage, Guardian): the summon items (Predaplant Thorn, Rexxar's Hunting Guise, Mark of the
+# Wild, Tiger's Visage, Packleader's Talisman, Huntmaster's Sigil, Skyfeather Gloves) and the 15%+ Pet Damage items
+# (Dinokeeper's Rod, Dinokeeper's Warmace, Witchcraft Relic)
+_FERAL_PET = ("I05W", "I04A", "I06B", "schl", "I0GQ", "I0NL", "I0T2", "I0SV", "I0P2", "I0TY")
+ITEM_INCLUDE.update({("feral_druid", "savage"): _FERAL_PET, ("feral_druid", "guardian"): _FERAL_PET})
+# Glyphs added to the global glyph pool for one class / spec: Beastfury (summons +25% crit) for Primal Instinct
+GLYPH_INCLUDE = {("feral_druid", "savage"): {"I0OH": "Beastfury"}, ("feral_druid", "guardian"): {"I0OH": "Beastfury"}}
 SOURCE_POOL = {"Shop": "shop", "Drop": "drop", "Legendary": "legendary"}
 
 
@@ -137,7 +146,7 @@ def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[st
         if len(codes) >= top:
             break
     by_code = {row["code"]: row for row in rows}
-    for code in ITEM_INCLUDE.get(hero, ()):
+    for code in (*ITEM_INCLUDE.get(hero, ()), *ITEM_INCLUDE.get((hero, spec), ())):
         if code in by_code and code not in seen:
             seen.add(code)
             codes.append(code)
@@ -158,7 +167,8 @@ def top_talents(hero: str, spec: str) -> list[str]:
             continue
         if row["dps"][i] > bare:
             out.add(code)
-    out |= {code for code in TALENT_INCLUDE.get(hero, set()) if code in names and code not in exclude}
+    include = set(TALENT_INCLUDE.get(hero, set())) | set(TALENT_INCLUDE.get((hero, spec), set()))
+    out |= {code for code in include if code in names and code not in exclude}
     return sorted(out)
 
 
