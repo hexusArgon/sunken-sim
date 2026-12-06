@@ -78,6 +78,7 @@ INC_BITS = {
     "I0SU": 48,   # Dark Veil Mantle: evading an attack restores 4% max mana
     "I08J": 49,   # Dark Ranger's Longbow: ranged attacks Curse 3 s; ranged crits fire 2 arrows, 40% attack damage
     "I06K": 50,   # Saberclaws: 50% x Luck on a hero attack, the dummy deals 1.5 x primary (x (1 + Rating) on a crit)
+    "I07U": 51,   # Apocalypse: Physical / Magical Type hero damage -2 armour each on the target (3 s), attacks cripple
 }
 
 # per-piece doubles (pinc), first copy only
@@ -133,7 +134,7 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW", 50: "SABER"}
+             49: "LBOW", 50: "SABER", 51: "APOC"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -153,6 +154,7 @@ INC_ST_FIELDS = r"""
   double rg_t, bl_store, ida_end, ida_next;
   double tnow;  /* moment of the event being processed (class hooks without a time argument) */
   double cu_e[MAXT][5], cu_m[MAXT][5]; int cu_n[MAXT];  /* Dark Ranger's Longbow Curse A0IY (3 s) per dummy */
+  double ap_e[MAXT][3][5], ap_m[MAXT][3][5]; int ap_n[MAXT][3], ap_on;  /* Apocalypse B08A / B08B / B08C (3 s) per dummy */
 """
 
 INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -310,6 +312,41 @@ double inc_curse_mass(const St* s, int t, double now) {
   return (m < 1.0) ? m : 1.0;
 }
 
+/* Apocalypse I07U (PreDamage_Items_Glyphs, stage 3, before the crit retypes the damage; the source is the hero holding
+ * it, not with Primal Instinct): Physical Type damage casts A0C3 faerie fire (B08A, -2 armour, 3 s), Magical Type
+ * damage A0Q8 (B08B, -2 armour, 3 s); IsDamageAttack casts A0Q9 cripple (B08C, 3 s: -12% attack speed of the dummy,
+ * not modelled). k = 0 B08A, 1 B08B, 2 B08C; p = probability of the application. Summon damage (B08D) and the
+ * x 1.12 with all four buffs, the dummies' -12% / x 0.88 / x 0.85 are not modelled. */
+double inc_apoc_mass(const St* s, int t, int k, double now) {
+  double m = 0.0;
+  for (int q = 0; q < s->ap_n[t][k]; q++) if (now <= s->ap_e[t][k][q]) m += s->ap_m[t][k][q];
+  return (m < 1.0) ? m : 1.0;
+}
+
+void inc_apoc(const Row* r, St* s, int t, double now, int k, double p) {
+  if (!(r->imask & I_APOC) || p <= 0.0 || now >= FIGHT) return;
+  if (p > 1.0) p = 1.0;
+  int c = 0;
+  for (int q = 0; q < s->ap_n[t][k]; q++)
+    if (now <= s->ap_e[t][k][q]) { s->ap_e[t][k][c] = s->ap_e[t][k][q]; s->ap_m[t][k][c] = s->ap_m[t][k][q] * (1.0 - p); c++; }
+  if (c == 5) {
+    s->ap_m[t][k][1] += s->ap_m[t][k][0];
+    for (int q = 0; q < 4; q++) { s->ap_e[t][k][q] = s->ap_e[t][k][q + 1]; s->ap_m[t][k][q] = s->ap_m[t][k][q + 1]; }
+    c = 4;
+  }
+  s->ap_e[t][k][c] = now + 3.0; s->ap_m[t][k][c] = p; c++;
+  s->ap_n[t][k] = c;
+}
+
+/* the faerie fires on dummy t as armour states: w2 = P(-2), w4 = P(-4) (B08A and B08B independent) */
+void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double* w4) {
+  *w2 = 0.0; *w4 = 0.0;
+  if (!(r->imask & I_APOC)) return;
+  double a = inc_apoc_mass(s, t, 0, now), b = inc_apoc_mass(s, t, 1, now);
+  *w4 = a * b;
+  *w2 = a + b - 2.0 * a * b;
+}
+
 /* a Curse with probability p at `now` (3 s): the older windows keep (1 - p) of their mass */
 void inc_curse(St* s, int t, double now, double p) {
   if (p <= 0.0) return;
@@ -333,6 +370,7 @@ double pool_of(const Row* r, St* s, int i, double now, double armor) {
   if (r->voodoo != 0.0) {
     double buffs = cls_buffs(r, s, i, now);
     if (r->imask & I_LBOW) buffs += inc_curse_mass(s, i, now);
+    if (r->imask & I_APOC) buffs += inc_apoc_mass(s, i, 0, now) + inc_apoc_mass(s, i, 1, now) + inc_apoc_mass(s, i, 2, now);
     d += 0.04 + 0.02 * buffs;
   }
   return d;
@@ -353,7 +391,8 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->hits_on = s->hp_on || (r->imask & I_HIT_DEP) || cls_hits;
   s->hp_next_heal = 3.0;
   s->bm_n = 0; s->ice_ready = 0.0;
-  for (int j = 0; j < MAXT; j++) s->cu_n[j] = 0;
+  for (int j = 0; j < MAXT; j++) { s->cu_n[j] = 0; s->ap_n[j][0] = 0; s->ap_n[j][1] = 0; s->ap_n[j][2] = 0; }
+  s->ap_on = (r->imask & I_APOC) ? 1 : 0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -367,7 +406,7 @@ void inc_echo_curse(const Row* r, St* s, double now);
 void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets);
 #endif
 #ifdef N_SABER
-void inc_saber(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
+void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
 #endif
 """
 
@@ -410,15 +449,18 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
 #endif
 
 #ifdef N_SABER
-/* Saberclaws I06K (PreDamage_Items_Glyphs Func002Func005Func012Func041: IsDamageAttack, amount >= 1, the source holds
+/* hero attack instances (IsDamageAttack) on dummy t: Apocalypse's cripple and Saberclaws.
+ * Saberclaws I06K (PreDamage_Items_Glyphs Func002Func005Func012Func041: IsDamageAttack, amount >= 1, the source holds
  * I06K): 50% x Luck the player's Saberclaws dummy deals 1.5 x the hero's primary attribute (GetHeroStatBJ with
  * bonuses) to the target, x (1 + CriticalStrike_Rating) on the player's CriticalStrike_Chance (the values PreDamage_
  * Increase just set for this attack: Rating = the attack crit multiplier - 2). ATTACK_TYPE_NORMAL / DAMAGE_TYPE_NORMAL
  * code damage of an ally dummy: untyped, Potency, the pool, no penetration (not an attack), no crit of its own.
  * n = expected attack instances on dummy t, chance = the attack's crit chance, mult = its crit multiplier,
  * primary = the hero's primary attribute at that moment. */
-void inc_saber(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary) {
-  if (!(r->imask & I_SABER) || n <= 0.0 || now >= FIGHT) return;
+void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary) {
+  if (n <= 0.0 || now >= FIGHT) return;
+  inc_apoc(r, s, t, now, 2, n);  /* Apocalypse cripple B08C */
+  if (!(r->imask & I_SABER)) return;
   double c = (100.0 <= chance) ? 100.0 : chance;
   c = ((0.0 >= c) ? 0.0 : c) / 100.0;
   double w = n * chance01(0.50 * s->lm);

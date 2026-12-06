@@ -199,7 +199,7 @@ typedef struct {
   double q_w[MAXQ], q_p[MAXQ], q_m[MAXQ]; uint q_s[MAXQ]; uchar q_k[MAXQ], q_a[MAXQ]; int qn; uint seq;
   uint lp_seq; double lp_at;
   double nxt[6]; uchar order[6]; int norder;
-  double am[4][7]; uchar am_neg[7];
+  double am[4][11]; uchar am_neg[11];  /* v = 0..6 Branded, + 2 / 4 Apocalypse */
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];
   double lm, ys_next; int fire_on;
 @INC_ST_FIELDS@
@@ -416,6 +416,10 @@ double dcs(const Row* r, const St* s) { return 14.0 + 0.75 * s->strength + r->da
 double am_of(St* s, int pk, int v) {
   return s->am[pk][v];
 }
+/* with Apocalypse's faerie fires: P(-2) = w2, P(-4) = w4 */
+double am_ap(St* s, int pk, int v, double w2, double w4) {
+  return (1.0 - w2 - w4) * s->am[pk][v] + w2 * s->am[pk][v + 2] + w4 * s->am[pk][v + 4];
+}
 
 double pen_taken(St* s, double armor, double p1, double p2) {
   if (p2 <= 0.0) return armor_mult(s, armor - p1);
@@ -426,6 +430,17 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 #if SPEC == 1
 double taken(const Row* r, St* s, int t, double now, int pk) {
   double off = 1.0, total = 0.0;
+  if (r->imask & I_APOC) {
+    double w2, w4;
+    inc_apoc_w(r, s, t, now, &w2, &w4);
+    for (int k = 0; k < s->br_n[t]; k++) {
+      if (now < s->br_e[t][k]) {
+        total += s->br_m[t][k] * am_ap(s, pk, (int)s->br_v[t][k], w2, w4);
+        off -= s->br_m[t][k];
+      }
+    }
+    return total + off * am_ap(s, pk, 0, w2, w4);
+  }
   for (int k = 0; k < s->br_n[t]; k++) {
     if (now < s->br_e[t][k]) {
       total += s->br_m[t][k] * am_of(s, pk, (int)s->br_v[t][k]);
@@ -468,7 +483,14 @@ void brand_apply(St* s, int t, double now, double w, double value) {
 }
 #else
 /* no Branded outside Obsidian: the loop above with br_n == 0 */
-double taken(const Row* r, St* s, int t, double now, int pk) { return 0.0 + 1.0 * am_of(s, pk, 0); }
+double taken(const Row* r, St* s, int t, double now, int pk) {
+  if (r->imask & I_APOC) {
+    double w2, w4;
+    inc_apoc_w(r, s, t, now, &w2, &w4);
+    return 0.0 + 1.0 * am_ap(s, pk, 0, w2, w4);
+  }
+  return 0.0 + 1.0 * am_of(s, pk, 0);
+}
 double brand_mass(const St* s, int t, double now) { return 0.0; }
 void brand_apply(St* s, int t, double now, double w, double value) {}
 double real_armor(const St* s, int t, double now) { return 15.0; }
@@ -560,9 +582,10 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   for (int t = t0; t < t0 + n; t++) {
     double amount = base;
     if (melt) amount += melting(r, s, t, now);
-    double tk = SP_OBS ? taken(r, s, t, now, pk) : tk_all;
+    double tk = (SP_OBS || (r->imask & I_APOC)) ? taken(r, s, t, now, pk) : tk_all;
     if (r->pool_on) amount *= 1.0 + pool_extra(r, s, t, now);
     total += amount * tk * execute * w;
+    if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 1 : 0, w);  /* the DS's Magical / Physical Type damage */
     if (SP_OBS) brand_apply(s, t, now, w, brand_v);
     if (!procs) continue;
     add_fury(s, p_fury);
@@ -737,7 +760,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
   s.targets = r->targets; s.status = 0; s.armed = 0;
   s.nord = 1; s.seen = 1u; s.ord[0] = N_AUTO; s.src[N_AUTO] = 0.0;
   s.strength = (double)(int)r->str;
-  for (int v = 0; v <= 6; v++) {
+  for (int v = 0; v <= 10; v++) {
     double armor = 15.0 - (double)v;
     s.am_neg[v] = armor < 0.0;
     s.am[P_PLAIN][v] = armor_mult(&s, armor);
@@ -946,7 +969,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     double before = s.src[N_AUTO];
     double chaos = in_form(&s, moment) ? 1.25 : 1.0;
     hero_hit(r, &s, N_AUTO, power, moment, 0, 1, 2, 1, r->attack_potency, chaos, 1, 1, 1.0);
-    inc_saber(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength);
+    inc_on_attack(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength);
     if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     /* Blade of the Fallen Seraph: the attack costs 1% of max HP (a damage instance taken) */
@@ -1500,5 +1523,5 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)

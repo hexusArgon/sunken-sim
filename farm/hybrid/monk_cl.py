@@ -191,7 +191,7 @@ typedef struct {
   int hold, plain_mist, brew_first;
   AP ap;
   double lm;
-  double tk[4];  /* armour factor by kind */
+  double tk[4], tk2[4], tk4[4];  /* armour factor by kind; with Apocalypse's -2 / -4 */
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];  /* Chill */
   double sg, sg_e[MAXSG], sg_v[MAXSG]; int sg_n;  /* Stagger: amount, contributions to take back 5 s later */
   int ev_c[2 * NEV + 2], ev_e[2 * NEV + 2]; double ev_w[2 * NEV + 2], ev_f[2 * NEV + 2]; int ev_n;
@@ -389,6 +389,14 @@ void fof_gain(const Row* r, St* s, double amount) {
 }
 
 /* magical spell damage from the Monk on dummy t; returns dealt per hit */
+/* the armour factor of kind k on dummy t: Apocalypse's faerie fires mix the -2 / -4 armour states in */
+double tkt(const Row* r, const St* s, int k, int t, double now) {
+  if (!(r->imask & I_APOC)) return s->tk[k];
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * s->tk[k] + w2 * s->tk2[k] + w4 * s->tk4[k];
+}
+
 double magic_on(const Row* r, St* s, int name, double raw, double now, double count, int t) {
   double amount = (raw + r->potency) * typed(r, s, 1, now, t);
   double crits = 0.0;
@@ -396,8 +404,9 @@ double magic_on(const Row* r, St* s, int name, double raw, double now, double co
     amount *= crit_factor(r->crit, r->spell_mult + r->rating);
     crits = chance01(r->crit / 100.0) * count;
   }
-  double dealt = amount * s->tk[P_MAG] * exec_factor(r, now);
+  double dealt = amount * tkt(r, s, P_MAG, t, now) * exec_factor(r, now);
   add_src(s, name, dealt * count);
+  inc_apoc(r, s, t, now, 1, count);
   note_damage_mana(r, s, count);
   if (TM(r, T_FOF)) {
     double v = s->fof + 0.10 * dealt * count;
@@ -414,7 +423,7 @@ double magic(const Row* r, St* s, int name, double raw, double now, double count
 
 /* the same spell on every dummy: one product when no pool entry reads the dummy, else dummy by dummy */
 void magic_all(const Row* r, St* s, int name, double raw, double now) {
-  if (!r->pool_on) { magic_on(r, s, name, raw, now, (double)s->targets, 0); return; }
+  if (!r->pool_on && !(r->imask & I_APOC)) { magic_on(r, s, name, raw, now, (double)s->targets, 0); return; }
   for (int t = 0; t < s->targets; t++) magic_on(r, s, name, raw, now, 1.0, t);
 }
 
@@ -433,13 +442,14 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
     amount *= crit_factor(chance, rating);
     crits = chance01(chance / 100.0);
   }
-  double dealt = amount * s->tk[P_ATK] * exec_factor(r, now);
+  double dealt = amount * tkt(r, s, P_ATK, t, now) * exec_factor(r, now);
   add_src(s, name, dealt);
+  inc_apoc(r, s, t, now, 0, 1.0);
   note_damage_mana(r, s, 1.0);
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
   if (s->hp_on) inc_dealt(r, s, now, dealt, 1.0);
-  inc_saber(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength);
+  inc_on_attack(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength);
   return dealt;
 }
 
@@ -774,7 +784,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     if (r->glass) amount *= 1.15;
     amount *= pool_m(r, s, t, when);
   }
-  double dealt = amount * s->tk[magical_type ? P_MAG : P_PLAIN] * exec_factor(r, when) * count;
+  double dealt = amount * tkt(r, s, magical_type ? P_MAG : P_PLAIN, t, when) * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   note_damage_mana(r, s, count);
   if (magical_type) fof_gain(r, s, dealt);
@@ -797,13 +807,14 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   double chance = r->crit, rating = 2.0 + r->rating;
   amount *= crit_factor(chance, rating);
   double crits = q * chance01(chance / 100.0);
-  double dealt = amount * s->tk[P_ATK] * exec_factor(r, now);
+  double dealt = amount * tkt(r, s, P_ATK, j, now) * exec_factor(r, now);
   add_src(s, N_TIGER, dealt * q);
+  inc_apoc(r, s, j, now, 0, q);
   note_damage_mana(r, s, q);
   cut_wrath(r, s, crits, now);
   if (s->hp_on) { inc_dealt(r, s, now, dealt, q); code_attack_heal(r, s, now, dealt, q); }
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
-  inc_saber(r, s, j, now, q, chance, rating, s->strength);
+  inc_on_attack(r, s, j, now, q, chance, rating, s->strength);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -865,6 +876,16 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     s.tk[P_MAG] = (r->mask & S_VOID) ? m0 / m0 * hm(r, 15.0 - 2.0) : m0;
     s.tk[P_ATK] = (r->mask & S_ICLV) ? ma / m0 * hm(r, 15.0 - 3.0) : ma;
     s.tk[P_PHYS] = (r->mask & S_ICLV) ? m0 / m0 * hm(r, 15.0 - 3.0) : m0;
+    /* Apocalypse's faerie fires: the same factors at armour 13 / 11 */
+    for (int d = 1; d <= 2; d++) {
+      double a = 15.0 - 2.0 * (double)d;
+      double n0 = hm(r, a), na = hm(r, a - r->armor_pen);
+      double* tk = (d == 1) ? s.tk2 : s.tk4;
+      tk[P_PLAIN] = n0;
+      tk[P_MAG] = (r->mask & S_VOID) ? n0 / n0 * hm(r, a - 2.0) : n0;
+      tk[P_ATK] = (r->mask & S_ICLV) ? na / n0 * hm(r, a - 3.0) : na;
+      tk[P_PHYS] = (r->mask & S_ICLV) ? n0 / n0 * hm(r, a - 3.0) : n0;
+    }
     s.taken = ma;
   }
   s.mana = r->mana_max; s.mana_time = 0.0;
@@ -1066,7 +1087,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       double total_f = 0.0;
       for (int t = 0; t < s.targets; t++) {
         double amount = (20.0 + 0.35 * r->str + r->potency) * (r->glass ? 1.15 : 1.0);
-        amount *= s.tk[P_PLAIN] * exec_factor(r, moment) * pool_m(r, &s, t, moment);
+        amount *= tkt(r, &s, P_PLAIN, t, moment) * exec_factor(r, moment) * pool_m(r, &s, t, moment);
         if (amount != 0.0) add_src(&s, N_FIRE, amount);
         total_f += amount;
       }
@@ -1081,9 +1102,10 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
          * crit; Fists of Fury gains from it */
         double total_s = 0.0;
         for (int t = 0; t < s.targets; t++) {
-          double splash = (r->str + r->potency) * typed(r, &s, 1, moment, t) * s.tk[P_MAG] * execute;
+          double splash = (r->str + r->potency) * typed(r, &s, 1, moment, t) * tkt(r, &s, P_MAG, t, moment) * execute;
           if (r->spell_crit) splash *= crit_factor(r->crit, r->spell_mult + r->rating);
           add_src(&s, N_SULF, splash);
+          inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           fof_gain(r, &s, splash);
           total_s += splash;
         }
@@ -1091,7 +1113,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
         if (s.hp_on) inc_dealt(r, &s, moment, total_s / (double)s.targets, (double)s.targets);
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-      double echo = power * s.tk[P_PLAIN] * execute * (0.10 * (1.0 + r->luck));
+      double echo = power * tkt(r, &s, P_PLAIN, 0, moment) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
       inc_echo_curse(r, &s, moment);
     }
@@ -1591,6 +1613,6 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U9", "I0UB", "I0UD"}  # Scepter of Niu
 # map fixes after the Python model was removed: penetration only on attacks (I0NT, I0QN), Voidseeker / Iron Cleaver,
 # Fire Orb splash per dummy with Potency and the pool, Sulfuras splash per dummy with Potency (+ Fists of Fury), the echo
 # without penetration, Ice Cleaver, Dark Ranger's Longbow on the code attacks
-MODEL_FIX_ITEMS = frozenset({"I06K", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
 # Avatar of Yu'lon I0U7: Renewing Mist clears the pending Power Strike avatar (PowerStrike_Avatar = 0)
 MODEL_FIX_TALENTS = frozenset({"I0U7"})

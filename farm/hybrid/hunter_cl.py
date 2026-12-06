@@ -205,7 +205,7 @@ typedef struct { double e[WS + 1], m[WS + 1]; int n; } Win;
 typedef struct {
   double src[NSRC]; int ord[NSRC]; int nord; uint seen;
   Win stung[MAXT], wound[MAXT], lock, hprow, pprow;
-  double tk[4][4];  /* armour factor by kind and (Sting -4, trap wound -3): [sv * 2 + wv] */
+  double tk[4][12];  /* armour factor by kind and (Apocalypse -2 d, Sting -4, trap wound -3): [d * 4 + sv * 2 + wv] */
   int pk[MAXPET]; double pnext[MAXPET], pend[MAXPET], pstart[MAXPET]; int np;
   double dt[MAXPEND]; int dk[MAXPEND], di[MAXPEND]; int nd;
   double nxt[5];
@@ -351,14 +351,12 @@ double potency_now(const Row* r, const St* s, double now) {
 }
 
 /* expected armour factor of kind k: Sting and the trap wound as independent chances */
-double taken_for(St* s, int index, double now, int k) {
-  const double* a = s->tk[k];
-  double ps = wmass(&s->stung[index], now);
-  double pw = wmass(&s->wound[index], now);
+double tk_mix(const double* a, double ps, double pw) {
   if (ps == 0.0 && pw == 0.0) return a[0];
   double c00 = (1.0 - ps) * (1.0 - pw), c10 = ps * (1.0 - pw), c01 = (1.0 - ps) * pw, c11 = ps * pw;
   return c00 * a[0] + c10 * a[2] + c01 * a[1] + c11 * a[3];
 }
+double taken_for(St* s, int index, double now, int k);
 
 /* ---- expiry_buff._Buff (Chill) ---- */
 double bmass(const double* e, const double* m, int n, double tot, double lo, double now) {
@@ -431,6 +429,16 @@ void recover(const Row* r, St* s, double now) {
 }
 
 @INC_C1@
+/* the armour factor of kind k on dummy index: Sting / trap wound states, Apocalypse's faerie fires (-2 / -4) */
+double taken_for(St* s, int index, double now, int k) {
+  const double* a = s->tk[k];
+  double ps = wmass(&s->stung[index], now);
+  double pw = wmass(&s->wound[index], now);
+  if (!s->ap_on) return tk_mix(a, ps, pw);
+  double ma = inc_apoc_mass(s, index, 0, now), mb = inc_apoc_mass(s, index, 1, now);
+  double w4 = ma * mb, w2 = ma + mb - 2.0 * ma * mb;
+  return (1.0 - w2 - w4) * tk_mix(a, ps, pw) + w2 * tk_mix(a + 4, ps, pw) + w4 * tk_mix(a + 8, ps, pw);
+}
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
@@ -512,7 +520,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     if (TM(r, T_POISON)) wmaybe(&s->stung[index], now, 10.0, attack * count);
     /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
     if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
-    inc_saber(r, s, index, now, attack * count, chance, mult, r->agi);
+    inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi);
   }
   double w = pre * count;
   double dealt = 0.0;
@@ -520,6 +528,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     if (auto_hit && r->auto_pct != 1.0) w = w * r->auto_pct;
     dealt = emit_pool(r, s, name, now, w, typed ? KD_PHYS : KD_EXEC, index);
   }
+  if (typed) inc_apoc(r, s, index, now, 0, count);  /* the hero's Physical Type damage */
   note_damage_mana(r, s, count);
   if (s->hp_on) {
     inc_dealt(r, s, now, dealt / count, count);
@@ -741,11 +750,11 @@ double fight(const Row* r, int* status_out) {
   s.nord = 0; s.seen = 0u; s.status = 0; s.targets = r->targets;
   for (int t = 0; t < MAXT; t++) { s.stung[t].n = 0; s.wound[t].n = 0; }
   s.lock.n = 0; s.hprow.n = 0; s.pprow.n = 0;
-  for (int k = 0; k < 4; k++) {
-    int sv = k >> 1, wv = k & 1;
-    double a = 15.0 - 0.0 - (double)sv * 4.0 - (double)wv * 3.0;  /* real armour (Sting -4, trap wound -3) */
+  for (int k = 0; k < 12; k++) {
+    int d = k >> 2, sv = (k >> 1) & 1, wv = k & 1;
+    double a = 15.0 - 0.0 - (double)sv * 4.0 - (double)wv * 3.0 - (double)d * 2.0;  /* real armour (Sting -4, trap wound -3) */
     double m0 = hm(r, a);
-    double ma = hm(r, 15.0 - r->armor_pen - (double)sv * 4.0 - (double)wv * 3.0);
+    double ma = hm(r, 15.0 - r->armor_pen - (double)sv * 4.0 - (double)wv * 3.0 - (double)d * 2.0);
     s.tk[P_PLAIN][k] = m0;
     s.tk[P_MAG][k] = (r->mask & S_VOID) ? m0 / m0 * hm(r, a - 2.0) : m0;
     s.tk[P_ATK][k] = (r->mask & S_ICLV) ? ma / m0 * hm(r, a - 3.0) : ma;
@@ -962,6 +971,7 @@ double fight(const Row* r, int* status_out) {
         for (int t = 0; t < s.targets; t++) {
           double w = (r->agi + potency_now(r, &s, moment)) * (1.0 + ASPECT) * cf * taken_for(&s, t, moment, P_MAG);
           if (w != 0.0) dealt += emit_pool(r, &s, N_SULF, moment, w, KD_MAG, t);
+          inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
         }
         note_damage_mana(r, &s, (double)s.targets);
         if (s.hp_on) inc_dealt(r, &s, moment, dealt / (double)s.targets, (double)s.targets);
@@ -1442,5 +1452,5 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)

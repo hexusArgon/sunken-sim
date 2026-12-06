@@ -248,8 +248,7 @@ double pen_taken(St* s, double armor, double p1, double p2) {
   return m / armor_mult(s, armor) * armor_mult(s, armor - p2);
 }
 
-double taken_for(const Row* r, St* s, int i, double now, int kind) {
-  double armor = 15.0;
+double taken_at(const Row* r, St* s, int i, double now, int kind, double armor) {
   double p1 = (kind == PK_ATK) ? r->armor_pen : 0.0;
   double p2 = (kind == PK_MAG) ? ((r->mask & S_VOID) ? 2.0 : 0.0)
             : (kind >= PK_PHYS) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : 0.0;
@@ -266,9 +265,17 @@ double taken_for(const Row* r, St* s, int i, double now, int kind) {
   return pen_taken(s, armor, p1, p2) * pool;
 }
 
+/* real armour 15; Apocalypse's faerie fires mix the -2 / -4 armour states in */
+double taken_for(const Row* r, St* s, int i, double now, int kind) {
+  if (!(r->imask & I_APOC)) return taken_at(r, s, i, now, kind, 15.0);
+  double w2, w4;
+  inc_apoc_w(r, s, i, now, &w2, &w4);
+  return (1.0 - w2 - w4) * taken_at(r, s, i, now, kind, 15.0) + w2 * taken_at(r, s, i, now, kind, 13.0)
+         + w4 * taken_at(r, s, i, now, kind, 11.0);
+}
+
 /* armour only: DAMAGE_TYPE_ENHANCED damage (Sulfuras echo) skips PreDamage_Increase and the penetration */
-double armor_for(const Row* r, St* s, int i, double now) {
-  double armor = 15.0;
+double armor_at(const Row* r, St* s, int i, double now, double armor) {
   if (TM(r, T_WOUND)) {
     double p = va_mass(s, i, now);
     if (p > 0.0) {
@@ -278,6 +285,14 @@ double armor_for(const Row* r, St* s, int i, double now) {
     }
   }
   return armor_mult(s, armor);
+}
+
+double armor_for(const Row* r, St* s, int i, double now) {
+  if (!(r->imask & I_APOC)) return armor_at(r, s, i, now, 15.0);
+  double w2, w4;
+  inc_apoc_w(r, s, i, now, &w2, &w4);
+  return (1.0 - w2 - w4) * armor_at(r, s, i, now, 15.0) + w2 * armor_at(r, s, i, now, 13.0)
+         + w4 * armor_at(r, s, i, now, 11.0);
 }
 
 /* Chill (buff Bfro, 4 s) per dummy from Frost Orb / Ice Nova: only the Ancient Voodoo Doll counts it */
@@ -318,6 +333,7 @@ void finish(const Row* r, St* s, int name, double raw, int index, double when, d
   double dealt = (weight + r->potency * coeff) * execute;
   add_src(s, name, dealt);
   inc_dealt(r, s, when, dealt, count);
+  if (kind >= PK_PHYS) inc_apoc(r, s, index, when, 0, count);  /* the hero's Physical Type damage (attacks too) */
 }
 
 void surge_proc(St* s, int i, double when, double chance) {
@@ -367,7 +383,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   double cf = crit_factor(chance, mult);
   double expected = amount * cf;
   double pot_coeff = potency_scale * increase * cf;
-  inc_saber(r, s, index, when, count, chance, mult, r->agi);
+  inc_on_attack(r, s, index, when, count, chance, mult, r->agi);
   if (TM(r, T_BHUNT)) {
     double c1 = (100.0 <= chance) ? 100.0 : chance;
     double share = ((0.0 >= c1) ? 0.0 : c1) / 100.0;
@@ -706,6 +722,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
           double splash = 0.0;
           for (int t = 0; t < targets; t++) splash += (agi + r->potency) * taken_for(r, &s, t, moment, PK_MAG);
+          for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           splash *= (1.0 + r->magic_add) * gen_mult(r, moment) * execute;
           if (r->spell_crit) {
             double rating = r->spell_mult + r->rating;
@@ -1423,4 +1440,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)

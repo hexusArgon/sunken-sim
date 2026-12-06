@@ -197,7 +197,7 @@ typedef struct {
   double mana, mana_time, fer, fer_time;
   double berserk_until, roar_until, maim_until, bite_window, swipe_window, next_hit_bonus;
   double fer_max, fer_rate, rake_period, crit_bonus, rating_bonus;
-  double tk[4][2];  /* armour factor by kind, [0] armour 15, [1] Maim on the main target (armour 11) */
+  double tk[4][6];  /* armour factor by kind, [0] armour 15, [1] Maim on the main target (armour 11); + 2 / + 4: Apocalypse -2 / -4 */
   int rake_clock, armed, status, targets, bound;
   int ferocity_on, lunar, ursoc, momentum, rend, maim, wild, razor, frenzy, shifted, glass;
   AP ap;
@@ -443,8 +443,23 @@ double physical(const Row* r, const St* s, double now) {
 }
 
 /* armour factor of kind k for a hit with main_share on the main target (Maim: real armour 11) */
-double tkmix(const St* s, int k, double share, double now) {
-  return share * s->tk[k][(now < s->maim_until) ? 1 : 0] + (1.0 - share) * s->tk[k][0];
+/* the armour factor of kind k on dummy t (Maim on the main target; Apocalypse's faerie fires mix -2 / -4 in);
+ * maim = 0: the main target without Maim (the Sulfuras echo) */
+double tkt(const St* s, int k, int t, double now, int maim) {
+  int w = (maim && t == 0 && now < s->maim_until) ? 1 : 0;
+  if (!s->ap_on) return s->tk[k][w];
+  double ma = inc_apoc_mass(s, t, 0, now), mb = inc_apoc_mass(s, t, 1, now);
+  double w4 = ma * mb, w2 = ma + mb - 2.0 * ma * mb;
+  return (1.0 - w2 - w4) * s->tk[k][w] + w2 * s->tk[k][w + 2] + w4 * s->tk[k][w + 4];
+}
+
+/* main_share on dummy 0, the rest spread evenly over the dummies in `others` */
+double tkmix(const St* s, int k, double share, double now, uint others) {
+  if (!s->ap_on) return share * s->tk[k][(now < s->maim_until) ? 1 : 0] + (1.0 - share) * s->tk[k][0];
+  double v = share * tkt(s, k, 0, now, 1), o = 0.0;
+  int n = 0;
+  for (int t = 1; t < s->targets; t++) if (others & (1u << t)) { o += tkt(s, k, t, now, 1); n++; }
+  return v + (1.0 - share) * ((n > 0) ? o / (double)n : s->tk[k][0]);
 }
 
 /* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Rake, Maim on the main target, Chill) */
@@ -530,8 +545,8 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   double share = (1.0 <= main_share) ? 1.0 : main_share;
   share = (0.0 >= share) ? 0.0 : share;
   /* the attack part (ATTACK_TYPE_HERO) gets the item penetration, the spell part only Voidseeker / Iron Cleaver */
-  double ta = tkmix(s, P_ATK, share, now);
-  double tx = tkmix(s, is_magic ? P_MAG : P_PHYS, share, now);
+  double ta = tkmix(s, P_ATK, share, now, others);
+  double tx = tkmix(s, is_magic ? P_MAG : P_PHYS, share, now, others);
   double afrac = attack ? 1.0 : 0.0;
   if (attack) { mult *= attack_mult; mult *= ta; }
   else if (ta == tx) {
@@ -581,15 +596,24 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
       if (f > 0.0) inc_longbow(r, s, now, t, ac * f, ac * f * cc, dcs(r, s, now), s->targets);
     }
-  }  /* Saberclaws: the auto attack and the Razor Claws shares (IsDamageAttack) */
-  if (r->imask & I_SABER) {
+  }  /* Saberclaws, Apocalypse's cripple: the auto attack and the Razor Claws shares (IsDamageAttack) */
+  if (r->imask & (I_SABER | I_APOC)) {
     double ac = attack ? count : count * attack_share;
     double cm = r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus;
     int n_others = 0;
     for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
     for (int t = 0; t < s->targets && ac > 0.0; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
-      if (f > 0.0) inc_saber(r, s, t, now, ac * f, co, cm, r->agi);
+      if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi);
+    }
+  }
+  /* Apocalypse: the hero's Magical / Physical Type damage faerie-fires each target it hits (not with Primal Instinct) */
+  if (s->ap_on && !r->prim) {
+    int n_others = 0;
+    for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
+    for (int t = 0; t < s->targets; t++) {
+      double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
+      if (f > 0.0) inc_apoc(r, s, t, now, is_magic ? 1 : 0, count * f);
     }
   }
 }
@@ -753,7 +777,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     double dealt = 0.0;
     for (int t = 0; t < tg; t++) {
       double amount = (20.0 + 0.35 * r->agi + r->potency) * (s->glass ? 1.15 : 1.0);
-      amount *= s->tk[P_PLAIN][(t == 0 && now < s->maim_until) ? 1 : 0] * exec_factor(r, now);
+      amount *= tkt(s, P_PLAIN, t, now, 1) * exec_factor(r, now);
       if (r->pool_on) amount *= pool_t2(r, s, t, now);
       if (amount != 0.0) add_src(q, N_FIRE, amount);
       if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
@@ -774,9 +798,10 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       double dealt = 0.0;
       for (int t = 0; t < tg; t++) {
         double amount = (r->agi + r->potency) * magical(r, s, now) * cf;
-        amount *= s->tk[P_MAG][(t == 0 && now < s->maim_until) ? 1 : 0] * exec_factor(r, now);
+        amount *= tkt(s, P_MAG, t, now, 1) * exec_factor(r, now);
         if (r->pool_on) amount *= pool_t2(r, s, t, now);
         if (amount != 0.0) add_src(q, N_SULF, amount);
+        if (!r->prim) inc_apoc(r, s, t, now, 1, 1.0);  /* the hero's Magical Type splash */
         if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
         dealt += amount;
       }
@@ -787,7 +812,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       if (s->hp_on) inc_dealt(r, s, now, dealt / (double)tg, (double)tg);
     }
     /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-    double echo_w = dcs(r, s, now) * s->tk[P_PLAIN][0] * (0.10 * (1.0 + r->luck));
+    double echo_w = dcs(r, s, now) * tkt(s, P_PLAIN, 0, now, 0) * (0.10 * (1.0 + r->luck));
     if (echo_w != 0.0) emit(r, s, q, N_SULF_ECHO, now, echo_w, KD_EXEC, 0.0, 1.0);
     inc_echo_curse(r, s, now);
   }
@@ -830,7 +855,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= magical(r, s, when);
     if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
-  amount *= s->tk[magical_type ? P_MAG : P_PLAIN][(t == 0 && when < s->maim_until) ? 1 : 0] * exec_factor(r, when) * count;
+  amount *= tkt(s, magical_type ? P_MAG : P_PLAIN, t, when, 1) * exec_factor(r, when) * count;
   if (r->pool_on) amount *= pool_t2(r, s, t, when);
   if (amount != 0.0) add_src(s->q, name, amount);
   if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
@@ -939,8 +964,8 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
   s.frenzy = TM(r, T_FFRENZY) != 0;
   s.glass = GM(r, G_GLASS) || ((r->mask & S_GLAS) != 0);
   int st = 0;
-  for (int w = 0; w < 2; w++) {
-    double a = 15.0 - (w ? 4.0 : 0.0);  /* Maim: -4 armour on the main target */
+  for (int w = 0; w < 6; w++) {
+    double a = 15.0 - ((w & 1) ? 4.0 : 0.0) - (double)(w >> 1) * 2.0;  /* Maim: -4 armour on the main target; Apocalypse */
     s.tk[P_PLAIN][w] = armor_taken(a, &st);
     s.tk[P_MAG][w] = (r->mask & S_VOID) ? pen_taken(a, 0.0, 2.0) : s.tk[P_PLAIN][w];
     s.tk[P_ATK][w] = pen_taken(a, r->armor_pen, (r->mask & S_ICLV) ? 3.0 : 0.0);
@@ -1573,5 +1598,5 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)

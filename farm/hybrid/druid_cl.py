@@ -205,7 +205,7 @@ KERNEL = r"""
 
 typedef struct {
   double src[NSRC]; int ord[NSRC]; int nord; uint seen;
-  double tk[4][2], echo_ch;  /* armour factor by kind, [0] armour 15, [1] Wisp Guardian armour 12 */
+  double tk[4][6], echo_ch;  /* armour factor by kind, [0] armour 15, [1] Wisp Guardian armour 12; + 2 / + 4: Apocalypse -2 / -4 */
 } Sco;
 
 typedef struct {
@@ -434,11 +434,34 @@ double pool_share(const Row* r, St* s, double now, int has_wisp) {
   return 1.0 + d;
 }
 
+/* Apocalypse's faerie fires on the dummies a damage event hits: all = every dummy (the average), else the main one;
+ * w2 / w4 = P(-2) / P(-4) armour */
+void dap_w(const St* s, double now, int all, double* w2, double* w4) {
+  *w2 = 0.0; *w4 = 0.0;
+  if (!s->ap_on) return;
+  int n = all ? s->targets : 1;
+  for (int t = 0; t < n; t++) {
+    double ma = inc_apoc_mass(s, t, 0, now), mb = inc_apoc_mass(s, t, 1, now);
+    *w4 += ma * mb / (double)n;
+    *w2 += (ma + mb - 2.0 * ma * mb) / (double)n;
+  }
+}
+double dtk(const Sco* q, int k, int w, double w2, double w4) {
+  if (w2 == 0.0 && w4 == 0.0) return q->tk[k][w];
+  return (1.0 - w2 - w4) * q->tk[k][w] + w2 * q->tk[k][w + 2] + w4 * q->tk[k][w + 4];
+}
+/* the druid's Magical Type damage of a deal: every dummy when it hits all of them, else the main one */
+void dap_hit(const Row* tl, St* s, double now, int all, double count) {
+  if (!s->ap_on) return;
+  if (all) for (int t = 0; t < s->targets; t++) inc_apoc(tl, s, t, now, 1, count / (double)s->targets);
+  else inc_apoc(tl, s, 0, now, 1, count);
+}
+
 /* druid.score_events, normal event; pk = armour kind */
 double score_ev(St* s, const Row* sc, Sco* q, int name, double raw, double now, double count, double mscale, int attack,
-                int has_wisp, double extra) {
+                int has_wisp, double extra, double w2, double w4) {
   double amount = (raw * mscale + sc->potency) * magical(sc, now, MAST(sc, s), extra);
-  amount *= q->tk[attack ? P_ATK : P_MAG][has_wisp];
+  amount *= dtk(q, attack ? P_ATK : P_MAG, has_wisp, w2, w4);
   if (attack) amount *= crit_factor(sc->crit, 2.0 + sc->rating);
   else if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
   amount *= exec_factor(sc, now) * count;
@@ -465,6 +488,9 @@ void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, dou
   ws = (0.0 >= ws) ? 0.0 : ws;
   double shares[2] = {ws, 1.0 - ws};
   double dealt = 0.0;
+  int all = s->targets > 1 && count >= (double)s->targets;
+  double w2, w4;
+  dap_w(s, now, all, &w2, &w4);
   for (int k = 0; k < 2; k++) {
     double share = shares[k];
     if (share <= 0.0) continue;
@@ -474,8 +500,9 @@ void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, dou
       extra += has_wisp ? 0.15 : 0.0;
       extra += rooted(s, now) ? 0.10 : 0.0;
     }
-    dealt += score_ev(s, sc, q, name, raw, now, count * share, mscale, attack, has_wisp, extra);
+    dealt += score_ev(s, sc, q, name, raw, now, count * share, mscale, attack, has_wisp, extra, w2, w4);
   }
+  dap_hit(tl, s, now, all, count);
   after_damage(s, tl, now, count);
   if (s->hp_on) inc_dealt(tl, s, now, dealt / count, count);
 }
@@ -487,6 +514,11 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   const Row* sc = s->sc;
   double ws = (t == 0) ? main_wisp(s, when) : wisp_count(s, when) / (double)s->targets;
   double dealt = 0.0;
+  double w2 = 0.0, w4 = 0.0;
+  if (s->ap_on) {
+    double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
+    w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
+  }
   for (int k = 0; k < 2; k++) {
     double share = (k == 0) ? ws : 1.0 - ws;
     if (share <= 0.0) continue;
@@ -497,7 +529,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
       amount *= magical(sc, when, MAST(sc, s), extra);
       if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
     } else if (GM(sc, G_GLASS)) amount *= 1.15;
-    amount *= s->q->tk[magical_type ? P_MAG : P_PLAIN][k == 0] * exec_factor(sc, when) * count * share;
+    amount *= dtk(s->q, magical_type ? P_MAG : P_PLAIN, k == 0, w2, w4) * exec_factor(sc, when) * count * share;
     if (sc->pool_on) amount *= pool_share(sc, s, when, k == 0);
     if (amount != 0.0) add_src(s->q, name, amount);
     dealt += amount;
@@ -670,7 +702,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
     inc_longbow(tl, s, now, 0, auto_count, auto_count * cc, sc->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0),
                 s->targets);
   }
-  inc_saber(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel);
+  inc_on_attack(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel);
   if (tl->imask & I_SERA) {
     if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
     taken_event(tl, s, now, 1.0, 0.0);
@@ -698,11 +730,13 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
      * Wisp Guardian armour, damage procs; no type bonus, no crit */
     double ws = wisp_count(s, now) / (double)tg;
     double dealt = 0.0;
+    double w2, w4;
+    dap_w(s, now, 1, &w2, &w4);
     for (int k = 0; k < 2; k++) {
       double share = (k == 0) ? ws : 1.0 - ws;
       if (share <= 0.0) continue;
       double amount = (20.0 + 0.35 * tl->intel + sc->potency) * (GM(sc, G_GLASS) ? 1.15 : 1.0);
-      amount *= q->tk[P_PLAIN][k == 0] * exec_factor(sc, now) * (double)tg * share;
+      amount *= dtk(q, P_PLAIN, k == 0, w2, w4) * exec_factor(sc, now) * (double)tg * share;
       if (sc->pool_on) amount *= pool_share(sc, s, now, k == 0);
       if (amount != 0.0) add_src(q, N_SPLASH, amount);
       dealt += amount;
@@ -716,23 +750,28 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
       double ws = wisp_count(s, now) / (double)tg;
       double dealt = 0.0;
+      double w2, w4;
+      dap_w(s, now, 1, &w2, &w4);
       for (int k = 0; k < 2; k++) {
         double share = (k == 0) ? ws : 1.0 - ws;
         if (share <= 0.0) continue;
         double amount = (tl->intel + sc->potency) * (double)tg * share * magical(sc, now, MAST(sc, s), 0.0);
         if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
-        amount *= q->tk[P_MAG][k == 0] * exec_factor(sc, now);
+        amount *= dtk(q, P_MAG, k == 0, w2, w4) * exec_factor(sc, now);
         if (sc->pool_on) amount *= pool_share(sc, s, now, k == 0);
         if (amount != 0.0) add_src(q, N_SULF, amount);
         dealt += amount;
       }
+      dap_hit(tl, s, now, 1, (double)tg);  /* the hero's Magical Type splash */
       after_damage(s, tl, now, (double)tg);
       if (s->hp_on) inc_dealt(tl, s, now, dealt / (double)tg, (double)tg);
     }
     double raw = ad;
     if (raw != 0.0) {
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
-      double amount = raw * 1.0 * q->tk[P_PLAIN][0] * exec_factor(sc, now) * q->echo_ch;
+      double w2, w4;
+      dap_w(s, now, 0, &w2, &w4);
+      double amount = raw * 1.0 * dtk(q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * q->echo_ch;
       if (amount != 0.0) add_src(q, N_SULF_ECHO, amount);
       inc_echo_curse(tl, s, now);
     }
@@ -750,8 +789,8 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   s.nact = 0;
 #endif
   int st = 0;
-  for (int w = 0; w < 2; w++) {
-    double a = 15.0 - (w ? 3.0 : 0.0);  /* Wisp Guardian: -3 armour on the target */
+  for (int w = 0; w < 6; w++) {
+    double a = 15.0 - ((w & 1) ? 3.0 : 0.0) - (double)(w >> 1) * 2.0;  /* Wisp Guardian: -3 armour on the target; Apocalypse */
     q.tk[P_PLAIN][w] = armor_taken(a, &st);
     q.tk[P_MAG][w] = (sc->mask & S_VOID) ? pen_taken(a, 0.0, 2.0) : q.tk[P_PLAIN][w];
     q.tk[P_ATK][w] = pen_taken(a, sc->armor_pen, (sc->mask & S_ICLV) ? 3.0 : 0.0);
@@ -862,7 +901,9 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
       double expire = pd;
       if (now <= expire + 1e-9) {
         /* summons: no item penetration */
-        double amount = 12.0 * 1.0 * q.tk[P_PLAIN][0] * exec_factor(sc, now);
+        double w2, w4;
+        dap_w(&s, now, 0, &w2, &w4);
+        double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now);
         if (amount != 0.0) add_src(&q, N_TREANTS, amount);
         if (rooted(&s, now)) root_tick(&s, tl, sc, &q, now, 1.0, main_wisp(&s, now));
         if (now + 1.65 <= expire + 1e-9) push(&s, now + 1.65, K_TREANT, expire, 0);
@@ -1131,5 +1172,5 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)

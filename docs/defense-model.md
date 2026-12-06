@@ -392,7 +392,8 @@ Guardian; nothing in Primal, O00R). Modelled:
 - Skyfeather Gloves I0T2: the hero restores 1% of summon damage x (1 + 1% per 25 max mana).
 Also fixed for the hero without the talent: Tiger's Visage schl gives + 50% of the item Pet Damage as DamageIncrease.
 Not modelled (no class models them yet, hero branch included): Dinokeeper's Warmace I0P2 (a summon deals 160% AD on 25%
-x Luck of attacks), Saberclaws I06K, Shugi's Swimsuit I0FF, Frostwolf Insignia I09F, Apocalypse I07U, I0H7 / I0TY heals,
+x Luck of attacks), Shugi's Swimsuit I0FF, Frostwolf Insignia I09F, I0H7 / I0TY heals (Saberclaws I06K and Apocalypse
+I07U: done 2026-12-06, see below),
 Skyfeather's mana-scaled Pet Damage; see the open item gaps below.
 One-slot: Primal Instinct alone Guardian 166.4 -> 149.8, Savage 193.9 -> 169.5 (x 0.90, no crit); with pet items and
 points it gains (bare Savage + Rexxar's / Mark of the Wild / Packleader's / Huntmaster's / Predaplant / Tiger's,
@@ -415,9 +416,27 @@ the kernels use the attack's own crit chance and Rating (attack multiplier - 2).
 Summons_Group (chance 1% of the summon's max HP x Luck: pets, ghouls, treants; their max HP is not in the models).
 One-slot: Saberclaws enters the top 150 of DK (all), DH Devourer, DS Emerald, Druid (both), Feral Druid (all).
 
+## Apocalypse I07U (2026-12-06, every incoming-layer class)
+
+PreDamage_Items_Glyphs (stage 3: the damage type is still the one the code set, the crit has not retyped it):
+- the source holds I07U and its damage is Physical Type: the caster dummy casts A0C3 faerie fire (B08A, Fae1 2 armour,
+  3 s); Magical Type: A0Q8 (B08B, 2 armour, 3 s). Not with Primal Instinct (Func009Func074).
+- IsDamageAttack of the holder: A0Q9 cripple (B08C, 3 s: Cri2 0.12 attack speed of the dummy).
+- summon damage of the owner (or Primal Instinct): A0QA (B08D, 3 s).
+- PreDamage_Increase Func035Func028: x 1.12 on any ally damage (not ENHANCED / UNIVERSAL) while the target has all four;
+  ArmorDamage_Reduce: a dummy's attacks x 0.88 under B08D, its damage x 0.85 with all four.
+Modelled (shared `inc_apoc`, `inc_apoc_w` in farm/hybrid/incoming_cl.py): B08A / B08B per dummy as 3 s windows of the
+expected application (the hero's Physical / Magical Type damage: class spells typed by the kernel, typed attacks,
+the Sulfuras splash); every armour factor of that dummy mixes the -2 / -4 armour states in (B08A and B08B independent);
+B08C on every IsDamageAttack instance (with Saberclaws in `inc_on_attack`); the Ancient Voodoo Doll counts B08A /
+B08B / B08C. The Druid's damage is spread by shares: a deal that hits every dummy averages their states, else the main
+one. Not modelled: B08D and the x 1.12 (no class tracks summon damage per dummy; none of the four-buff states without
+it), the dummies' -12% attack speed and x 0.88 / x 0.85 (incoming), item damage (item_dmg) as a typed source.
+Fixtures re-frozen as model_fix; one-slot: Apocalypse also enters the DS Emerald top 150 (it was in all others).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (untyped non-attack damage x 1.5, all
 other x 0.5), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
-Swimsuit I0FF, Apocalypse I07U (Mark of War / faerie fire by type), Glyph of Blood Violence I0H6 (3% x Luck: 20 + 1.6
+Swimsuit I0FF, Apocalypse I07U (done 2026-12-06 for the incoming-layer classes, see above), Glyph of Blood Violence I0H6 (3% x Luck: 20 + 1.6
 primary). Waiting for the user.

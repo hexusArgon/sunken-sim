@@ -347,15 +347,26 @@ double typed(const Row* r, St* s, int magical, double now) {
 }
 
 /* no penetration (spells without a type, summons, Plaguebearer DISEASE, Sulfuras echo ENHANCED) */
+/* Apocalypse's faerie fires mix the -2 / -4 armour states in (p1 = -1: no penetration) */
+double apoc_taken(const Row* r, St* s, int t, double now, double p1, double p2) {
+  double a = dk_armor(r, s, t, now), w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  if (p1 < 0.0)
+    return (1.0 - w2 - w4) * armor_mult(s, a) + w2 * armor_mult(s, a - 2.0) + w4 * armor_mult(s, a - 4.0);
+  return (1.0 - w2 - w4) * pen_taken(s, a, p1, p2) + w2 * pen_taken(s, a - 2.0, p1, p2) + w4 * pen_taken(s, a - 4.0, p1, p2);
+}
 double taken(const Row* r, St* s, int t, double now) {
+  if (r->imask & I_APOC) return apoc_taken(r, s, t, now, -1.0, 0.0);
   return armor_mult(s, dk_armor(r, s, t, now));
 }
 /* the hero's auto attack: item penetration + Iron Cleaver (Physical Type) */
 double taken_attack(const Row* r, St* s, int t, double now) {
+  if (r->imask & I_APOC) return apoc_taken(r, s, t, now, r->armor_pen, iclv_pen(r));
   return pen_taken(s, dk_armor(r, s, t, now), r->armor_pen, iclv_pen(r));
 }
 /* Magical Type hero damage (spells): Voidseeker Hood only */
 double taken_magic(const Row* r, St* s, int t, double now) {
+  if (r->imask & I_APOC) return apoc_taken(r, s, t, now, 0.0, void_pen(r));
   return pen_taken(s, dk_armor(r, s, t, now), 0.0, void_pen(r));
 }
 
@@ -469,7 +480,8 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, (name == N_AUTO) ? 1.0 : weight);
   note_damage_mana(r, s, procs);
-  if (name == N_AUTO) inc_saber(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
+  inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
+  if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
   after_hit(r, s, t, now, procs, on_only);
   return amount;
 }
@@ -831,6 +843,7 @@ double fight(const Row* r, int* status) {
                       * taken_magic(r, &s, t, moment);
           splash *= ty * s.spell_critf * execute;
           add_src(&s, N_SULF, splash);
+          for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           dk_dealt(r, &s, moment, splash, (double)targets);
           note_damage_mana(r, &s, (double)targets);
         }
@@ -1300,4 +1313,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR"})

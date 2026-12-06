@@ -386,12 +386,27 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 }
 
 /* kind: 0 plain (spells without a type), 1 attack (Physical Type), 2 Magical Type */
-double taken(const Row* r, St* s, int t, double now, int kind) {
+double taken_at(const Row* r, St* s, int t, double now, int kind, double a) {
   double p1 = (kind == 1) ? r->armor_pen : 0.0;
   double p2 = (kind == 1) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
-  if (!TM(r, T_FALLOUT)) return pen_taken(s, 15.0, p1, p2);
+  if (!TM(r, T_FALLOUT)) return pen_taken(s, a, p1, p2);
   double on = FO_MASS(s, t, now);
-  return on * pen_taken(s, 15.0 - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, 15.0, p1, p2);
+  return on * pen_taken(s, a - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, a, p1, p2);
+}
+/* armour only (the ENHANCED Sulfuras echo): A = 15 with Apocalypse's faerie fires */
+double apoc_armor(const Row* r, St* s, int t, double now) {
+  if (!(r->imask & I_APOC)) return armor_mult(s, 15.0);
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * armor_mult(s, 15.0) + w2 * armor_mult(s, 13.0) + w4 * armor_mult(s, 11.0);
+}
+/* A = 15; Apocalypse's faerie fires mix the -2 / -4 armour states in */
+double taken(const Row* r, St* s, int t, double now, int kind) {
+  if (!(r->imask & I_APOC)) return taken_at(r, s, t, now, kind, 15.0);
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * taken_at(r, s, t, now, kind, 15.0) + w2 * taken_at(r, s, t, now, kind, 13.0)
+         + w4 * taken_at(r, s, t, now, kind, 11.0);
 }
 
 /* Damage of the DH player (w = expected instances): Vengeance (A0RH) heals 2 + 0.3% max HP per instance
@@ -449,7 +464,8 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
    * chaos attacks of the F ability) */
   if (kind == 1 && (r->imask & I_LBOW) && (name != N_AUTO || s->meta))
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
-  if (kind == 1) inc_saber(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi);
+  if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
+  if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi);
   return share;
 }
 
@@ -864,7 +880,7 @@ double fight(const Row* r, int* status_out) {
         for (int t = 0; t < s.targets; t++) deal(r, &s, N_SULF, r->agi, t, moment, 2, 0, 1.0, 1.0);
       }
       (void)armor;
-      double echo = power * armor_mult(&s, 15.0) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
+      double echo = power * apoc_armor(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
       inc_echo_curse(r, &s, moment);
     }
@@ -1328,4 +1344,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
