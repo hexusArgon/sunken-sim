@@ -75,7 +75,7 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 23
+#define NSRC 24
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
@@ -175,6 +175,7 @@ KERNEL = r"""
 #define N_BLOOD 20
 #define N_ICE 21
 #define N_LBOW 22  /* Dark Ranger's Longbow arrows */
+#define N_SABER 23  /* Saberclaws I06K dummy */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, Split Shot and the
  * Steel Arrowheads Multi-Shot, ATTACK_TYPE_PIERCE); the hunter's spells are ATTACK_TYPE_NORMAL (Spells); pets and
@@ -511,6 +512,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     if (TM(r, T_POISON)) wmaybe(&s->stung[index], now, 10.0, attack * count);
     /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
     if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
+    inc_saber(r, s, index, now, attack * count, chance, mult, r->agi);
   }
   double w = pre * count;
   double dealt = 0.0;
@@ -1396,7 +1398,7 @@ class HunterCL(C.ExactCL):
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
                     "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                    "Dark Ranger's Longbow")
+                    "Dark Ranger's Longbow", "Saberclaws")
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
@@ -1440,5 +1442,5 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)

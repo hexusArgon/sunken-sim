@@ -401,9 +401,23 @@ Since 2026-12-06 (user decision) the Savage / Guardian search pools always add P
 (TALENT_INCLUDE), the summon and 15%+ Pet Damage items (ITEM_INCLUDE: I05W, I04A, I06B, schl, I0GQ, I0NL, I0T2,
 I0SV, I0P2, I0TY) and the Beastfury glyph I0OH (GLYPH_INCLUDE, farm/top.py; Primal is unchanged).
 
+## Saberclaws I06K (2026-12-06, every incoming-layer class)
+
+PreDamage_Items_Glyphs (PreDamageEvent 3, before PreDamage_Increase) Func002Func005Func012Func041: an IsDamageAttack
+instance (the auto attack and the code attacks: Axe Mastery axes, the DH chaos attacks / Throw Glaive, the Razor Claws
+shares, the Monk's Fortifying Brew strike and Tigereye counter, the Hunter's attack shots), amount >= 1, the source
+holds I06K: 50% x Luck the player's Saberclaws dummy deals 1.5 x the hero's primary attribute (GetHeroStatBJ with
+bonuses), x (1 + CriticalStrike_Rating) on CriticalStrike_Chance, ATTACK_TYPE_NORMAL / DAMAGE_TYPE_NORMAL without
+NextDamageIsAttack: untyped code damage of an ally dummy (Potency, Glass Cannon, the pool, no penetration, no crit of
+its own). The crit globals are the ones the player's previous PreDamage_Increase left (stage 3 runs before stage 5);
+the kernels use the attack's own crit chance and Rating (attack multiplier - 2). Shared helper `inc_saber`
+(farm/hybrid/incoming_cl.py), source "Saberclaws"; fixtures re-frozen as model_fix. Not modelled: summons in
+Summons_Group (chance 1% of the summon's max HP x Luck: pets, ghouls, treants; their max HP is not in the models).
+One-slot: Saberclaws enters the top 150 of DK (all), DH Devourer, DS Emerald, Druid (both), Feral Druid (all).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (untyped non-attack damage x 1.5, all
-other x 0.5), Saberclaws I06K (50% x Luck on attack: 1.5 AGI, the player's crit), Dinokeeper's Warmace I0P2, Shugi's
+other x 0.5), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
 Swimsuit I0FF, Apocalypse I07U (Mark of War / faerie fire by type), Glyph of Blood Violence I0H6 (3% x Luck: 20 + 1.6
 primary). Waiting for the user.

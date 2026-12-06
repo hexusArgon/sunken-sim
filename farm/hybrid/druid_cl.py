@@ -104,7 +104,7 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 17
+#define NSRC 18
 
 #define S_RING (1UL<<0)
 #define S_SULF (1UL<<1)
@@ -191,6 +191,7 @@ KERNEL = r"""
 #define N_BLOOD 14
 #define N_ICE 15
 #define N_LBOW 16  /* Dark Ranger's Longbow arrows */
+#define N_SABER 17  /* Saberclaws I06K dummy */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on the auto attack; every druid spell is
  * ATTACK_TYPE_NORMAL (Spells); summons get no item penetration */
@@ -669,6 +670,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
     inc_longbow(tl, s, now, 0, auto_count, auto_count * cc, sc->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0),
                 s->targets);
   }
+  inc_saber(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel);
   if (tl->imask & I_SERA) {
     if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
     taken_event(tl, s, now, 1.0, 0.0);
@@ -1076,7 +1078,7 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
@@ -1129,5 +1131,5 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)

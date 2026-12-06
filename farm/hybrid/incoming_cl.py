@@ -77,6 +77,7 @@ INC_BITS = {
     "I0NS": 47,   # Elemental Orb (Frost): attacks Chill the target 4 s (gg_trg_Chill)
     "I0SU": 48,   # Dark Veil Mantle: evading an attack restores 4% max mana
     "I08J": 49,   # Dark Ranger's Longbow: ranged attacks Curse 3 s; ranged crits fire 2 arrows, 40% attack damage
+    "I06K": 50,   # Saberclaws: 50% x Luck on a hero attack, the dummy deals 1.5 x primary (x (1 + Rating) on a crit)
 }
 
 # per-piece doubles (pinc), first copy only
@@ -132,7 +133,7 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW"}
+             49: "LBOW", 50: "SABER"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -365,6 +366,9 @@ void inc_echo_curse(const Row* r, St* s, double now);
 #ifdef N_LBOW
 void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets);
 #endif
+#ifdef N_SABER
+void inc_saber(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
+#endif
 """
 
 INC_C2 = r"""
@@ -402,6 +406,23 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
     item_dmg(r, s, N_LBOW, 0.40 * dcs * w, u, now, 0, w);
     if (r->voodoo != 0.0) inc_curse(s, u, now, w);
   }
+}
+#endif
+
+#ifdef N_SABER
+/* Saberclaws I06K (PreDamage_Items_Glyphs Func002Func005Func012Func041: IsDamageAttack, amount >= 1, the source holds
+ * I06K): 50% x Luck the player's Saberclaws dummy deals 1.5 x the hero's primary attribute (GetHeroStatBJ with
+ * bonuses) to the target, x (1 + CriticalStrike_Rating) on the player's CriticalStrike_Chance (the values PreDamage_
+ * Increase just set for this attack: Rating = the attack crit multiplier - 2). ATTACK_TYPE_NORMAL / DAMAGE_TYPE_NORMAL
+ * code damage of an ally dummy: untyped, Potency, the pool, no penetration (not an attack), no crit of its own.
+ * n = expected attack instances on dummy t, chance = the attack's crit chance, mult = its crit multiplier,
+ * primary = the hero's primary attribute at that moment. */
+void inc_saber(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary) {
+  if (!(r->imask & I_SABER) || n <= 0.0 || now >= FIGHT) return;
+  double c = (100.0 <= chance) ? 100.0 : chance;
+  c = ((0.0 >= c) ? 0.0 : c) / 100.0;
+  double w = n * chance01(0.50 * s->lm);
+  item_dmg(r, s, N_SABER, 1.5 * primary * (1.0 + c * (mult - 2.0)) * w, t, now, 0, w);
 }
 #endif
 

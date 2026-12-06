@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 20
+#define NSRC 21
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define MAXT 8
 #define BS 8
@@ -135,6 +135,7 @@ KERNEL = r"""
 #define N_EVADE 17
 #define N_BLOOD 18
 #define N_ICE 19
+#define N_SABER 20  /* Saberclaws I06K dummy */
 
 /* ready[] keys */
 #define K_UF 0
@@ -468,6 +469,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, (name == N_AUTO) ? 1.0 : weight);
   note_damage_mana(r, s, procs);
+  if (name == N_AUTO) inc_saber(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
   after_hit(r, s, t, now, procs, on_only);
   return amount;
 }
@@ -1261,7 +1263,7 @@ class DeathKnightCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Death Grip", "Blood Strike", "Unholy Fury", "Frost Strike", "Outbreak", "Plaguebearer",
                     "Unholy Strikes", "Breath of Sindragosa", "Army of the Dead", "Bloodworms", "Всплеск огня",
                     "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death",
-                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver")
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws")
     ACTION_NAMES = ("Unholy Fury", "Frost Strike", "Blood Strike", "Death Grip", "Empower Rune Weapon")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
@@ -1298,4 +1300,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR"})

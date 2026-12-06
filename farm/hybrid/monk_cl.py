@@ -63,7 +63,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 10
-#define NSRC 18
+#define NSRC 19
 #define MAXT 8
 #define MAXQ 8
 #define RANK 1.0
@@ -145,6 +145,7 @@ KERNEL = r"""
 #define N_ICE 15
 #define N_LBOW 16   /* Dark Ranger's Longbow arrows */
 #define N_TIGER 17  /* Tigereye Brew: Fist of the White Tiger counter attack */
+#define N_SABER 18  /* Saberclaws I06K dummy */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, the Fortifying Brew attack
  * and the counter attack, ATTACK_TYPE_SIEGE / hero); the Monk's spells are ATTACK_TYPE_NORMAL (Spells) */
@@ -438,6 +439,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
   if (s->hp_on) inc_dealt(r, s, now, dealt, 1.0);
+  inc_saber(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength);
   return dealt;
 }
 
@@ -801,6 +803,7 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   cut_wrath(r, s, crits, now);
   if (s->hp_on) { inc_dealt(r, s, now, dealt, q); code_attack_heal(r, s, now, dealt, q); }
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
+  inc_saber(r, s, j, now, q, chance, rating, s->strength);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -1549,7 +1552,7 @@ class MonkCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Fortifying Brew (удар)", "Power Strike", "Power Strike (WW-повтор)",
                     "Celestial Attack (Xuen)", "White Tiger", "Wrath of Xuen", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws")
     ACTION_NAMES = ("Power Strike", "Celestial Wrath", "Fortifying Brew", "Renewing Mist")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
@@ -1588,6 +1591,6 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U9", "I0UB", "I0UD"}  # Scepter of Niu
 # map fixes after the Python model was removed: penetration only on attacks (I0NT, I0QN), Voidseeker / Iron Cleaver,
 # Fire Orb splash per dummy with Potency and the pool, Sulfuras splash per dummy with Potency (+ Fists of Fury), the echo
 # without penetration, Ice Cleaver, Dark Ranger's Longbow on the code attacks
-MODEL_FIX_ITEMS = frozenset({"I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_ITEMS = frozenset({"I06K", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
 # Avatar of Yu'lon I0U7: Renewing Mist clears the pending Power Strike avatar (PowerStrike_Avatar = 0)
 MODEL_FIX_TALENTS = frozenset({"I0U7"})

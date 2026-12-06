@@ -55,7 +55,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 24
+#define NSRC 25
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -145,6 +145,7 @@ KERNEL = r"""
 #define N_ICE 21
 #define N_BSREF 22   /* Blazing Shield reflect on every attack against the DS */
 #define N_BACKF 23   /* Backfire */
+#define N_SABER 24  /* Saberclaws I06K dummy */
 
 /* armour kinds of the penetration table (ArmorDamage_Increase) */
 #define P_PLAIN 0   /* spells without a type, ENHANCED */
@@ -945,6 +946,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     double before = s.src[N_AUTO];
     double chaos = in_form(&s, moment) ? 1.25 : 1.0;
     hero_hit(r, &s, N_AUTO, power, moment, 0, 1, 2, 1, r->attack_potency, chaos, 1, 1, 1.0);
+    inc_saber(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength);
     if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     /* Blade of the Fallen Seraph: the attack costs 1% of max HP (a damage instance taken) */
@@ -1461,7 +1463,7 @@ class DragonSentinelCL(C.ExactCL):
                     "Engulfing Flames", "Cleansing Fire", "Cleansing Fire (от лечения)", "Burning Heart",
                     "Ruby Dragon Form (огненные снаряды)", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws")
     ACTION_NAMES = ("Dragon Form", "Lifebinder", "Burnout", "Cleansing Fire", "Dragon Strike", "Blazing Shield")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
@@ -1498,5 +1500,5 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)

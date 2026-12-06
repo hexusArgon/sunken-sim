@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define NSRC 18
+#define NSRC 19
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -134,6 +134,7 @@ KERNEL = r"""
 #define N_BLOOD 15
 #define N_ICE 16
 #define N_LBOW 17  /* Dark Ranger's Longbow arrows */
+#define N_SABER 18  /* Saberclaws I06K dummy */
 
 /* nxt[] keys, in demon_hunter.simulate order */
 #define K_META 0
@@ -448,6 +449,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
    * chaos attacks of the F ability) */
   if (kind == 1 && (r->imask & I_LBOW) && (name != N_AUTO || s->meta))
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
+  if (kind == 1) inc_saber(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi);
   return share;
 }
 
@@ -1296,7 +1298,7 @@ class DemonHunterCL(C.ExactCL):
         return ("Автоатака", "Immolation Aura", "The Hunt", F_NAMES[self.spec], "Chaos Blade", "Throw Glaive",
                 "Chaos Nova", "Singularity", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Отражение урона",
                 "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                "Dark Ranger's Longbow")
+                "Dark Ranger's Longbow", "Saberclaws")
 
     @staticmethod
     def module():
@@ -1326,4 +1328,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)

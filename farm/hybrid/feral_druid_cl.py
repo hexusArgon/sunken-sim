@@ -64,7 +64,7 @@ KERNEL = r"""
 #define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 15
+#define NSRC 16
 #define BS 8
 
 #define S_RING (1UL<<0)
@@ -160,6 +160,7 @@ KERNEL = r"""
 #define N_BLOOD 12
 #define N_ICE 13
 #define N_LBOW 14  /* Dark Ranger's Longbow arrows */
+#define N_SABER 15  /* Saberclaws I06K dummy */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack and the Razor Claws
  * shares dealt as ATTACK_TYPE_HERO attacks); Swipe / Savage Bite / Rake are ATTACK_TYPE_NORMAL (Spells) */
@@ -579,6 +580,16 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     for (int t = 0; t < s->targets; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
       if (f > 0.0) inc_longbow(r, s, now, t, ac * f, ac * f * cc, dcs(r, s, now), s->targets);
+    }
+  }  /* Saberclaws: the auto attack and the Razor Claws shares (IsDamageAttack) */
+  if (r->imask & I_SABER) {
+    double ac = attack ? count : count * attack_share;
+    double cm = r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus;
+    int n_others = 0;
+    for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
+    for (int t = 0; t < s->targets && ac > 0.0; t++) {
+      double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
+      if (f > 0.0) inc_saber(r, s, t, now, ac * f, co, cm, r->agi);
     }
   }
 }
@@ -1499,7 +1510,7 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
@@ -1562,5 +1573,5 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I06K", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)

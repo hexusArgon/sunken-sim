@@ -60,7 +60,7 @@ KERNEL = r"""
 #define MAXT 8
 #define MAXP 16
 #define VK 8
-#define NSRC 17
+#define NSRC 18
 #define LEVEL 15.0
 #define TROPHIES 200.0
 
@@ -133,6 +133,7 @@ KERNEL = r"""
 #define N_BLOOD 14
 #define N_ICE 15
 #define N_LBOW 16  /* Dark Ranger's Longbow arrows */
+#define N_SABER 17  /* Saberclaws I06K dummy */
 /* armour penetration kinds (ArmorDamage_Increase): none, Magical Type, Physical Type, attack (+ Physical Type) */
 #define PK_NONE 0
 #define PK_MAG 1
@@ -366,6 +367,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   double cf = crit_factor(chance, mult);
   double expected = amount * cf;
   double pot_coeff = potency_scale * increase * cf;
+  inc_saber(r, s, index, when, count, chance, mult, r->agi);
   if (TM(r, T_BHUNT)) {
     double c1 = (100.0 <= chance) ? 100.0 : chance;
     double share = ((0.0 >= c1) ? 0.0 : c1) / 100.0;
@@ -1349,7 +1351,7 @@ class BerserkerCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Toxic Sack", "Skull Split", "Venomous Axes", "Surge of Toxins", "Way of the Snake",
                     "Axe Mastery", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
     ACTION_NAMES = ("Toxic Sack", "Skull Split")
     STAT_KEYS = ("agi", "str", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
@@ -1421,4 +1423,4 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I06K", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
