@@ -63,7 +63,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 10
-#define NSRC 19
+#define NSRC 22
 #define MAXT 8
 #define MAXQ 8
 #define RANK 1.0
@@ -121,6 +121,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -146,6 +147,9 @@ KERNEL = r"""
 #define N_LBOW 16   /* Dark Ranger's Longbow arrows */
 #define N_TIGER 17  /* Tigereye Brew: Fist of the White Tiger counter attack */
 #define N_SABER 18  /* Saberclaws I06K dummy */
+#define N_BV 19  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 20  /* Sigil of Al'ar I09E */
+#define N_RAVEN 21  /* Black Raven I0HR */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, the Fortifying Brew attack
  * and the counter attack, ATTACK_TYPE_SIEGE / hero); the Monk's spells are ATTACK_TYPE_NORMAL (Spells) */
@@ -407,6 +411,7 @@ double magic_on(const Row* r, St* s, int name, double raw, double now, double co
   double dealt = amount * tkt(r, s, P_MAG, t, now) * exec_factor(r, now);
   add_src(s, name, dealt * count);
   inc_apoc(r, s, t, now, 1, count);
+  inc_bv(s, t, now, count);
   note_damage_mana(r, s, count);
   if (TM(r, T_FOF)) {
     double v = s->fof + 0.10 * dealt * count;
@@ -445,6 +450,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
   double dealt = amount * tkt(r, s, P_ATK, t, now) * exec_factor(r, now);
   add_src(s, name, dealt);
   inc_apoc(r, s, t, now, 0, 1.0);
+  inc_bv(s, t, now, 1.0);
   note_damage_mana(r, s, 1.0);
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
@@ -778,16 +784,18 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (magical_type) {
-    amount *= typed(r, s, 1, when, t);
+    amount *= typed(r, s, (magical_type == 1) ? 1 : 0, when, t);  /* 2: Physical Type (Blood Violence + Bracers) */
     if (r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
   } else {
     if (r->glass) amount *= 1.15;
     amount *= pool_m(r, s, t, when);
   }
-  double dealt = amount * tkt(r, s, magical_type ? P_MAG : P_PLAIN, t, when) * exec_factor(r, when) * count;
+  double dealt = amount * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+                 * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   note_damage_mana(r, s, count);
-  if (magical_type) fof_gain(r, s, dealt);
+  if (magical_type == 1) fof_gain(r, s, dealt);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
 }
 
@@ -810,6 +818,7 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   double dealt = amount * tkt(r, s, P_ATK, j, now) * exec_factor(r, now);
   add_src(s, N_TIGER, dealt * q);
   inc_apoc(r, s, j, now, 0, q);
+  inc_bv(s, j, now, q);
   note_damage_mana(r, s, q);
   cut_wrath(r, s, crits, now);
   if (s->hp_on) { inc_dealt(r, s, now, dealt, q); code_attack_heal(r, s, now, dealt, q); }
@@ -899,6 +908,8 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
   s.ev_n = 1; s.ev_c[0] = 0; s.ev_e[0] = 0; s.ev_w[0] = 1.0; s.ev_f[0] = 1.0; s.ev_m = 0.0; s.ev_p = -1.0;
   s.b05x_from = FAR; s.b05x_until = -1.0; s.rm_from = FAR; s.rm_until = -1.0;
   inc_init(r, &s, r->targets, TM(r, T_FOF) ? 1 : 0, (TM(r, T_TIGER) || TM(r, T_SHADO)) ? 1 : 0);
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -917,6 +928,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, s.strength);
     double attack_at = max3(next_attack, busy, clock);
     double cast_at = FAR;
     int choice = -1;
@@ -1089,6 +1101,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
         double amount = (20.0 + 0.35 * r->str + r->potency) * (r->glass ? 1.15 : 1.0);
         amount *= tkt(r, &s, P_PLAIN, t, moment) * exec_factor(r, moment) * pool_m(r, &s, t, moment);
         if (amount != 0.0) add_src(&s, N_FIRE, amount);
+        inc_bv(&s, t, moment, 1.0);
         total_f += amount;
       }
       note_damage_mana(r, &s, (double)s.targets);
@@ -1106,6 +1119,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
           if (r->spell_crit) splash *= crit_factor(r->crit, r->spell_mult + r->rating);
           add_src(&s, N_SULF, splash);
           inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
+          inc_bv(&s, t, moment, 1.0);
           fof_gain(r, &s, splash);
           total_s += splash;
         }
@@ -1115,12 +1129,14 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
       double echo = power * tkt(r, &s, P_PLAIN, 0, moment) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
+      inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, red_crane ? 100.0 : r->crit);
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(r, &s, s.strength);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1490,8 +1506,8 @@ TALENT_BITS = {
     # 20 / 21 talent pages, 25 Drunken Haze (no effect); 22-24, 26-28 healing / incoming-hit talents (since 2026-12-04)
     "I0MD": 20, "I0MC": 21, "I0U7": 22, "I0L2": 23, "I0PN": 24, "I0L1": 25, "I09U": 26, "I04Y": 27, "I0KY": 28,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN", "I0OH"}
 SPECS = {"windwalker": 0, "brewmaster": 1, "mistweaver": 2}
 NNEG = 32
 
@@ -1574,14 +1590,14 @@ class MonkCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Fortifying Brew (удар)", "Power Strike", "Power Strike (WW-повтор)",
                     "Celestial Attack (Xuen)", "White Tiger", "Wrath of Xuen", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Power Strike", "Celestial Wrath", "Fortifying Brew", "Renewing Mist")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
                  "increase", "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass",
                  "cast_stun_lock", "hp", "armor")
     BOOL_STATS = ()  # monk.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 18, 160
+    NSRC, MAXA = 22, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "negt", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
@@ -1613,6 +1629,7 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U9", "I0UB", "I0UD"}  # Scepter of Niu
 # map fixes after the Python model was removed: penetration only on attacks (I0NT, I0QN), Voidseeker / Iron Cleaver,
 # Fire Orb splash per dummy with Potency and the pool, Sulfuras splash per dummy with Potency (+ Fists of Fury), the echo
 # without penetration, Ice Cleaver, Dark Ranger's Longbow on the code attacks
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 # Avatar of Yu'lon I0U7: Renewing Mist clears the pending Power Strike avatar (PowerStrike_Avatar = 0)
 MODEL_FIX_TALENTS = frozenset({"I0U7"})

@@ -79,6 +79,10 @@ INC_BITS = {
     "I08J": 49,   # Dark Ranger's Longbow: ranged attacks Curse 3 s; ranged crits fire 2 arrows, 40% attack damage
     "I06K": 50,   # Saberclaws: 50% x Luck on a hero attack, the dummy deals 1.5 x primary (x (1 + Rating) on a crit)
     "I07U": 51,   # Apocalypse: Physical / Magical Type hero damage -2 armour each on the target (3 s), attacks cripple
+    "I0IK": 52,   # Amplifying Bracers (Magical): Glyph of Blood Violence x 1.5, Magical Type
+    "I0P1": 53,   # Amplifying Bracers (Physical): Glyph of Blood Violence x 1.5, Physical Type
+    "I09E": 54,   # Sigil of Al'ar: 3% x Luck on any non-DISEASE damage, the hero deals 50 + 2 x primary (DISEASE)
+    "I0HR": 55,   # Black Raven: the hero's damage, once per 2 s: 7 x 30 untyped magic damage to the target
 }
 
 # per-piece doubles (pinc), first copy only
@@ -134,7 +138,7 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW", 50: "SABER", 51: "APOC"}
+             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -155,6 +159,8 @@ INC_ST_FIELDS = r"""
   double tnow;  /* moment of the event being processed (class hooks without a time argument) */
   double cu_e[MAXT][5], cu_m[MAXT][5]; int cu_n[MAXT];  /* Dark Ranger's Longbow Curse A0IY (3 s) per dummy */
   double ap_e[MAXT][3][5], ap_m[MAXT][3][5]; int ap_n[MAXT][3], ap_on;  /* Apocalypse B08A / B08B / B08C (3 s) per dummy */
+  double bv_p[MAXT], bv_w[MAXT]; int bv_on, bv_g;  /* per-damage procs: pending damage instances per dummy, their time */
+  double rv_ready, rv_w; int rv_t;  /* Black Raven: the player's 2 s timer, the hero's last damage (time, dummy) */
 """
 
 INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -347,6 +353,34 @@ void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double
   *w2 = a + b - 2.0 * a * b;
 }
 
+/* Procs on any damage instance of the player (PreDamage_Items_Glyphs, stage 3; Func002: amount >= 1, the source has
+ * max life >= 5 and no A0BZ: the hero or a summon, never a dummy):
+ * - Glyph of Blood Violence I0H6 (Func009Func004): not DAMAGE_TYPE_DISEASE, 3% x Luck: the hero deals 20 + 1.6 x
+ *   primary (GetHeroStatBJ with bonuses), ATTACK_TYPE_NORMAL / DAMAGE_TYPE_DISEASE, not an attack; Amplifying Bracers
+ *   I0IK: x 1.5 and Magical Type, I0P1: x 1.5 and Physical Type.
+ * - Sigil of Al'ar I09E (Func009Func008Func035): not DISEASE, 3% x Luck: the hero deals 50 + 2 x primary, DISEASE.
+ * - Black Raven I0HR (Func009Func008Func013): the source holds it (the hero), the player's 2 s timer has run out: the
+ *   hero deals 7 x 30 DAMAGE_TYPE_MAGIC without a NextDamageType (untyped, each with Potency) to the target.
+ * Kernels call inc_bv where the hero damages dummy t (inc_bv_summon for summons; n expected non-DISEASE instances);
+ * the procs wait in bv_p and inc_bv_flush deals them from the event loop through item_dmg (item_dmg inside a damage
+ * function would be call-graph recursion). INC_OFF (the kernel before the incoming layer): none of them. */
+#if INC_OFF
+#define INC_BV_ON(r, g) 0
+#else
+#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN))) ? 1 : 0)
+#endif
+void inc_bv_summon(St* s, int t, double when, double n) {
+  if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
+  s->bv_p[t] += n;
+  s->bv_w[t] = when;
+}
+void inc_bv(St* s, int t, double when, double n) {
+  if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
+  s->bv_p[t] += n;
+  s->bv_w[t] = when;
+  if (when >= s->rv_w) { s->rv_w = when; s->rv_t = t; }
+}
+
 /* a Curse with probability p at `now` (3 s): the older windows keep (1 - p) of their mass */
 void inc_curse(St* s, int t, double now, double p) {
   if (p <= 0.0) return;
@@ -393,6 +427,9 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->bm_n = 0; s->ice_ready = 0.0;
   for (int j = 0; j < MAXT; j++) { s->cu_n[j] = 0; s->ap_n[j][0] = 0; s->ap_n[j][1] = 0; s->ap_n[j][2] = 0; }
   s->ap_on = (r->imask & I_APOC) ? 1 : 0;
+  s->bv_on = 0; s->bv_g = 0;  /* the class sets them: bv_g = its Blood Violence glyph bit, bv_on = INC_BV_ON */
+  for (int j = 0; j < MAXT; j++) { s->bv_p[j] = 0.0; s->bv_w[j] = 0.0; }
+  s->rv_ready = 0.0; s->rv_w = -1.0; s->rv_t = 0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -404,6 +441,9 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
 void inc_echo_curse(const Row* r, St* s, double now);
 #ifdef N_LBOW
 void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets);
+#endif
+#ifdef N_BV
+void inc_bv_flush(const Row* r, St* s, double primary);
 #endif
 #ifdef N_SABER
 void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
@@ -444,6 +484,33 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
   for (int u = 0; u < targets; u++) {
     item_dmg(r, s, N_LBOW, 0.40 * dcs * w, u, now, 0, w);
     if (r->voodoo != 0.0) inc_curse(s, u, now, w);
+  }
+}
+#endif
+
+#ifdef N_BV
+/* deal the pending per-damage procs (primary: the hero's primary attribute now) */
+void inc_bv_flush(const Row* r, St* s, double primary) {
+  if (!s->bv_on) return;
+  /* Black Raven first: its 7 hits are damage instances of the hero themselves (they wait for the next flush) */
+  if ((r->imask & I_RAVEN) && s->rv_w >= 0.0 && s->rv_w >= s->rv_ready && s->rv_w < FIGHT) {
+    double when = s->rv_w;
+    s->rv_ready = when + 2.0;
+    item_dmg(r, s, N_RAVEN, 7.0 * 30.0, s->rv_t, when, 0, 7.0);
+  }
+  double c = chance01(0.03 * s->lm);
+  int kind = (r->imask & I_BRM) ? 1 : (r->imask & I_BRP) ? 2 : 0;
+  double base = (20.0 + 1.6 * primary) * ((kind != 0) ? 1.5 : 1.0);
+  for (int t = 0; t < MAXT; t++) {
+    if (s->bv_p[t] <= 0.0) continue;
+    double w = s->bv_p[t] * c, when = s->bv_w[t];
+    s->bv_p[t] = 0.0;
+    if (w <= 0.0) continue;
+    if (s->bv_g) {
+      item_dmg(r, s, N_BV, base * w, t, when, kind, w);
+      if (kind != 0) inc_apoc(r, s, t, when, (kind == 1) ? 1 : 0, w);
+    }
+    if (r->imask & I_SIGIL) item_dmg(r, s, N_SIGIL, (50.0 + 2.0 * primary) * w, t, when, 0, w);
   }
 }
 #endif

@@ -75,7 +75,7 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 24
+#define NSRC 27
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
@@ -132,6 +132,7 @@ KERNEL = r"""
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BEAST (1u<<9)
+#define G_BV (1u<<10)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -176,6 +177,9 @@ KERNEL = r"""
 #define N_ICE 21
 #define N_LBOW 22  /* Dark Ranger's Longbow arrows */
 #define N_SABER 23  /* Saberclaws I06K dummy */
+#define N_BV 24  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 25  /* Sigil of Al'ar I09E */
+#define N_RAVEN 26  /* Black Raven I0HR */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, Split Shot and the
  * Steel Arrowheads Multi-Shot, ATTACK_TYPE_PIERCE); the hunter's spells are ATTACK_TYPE_NORMAL (Spells); pets and
@@ -529,6 +533,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     dealt = emit_pool(r, s, name, now, w, typed ? KD_PHYS : KD_EXEC, index);
   }
   if (typed) inc_apoc(r, s, index, now, 0, count);  /* the hero's Physical Type damage */
+  inc_bv(s, index, now, count);
   note_damage_mana(r, s, count);
   if (s->hp_on) {
     inc_dealt(r, s, now, dealt / count, count);
@@ -559,6 +564,7 @@ double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, 
   }
   double w = pre * weight;
   if (w != 0.0) emit(r, s, name, now, w, KD_EXEC);
+  inc_bv_summon(s, index, now, weight);  /* a pet's damage instance */
   return share;
 }
 
@@ -718,8 +724,10 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     double extra = TM(r, T_UNMAT) ? (0.25 + 0.15 * hero_crit(r, s, when) / 100.0) : 0.0;
     amount *= crit_factor(hero_crit(r, s, when), r->spell_mult + r->rating + extra);
   } else if (!magical_type && r->glass) amount *= 1.15;  /* untyped: Glass Cannon only */
-  amount *= taken_for(s, t, when, magical_type ? P_MAG : P_PLAIN) * count;
-  double dealt = emit_pool(r, s, name, when, amount, magical_type ? KD_MAG : KD_EXEC, t);
+  /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
+  amount *= taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN) * count;
+  double dealt = emit_pool(r, s, name, when, amount, (magical_type == 1) ? KD_MAG : (magical_type == 2) ? KD_PHYS : KD_EXEC, t);
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   note_damage_mana(r, s, count);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
 }
@@ -768,6 +776,8 @@ double fight(const Row* r, int* status_out) {
   s.lm = 1.0 + r->luck; s.tnow = 0.0;
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
   inc_init(r, &s, r->targets, 0, 0);
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -779,6 +789,7 @@ double fight(const Row* r, int* status_out) {
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, r->agi);
     double attack_at = (next_attack >= busy) ? next_attack : busy;
     double cast_at = FIGHT * 10.0;
     int choice = -1;
@@ -953,6 +964,7 @@ double fight(const Row* r, int* status_out) {
         amount *= taken_for(&s, t, moment, P_PLAIN) * exec_factor(r, moment);
         if (r->pool_on) amount *= pool_t(r, &s, t, moment);
         if (amount != 0.0) add_src(&s, N_FIRE, amount);
+        inc_bv(&s, t, moment, 1.0);
         dealt += amount;
       }
       note_damage_mana(r, &s, (double)s.targets);
@@ -972,6 +984,7 @@ double fight(const Row* r, int* status_out) {
           double w = (r->agi + potency_now(r, &s, moment)) * (1.0 + ASPECT) * cf * taken_for(&s, t, moment, P_MAG);
           if (w != 0.0) dealt += emit_pool(r, &s, N_SULF, moment, w, KD_MAG, t);
           inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
+          inc_bv(&s, t, moment, 1.0);
         }
         note_damage_mana(r, &s, (double)s.targets);
         if (s.hp_on) inc_dealt(r, &s, moment, dealt / (double)s.targets, (double)s.targets);
@@ -979,12 +992,14 @@ double fight(const Row* r, int* status_out) {
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
       double echo_w = power * taken_for(&s, 0, moment, P_PLAIN) * (0.10 * (1.0 + r->luck));
       if (echo_w != 0.0) emit(r, &s, N_ECHO, moment, echo_w, KD_EXEC);
+      inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, hero_crit(r, &s, moment));
     next_attack = moment + hunter_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(r, &s, r->agi);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1328,8 +1343,8 @@ TALENT_BITS = {
     "I0MD": 24, "I0MC": 25,
 }
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
-              "I0OH": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
+              "I0OH": 9, "I0H6": 10}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"marksmanship": 0, "beast_mastery": 1, "survival": 2}
 
 # Level-15 Hunter H001 (map 2.5.2c), moved from the removed sunken_sim.hunter model
@@ -1408,13 +1423,13 @@ class HunterCL(C.ExactCL):
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
                     "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                    "Dark Ranger's Longbow", "Saberclaws")
+                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
                  "mana_max", "mana_regen", "hp", "galactic", "spell_crit")
     BOOL_STATS = ()  # hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 23, 160
+    NSRC, MAXA = 27, 160
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
@@ -1452,5 +1467,6 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

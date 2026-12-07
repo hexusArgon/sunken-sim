@@ -55,7 +55,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 25
+#define NSRC 28
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -115,6 +115,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -146,6 +147,9 @@ KERNEL = r"""
 #define N_BSREF 22   /* Blazing Shield reflect on every attack against the DS */
 #define N_BACKF 23   /* Backfire */
 #define N_SABER 24  /* Saberclaws I06K dummy */
+#define N_BV 25  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 26  /* Sigil of Al'ar I09E */
+#define N_RAVEN 27  /* Black Raven I0HR */
 
 /* armour kinds of the penetration table (ArmorDamage_Increase) */
 #define P_PLAIN 0   /* spells without a type, ENHANCED */
@@ -586,6 +590,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
     if (r->pool_on) amount *= 1.0 + pool_extra(r, s, t, now);
     total += amount * tk * execute * w;
     if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 1 : 0, w);  /* the DS's Magical / Physical Type damage */
+    if (procs) inc_bv(s, t, now, w);  /* a non-DISEASE damage instance of the DS */
     if (SP_OBS) brand_apply(s, t, now, w, brand_v);
     if (!procs) continue;
     add_fury(s, p_fury);
@@ -683,10 +688,13 @@ void dragon_strike(const Row* r, St* s, double now, int name, double w) {
   }
 }
 
-/* item_dmg of the incoming layer: one DS damage instance per count (Potency per instance, procs, Branded) */
+/* item_dmg of the incoming layer: one DS damage instance per count (Potency per instance, procs, Branded);
+ * magical 2 = Physical Type. The Saberclaws dummy and the DISEASE procs (Blood Violence, Sigil of Al'ar) give no
+ * DS procs. */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   if (count <= 0.0) return;
-  hero_hit(r, s, name, raw / count, when, t, 1, magical ? 1 : 0, 0, 1.0, 1.0, 1, 1, count);
+  int procs = (name != N_BV && name != N_SIGIL && name != N_SABER) ? 1 : 0;
+  hero_hit(r, s, name, raw / count, when, t, 1, magical, 0, 1.0, 1.0, procs, 1, count);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -790,6 +798,8 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
   /* incoming hits: Blazing Shield answers every attack against the DS (hits always on); Ysera's Gift heals only
    * below 100% health (needs the health) */
   inc_init(r, &s, r->targets, TM(r, T_YSERA) != 0, 1);
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -813,6 +823,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     loops += 1;
     if (loops > 400000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, s.strength);
     double attack_at = next_attack;
     if (busy > attack_at) attack_at = busy;
     if (clock > attack_at) attack_at = clock;
@@ -1015,6 +1026,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double echo = power * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
+      inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, r->crit);
@@ -1022,6 +1034,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
   }
   *forms_out = forms;
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(r, &s, s.strength);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1388,8 +1401,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight
     "I0MF": 21, "I0MQ": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN", "I0OH"}
 SPECS = {"ruby": 0, "obsidian": 1, "emerald": 2}
 
 # Level-15 Dragon Sentinel (map 2.5.2c), moved from the removed sunken_sim.dragon_sentinel model
@@ -1486,13 +1499,13 @@ class DragonSentinelCL(C.ExactCL):
                     "Engulfing Flames", "Cleansing Fire", "Cleansing Fire (от лечения)", "Burning Heart",
                     "Ruby Dragon Form (огненные снаряды)", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Dragon Form", "Lifebinder", "Burnout", "Cleansing Fire", "Dragon Strike", "Blazing Shield")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen", "spell_crit")
     BOOL_STATS = ()  # dragon_sentinel.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 24, 160
+    NSRC, MAXA = 28, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
@@ -1523,5 +1536,6 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

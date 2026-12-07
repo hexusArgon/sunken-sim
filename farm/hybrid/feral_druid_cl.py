@@ -64,7 +64,7 @@ KERNEL = r"""
 #define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 16
+#define NSRC 19
 #define BS 8
 
 #define S_RING (1UL<<0)
@@ -125,6 +125,7 @@ KERNEL = r"""
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BEAST (1u<<9)  /* Beastfury I0OH: summons +25% crit chance */
+#define G_BV (1u<<10)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -161,6 +162,9 @@ KERNEL = r"""
 #define N_ICE 13
 #define N_LBOW 14  /* Dark Ranger's Longbow arrows */
 #define N_SABER 15  /* Saberclaws I06K dummy */
+#define N_BV 16  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 17  /* Sigil of Al'ar I09E */
+#define N_RAVEN 18  /* Black Raven I0HR */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack and the Razor Claws
  * shares dealt as ATTACK_TYPE_HERO attacks); Swipe / Savage Bite / Rake are ATTACK_TYPE_NORMAL (Spells) */
@@ -607,13 +611,16 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
       if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi);
     }
   }
-  /* Apocalypse: the hero's Magical / Physical Type damage faerie-fires each target it hits (not with Primal Instinct) */
-  if (s->ap_on && !r->prim) {
+  /* Apocalypse: the hero's Magical / Physical Type damage faerie-fires each target it hits (not with Primal Instinct);
+   * the per-damage procs (Blood Violence, Sigil of Al'ar, Black Raven) */
+  if ((s->ap_on && !r->prim) || s->bv_on) {
     int n_others = 0;
     for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
     for (int t = 0; t < s->targets; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
-      if (f > 0.0) inc_apoc(r, s, t, now, is_magic ? 1 : 0, count * f);
+      if (f <= 0.0) continue;
+      if (!r->prim) inc_apoc(r, s, t, now, is_magic ? 1 : 0, count * f);
+      inc_bv(s, t, now, count * f);
     }
   }
 }
@@ -780,6 +787,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       amount *= tkt(s, P_PLAIN, t, now, 1) * exec_factor(r, now);
       if (r->pool_on) amount *= pool_t2(r, s, t, now);
       if (amount != 0.0) add_src(q, N_FIRE, amount);
+      inc_bv(s, t, now, 1.0);
       if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
       dealt += amount;
     }
@@ -802,6 +810,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
         if (r->pool_on) amount *= pool_t2(r, s, t, now);
         if (amount != 0.0) add_src(q, N_SULF, amount);
         if (!r->prim) inc_apoc(r, s, t, now, 1, 1.0);  /* the hero's Magical Type splash */
+        inc_bv(s, t, now, 1.0);
         if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
         dealt += amount;
       }
@@ -814,6 +823,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
     double echo_w = dcs(r, s, now) * tkt(s, P_PLAIN, 0, now, 0) * (0.10 * (1.0 + r->luck));
     if (echo_w != 0.0) emit(r, s, q, N_SULF_ECHO, now, echo_w, KD_EXEC, 0.0, 1.0);
+    inc_bv(s, 0, now, 0.10 * (1.0 + r->luck));
     inc_echo_curse(r, s, now);
   }
   ap_attack(&s->ap, now, crit_of(r, s));
@@ -851,11 +861,12 @@ void on_rake(St* s, const Row* r, Sco* q, double now) {
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
-  if (magical_type) {
-    amount *= magical(r, s, when);
+  if (magical_type) {  /* 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
+    amount *= (magical_type == 1) ? magical(r, s, when) : physical(r, s, when);
     if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
-  amount *= tkt(s, magical_type ? P_MAG : P_PLAIN, t, when, 1) * exec_factor(r, when) * count;
+  amount *= tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1) * exec_factor(r, when) * count;
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   if (r->pool_on) amount *= pool_t2(r, s, t, when);
   if (amount != 0.0) add_src(s->q, name, amount);
   if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
@@ -991,6 +1002,8 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
   s.lm = 1.0 + r->luck; s.tnow = 0.0; s.q = &q;
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
   inc_init(r, &s, r->targets, 0, si ? 1 : 0);  /* Survival Instincts: avoided attacks cut its cooldown */
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -1006,6 +1019,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
+    inc_bv_flush(r, &s, r->agi);
     double pk = peek(&s);
     double moment = (pk < next_attack) ? pk : next_attack;
     int hit_j = -1, hit_k = -1;
@@ -1063,6 +1077,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
     else on_rake(&s, r, &q, now);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(r, &s, r->agi);
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
 #if REPORT
@@ -1467,8 +1482,8 @@ TALENT_BITS = {
     "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
 }
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
-              "I0OH": 9}  # I0OH Beastfury: summons +25% crit (Primal Instinct)
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
+              "I0OH": 9, "I0H6": 10}  # I0OH Beastfury: summons +25% crit (Primal Instinct)
+NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"primal": 0, "guardian": 1, "savage": 2}
 
 # Level-15 Feral Druid O00R (map 2.5.2c), moved from the removed sunken_sim.feral_druid model
@@ -1535,13 +1550,13 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 15, 160
+    NSRC, MAXA = 19, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1598,5 +1613,6 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

@@ -434,9 +434,36 @@ one. Not modelled: B08D and the x 1.12 (no class tracks summon damage per dummy;
 it), the dummies' -12% attack speed and x 0.88 / x 0.85 (incoming), item damage (item_dmg) as a typed source.
 Fixtures re-frozen as model_fix; one-slot: Apocalypse also enters the DS Emerald top 150 (it was in all others).
 
+## Per-damage procs: Glyph of Blood Violence, Sigil of Al'ar, Black Raven (2026-12-07, every incoming-layer class)
+
+PreDamage_Items_Glyphs (stage 3) Func002: amount >= 1, the source has max life >= 5 and no A0BZ (the hero or a summon,
+never a dummy). Then, per damage instance:
+- Glyph of Blood Violence I0H6 (Func009Func004): not DAMAGE_TYPE_DISEASE, 3% x Luck: the hero deals 20 + 1.6 x primary
+  (GetHeroStatBJ with bonuses), DAMAGE_TYPE_DISEASE, not an attack; Amplifying Bracers I0IK x 1.5 Magical Type,
+  I0P1 x 1.5 Physical Type (item_dmg kind 2 = Physical Type in every kernel).
+- Sigil of Al'ar I09E (Func009Func008Func035): not DISEASE, 3% x Luck: the hero deals 50 + 2 x primary, DISEASE.
+- Black Raven I0HR (Func009Func008Func013): the source holds it (the hero), the player's 2 s timer has run out: the
+  hero deals 7 x 30 DAMAGE_TYPE_MAGIC without NextDamageType (untyped, Potency per hit) to that target.
+Shared `inc_bv` / `inc_bv_summon` / `inc_bv_flush` (farm/hybrid/incoming_cl.py): the kernels count the non-DISEASE
+damage instances of the hero (every class damage function, item damage, Fire Orb / Sulfuras splash, the echo) and
+of the summons (DK Army / Bloodworms, Druid treants, Hunter pets: Blood Violence and Sigil, not the Raven) per dummy;
+the procs are dealt from the event loop (item_dmg from a damage function would be call-graph recursion), at the time
+of the triggering damage. Excluded as DISEASE: DK Plaguebearer, the DS passive Burnout, the procs themselves; the
+Saberclaws dummy damage. The DS item damage of the Saberclaws dummy and the DISEASE procs gives no DS procs any more.
+Approximations: the Raven fires on the first expected hero damage after the timer (a damage event with probability
+< 1 still starts it); Blood Violence / Sigil DISEASE damage does not start the Raven; the Druid has no Physical Type
+bonus (I0P1 Blood Violence gets the Physical armour only). The glyph moved out of NO_EFFECT (bit G_BV); one-slot:
+Blood Violence ranks 3rd-7th of 13 glyphs; Black Raven enters the Berserker Headhunter / Fury top 150.
+Fix found on the way: the report buffers were sized by stale host NSRC constants (an overflow since Saberclaws,
+crashed the Feral Druid report); class_cl sizes them by the kernel's #define NSRC, a test checks the names.
+
+Still not modelled from the same block (in the pools): Signet of the Swarm I07W (needs buff B00S), Coldspine Rod I08P
+(chill on Magical Type), Chromatic Hourglass I06O (Q cooldown), Crown of the Scourgelord I041 (Carrion Swarm dummy),
+Legacy of the Hanged I0DC (stun), Sinister Deathblade ram1 (6% x Luck on an attack: 1.5 x DCS DISEASE code attack).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (untyped non-attack damage x 1.5, all
 other x 0.5), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
-Swimsuit I0FF, Apocalypse I07U (done 2026-12-06 for the incoming-layer classes, see above), Glyph of Blood Violence I0H6 (3% x Luck: 20 + 1.6
+Swimsuit I0FF, Apocalypse I07U (done 2026-12-06 for the incoming-layer classes, see above), Glyph of Blood Violence I0H6 (done 2026-12-07, see above; 3% x Luck: 20 + 1.6
 primary). Waiting for the user.

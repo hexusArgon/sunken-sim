@@ -146,5 +146,29 @@ class ClassCLTest(unittest.TestCase):
         self.assertFalse(wanted(dict(hero="feral_druid", spec="feral", backend="opencl")))
 
 
+class SourceCountTest(unittest.TestCase):
+    """the report buffers are sized by the kernel's NSRC: the host constant and the names must agree with it"""
+
+    def test_nsrc_matches_kernel_and_names(self):
+        import importlib
+        import re
+
+        for hero in ("berserker", "death_knight", "demon_hunter", "dragon_sentinel", "druid", "feral_druid", "hunter",
+                     "monk", "mage"):
+            mod = importlib.import_module(f"farm.hybrid.{hero}_cl")
+            cls = [getattr(mod, k) for k in dir(mod) if k.endswith("CL") and k != "ExactCL"
+                   and isinstance(getattr(mod, k), type) and hasattr(getattr(mod, k), "NSRC")][-1]
+            n = int(re.search(r"#define NSRC (\d+)", mod.KERNEL).group(1))
+            self.assertEqual(cls.NSRC, n, hero)
+            names = cls.SOURCE_NAMES
+            if isinstance(names, property):
+                for spec in mod.SPECS:
+                    obj = cls.__new__(cls)
+                    obj.spec = spec
+                    self.assertEqual(len(names.fget(obj)), n, (hero, spec))
+            else:
+                self.assertEqual(len(names), n, hero)
+
+
 if __name__ == "__main__":
     unittest.main()

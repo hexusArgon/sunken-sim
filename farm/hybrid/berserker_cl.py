@@ -60,7 +60,7 @@ KERNEL = r"""
 #define MAXT 8
 #define MAXP 16
 #define VK 8
-#define NSRC 18
+#define NSRC 21
 #define LEVEL 15.0
 #define TROPHIES 200.0
 
@@ -111,6 +111,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -134,6 +135,9 @@ KERNEL = r"""
 #define N_ICE 15
 #define N_LBOW 16  /* Dark Ranger's Longbow arrows */
 #define N_SABER 17  /* Saberclaws I06K dummy */
+#define N_BV 18  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 19  /* Sigil of Al'ar I09E */
+#define N_RAVEN 20  /* Black Raven I0HR */
 /* armour penetration kinds (ArmorDamage_Increase): none, Magical Type, Physical Type, attack (+ Physical Type) */
 #define PK_NONE 0
 #define PK_MAG 1
@@ -334,6 +338,7 @@ void finish(const Row* r, St* s, int name, double raw, int index, double when, d
   add_src(s, name, dealt);
   inc_dealt(r, s, when, dealt, count);
   if (kind >= PK_PHYS) inc_apoc(r, s, index, when, 0, count);  /* the hero's Physical Type damage (attacks too) */
+  inc_bv(s, index, when, count);
 }
 
 void surge_proc(St* s, int i, double when, double chance) {
@@ -493,13 +498,16 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) {
   }
 }
 
-/* Damage of an incoming-hit effect on dummy i: magical = Magical Type (Sunstrider), else untyped. */
+/* Damage of an incoming-hit effect on dummy i: magical = 1 Magical Type (Sunstrider), 2 Physical Type (Blood
+ * Violence with Amplifying Bracers I0P1), else untyped. */
 void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int magical, double count) {
   /* PreDamage_Increase: + Potency per instance */
-  double v = (raw + r->potency * count) * gen_mult(r, when) * taken_for(r, s, i, when, magical ? PK_MAG : PK_NONE)
+  double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : gen_mult(r, when))
+             * taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE)
              * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0);
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, i, when, count);  /* the hero's item damage */
   if (magical) {
-    v *= 1.0 + r->magic_add;
+    if (magical == 1) v *= 1.0 + r->magic_add;
     if (r->spell_crit) {
       double rating = r->spell_mult + r->rating;
       if (SP_HEAD) rating += 0.10 + 0.008 * MAST(r, s);
@@ -555,6 +563,8 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           (r->mask & S_SILM) ? SILENT_DUR : 0.0);
   /* class reasons for the hit stream: Fanatic / Boneslicer need the health, Axe Mastery / Berserk the hits */
   inc_init(r, &s, targets, (r->mask & S_FANAT) || TM(r, T_BONE), TM(r, T_AXE) || TM(r, T_BERSERK));
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
   s.bz_end = -1.0; s.bz_stacks = 0.0;
   const int sulf = (r->mask & S_SULF) != 0;
   const int blades = TM(r, T_BLADES) || (r->mask & S_VENOM);
@@ -567,6 +577,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, agi);
     double land = s.npend ? s.pend[0] : FIGHT;
     double moment = next_attack;
     if (next_sack < moment) moment = next_sack;
@@ -710,6 +721,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
         /* Fire Orb splash (DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency (2026-11-27) */
         double splash = 0.0;
         for (int t = 0; t < targets; t++) splash += (20.0 + 0.35 * agi + r->potency) * taken_for(r, &s, t, moment, PK_NONE);
+        for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
         splash *= exec_factor(r, moment);
         add_src(&s, N_SPLASH, splash * fury_mult);
         (void)ex;
@@ -723,6 +735,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           double splash = 0.0;
           for (int t = 0; t < targets; t++) splash += (agi + r->potency) * taken_for(r, &s, t, moment, PK_MAG);
           for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
+          for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
           splash *= (1.0 + r->magic_add) * gen_mult(r, moment) * execute;
           if (r->spell_crit) {
             double rating = r->spell_mult + r->rating;
@@ -734,6 +747,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
         }
         double echo = power * armor_for(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
         add_src(&s, N_ECHO, echo * fury_mult);
+        inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
         inc_echo_curse(r, &s, moment);
       }
       ap_attack(&s.ap, moment, attack_crit(r, &s, moment));
@@ -750,6 +764,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
     break;
   }
   if (s.status) { *status = s.status; *miss_b = s.miss_b; *miss_e = s.miss_e; return 0.0; }
+  inc_bv_flush(r, &s, agi);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1090,8 +1105,8 @@ TALENT_BITS = {
     # berserker.IGNORED_TALENTS: no effect on the fight
     "I0MD": 20, "I0MC": 21, "I0LP": 22, "I0PH": 23, "I0U0": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"headhunter": 0, "poison": 1, "fury": 2}
 
 # Level-15 Berserker O005 (map 2.5.2c): base attributes int(base + 14 * per-level), base health.
@@ -1368,11 +1383,11 @@ class BerserkerCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Toxic Sack", "Skull Split", "Venomous Axes", "Surge of Toxins", "Way of the Snake",
                     "Axe Mastery", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Toxic Sack", "Skull Split")
     STAT_KEYS = ("agi", "str", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
-    NSRC, MAXA = 17, 64
+    NSRC, MAXA = 21, 64
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""
@@ -1440,4 +1455,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

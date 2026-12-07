@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define NSRC 19
+#define NSRC 22
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -110,6 +110,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -135,6 +136,9 @@ KERNEL = r"""
 #define N_ICE 16
 #define N_LBOW 17  /* Dark Ranger's Longbow arrows */
 #define N_SABER 18  /* Saberclaws I06K dummy */
+#define N_BV 19  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 20  /* Sigil of Al'ar I09E */
+#define N_RAVEN 21  /* Black Raven I0HR */
 
 /* nxt[] keys, in demon_hunter.simulate order */
 #define K_META 0
@@ -388,7 +392,7 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 /* kind: 0 plain (spells without a type), 1 attack (Physical Type), 2 Magical Type */
 double taken_at(const Row* r, St* s, int t, double now, int kind, double a) {
   double p1 = (kind == 1) ? r->armor_pen : 0.0;
-  double p2 = (kind == 1) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
   if (!TM(r, T_FALLOUT)) return pen_taken(s, a, p1, p2);
   double on = FO_MASS(s, t, now);
   return on * pen_taken(s, a - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, a, p1, p2);
@@ -433,8 +437,8 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
     double c1 = (chance < 100.0) ? chance : 100.0;
     share = ((c1 > 0.0) ? c1 : 0.0) / 100.0;
     factor *= crit_factor(chance, 2.0 + r->rating);
-  } else if (kind == 2) {
-    factor *= typed(r, s, 1, now);
+  } else if (kind == 2 || kind == 3) {  /* 3: Physical Type, not an attack (Blood Violence with I0P1) */
+    factor *= typed(r, s, (kind == 2) ? 1 : 0, now);
     if (r->spell_crit) {
       double chance = crit_chance(r, s);
       double c1 = (chance < 100.0) ? chance : 100.0;
@@ -465,6 +469,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
   if (kind == 1 && (r->imask & I_LBOW) && (name != N_AUTO || s->meta))
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
   if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
+  inc_bv(s, t, now, w * count);
   if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi);
   return share;
 }
@@ -479,7 +484,8 @@ double dcs(const Row* r, const St* s, double now) {
 /* item_dmg of the incoming layer: one DH damage instance per count (Potency per instance, fury, Fallout, ...) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   if (count <= 0.0) return;
-  deal_core(r, s, name, raw / count, t, when, magical ? 2 : 0, 0, 1.0, count);
+  deal_core(r, s, name, raw / count, t, when, (magical == 2) ? 3 : magical ? 2 : 0, 0, 1.0, count);
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -715,6 +721,8 @@ double fight(const Row* r, int* status_out) {
   s.lm = luck_mult; s.feast_until = -1.0; s.bl_heal = 0.0; s.ds_stacks = 0.0; s.spikes_until = -1.0; s.tnow = 0.0;
   /* incoming hits: Vengeance (Demon Spikes, Demonsurge) and Bloodlet need the hits and the healing */
   inc_init(r, &s, r->targets, SP_VENG || TM(r, T_BLOODLET), SP_VENG || TM(r, T_BLOODLET));
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
   s.ncr = 0; s.qn = 0; s.seq = 0u;
   for (int t = 0; t < MAXT; t++) { s.fo_n[t] = 0; s.fo_t[t] = 0.0; s.fo_lo[t] = INFINITY; s.sing_done[t] = 0; }
   int nova = TM(r, T_NOVA) != 0;
@@ -727,6 +735,7 @@ double fight(const Row* r, int* status_out) {
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, r->agi);
     double attack_at = (busy > next_attack) ? busy : next_attack;
     double cast_at = FAR;
     int choice = -1;
@@ -882,12 +891,14 @@ double fight(const Row* r, int* status_out) {
       (void)armor;
       double echo = power * apoc_armor(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
+      inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo_curse(r, &s, moment);
     }
     ap_attack(&s.ap, moment, crit_chance(r, &s));
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(r, &s, r->agi);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1218,8 +1229,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Demonic Wards armour, Darkness for allies; pages)
     "I05M": 20, "I0PA": 21, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"havoc": 0, "vengeance": 1, "devourer": 2}
 
 # Level-15 Demon Hunter (map 2.5.2c), moved from the removed sunken_sim.demon_hunter model
@@ -1307,14 +1318,14 @@ class DemonHunterCL(C.ExactCL):
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "spell_crit")
     BOOL_STATS = ()  # demon_hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 18, 160
+    NSRC, MAXA = 22, 160
 
     @property
     def SOURCE_NAMES(self):
         return ("Автоатака", "Immolation Aura", "The Hunt", F_NAMES[self.spec], "Chaos Blade", "Throw Glaive",
                 "Chaos Nova", "Singularity", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Отражение урона",
                 "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                "Dark Ranger's Longbow", "Saberclaws")
+                "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
 
     @staticmethod
     def module():
@@ -1344,4 +1355,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

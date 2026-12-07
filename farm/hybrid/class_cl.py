@@ -384,8 +384,9 @@ class ExactCL:
         tm = np.asarray([self.talent_mask(talents)], dtype=np.uint32)
         gm = np.asarray([self.glyph_mask(glyphs)], dtype=np.uint32)
         pts = np.asarray([[int((points or {}).get(k, 0)) for k in ESC_ATTRS]], dtype=np.int32)
+        nsrc = self.kernel_nsrc()
         outs = {
-            "src": np.empty(self.NSRC, np.float64), "ord": np.empty(self.NSRC, np.int32), "nord": np.empty(1, np.int32),
+            "src": np.empty(nsrc, np.float64), "ord": np.empty(nsrc, np.int32), "nord": np.empty(1, np.int32),
             "mana": np.empty(1, np.float64), "act_t": np.empty(self.MAXA, np.float64),
             "act_id": np.empty(self.MAXA, np.int32), "nact": np.empty(1, np.int32),
             "stats": np.zeros(len(self.STAT_KEYS), np.float64),
@@ -414,6 +415,13 @@ class ExactCL:
         actions = [(float(outs["act_t"][i]), self.ACTION_NAMES[int(outs["act_id"][i])]) for i in range(int(outs["nact"][0]))]
         return {"dps": float(dps[0]), "total": total, "sources": sources, "actions": actions,
                 "mana_left": float(outs["mana"][0]), "stats": stats, "group": int(group[0])}
+
+    def kernel_nsrc(self) -> int:
+        """the kernel's own source count (#define NSRC): the report buffers must hold what cls_report writes"""
+        import re
+
+        found = re.search(r"#define NSRC (\d+)", self.KERNEL)
+        return int(found.group(1)) if found else int(self.NSRC)
 
     # -- Python reference ----------------------------------------------
     def oracle_bare(self, chunk: int) -> float:

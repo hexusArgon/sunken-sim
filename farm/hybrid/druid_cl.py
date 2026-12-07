@@ -104,7 +104,7 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 18
+#define NSRC 21
 
 #define S_RING (1UL<<0)
 #define S_SULF (1UL<<1)
@@ -149,6 +149,7 @@ KERNEL = r"""
 #define G_HELL  (1u<<4)
 #define G_THUN  (1u<<5)
 #define G_BLOOD (1u<<6)
+#define G_BV G_BLOOD  /* Glyph of Blood Violence I0H6 */
 #define G_ANIM  (1u<<7)
 #define G_GLASS (1u<<8)
 #define G_MIND  (1u<<9)
@@ -192,6 +193,9 @@ KERNEL = r"""
 #define N_ICE 15
 #define N_LBOW 16  /* Dark Ranger's Longbow arrows */
 #define N_SABER 17  /* Saberclaws I06K dummy */
+#define N_BV 18  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 19  /* Sigil of Al'ar I09E */
+#define N_RAVEN 20  /* Black Raven I0HR */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on the auto attack; every druid spell is
  * ATTACK_TYPE_NORMAL (Spells); summons get no item penetration */
@@ -452,6 +456,8 @@ double dtk(const Sco* q, int k, int w, double w2, double w4) {
 }
 /* the druid's Magical Type damage of a deal: every dummy when it hits all of them, else the main one */
 void dap_hit(const Row* tl, St* s, double now, int all, double count) {
+  if (all) for (int t = 0; t < s->targets; t++) inc_bv(s, t, now, count / (double)s->targets);
+  else inc_bv(s, 0, now, count);
   if (!s->ap_on) return;
   if (all) for (int t = 0; t < s->targets; t++) inc_apoc(tl, s, t, now, 1, count / (double)s->targets);
   else inc_apoc(tl, s, 0, now, 1, count);
@@ -523,17 +529,20 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     double share = (k == 0) ? ws : 1.0 - ws;
     if (share <= 0.0) continue;
     double amount = raw / count + sc->potency;
-    if (magical_type) {
+    if (magical_type == 1) {
       double extra = 0.0;
       if (TM(sc, T_WRATH)) extra += ((k == 0) ? 0.15 : 0.0) + (rooted(s, when) ? 0.10 : 0.0);
       amount *= magical(sc, when, MAST(sc, s), extra);
       if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
     } else if (GM(sc, G_GLASS)) amount *= 1.15;
-    amount *= dtk(s->q, magical_type ? P_MAG : P_PLAIN, k == 0, w2, w4) * exec_factor(sc, when) * count * share;
+    /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1; the druid has no Physical bonus) */
+    amount *= dtk(s->q, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, k == 0, w2, w4)
+              * exec_factor(sc, when) * count * share;
     if (sc->pool_on) amount *= pool_share(sc, s, when, k == 0);
     if (amount != 0.0) add_src(s->q, name, amount);
     dealt += amount;
   }
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   after_damage(s, r, when, count);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
 }
@@ -741,6 +750,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       if (amount != 0.0) add_src(q, N_SPLASH, amount);
       dealt += amount;
     }
+    for (int t = 0; t < tg; t++) inc_bv(s, t, now, 1.0);
     after_damage(s, tl, now, (double)tg);
     if (s->hp_on) inc_dealt(tl, s, now, dealt / (double)tg, (double)tg);
   }
@@ -773,6 +783,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       dap_w(s, now, 0, &w2, &w4);
       double amount = raw * 1.0 * dtk(q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * q->echo_ch;
       if (amount != 0.0) add_src(q, N_SULF_ECHO, amount);
+      inc_bv(s, 0, now, q->echo_ch);
       inc_echo_curse(tl, s, now);
     }
   }
@@ -808,6 +819,8 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
   /* incoming hits: I0K5 turns the druid's own heals (the model heal from itself, I08Q) into mana */
   inc_init(tl, &s, tl->targets, TM(tl, T_MANAHEAL) != 0, 0);
+  s.bv_g = GM(tl, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(tl, s.bv_g);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
@@ -822,6 +835,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
+    inc_bv_flush(tl, &s, sc->intel);
     double pk = peek(&s);
     double moment = (pk < next_attack) ? pk : next_attack;
     int hit_j = -1, hit_k = -1;
@@ -905,12 +919,14 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
         dap_w(&s, now, 0, &w2, &w4);
         double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now);
         if (amount != 0.0) add_src(&q, N_TREANTS, amount);
+        inc_bv_summon(&s, 0, now, 1.0);
         if (rooted(&s, now)) root_tick(&s, tl, sc, &q, now, 1.0, main_wisp(&s, now));
         if (now + 1.65 <= expire + 1e-9) push(&s, now + 1.65, K_TREANT, expire, 0);
       }
     }
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  inc_bv_flush(tl, &s, sc->intel);
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
 #if REPORT
@@ -1119,12 +1135,12 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 17, 160
+    NSRC, MAXA = 21, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1172,5 +1188,6 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})

@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 21
+#define NSRC 24
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define MAXT 8
 #define BS 8
@@ -109,6 +109,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -136,6 +137,9 @@ KERNEL = r"""
 #define N_BLOOD 18
 #define N_ICE 19
 #define N_SABER 20  /* Saberclaws I06K dummy */
+#define N_BV 21  /* Glyph of Blood Violence I0H6 */
+#define N_SIGIL 22  /* Sigil of Al'ar I09E */
+#define N_RAVEN 23  /* Black Raven I0HR */
 
 /* ready[] keys */
 #define K_UF 0
@@ -396,10 +400,12 @@ void dk_dealt(const Row* r, St* s, double when, double amount, double count) {
   inc_dealt(r, s, when, amount, count);
 }
 
-/* Damage of an incoming-hit effect on dummy t (source: the hero). magical = Magical Type (Sunstrider), else untyped. */
+/* Damage of an incoming-hit effect on dummy t (source: the hero). magical = 1 Magical Type (Sunstrider), 2 Physical
+ * Type (Blood Violence with Amplifying Bracers I0P1), else untyped. */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   double ty;
-  if (magical) ty = typed(r, s, 1, when) * s->spell_critf;
+  if (magical == 2) ty = typed(r, s, 0, when) * s->spell_critf;
+  else if (magical) ty = typed(r, s, 1, when) * s->spell_critf;
   else {
     ty = 1.0;
     if (r->mask & S_SULG) ty += 0.13 + 0.25 * target_hp(when);
@@ -407,10 +413,11 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   }
   /* PreDamage_Increase: + Potency and the Blood Plague flat per instance */
   double flat = (potency_now(r, s, when) + plague_flat(r, s, t, when)) * count;
-  double v = (raw + flat) * ty * increase(r, s, t, when) * (magical ? taken_magic(r, s, t, when) : taken(r, s, t, when))
+  double v = (raw + flat) * ty * increase(r, s, t, when) * ((magical == 1) ? taken_magic(r, s, t, when) : (magical == 2) ? apoc_taken(r, s, t, when, 0.0, iclv_pen(r)) : taken(r, s, t, when))
              * exec_factor(r, when);
   add_src(s, name, v);
   dk_dealt(r, s, when, v, count);
+  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
 }
 
 /* Death Knight: no class effect of damage taken (Will of the Necropolis, Anti-Magic Zone only reduce it) */
@@ -481,6 +488,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   dk_dealt(r, s, now, amount * weight, (name == N_AUTO) ? 1.0 : weight);
   note_damage_mana(r, s, procs);
   inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
+  inc_bv(s, t, now, (name == N_AUTO) ? 1.0 : weight);
   if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
   after_hit(r, s, t, now, procs, on_only);
   return amount;
@@ -492,6 +500,7 @@ double summon_hit(const Row* r, St* s, int name, double raw, int t, double now, 
   double amount = (raw + pf) * increase(r, s, t, now) * taken(r, s, t, now) * execute;
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, weight);
+  inc_bv_summon(s, t, now, weight);
   /* Bloodworm o01U hits heal the DK for 50% (OnDamage_Heroes; healer = the worm, the DK player's unit) */
   if (name == N_WORMS && s->hp_on) heal_mod(r, s, 0.50 * amount, weight, 0, 1, 0);
   after_hit(r, s, t, now, weight, 0);
@@ -651,6 +660,8 @@ double fight(const Row* r, int* status) {
   s.frozen = -1.0; s.marrow = -1.0;
   /* incoming hits: no class reason of its own (heals and the HP cost only matter through items) */
   inc_init(r, &s, targets, 0, 0);
+  s.bv_g = GM(r, G_BV) ? 1 : 0;
+  s.bv_on = INC_BV_ON(r, s.bv_g);
   s.armed = 0; s.army_count = 0; s.last_cast = -1; s.rested = 0; s.ns = 0;
   s.pb_chance = 0.05 * (TM(r, T_PEST) ? 1.25 : 1.0) * s.lm;
   const double ghoul_chance = chance01(0.10 * s.lm);
@@ -673,6 +684,7 @@ double fight(const Row* r, int* status) {
     guard += 1;
     if (guard > 200000) break;
     if (s.status) break;
+    inc_bv_flush(r, &s, r->str);
     double mn = s.ready[K_UF];
     for (int k = 1; k < 4; k++) if (s.ready[k] < mn) mn = s.ready[k];
     double spell_at = (mn > busy) ? mn : busy;
@@ -827,6 +839,7 @@ double fight(const Row* r, int* status) {
           splash += (20.0 + 0.35 * r->str + pot + plague_flat(r, &s, t, moment)) * increase(r, &s, t, moment)
                     * taken(r, &s, t, moment) * execute;
         add_src(&s, N_SPLASH, splash);
+        for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
         dk_dealt(r, &s, moment, splash, (double)targets);
         note_damage_mana(r, &s, (double)targets);
       }
@@ -844,12 +857,14 @@ double fight(const Row* r, int* status) {
           splash *= ty * s.spell_critf * execute;
           add_src(&s, N_SULF, splash);
           for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
+          for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
           dk_dealt(r, &s, moment, splash, (double)targets);
           note_damage_mana(r, &s, (double)targets);
         }
         /* DAMAGE_TYPE_ENHANCED: no DamageIncrease */
         double echo = power * taken(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
+        inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
         inc_echo_curse(r, &s, moment);
         dk_dealt(r, &s, moment, echo, 0.10 * (1.0 + r->luck));
       }
@@ -859,6 +874,7 @@ double fight(const Row* r, int* status) {
     break;
   }
   if (s.status) { *status = s.status; return 0.0; }
+  inc_bv_flush(r, &s, r->str);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1189,8 +1205,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Will of the Necropolis, Anti-Magic Zone only reduce damage taken)
     "I0G9": 21, "I03G": 22, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8}
-NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"frost": 0, "blood": 1, "unholy": 2}
 
 # Level-15 Death Knight U002 (map 2.5.2c), moved from the removed sunken_sim.death_knight model:
@@ -1276,12 +1292,12 @@ class DeathKnightCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Death Grip", "Blood Strike", "Unholy Fury", "Frost Strike", "Outbreak", "Plaguebearer",
                     "Unholy Strikes", "Breath of Sindragosa", "Army of the Dead", "Bloodworms", "Всплеск огня",
                     "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death",
-                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws")
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
     ACTION_NAMES = ("Unholy Fury", "Frost Strike", "Blood Strike", "Death Grip", "Empower Rune Weapon")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen")
-    NSRC, MAXA = 20, 160
+    NSRC, MAXA = 24, 160
 
     @staticmethod
     def module():
@@ -1313,4 +1329,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I06K", "I07U", "I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
