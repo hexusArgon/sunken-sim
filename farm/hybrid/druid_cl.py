@@ -467,7 +467,7 @@ void dap_hit(const Row* tl, St* s, double now, int all, double count) {
 double score_ev(St* s, const Row* sc, Sco* q, int name, double raw, double now, double count, double mscale, int attack,
                 int has_wisp, double extra, double w2, double w4) {
   double amount = (raw * mscale + sc->potency) * magical(sc, now, MAST(sc, s), extra);
-  amount *= dtk(q, attack ? P_ATK : P_MAG, has_wisp, w2, w4);
+  amount *= dtk(q, attack ? P_ATK : P_MAG, has_wisp, w2, w4) * INC_MALLET(sc, 0);  /* Magical Type / attacks */
   if (attack) amount *= crit_factor(sc->crit, 2.0 + sc->rating);
   else if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
   amount *= exec_factor(sc, now) * count;
@@ -537,7 +537,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     } else if (GM(sc, G_GLASS)) amount *= 1.15;
     /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1; the druid has no Physical bonus) */
     amount *= dtk(s->q, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, k == 0, w2, w4)
-              * exec_factor(sc, when) * count * share;
+              * exec_factor(sc, when) * count * share * INC_MALLET(sc, magical_type == 0 && name != N_SABER);
     if (sc->pool_on) amount *= pool_share(sc, s, when, k == 0);
     if (amount != 0.0) add_src(s->q, name, amount);
     dealt += amount;
@@ -745,7 +745,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       double share = (k == 0) ? ws : 1.0 - ws;
       if (share <= 0.0) continue;
       double amount = (20.0 + 0.35 * tl->intel + sc->potency) * (GM(sc, G_GLASS) ? 1.15 : 1.0);
-      amount *= dtk(q, P_PLAIN, k == 0, w2, w4) * exec_factor(sc, now) * (double)tg * share;
+      amount *= dtk(q, P_PLAIN, k == 0, w2, w4) * exec_factor(sc, now) * (double)tg * share * INC_MALLET(sc, 1);
       if (sc->pool_on) amount *= pool_share(sc, s, now, k == 0);
       if (amount != 0.0) add_src(q, N_SPLASH, amount);
       dealt += amount;
@@ -767,7 +767,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
         if (share <= 0.0) continue;
         double amount = (tl->intel + sc->potency) * (double)tg * share * magical(sc, now, MAST(sc, s), 0.0);
         if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
-        amount *= dtk(q, P_MAG, k == 0, w2, w4) * exec_factor(sc, now);
+        amount *= dtk(q, P_MAG, k == 0, w2, w4) * exec_factor(sc, now) * INC_MALLET(sc, 0);
         if (sc->pool_on) amount *= pool_share(sc, s, now, k == 0);
         if (amount != 0.0) add_src(q, N_SULF, amount);
         dealt += amount;
@@ -917,7 +917,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
         /* summons: no item penetration */
         double w2, w4;
         dap_w(&s, now, 0, &w2, &w4);
-        double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now);
+        double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * INC_MALLET(sc, 0);
         if (amount != 0.0) add_src(&q, N_TREANTS, amount);
         inc_bv_summon(&s, 0, now, 1.0);
         if (rooted(&s, now)) root_tick(&s, tl, sc, &q, now, 1.0, main_wisp(&s, now));
@@ -1188,6 +1188,6 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

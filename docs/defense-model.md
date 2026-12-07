@@ -461,9 +461,18 @@ Still not modelled from the same block (in the pools): Signet of the Swarm I07W 
 (chill on Magical Type), Chromatic Hourglass I06O (Q cooldown), Crown of the Scourgelord I041 (Carrion Swarm dummy),
 Legacy of the Hanged I0DC (stun), Sinister Deathblade ram1 (6% x Luck on an attack: 1.5 x DCS DISEASE code attack).
 
+## Progenitor Mallet I0HH (2026-12-07, every incoming-layer class)
+
+PreDamage_Increase Func035Func002 (not ENHANCED / UNIVERSAL; Potency is already added, the crit has not retyped the
+damage yet): when the player's hero holds I0HH, the holder's own damage that is neither Magical nor Physical Type nor
+IsDamageAttack x 1.5, every other damage of the player x 0.5 (typed spells, attacks and code attacks, summons, the
+Saberclaws dummy). `INC_MALLET(r, hero_plain)` in every class damage function, item damage (untyped item damage of
+the hero x 1.5), the Fire Orb splash (x 1.5) and the Sulfuras splash (x 0.5); the ENHANCED echo is untouched.
+Fixed with it: the Berserker's Surge of Toxins is DAMAGE_TYPE_DISEASE (PreDamage_Heroes) and no longer starts Blood
+Violence / Sigil procs.
+
 ## Open item gaps found 2026-12-04 (all classes)
 
-Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (untyped non-attack damage x 1.5, all
-other x 0.5), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
+Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (done 2026-12-07, see above), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
 Swimsuit I0FF, Apocalypse I07U (done 2026-12-06 for the incoming-layer classes, see above), Glyph of Blood Violence I0H6 (done 2026-12-07, see above; 3% x Luck: 20 + 1.6
 primary). Waiting for the user.

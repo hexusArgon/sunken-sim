@@ -562,6 +562,7 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     mult *= pa + px;
     afrac = (pa + px > 0.0) ? pa / (pa + px) : 0.0;
   }
+  mult *= INC_MALLET(r, 0);  /* Progenitor Mallet: Magical / Physical Type and attacks x 0.5 */
   double weight = raw * mult * count;
   double pc = potency_scale * mult * count;
   double dealt = 0.0;
@@ -784,7 +785,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     double dealt = 0.0;
     for (int t = 0; t < tg; t++) {
       double amount = (20.0 + 0.35 * r->agi + r->potency) * (s->glass ? 1.15 : 1.0);
-      amount *= tkt(s, P_PLAIN, t, now, 1) * exec_factor(r, now);
+      amount *= tkt(s, P_PLAIN, t, now, 1) * exec_factor(r, now) * INC_MALLET(r, 1);
       if (r->pool_on) amount *= pool_t2(r, s, t, now);
       if (amount != 0.0) add_src(q, N_FIRE, amount);
       inc_bv(s, t, now, 1.0);
@@ -806,7 +807,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       double dealt = 0.0;
       for (int t = 0; t < tg; t++) {
         double amount = (r->agi + r->potency) * magical(r, s, now) * cf;
-        amount *= tkt(s, P_MAG, t, now, 1) * exec_factor(r, now);
+        amount *= tkt(s, P_MAG, t, now, 1) * exec_factor(r, now) * INC_MALLET(r, 0);
         if (r->pool_on) amount *= pool_t2(r, s, t, now);
         if (amount != 0.0) add_src(q, N_SULF, amount);
         if (!r->prim) inc_apoc(r, s, t, now, 1, 1.0);  /* the hero's Magical Type splash */
@@ -865,7 +866,8 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= (magical_type == 1) ? magical(r, s, when) : physical(r, s, when);
     if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
-  amount *= tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1) * exec_factor(r, when) * count;
+  amount *= tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1) * exec_factor(r, when) * count
+            * INC_MALLET(r, magical_type == 0 && name != N_SABER);
   if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   if (r->pool_on) amount *= pool_t2(r, s, t, when);
   if (amount != 0.0) add_src(s->q, name, amount);
@@ -1613,6 +1615,6 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

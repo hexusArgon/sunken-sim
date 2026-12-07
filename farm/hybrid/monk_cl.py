@@ -408,7 +408,7 @@ double magic_on(const Row* r, St* s, int name, double raw, double now, double co
     amount *= crit_factor(r->crit, r->spell_mult + r->rating);
     crits = chance01(r->crit / 100.0) * count;
   }
-  double dealt = amount * tkt(r, s, P_MAG, t, now) * exec_factor(r, now);
+  double dealt = amount * INC_MALLET(r, 0) * tkt(r, s, P_MAG, t, now) * exec_factor(r, now);
   add_src(s, name, dealt * count);
   inc_apoc(r, s, t, now, 1, count);
   inc_bv(s, t, now, count);
@@ -447,7 +447,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
     amount *= crit_factor(chance, rating);
     crits = chance01(chance / 100.0);
   }
-  double dealt = amount * tkt(r, s, P_ATK, t, now) * exec_factor(r, now);
+  double dealt = amount * INC_MALLET(r, 0) * tkt(r, s, P_ATK, t, now) * exec_factor(r, now);
   add_src(s, name, dealt);
   inc_apoc(r, s, t, now, 0, 1.0);
   inc_bv(s, t, now, 1.0);
@@ -790,7 +790,8 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     if (r->glass) amount *= 1.15;
     amount *= pool_m(r, s, t, when);
   }
-  double dealt = amount * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+  double dealt = amount * INC_MALLET(r, magical_type == 0 && name != N_SABER)
+                 * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
@@ -815,7 +816,7 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   double chance = r->crit, rating = 2.0 + r->rating;
   amount *= crit_factor(chance, rating);
   double crits = q * chance01(chance / 100.0);
-  double dealt = amount * tkt(r, s, P_ATK, j, now) * exec_factor(r, now);
+  double dealt = amount * INC_MALLET(r, 0) * tkt(r, s, P_ATK, j, now) * exec_factor(r, now);
   add_src(s, N_TIGER, dealt * q);
   inc_apoc(r, s, j, now, 0, q);
   inc_bv(s, j, now, q);
@@ -1099,7 +1100,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       double total_f = 0.0;
       for (int t = 0; t < s.targets; t++) {
         double amount = (20.0 + 0.35 * r->str + r->potency) * (r->glass ? 1.15 : 1.0);
-        amount *= tkt(r, &s, P_PLAIN, t, moment) * exec_factor(r, moment) * pool_m(r, &s, t, moment);
+        amount *= INC_MALLET(r, 1) * tkt(r, &s, P_PLAIN, t, moment) * exec_factor(r, moment) * pool_m(r, &s, t, moment);
         if (amount != 0.0) add_src(&s, N_FIRE, amount);
         inc_bv(&s, t, moment, 1.0);
         total_f += amount;
@@ -1115,7 +1116,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
          * crit; Fists of Fury gains from it */
         double total_s = 0.0;
         for (int t = 0; t < s.targets; t++) {
-          double splash = (r->str + r->potency) * typed(r, &s, 1, moment, t) * tkt(r, &s, P_MAG, t, moment) * execute;
+          double splash = (r->str + r->potency) * INC_MALLET(r, 0) * typed(r, &s, 1, moment, t) * tkt(r, &s, P_MAG, t, moment) * execute;
           if (r->spell_crit) splash *= crit_factor(r->crit, r->spell_mult + r->rating);
           add_src(&s, N_SULF, splash);
           inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
@@ -1629,7 +1630,7 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U9", "I0UB", "I0UD"}  # Scepter of Niu
 # map fixes after the Python model was removed: penetration only on attacks (I0NT, I0QN), Voidseeker / Iron Cleaver,
 # Fire Orb splash per dummy with Potency and the pool, Sulfuras splash per dummy with Potency (+ Fists of Fury), the echo
 # without penetration, Ice Cleaver, Dark Ranger's Longbow on the code attacks
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 # Avatar of Yu'lon I0U7: Renewing Mist clears the pending Power Strike avatar (PowerStrike_Avatar = 0)
 MODEL_FIX_TALENTS = frozenset({"I0U7"})

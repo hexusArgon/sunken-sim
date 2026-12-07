@@ -414,7 +414,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   /* PreDamage_Increase: + Potency and the Blood Plague flat per instance */
   double flat = (potency_now(r, s, when) + plague_flat(r, s, t, when)) * count;
   double v = (raw + flat) * ty * increase(r, s, t, when) * ((magical == 1) ? taken_magic(r, s, t, when) : (magical == 2) ? apoc_taken(r, s, t, when, 0.0, iclv_pen(r)) : taken(r, s, t, when))
-             * exec_factor(r, when);
+             * exec_factor(r, when) * INC_MALLET(r, magical == 0 && name != N_SABER);
   add_src(s, name, v);
   dk_dealt(r, s, when, v, count);
   if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
@@ -451,7 +451,7 @@ void outbreak_on(const Row* r, St* s, int t, double now, double p_on, double p_o
     if (burst > 0.0) {
       double raw = 20.0 + 0.015 * max_life(r, s) * s->bt;
       double execute = exec_factor(r, now);
-      double amount = raw * increase(r, s, t, now) * taken(r, s, t, now) * execute;
+      double amount = raw * increase(r, s, t, now) * taken(r, s, t, now) * execute * INC_MALLET(r, 1);
       add_src(s, N_PLAGB, amount * burst);
       dk_dealt(r, s, now, amount * burst, burst);
     }
@@ -483,7 +483,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   amount *= magical ? s->spell_critf : s->attack_crit;
   double execute = exec_factor(r, now);
   amount *= ((name == N_AUTO) ? taken_attack(r, s, t, now) : magical ? taken_magic(r, s, t, now) : taken(r, s, t, now))
-            * execute;
+            * execute * INC_MALLET(r, 0);  /* Physical / Magical Type */
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, (name == N_AUTO) ? 1.0 : weight);
   note_damage_mana(r, s, procs);
@@ -497,7 +497,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
 double summon_hit(const Row* r, St* s, int name, double raw, int t, double now, double weight) {
   double execute = exec_factor(r, now);
   double pf = plague_flat(r, s, t, now);
-  double amount = (raw + pf) * increase(r, s, t, now) * taken(r, s, t, now) * execute;
+  double amount = (raw + pf) * increase(r, s, t, now) * taken(r, s, t, now) * execute * INC_MALLET(r, 0);
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, weight);
   inc_bv_summon(s, t, now, weight);
@@ -837,7 +837,7 @@ double fight(const Row* r, int* status) {
         double splash = 0.0;
         for (int t = 0; t < targets; t++)
           splash += (20.0 + 0.35 * r->str + pot + plague_flat(r, &s, t, moment)) * increase(r, &s, t, moment)
-                    * taken(r, &s, t, moment) * execute;
+                    * taken(r, &s, t, moment) * execute * INC_MALLET(r, 1);
         add_src(&s, N_SPLASH, splash);
         for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
         dk_dealt(r, &s, moment, splash, (double)targets);
@@ -854,7 +854,7 @@ double fight(const Row* r, int* status) {
           for (int t = 0; t < targets; t++)
             splash += (r->str + pot + plague_flat(r, &s, t, moment)) * increase(r, &s, t, moment)
                       * taken_magic(r, &s, t, moment);
-          splash *= ty * s.spell_critf * execute;
+          splash *= ty * s.spell_critf * execute * INC_MALLET(r, 0);
           add_src(&s, N_SULF, splash);
           for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
@@ -1329,5 +1329,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

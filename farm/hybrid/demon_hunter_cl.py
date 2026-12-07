@@ -447,7 +447,7 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
     }
   }
   factor *= taken(r, s, t, now, kind);
-  factor *= w;
+  factor *= w * INC_MALLET(r, kind == 0 && name != N_SABER);
   double weight_raw = raw * factor, coeff = scale * factor;
   double execute = exec_factor(r, now);
   double amount = (weight_raw + r->potency * coeff) * execute;
@@ -1355,5 +1355,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

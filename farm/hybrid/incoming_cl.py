@@ -83,6 +83,7 @@ INC_BITS = {
     "I0P1": 53,   # Amplifying Bracers (Physical): Glyph of Blood Violence x 1.5, Physical Type
     "I09E": 54,   # Sigil of Al'ar: 3% x Luck on any non-DISEASE damage, the hero deals 50 + 2 x primary (DISEASE)
     "I0HR": 55,   # Black Raven: the hero's damage, once per 2 s: 7 x 30 untyped magic damage to the target
+    "I0HH": 56,   # Progenitor Mallet: the hero's untyped non-attack damage x 1.5, every other damage of the player x 0.5
 }
 
 # per-piece doubles (pinc), first copy only
@@ -138,7 +139,7 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN"}
+             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -352,6 +353,11 @@ void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double
   *w4 = a * b;
   *w2 = a + b - 2.0 * a * b;
 }
+
+/* Progenitor Mallet I0HH (PreDamage_Increase Func035Func002; not ENHANCED / UNIVERSAL, before the crit retypes the
+ * damage): any damage of the holder's player x 0.5, except the holder's own damage that is neither Magical nor
+ * Physical Type nor an attack (IsDamageAttack): x 1.5. hero_plain = 1 for that damage (summons, dummies: 0). */
+#define INC_MALLET(r, hero_plain) (((r)->imask & I_MALLET) ? ((hero_plain) ? 1.5 : 0.5) : 1.0)
 
 /* Procs on any damage instance of the player (PreDamage_Items_Glyphs, stage 3; Func002: amount >= 1, the source has
  * max life >= 5 and no A0BZ: the hero or a summon, never a dummy):

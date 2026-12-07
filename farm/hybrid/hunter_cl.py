@@ -504,7 +504,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
   double armor_x = taken_for(s, index, now, typed ? P_PHYS : P_PLAIN);
   double armor = (attack > 0.0) ? taken_for(s, index, now, P_ATK) : armor_x;
   double share = 0.0;
-  double pre_plain = amount * armor_x;
+  double pre_plain = amount * armor_x * INC_MALLET(r, !typed);  /* Progenitor Mallet: the untyped spell part x 1.5 */
   double pre = pre_plain;
   double afrac = 0.0;
   if (attack > 0.0) {
@@ -516,7 +516,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     double normal_pre = amount * inc * armor * crit_factor(chance, mult);
     double armed = TM(r, T_WIND) ? s->quiver * attack : 0.0;
     double boosted_pre = amount * inc * (1.0 + chance / 100.0) * armor * mult;
-    double attack_pre = (1.0 - armed / attack) * normal_pre + (armed / attack) * boosted_pre;
+    double attack_pre = ((1.0 - armed / attack) * normal_pre + (armed / attack) * boosted_pre) * INC_MALLET(r, 0);
     share = attack * ((1.0 - armed / attack) * chance01(chance / 100.0) + armed / attack);
     pre = (1.0 - attack) * pre_plain + attack * attack_pre;
     afrac = (pre != 0.0) ? attack * attack_pre / pre : 0.0;
@@ -562,7 +562,7 @@ double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, 
   } else {
     pre = amount * armor;
   }
-  double w = pre * weight;
+  double w = pre * weight * INC_MALLET(r, 0);
   if (w != 0.0) emit(r, s, name, now, w, KD_EXEC);
   inc_bv_summon(s, index, now, weight);  /* a pet's damage instance */
   return share;
@@ -725,7 +725,8 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= crit_factor(hero_crit(r, s, when), r->spell_mult + r->rating + extra);
   } else if (!magical_type && r->glass) amount *= 1.15;  /* untyped: Glass Cannon only */
   /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
-  amount *= taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN) * count;
+  amount *= taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN) * count
+            * INC_MALLET(r, magical_type == 0 && name != N_SABER);
   double dealt = emit_pool(r, s, name, when, amount, (magical_type == 1) ? KD_MAG : (magical_type == 2) ? KD_PHYS : KD_EXEC, t);
   if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
   note_damage_mana(r, s, count);
@@ -961,7 +962,7 @@ double fight(const Row* r, int* status_out) {
       double dealt = 0.0;
       for (int t = 0; t < s.targets; t++) {
         double amount = (20.0 + 0.35 * r->agi + potency_now(r, &s, moment)) * (1.0 + ASPECT) * (r->glass ? 1.15 : 1.0);
-        amount *= taken_for(&s, t, moment, P_PLAIN) * exec_factor(r, moment);
+        amount *= taken_for(&s, t, moment, P_PLAIN) * exec_factor(r, moment) * INC_MALLET(r, 1);
         if (r->pool_on) amount *= pool_t(r, &s, t, moment);
         if (amount != 0.0) add_src(&s, N_FIRE, amount);
         inc_bv(&s, t, moment, 1.0);
@@ -981,7 +982,7 @@ double fight(const Row* r, int* status_out) {
         /* Magical Type DAMAGE_TYPE_NORMAL: AGI + Potency per dummy (PreDamage_Increase), Aspect, Voidseeker, the pool */
         double dealt = 0.0;
         for (int t = 0; t < s.targets; t++) {
-          double w = (r->agi + potency_now(r, &s, moment)) * (1.0 + ASPECT) * cf * taken_for(&s, t, moment, P_MAG);
+          double w = (r->agi + potency_now(r, &s, moment)) * (1.0 + ASPECT) * cf * taken_for(&s, t, moment, P_MAG) * INC_MALLET(r, 0);
           if (w != 0.0) dealt += emit_pool(r, &s, N_SULF, moment, w, KD_MAG, t);
           inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           inc_bv(&s, t, moment, 1.0);
@@ -1467,6 +1468,6 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

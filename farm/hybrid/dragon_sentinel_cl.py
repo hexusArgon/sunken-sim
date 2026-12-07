@@ -568,7 +568,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   int pk = attack ? P_ATK : (kind == 1) ? P_MAG : (kind == 2) ? P_PHYS : P_PLAIN;
   double pot = potency_now(r, s, now);
   double luck_mult = 1.0 + r->luck;
-  double base = (raw + pot * potency_scale) * factor * mult;
+  double base = (raw + pot * potency_scale) * factor * mult * INC_MALLET(r, kind == 0 && !attack && name != N_SABER);
   if (attack && crit) base *= crit_factor(chance, 2.0 + r->rating);
   else if (r->spell_crit && crit) base *= crit_factor(chance, r->spell_mult + r->rating);
   const int melt = TM(r, T_MELT) != 0;
@@ -1536,6 +1536,6 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

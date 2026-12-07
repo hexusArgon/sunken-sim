@@ -332,13 +332,13 @@ double physical(const Row* r, double when) {
 
 void finish(const Row* r, St* s, int name, double raw, int index, double when, double count, double pot_coeff, int kind) {
   double execute = exec_factor(r, when);
-  double scale = taken_for(r, s, index, when, kind) * (SP_FURY ? 0.85 : 1.0) * count;
+  double scale = taken_for(r, s, index, when, kind) * (SP_FURY ? 0.85 : 1.0) * count * INC_MALLET(r, kind == PK_NONE);
   double weight = raw * scale, coeff = pot_coeff * scale;
   double dealt = (weight + r->potency * coeff) * execute;
   add_src(s, name, dealt);
   inc_dealt(r, s, when, dealt, count);
   if (kind >= PK_PHYS) inc_apoc(r, s, index, when, 0, count);  /* the hero's Physical Type damage (attacks too) */
-  inc_bv(s, index, when, count);
+  if (name != N_SURGE) inc_bv(s, index, when, count);  /* Surge of Toxins is DAMAGE_TYPE_DISEASE */
 }
 
 void surge_proc(St* s, int i, double when, double chance) {
@@ -504,7 +504,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int
   /* PreDamage_Increase: + Potency per instance */
   double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : gen_mult(r, when))
              * taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE)
-             * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0);
+             * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0) * INC_MALLET(r, magical == 0 && name != N_SABER);
   if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, i, when, count);  /* the hero's item damage */
   if (magical) {
     if (magical == 1) v *= 1.0 + r->magic_add;
@@ -720,7 +720,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
         double ex = exec_factor(r, moment);
         /* Fire Orb splash (DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency (2026-11-27) */
         double splash = 0.0;
-        for (int t = 0; t < targets; t++) splash += (20.0 + 0.35 * agi + r->potency) * taken_for(r, &s, t, moment, PK_NONE);
+        for (int t = 0; t < targets; t++) splash += (20.0 + 0.35 * agi + r->potency) * INC_MALLET(r, 1) * taken_for(r, &s, t, moment, PK_NONE);
         for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
         splash *= exec_factor(r, moment);
         add_src(&s, N_SPLASH, splash * fury_mult);
@@ -733,7 +733,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           s.armed = 0;
           /* Sulfuras splash (Magical Type DAMAGE_TYPE_NORMAL): PreDamage_Increase adds Potency and the DamageIncrease pool per dummy (2026-11-30; was primary x dummies) */
           double splash = 0.0;
-          for (int t = 0; t < targets; t++) splash += (agi + r->potency) * taken_for(r, &s, t, moment, PK_MAG);
+          for (int t = 0; t < targets; t++) splash += (agi + r->potency) * INC_MALLET(r, 0) * taken_for(r, &s, t, moment, PK_MAG);
           for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
           splash *= (1.0 + r->magic_add) * gen_mult(r, moment) * execute;
@@ -1455,5 +1455,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
