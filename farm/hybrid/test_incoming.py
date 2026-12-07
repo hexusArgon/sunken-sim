@@ -745,5 +745,76 @@ class MonkIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class MageIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, mage_cl as MA
+
+        space, items = C.full_space("mage", "Mage", MA.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.MA, cls.space, cls.items, cls.src = MA, space, items, src
+        cls.engines = {spec: MA.MageCL(space, items, src, 5, None, spec) for spec in ("fire", "arcane")}
+
+        class Off(MA.MageCL):
+            KERNEL = "#define INC_OFF 1\n" + MA.KERNEL
+
+        cls.off = {"fire": Off(space, items, src, 5, None, "fire")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_compiled_path_without_triggers(self) -> None:
+        # a build without a direct-path trigger keeps the compiled score
+        on = self.engines["fire"].report(("I026",), ("I0QA",), points=self.zero)
+        off = self.off["fire"].report(("I026",), ("I0QA",), points=self.zero)
+        self.assertEqual(on["dps"], off["dps"])
+
+    def test_penetration_only_on_attacks(self) -> None:
+        MA = self.MA
+
+        class NoPen(MA.MageCL):
+            def tables(self, space, items, sources):
+                t = super().tables(space, items, sources)
+                u = t["uniq"].reshape(len(space.pieces), -1).copy()
+                u[:, 3] = 0.0
+                t["uniq"] = np.ascontiguousarray(u.reshape(-1))
+                return t
+
+        nopen = NoPen(self.space, self.items, self.src, 5, None, "arcane")
+        pen = self.engines["arcane"].report(("I0NT", "I07O"), points=self.zero)
+        flat = nopen.report(("I0NT", "I07O"), points=self.zero)
+        self.assertGreater(pen["stats"]["armor_pen"], 0.0)
+        self.assertEqual(pen["sources"]["Arcane Blast"], flat["sources"]["Arcane Blast"])
+        self.assertGreater(pen["sources"]["Автоатака"], flat["sources"]["Автоатака"])
+
+    def test_fire_orb_splash_intelligence_and_potency(self) -> None:
+        # per dummy (20 + 0.35 INT + Potency) x armour 15: 10 Potency adds 10 / (20 + 0.35 INT)
+        e = self.engines["fire"]
+        a = e.report(("I07O",), points=self.zero)
+        b = e.report(("I07O",), points=dict(self.zero, potency=20))
+        self.assertEqual(len(a["actions"]), len(b["actions"]))
+        want = 10.0 / (20.0 + 0.35 * a["stats"]["int"])
+        self.assertAlmostEqual(b["sources"]["Всплеск огня"] / a["sources"]["Всплеск огня"] - 1.0, want, places=9)
+
+    def test_summon_items_through_hydras(self) -> None:
+        e = self.engines["fire"]
+        self.assertGreater(e.report(("I0P2",), ("I0QA",), points=self.zero)["sources"]["Dinokeeper's Warmace"], 0.0)
+        self.assertGreater(e.report(("I0FF",), ("I0QA",), points=self.zero)["sources"]["Shugi's Swimsuit"], 0.0)
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "mage.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "fire" and c["targets"] == 5]
+        e = self.off["fire"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

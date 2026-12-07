@@ -33,6 +33,7 @@ import numpy as np
 
 from farm.hybrid import attack_procs_cl as AP
 from farm.hybrid import class_cl as C
+from farm.hybrid import incoming_cl as INC
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -53,7 +54,7 @@ KERNEL = r"""
 #define REPORT 0
 #endif
 #define MAXA 160
-#define NSRC 21
+#define NSRC 37
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define FIGHT 30.0
@@ -72,6 +73,14 @@ KERNEL = r"""
 #define NU 49
 #define NB 11
 #define NP 11
+#define LEVEL 15
+#define CLS_INT_HERO 1
+#define CLS_SUMMONS 1  /* hydras: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
+/* INC_OFF 1 (tests only): the kernel before the incoming layer (the compiled path for every build) */
+#ifndef INC_OFF
+#define INC_OFF 0
+#endif
+@INC_HEAD@
 
 /* item specials (piece mask) */
 #define S_RING  (1UL<<0)
@@ -100,6 +109,8 @@ KERNEL = r"""
 #define S_SOUL  (1UL<<23)
 #define S_TLUM  (1UL<<24)
 #define S_CORE  (1UL<<25)
+#define S_VOID  (1UL<<26)  /* Voidseeker Hood I07Y: Magical Type damage, second armour correction 2 */
+#define S_ICLV  (1UL<<27)  /* Iron Cleaver I055: Physical Type damage, second armour correction 3 */
 
 /* talents */
 #define T_GREATER (1u<<0)
@@ -136,6 +147,36 @@ KERNEL = r"""
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
+
+/* sources of mage._score in Ledger order (host SOURCE_NAMES); 21.. the incoming layer (direct path only) */
+#define N_AUTO 0
+#define N_SPLASH 1
+#define N_B0 2      /* + bucket: Living Bomb .. Blizzard */
+#define N_PYRO 13
+#define N_HYDRA 14
+#define N_CLEAVE 15
+#define N_SULF 16
+#define N_ECHO 17
+#define N_HELL 18
+#define N_BVG 19    /* Glyph of Blood Violence (the compiled path's model; the direct path: the layer's N_BV) */
+#define N_BV 19
+#define N_STAB 20
+#define N_REFL 21
+#define N_SUNS 22
+#define N_SOD 23
+#define N_EVADE 24
+#define N_BLOOD 25  /* Bloodlord's Regalia */
+#define N_ICE 26
+#define N_LBOW 27
+#define N_SABER 28
+#define N_SIGIL 29
+#define N_RAVEN 30
+#define N_SWARM 31
+#define N_SWARMD 32
+#define N_SCOURGE 33
+#define N_DBLADE 34
+#define N_DINO 35   /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 36   /* Shugi's Swimsuit I0FF */
 
 /* event kinds (compile) */
 #define K_AUTO 0
@@ -188,6 +229,8 @@ typedef struct {
   ulong mask;
   double agi;
   __global const double* negt;
+  double hp; int direct;  /* direct: the per-hit path with the incoming layer and the map fixes (2026-12-07) */
+@INC_ROW_FIELDS@
 } Row;
 
 typedef struct {
@@ -213,8 +256,12 @@ typedef struct {
   int waves;
   double hero_ready, busy_until, reset;
   uint seq;
-  int hn, nh, hydra_ticking, charges, max_charges, armed, status;
+  int hn, nh, hydra_ticking, charges, max_charges, armed, status, direct;
   AP ap;
+  double lm;
+  double dsrc[NSRC]; int dord[NSRC]; int dnord; ulong dseen;  /* the direct path's ledger */
+  double cold_acc[MAXT], nova_acc[MAXT];  /* Coldspine / Ice Cleaver chills: expected applications carried over */
+@INC_ST_FIELDS@
 #if REPORT
   double src[NSRC]; int ord[NSRC]; int nord;
   double act_t[MAXA]; int act_id[MAXA]; int nact;
@@ -250,6 +297,12 @@ inline double armor_taken(const Row* r, double armor) {
   if (armor == (double)(long)armor && -armor <= (double)NNEG) return r->negt[(int)(-armor) - 1];
   return 2.0 - pow(1.0 - 0.04, -armor);
 }
+
+inline double chance01(double v) { return (1.0 <= v) ? 1.0 : ((0.0 >= v) ? 0.0 : v); }
+void recover_mana(St* s, Row* r, double now);
+#define recover(r, s, now) recover_mana((s), (Row*)(r), (now))
+
+@INC_C1@
 
 /* pressure.hit_time / pressure.slot_hits: dummy j hits at 0.2 * (j % 5 + 1) + k seconds */
 inline double hp_hit_time(int slot) { return (double)(slot / 5) + 0.2 * (double)(slot % 5 + 1); }
@@ -407,6 +460,88 @@ void compile_ev(Row* r, HP* h, Comp* c, double when, int kind, double hits, doub
   if (GM(r, G_BLOOD) && kind != K_ECHO) c->blood += dealt;
 }
 
+
+/* ---- the direct path (2026-12-07, docs/mage.md): every damage event is scored when it happens, per dummy, with the
+ * incoming layer (HP, the DamageIncrease pool per dummy, Apocalypse, per-damage procs) and the map fixes:
+ * penetration only on the auto attack (+ Iron Cleaver), Voidseeker on Magical Type, Fire Orb / Sulfuras splash with
+ * Potency and the pool per dummy, Hellfire without penetration, Ice Cleaver / Frost Orb chills. The compiled path
+ * (compile_ev + score) stays for builds without any of it: the Part A fights, bit for bit. ---- */
+
+/* the dummy's armour factor: kind 0 plain, 1 the auto attack (item penetration + Iron Cleaver), 2 Magical Type
+ * (Voidseeker), 3 Physical Type (Iron Cleaver); Apocalypse's faerie fires mix -2 / -4 in */
+double m_pen(const Row* r, double a, int kind) {
+  double p1 = (kind == 1) ? r->armor_pen : 0.0;
+  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double m0 = armor_taken(r, a);
+  double v = armor_taken(r, a - p1);
+  if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
+  return v;
+}
+double m_armor(const Row* r, St* s, int t, double now, int kind) {
+  if (!(r->imask & I_APOC)) return m_pen(r, 15.0, kind);
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * m_pen(r, 15.0, kind) + w2 * m_pen(r, 13.0, kind) + w4 * m_pen(r, 11.0, kind);
+}
+
+void dadd(St* s, int id, double amount) {
+  ulong bit = 1UL << id;
+  if (s->dseen & bit) s->dsrc[id] = s->dsrc[id] + amount;
+  else { s->dseen |= bit; s->dord[s->dnord++] = id; s->dsrc[id] = 0.0 + amount; }
+}
+
+void factors(Row* r, double t, double spl, double ev_mana, double* b, double* s);
+double phys(Row* r, double t);
+double exec_factor(Row* r, double t);
+void apply_chill_ex(St* s, Row* r, int idx, double now, double duration, double explicit_freeze, int ice);
+
+/* item_dmg of the incoming layer: a damage instance of the Mage per count on dummy t (Potency per instance;
+ * magical 1: the Magical Type bonus with Splinters, spell crit, Voidseeker; 2: Physical Type, Iron Cleaver;
+ * else untyped: Glass Cannon), the pool, Progenitor Mallet */
+void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
+  if (count <= 0.0 || when >= FIGHT) return;
+  Row* rw = (Row*)r;
+  double amount = raw / count + r->potency;
+  if (magical == 1) {
+    double b, sl;
+    factors(rw, when, s->splinter, s->mana, &b, &sl);
+    amount *= b + sl * r->mastery;
+  } else if (magical == 2) {
+    amount *= phys(rw, when);
+  } else if (GM(r, G_GLASS)) amount *= 1.15;
+  if (magical && r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
+  amount *= m_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0) * pool_of(r, s, t, when, 15.0)
+            * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name)) * count;
+  if (amount != 0.0) dadd(s, name, amount);
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
+  if (s->hp_on) inc_dealt(r, s, when, amount / count, count);
+}
+
+void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
+double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
+double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
+void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
+void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; heal_plain(s, amount); }
+void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
+void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+double cls_primary(const Row* r) { return r->intel; }
+/* Ancient Voodoo Doll: the Mage's debuffs on dummy t (Chill, Freeze, Living Bomb) */
+double cls_buffs(const Row* r, St* s, int t, double now) {
+  (void)r;
+  return ((s->chill_exp[t] > now) ? 1.0 : 0.0) + ((s->freeze_exp[t] > now) ? 1.0 : 0.0) + ((s->bomb_exp[t] > now) ? 1.0 : 0.0);
+}
+/* Coldspine Rod / Ice Cleaver's Ice Nova: chills with probability p; the Mage's chill state is deterministic, so
+ * the expected applications are carried over and a whole one chills (Ice Cleaver damage per expected chill) */
+void m_chill_p(const Row* r, St* s, double* acc, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  acc[t] += p;
+  if (acc[t] >= 1.0 - 1e-9) { acc[t] -= 1.0; apply_chill_ex(s, (Row*)r, t, when, 4.0, 0.0, 0); }
+}
+void cls_chill(const Row* r, St* s, int t, double when, double p) { m_chill_p(r, s, s->cold_acc, t, when, p); }
+
+@INC_C2@
+
 void push(St* s, double when, int kind) {
   if (!(when < FIGHT)) return;
   s->seq += 1;
@@ -486,6 +621,7 @@ double bite_all(St* s, Row* r, double now) {
 
 double current_as(St* s, Row* r, double now) {
   double v = r->aspd + ap_bonus(&s->ap, now);
+  if (s->direct && (r->imask & I_BMASK)) v += 0.28 * bm_active(s, now);  /* Warlord's Battlemask */
   v = (4.0 <= v) ? 4.0 : v;
   v = (-0.8 >= v) ? -0.8 : v;
   return v;
@@ -506,7 +642,12 @@ double swing_base(Row* r, HP* h, double now, int* status) {
 }
 
 double current_swing(St* s, Row* r, HP* h, double now, int* status) {
-  double base = swing_base(r, h, now, status);
+  double base;
+  if (s->direct) {
+    /* Bloodhowl through the layer's health */
+    base = r->attack_base;
+    if (r->imask & I_BHOWL) base *= 1.0 - 0.30 * (1.0 - hero_ratio(s, now));
+  } else base = swing_base(r, h, now, status);
   if (SP_FIRE) return base;
   return base / (1.0 + current_as(s, r, now));
 }
@@ -555,14 +696,136 @@ void spawn_hydras(St* s, Row* r, double now, double count, double duration) {
   }
 }
 
+
+/* the raw of a spell bucket (mage._score's raws[]) */
+double m_raw(Row* r, int k) {
+  double intel = r->intel, arch = r->arch;
+  double gloves = (r->mask & S_GLOV) ? 1.15 : 1.0;
+  if (k == 0) return 10.0 + 0.12 * intel * arch;
+  if (k == 1) return 10.0 + 0.12 * intel;
+  if (k == 2) return (40.0 + intel * arch) * (TM(r, T_START) ? 1.25 : 1.0);
+  if (k == 3) return (60.0 + 1.80 * intel * arch) * gloves;
+  if (k == 4) return 80.0 + 2.50 * intel * arch;
+  if (k == 5) return 50.0 + 3.0 * intel * arch;
+  if (k == 6) return 20.0 + 0.50 * intel * arch;
+  if (k == 7 || k == 8) return 20.0 + 0.90 * intel * arch + 50.0;
+  if (k == 9) return 35.0 + 2.0 * intel;
+  return (5.0 + 0.50 * intel * arch) * (TM(r, T_SHARDS) ? 1.20 : 1.0);
+}
+
+/* One damage event of the direct path: the amounts of mage._score evaluated now, spread over dummies tsp (>= 0 one
+ * dummy, -1 every dummy, -2 every dummy but the main one) with each dummy's armour and pool. */
+void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, double pot_w, int disease, int magical, int tsp) {
+  int tg = r->targets;
+  int t0 = (tsp >= 0) ? tsp : ((tsp == -2) ? 1 : 0);
+  int t1 = (tsp >= 0) ? tsp + 1 : tg;
+  if (t1 <= t0) return;
+  double f = 1.0 / (double)(t1 - t0);
+  double spell_crit = r->spell_crit ? crit_factor(r->crit, r->spell_mult + r->rating) : 1.0;
+  double attack_crit = crit_factor(r->crit, 2.0 + r->rating);
+  double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  double M = r->mastery, intel = r->intel, pot = r->potency;
+  double b = 0.0, sl = 0.0, base = 0.0;
+  int id = N_AUTO, ak = 0, plain = 0, summon = 0, typedk = -1, pooled = 1, mallet = 1;
+  if (kind == K_AUTO) {
+    double W = exec_factor(r, when) * phys(r, when) * raw_w;
+    base = (r->ad + pot * r->attack_potency) * r->auto_pct * attack_crit * W
+           + r->soul_rate * 5300.0 * r->auto_pct * attack_crit * W * target_hp(when);
+    id = N_AUTO; ak = 1; typedk = 0;
+  } else if (kind == K_SPLASH) {
+    /* Fire Orb splash (map fix): 20 + 0.35 INT + Potency per dummy, Glass Cannon, the pool, no penetration */
+    base = (20.0 + 0.35 * intel + pot) * glass * raw_w;
+    id = N_SPLASH; plain = 1;
+  } else if (kind == K_HELL) {
+    double hraw = 48.0 * ((hits == 1.0) ? 2.0 : (hits >= 4.0) ? 0.5 : 1.0);
+    base = (hraw + pot) * glass * raw_w;
+    id = N_HELL; plain = 1;
+  } else if (kind == K_PYRO) {
+    double fire_m = SP_FIRE ? 0.0075 : 0.0;
+    double coef = 1.0 + fire_m * s->splinter;
+    double raw_pyro = TM(r, T_GREATER) ? (10.0 + 0.08 * intel * r->arch) : (10.0 + 0.10 * intel * r->arch);
+    if (magical) {
+      factors(r, when, s->splinter, s->mana, &b, &sl);
+      double mag = b * coef + sl * coef * M + (b * fire_m + sl * fire_m * M) * M;
+      base = spell_crit * (raw_pyro * mag * raw_w + pot * (b + sl * M) * pot_w);
+      ak = 2; typedk = 1;
+    } else {
+      base = raw_pyro * raw_w * (coef + fire_m * M);
+      plain = 1;
+    }
+    id = N_PYRO;
+  } else if (kind == K_HYDRA || kind == K_CLEAVE) {
+    double raw_hydra = 5.0 + floor(0.40 * intel * r->arch);
+    base = glass * (raw_hydra * raw_w + pot * r->attack_potency * pot_w);
+    id = (kind == K_HYDRA) ? N_HYDRA : N_CLEAVE; summon = 1; pooled = 0;
+  } else if (kind == K_SULF) {
+    /* Sulfuras splash (map fix): INT + Potency per dummy, Magical Type, spell crit, Voidseeker, the pool */
+    factors(r, when, s->splinter, s->mana, &b, &sl);
+    base = spell_crit * (intel + pot) * (b + sl * M) * raw_w;
+    id = N_SULF; ak = 2; typedk = 1;
+  } else if (kind == K_ECHO) {
+    /* DAMAGE_TYPE_ENHANCED: no Potency, no penetration, no pool, no Mallet */
+    base = r->ad * raw_w;
+    id = N_ECHO; pooled = 0; mallet = 0;
+  } else {
+    int k = kind - K_B0;
+    factors(r, when, s->splinter, s->mana, &b, &sl);
+    double mag = b + sl * M;
+    base = spell_crit * (m_raw(r, k) * mag * raw_w + pot * mag * pot_w);
+    id = N_B0 + k; ak = 2; typedk = 1;
+  }
+  double dealt = 0.0;
+  for (int t = t0; t < t1; t++) {
+    double amt = base * f * m_armor(r, s, t, when, ak);
+    if (pooled) amt *= pool_of(r, s, t, when, 15.0);
+    if (mallet) amt *= INC_MALLET(r, plain);
+    if (amt != 0.0) dadd(s, id, amt);
+    dealt += amt;
+    double n = hits * f;
+    if (typedk >= 0) inc_apoc(r, s, t, when, typedk, n);
+    if (summon) inc_bv_summon(s, t, when, n);
+    else if (!disease) inc_bv(s, t, when, n);
+    if (s->hp_on && n > 0.0) inc_dealt(r, s, when, amt / n, n);
+    if (kind == K_HYDRA) inc_swim(r, s, t, when, n);  /* hydra attacks (the cleave is part of the same attack) */
+  }
+  if (kind == K_AUTO) {
+    if (r->imask & I_DINO) {
+      double up = alive(s, when);  /* Summons_Group not empty (fractional Lava Spawn hydras: the expected share) */
+      if (up > 0.0) inc_dino(r, s, 0, when, hits * ((up < 1.0) ? up : 1.0));
+    }
+    inc_on_attack(r, s, 0, when, 1.0, r->crit, 2.0 + r->rating, intel, r->ad);
+    if (s->hp_on) attack_heal(r, s, when, dealt);
+  }
+}
+
+/* Summon items through a hydra (the only mage summon): its damage rules (Glass Cannon, untyped armour, no Potency,
+ * no pool, the Mallet's x 0.5; the kernel models no summon crit or Pet Damage for hydras).
+ * Dinokeeper's Warmace: a hydra attacks for 1.6 x the mage's DCS (a summon attack: it can proc the Swimsuit);
+ * Shugi's Swimsuit: the hydra deals 75 more (not an attack). */
+void m_summon_hit(const Row* r, St* s, int id, double raw, int t, double when, double w, int attack) {
+  double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  double amt = raw * glass * m_armor(r, s, t, when, 0) * INC_MALLET(r, 0);
+  if (amt * w != 0.0) dadd(s, id, amt * w);
+  inc_bv_summon(s, t, when, w);
+  if (s->hp_on) inc_dealt(r, s, when, amt, w);
+  if (attack) inc_swim(r, s, t, when, w);
+}
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  if (alive(s, when) > 0.0) m_summon_hit(r, s, N_DINO, 1.6 * r->ad, t, when, w, 1);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) {
+  m_summon_hit(r, s, N_SWIM, 75.0, t, when, w, 0);
+}
+
 void add(St* s, Row* r, HP* h, Comp* c, double when, int kind, double hits, double raw_w, double pot_w,
-         int disease, int magical) {
+         int disease, int magical, int tsp) {
   if (when >= FIGHT || hits <= 0.0) return;
   if (r->damage_mana_pct != 0.0) {
     double v = s->mana + r->damage_mana_pct * r->mana_max;
     s->mana = (r->mana_max <= v) ? r->mana_max : v;
   }
-  compile_ev(r, h, c, when, kind, hits, raw_w, pot_w, magical, s->splinter, s->mana, &s->status);
+  if (s->direct) mdeal(s, r, when, kind, hits, raw_w, pot_w, disease, magical, tsp);
+  else compile_ev(r, h, c, when, kind, hits, raw_w, pot_w, magical, s->splinter, s->mana, &s->status);
   /* gain_cinder(hits, disease, when) */
   int cinder_on = SP_FIRE || TM(r, T_OVERP) || (r->mask & S_PADS);
   if (cinder_on && !disease && s->cinder < 100.0) {
@@ -584,7 +847,7 @@ void start_bomb(St* s, Row* r, int idx, double now, double power) {
   s->bomb_exp[idx] = now + 8.0;
 }
 
-void apply_chill(St* s, Row* r, int idx, double now, double duration, double explicit_freeze) {
+void apply_chill_ex(St* s, Row* r, int idx, double now, double duration, double explicit_freeze, int ice) {
   int fresh = s->chill_exp[idx] <= now;
   double v = now + duration;
   s->chill_exp[idx] = (s->chill_exp[idx] >= v) ? s->chill_exp[idx] : v;
@@ -601,6 +864,11 @@ void apply_chill(St* s, Row* r, int idx, double now, double duration, double exp
     double sp = s->splinter + (froze ? 4.0 : 2.0);
     s->splinter = (30.0 <= sp) ? 30.0 : sp;
   }
+  /* Ice Cleaver (OnChill / OnFreeze): the direct path only */
+  if (s->direct && ice) { inc_ice(r, s, idx, now, 1.0, 0); if (froze) inc_ice(r, s, idx, now, 1.0, 1); }
+}
+void apply_chill(St* s, Row* r, int idx, double now, double duration, double explicit_freeze) {
+  apply_chill_ex(s, r, idx, now, duration, explicit_freeze, 1);
 }
 
 void cast_lance(St* s, Row* r, HP* h, Comp* c, double now) {
@@ -608,7 +876,7 @@ void cast_lance(St* s, Row* r, HP* h, Comp* c, double now) {
   int idx = 0;
   for (int i = 0; i < r->targets; i++) if (s->chill_exp[i] <= now) { idx = i; break; }
   double taken = bite(s, r, idx, now);
-  add(s, r, h, c, now, K_LANCE, 1.0, taken, taken, 0, 0);
+  add(s, r, h, c, now, K_LANCE, 1.0, taken, taken, 0, 0, idx);
   apply_chill(s, r, idx, now, 4.0, 0.0);
 }
 
@@ -620,27 +888,27 @@ void finish_blast(St* s, Row* r, HP* h, Comp* c, double now, __global const doub
   double quarter = split_on ? 0.25 : 1.0;
   double taken = bite_all(s, r, now);
   double tg = (double)r->targets;
-  if (split_on) add(s, r, h, c, now, K_BLAST, 3.0, 3.0 * taken * mult * quarter, 3.0 * taken, 0, 0);
+  if (split_on) add(s, r, h, c, now, K_BLAST, 3.0, 3.0 * taken * mult * quarter, 3.0 * taken, 0, 0, (r->targets > 1) ? -2 : 0);
   int greater = TM(r, T_GREATER) ? 1 : 0;
   if (pyro_on && s->cinder >= (greater ? 50.0 : 30.0)) {
     double spent = s->cinder;
     s->cinder = 0.0;
-    add(s, r, h, c, now, K_PYRO, tg, tg * taken * spent, greater ? (tg * taken) : 0.0, 1, greater);
+    add(s, r, h, c, now, K_PYRO, tg, tg * taken * spent, greater ? (tg * taken) : 0.0, 1, greater, -1);
   }
   if (TM(r, T_NOVA)) {
     double chance = (target_hp(now) > 0.90) ? 1.0 : 0.10;
     double weight = tg * chance * taken;
-    add(s, r, h, c, now, K_NOVA, weight, weight, weight, 0, 0);
+    add(s, r, h, c, now, K_NOVA, weight, weight, weight, 0, 0, -1);
   }
   if (TM(r, T_BOLT)) {
     int chilled = s->chill_exp[0] > now;
     int bombed = s->bomb_exp[0] > now;
     double bonus = (chilled ? 1.25 : 1.0) * (bombed ? 1.25 : 1.0);
     double b0 = bite(s, r, 0, now);
-    add(s, r, h, c, now, K_BOLT, 1.0, b0 * bonus, b0 * bonus, 0, 0);
+    add(s, r, h, c, now, K_BOLT, 1.0, b0 * bonus, b0 * bonus, 0, 0, 0);
     if (chilled && r->targets > 1) {
       double splash = (tg - 1.0) * taken * bonus * 0.15;
-      add(s, r, h, c, now, K_BOLTSPL, tg - 1.0, splash, splash, 0, 0);
+      add(s, r, h, c, now, K_BOLTSPL, tg - 1.0, splash, splash, 0, 0, -2);
     }
     if (chilled && bombed) {
       push(s, now + 0.5, E_BOLT2);
@@ -649,7 +917,7 @@ void finish_blast(St* s, Row* r, HP* h, Comp* c, double now, __global const doub
       s->bomb_power[0] = 0.0;
     }
   }
-  add(s, r, h, c, now, K_BLAST, 1.0, taken * mult * quarter, taken, 0, 0);
+  add(s, r, h, c, now, K_BLAST, 1.0, taken * mult * quarter, taken, 0, 0, 0);
   if (stacks_on && s->charges < s->max_charges) {
     s->charges += (TM(r, T_SURGE) && s->charges < 3) ? 2 : 1;
     if (s->charges > s->max_charges) s->charges = s->max_charges;
@@ -662,14 +930,14 @@ void resolve(St* s, Row* r, HP* h, Comp* c, int name, double now, __global const
   cast_lance(s, r, h, c, now);
   if (GM(r, G_THUN)) {
     double taken = 0.18 * tg * bite_all(s, r, now);
-    add(s, r, h, c, now, K_THUNDER, 0.18 * tg, taken, taken, 0, 0);
+    add(s, r, h, c, now, K_THUNDER, 0.18 * tg, taken, taken, 0, 0, -1);
   }
   if (name == B_LB) {
     int idx = 0;
     for (int t = 1; t < r->targets; t++) if (s->bomb_exp[t] < s->bomb_exp[idx]) idx = t;
     if (s->bomb_exp[idx] > now) {
       double taken = tg * bite_all(s, r, now);
-      add(s, r, h, c, now, K_FIREBOMB, tg, taken, taken, 0, 0);
+      add(s, r, h, c, now, K_FIREBOMB, tg, taken, taken, 0, 0, -1);
     }
     start_bomb(s, r, idx, now, 1.0);
     if (TM(r, T_FREEZEB)) apply_chill(s, r, idx, now, 4.0, 0.0);
@@ -736,20 +1004,9 @@ void begin_cast(St* s, Row* r, int name, double now) {
   }
   push(s, now + CAST_POINT, E_FIN0 + name);
   act(s, now, name);
+  if (s->direct && s->hp_on) { s->tnow = now; cast_heal(r, s, now, spent); }
 }
 
-/* sources of mage._score in Ledger order (host SOURCE_NAMES) */
-#define N_AUTO 0
-#define N_SPLASH 1
-#define N_B0 2      /* + bucket: Living Bomb .. Blizzard */
-#define N_PYRO 13
-#define N_HYDRA 14
-#define N_CLEAVE 15
-#define N_SULF 16
-#define N_ECHO 17
-#define N_HELL 18
-#define N_BLOOD 19
-#define N_STAB 20
 #if REPORT
 #define RPUT(q, id, v) do { (q)->src[id] = (v); (q)->ord[(q)->nord++] = (id); } while (0)
 #else
@@ -817,7 +1074,7 @@ double score(Row* r, Comp* c, int* status, St* q) {
   }
   if (c->blood != 0.0) {
     double bv = 0.03 * (20.0 + 1.6 * intel + potency) * glass * c->blood;
-    if (bv != 0.0) { total += bv * pen; RPUT(q, N_BLOOD, bv * pen); }
+    if (bv != 0.0) { total += bv * pen; RPUT(q, N_BVG, bv * pen); }
   }
   if (r->stab_chance != 0.0 && c->auto_w != 0.0) {
     double chance = r->stab_chance * (1.0 + r->luck);
@@ -869,6 +1126,14 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
   for (int t = 0; t < MAXT; t++) { s.bomb_exp[t] = 0.0; s.bomb_power[t] = 0.0; s.chill_exp[t] = 0.0; s.freeze_exp[t] = 0.0; }
   s.nh = 0; s.hydra_ticking = 0; s.hero_ready = 0.0; s.busy_until = 0.0; s.armed = 0;
   s.hn = 0; s.seq = 0; s.status = 0;
+  s.direct = r->direct; s.lm = 1.0 + r->luck; s.tnow = 0.0; s.dnord = 0; s.dseen = 0UL;
+  for (int t = 0; t < MAXT; t++) { s.cold_acc[t] = 0.0; s.nova_acc[t] = 0.0; }
+  if (s.direct) {
+    inc_init(r, &s, r->targets, 0, 0);
+    s.bv_g = GM(r, G_BLOOD) ? 1 : 0;
+    s.bv_on = INC_BV_ON(r, s.bv_g);
+  }
+  int hit_j = -1, hit_k = -1;
   for (int k = 0; k < NB; k++) { c.base[k] = 0.0; c.slope[k] = 0.0; c.pbase[k] = 0.0; c.pslope[k] = 0.0; }
   c.auto_w = 0.0; c.soul_w = 0.0; c.splash = 0.0; c.hell_w = 0.0; c.hell_raw = 0.0; c.blood = 0.0;
   c.pyro_b = 0.0; c.pyro_s = 0.0; c.pyro_pb = 0.0; c.pyro_ps = 0.0; c.pyro_mb = 0.0; c.pyro_ms = 0.0;
@@ -880,6 +1145,13 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
   if (GM(r, G_HELL)) push(&s, 0.0, E_HELL);
   while (s.hn > 0 && !s.status) {
     double event_time = s.hq_w[0];
+    double next_inc = 1.0e9;
+    if (s.direct) {
+      inc_bv_flush(r, &s, r->intel, 0);
+      s.ready[B_LB] = inc_hourglass(r, &s, s.last_w, s.ready[B_LB], s.spell_cd[B_LB]);  /* Q: Living Bomb A0AN */
+      if (s.hits_on || s.hp_on) next_inc = inc_next(&s, r->targets, &hit_j, &hit_k);
+      if (next_inc < event_time && next_inc < FIGHT) event_time = next_inc;
+    }
     while (s.hero_ready <= event_time && s.hero_ready < FIGHT) {
       double now = s.hero_ready;
       recover_mana(&s, r, now);
@@ -887,26 +1159,44 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
       if (name < 0) break;
       begin_cast(&s, r, name, now);
     }
+    if (s.direct && next_inc == event_time && next_inc < s.hq_w[0]) {
+      s.tnow = next_inc;
+      if (s.hp_on) regen_adv(r, &s, next_inc);
+      inc_event(r, &s, next_inc, hit_j, hit_k, r->targets);
+      continue;
+    }
     double when; int kind;
     pop(&s, &when, &kind);
     if (when >= FIGHT) break;
     recover_mana(&s, r, when);
+    if (s.direct) { s.tnow = when; if (s.hp_on) regen_adv(r, &s, when); }
     if (kind == E_SWING) {
       if (when < s.busy_until) {
         push(&s, s.busy_until, E_SWING);
       } else {
         on_auto(&s, r, when);
         double taken = bite_all(&s, r, when);
-        add(&s, r, &h, &c, when, K_AUTO, 1.0, taken, taken, 0, 0);
+        add(&s, r, &h, &c, when, K_AUTO, 1.0, taken, taken, 0, 0, 0);
+        if (s.direct) {
+          /* Frost Orb I0NS chills the attacked dummy 4 s; Ice Cleaver's Ice Nova 18% x Luck every dummy; Blade of
+           * the Fallen Seraph: the attack costs 1% max HP */
+          if (r->imask & I_FORB) apply_chill(&s, r, 0, when, 4.0, 0.0);
+          if (r->imask & I_ICLE) for (int t = 0; t < r->targets; t++) m_chill_p(r, &s, s.nova_acc, t, when, chance01(0.18 * s.lm));
+          if (r->imask & I_SERA) {
+            if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
+            taken_event(r, &s, when, 1.0, 0.0);
+            if (s.hp_on) dinc_update(r, &s);
+          }
+        }
         if (r->mask & S_SULF) {
           if (s.armed) {
             s.armed = 0;
-            add(&s, r, &h, &c, when, K_SULF, tg, tg, 0.0, 0, 0);
+            add(&s, r, &h, &c, when, K_SULF, tg, tg, 0.0, 0, 0, -1);
           }
           double echo = 0.10 * (1.0 + r->luck);
-          add(&s, r, &h, &c, when, K_ECHO, echo, echo, 0.0, 0, 0);
+          add(&s, r, &h, &c, when, K_ECHO, echo, echo, 0.0, 0, 0, 0);
         }
-        if (r->mask & S_FORB) add(&s, r, &h, &c, when, K_SPLASH, tg, tg, tg, 0, 0);
+        if (r->mask & S_FORB) add(&s, r, &h, &c, when, K_SPLASH, tg, tg, tg, 0, 0, -1);
         double hr = when + r->stun_ps;
         s.hero_ready = (s.hero_ready >= hr) ? s.hero_ready : hr;
         push(&s, when + current_swing(&s, r, &h, when, &s.status) + r->stun_ps, E_SWING);
@@ -921,9 +1211,9 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
         for (int a = 0; a < na; a++) {
           double power = act_p[a];
           double taken = power * bite(&s, r, act_i[a], when);
-          add(&s, r, &h, &c, when, K_BOMB, power, taken, taken, 0, 0);
+          add(&s, r, &h, &c, when, K_BOMB, power, taken, taken, 0, 0, act_i[a]);
           double burst = s.burst_chance * power * tg * bite_all(&s, r, when);
-          add(&s, r, &h, &c, when, K_BURST, s.burst_chance * power * tg, burst, burst, 0, 0);
+          add(&s, r, &h, &c, when, K_BURST, s.burst_chance * power * tg, burst, burst, 0, 0, -1);
         }
         push(&s, when + r->bomb_period, E_BOMB);
       }
@@ -932,12 +1222,12 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
       for (int t = 0; t < r->targets; t++) {
         int already = s.chill_exp[t] > when;
         double taken = bite(&s, r, t, when);
-        add(&s, r, &h, &c, when, K_RING, 1.0, taken, taken, 0, 0);
+        add(&s, r, &h, &c, when, K_RING, 1.0, taken, taken, 0, 0, t);
         apply_chill(&s, r, t, when, 3.5, already ? freeze_for : 0.0);
       }
     } else if (kind == E_BOLT2) {
       double taken = bite(&s, r, 0, when);
-      add(&s, r, &h, &c, when, K_BOLT, 1.0, taken, taken, 0, 0);
+      add(&s, r, &h, &c, when, K_BOLT, 1.0, taken, taken, 0, 0, 0);
     } else if (kind == E_HYDRA) {
       double count = alive(&s, when);
       if (count <= 0.0) {
@@ -947,18 +1237,18 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
         double primary = count * bitten * (TM(r, T_BURNING) ? 1.20 : 1.0);
         double others = (double)((r->targets - 1 > 0) ? r->targets - 1 : 0);
         double cleave = count * 0.20 * others * bitten;
-        add(&s, r, &h, &c, when, K_HYDRA, count, primary, primary, 0, 0);
-        if (cleave != 0.0) add(&s, r, &h, &c, when, K_CLEAVE, count * others, cleave, cleave, 0, 0);
+        add(&s, r, &h, &c, when, K_HYDRA, count, primary, primary, 0, 0, 0);
+        if (cleave != 0.0) add(&s, r, &h, &c, when, K_CLEAVE, count * others, cleave, cleave, 0, 0, -2);
         push(&s, when + hydra_gap(&s, r, when), E_HYDRA);
       }
     } else if (kind == E_HELL) {
       double taken = tg * bite_all(&s, r, when);
-      add(&s, r, &h, &c, when, K_HELL, tg, taken, taken, 0, 0);
+      add(&s, r, &h, &c, when, K_HELL, tg, taken, taken, 0, 0, -1);
       push(&s, when + 1.25, E_HELL);
     } else if (kind == E_WAVE) {
       for (int t = 0; t < r->targets; t++) {
         double taken = bite(&s, r, t, when);
-        add(&s, r, &h, &c, when, K_BLIZ, 1.0, taken, taken, 0, 0);
+        add(&s, r, &h, &c, when, K_BLIZ, 1.0, taken, taken, 0, 0, t);
         apply_chill(&s, r, t, when, 3.0, 0.0);
       }
     } else if (kind == E_MANA) {
@@ -966,7 +1256,16 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
     }
   }
   int st = s.status;
-  double total = score(r, &c, &st, &s);
+  double total = 0.0;
+  if (s.direct) {
+    inc_bv_flush(r, &s, r->intel, 1);
+    for (int i = 0; i < s.dnord; i++) total += s.dsrc[s.dord[i]];
+#if REPORT
+    for (int i = 0; i < s.dnord; i++) { s.src[s.dord[i]] = s.dsrc[s.dord[i]]; s.ord[i] = s.dord[i]; }
+    s.nord = s.dnord;
+#endif
+    st = s.status;
+  } else total = score(r, &c, &st, &s);
   if (st) *status_out = st;
 #if REPORT
   recover_mana(&s, r, FIGHT);
@@ -984,6 +1283,7 @@ typedef struct {
   int nmag; __global const int* mag_kind; __global const int* mag_id; __global const double* mag_amt;
   int nphy; __global const int* phy_kind; __global const int* phy_id; __global const double* phy_amt;
   __global const double* p120; __global const double* p115; __global const double* base; __global const double* negt;
+  __global const ulong* pimask; __global const double* pinc;
 } Tab;
 
 /* farm chunk -> six piece ids; 0 on success */
@@ -1046,6 +1346,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double aspd = 0.02 * (double)pts[4];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0;
+  inc_sheet_init(r);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
@@ -1070,6 +1371,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
+    r->imask |= T->pimask[p];
+    if (f1) INC_FOLD(r, T->pinc + (long)p * NINC);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     __global const double* u = T->uniq + (long)p * NU;
@@ -1165,6 +1468,14 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->bomb_period = period; r->mag_sum = mag_sum; r->phys_sum = phys_sum; r->flat_health = flat_h; r->arch = arch;
   r->agi = agility; r->negt = T->negt;
   r->spell_crit = sc; r->nexec = nexec; r->targets = targets; r->frenzy = GM(r, G_FREN) ? 1 : 0;
+  /* incoming layer: health 230 + 15 STR + item health lines (pressure.max_hp), armour 0.1 AGI + items */
+  r->hp = (230.0 + 15.0 * strength) + flat_h;
+  r->armor_hero = 0.1 * agility + r->item_armor;
+  (void)inc_sheet_finish(r, r->hp);
+  /* the direct path: anything of the incoming layer or a map fix in the build (docs/mage.md) */
+  r->direct = !INC_OFF && (r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
+              || r->armor_pen != 0.0 || (mask & (S_FORB | S_SULF | S_VOID | S_ICLV)) != 0UL || GM(r, G_BLOOD)
+              || GM(r, G_HELL));
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
 }
 
@@ -1213,14 +1524,15 @@ double row_dps(Tab* T, long index, uint tmask, uint gmask, const int* pts, int t
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
     const int nmag, __global const int* mag_kind, __global const int* mag_id, __global const double* mag_amt, \
     const int nphy, __global const int* phy_kind, __global const int* phy_id, __global const double* phy_amt, \
-    __global const double* p120, __global const double* p115, __global const double* base, __global const double* negt
+    __global const double* p120, __global const double* p115, __global const double* base, __global const double* negt, \
+    __global const ulong* pimask, __global const double* pinc
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
   T.nmag = nmag; T.mag_kind = mag_kind; T.mag_id = mag_id; T.mag_amt = mag_amt; \
   T.nphy = nphy; T.phy_kind = phy_kind; T.phy_id = phy_id; T.phy_amt = phy_amt; \
-  T.p120 = p120; T.p115 = p115; T.base = base; T.negt = negt;
+  T.p120 = p120; T.p115 = p115; T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc;
 
 #if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
@@ -1332,12 +1644,15 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 #endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+          .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
+          .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 
 SPECIAL_BITS = {
     "I00D": 0, "I0BR": 1, "I07O": 2, "I0UX": 3, "I0UY": 4, "I0UW": 5, "I0UU": 6, "I0UV": 7,
     "I0UR": 8, "I0UT": 9, "I0US": 10, "I079": 11, "I05N": 12, "I024": 13, "arsc": 14, "I0JO": 15,
     "I0QT": 16, "I096": 17, "I03C": 18, "I00L": 19, "I00Y": 20, "I07P": 21, "I048": 22, "I03L": 23,
-    "tlum": 24, "I0FW": 25,
+    "tlum": 24, "I0FW": 25, "I07Y": 26, "I055": 27,
 }
 TALENT_BITS = {
     "I0UQ": 0, "I0KT": 1, "I0Q7": 2, "I0QA": 3, "I0KV": 4, "I0NZ": 5, "I0UP": 6, "I0KP": 7,
@@ -1348,6 +1663,17 @@ GLYPH_BITS = {
     "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
 }
+# Part B (2026-12-07): the incoming layer runs on the direct (per event, per dummy) path, which every build with an
+# incoming-layer item, a pool / Voodoo item, armour penetration, Fire Orb, Sulfuras, Voidseeker, Iron Cleaver or the
+# Blood Violence / Hellfire glyphs takes; every other build keeps the compiled score (bit-exact).
+INCOMING_TALENTS = frozenset()
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+# Map fixes of the direct path and item effects the old model lacked (fixtures re-frozen as model_fix):
+# penetration only on attacks (I0NT, I0QN), Sulfuras I0BR, Fire Orb I07O, Voidseeker I07Y, Iron Cleaver I055 and the
+# item / glyph effects of the layer.
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR",
+                             "I06K", "I07U", "I0BR", "I07O", "I07Y", "I055", "I0NT", "I0QN", "lgdh", "I08J"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6", "I0H3"})
 # Codes the mage oracle never reads: picking them changes nothing in the fight.
 NO_EFFECT = {"I0EN", "I0Q8"}
 # Codes the oracle reads through _has() but the kernel does not model (other heroes' talents).
@@ -1541,12 +1867,13 @@ def tables(space, items: dict, sources: dict) -> dict:
         "base": np.asarray([BASE_INT, BASE_STR, BASE_AGI], dtype=np.float64),
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64),
+        **INC.inc_tables(space, items),
     }
 
 
 TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
               "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "p120", "p115", "base",
-              "negt")
+              "negt", "pimask", "pinc")
 SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32, "nphy": np.int32}
 
 
@@ -1625,12 +1952,15 @@ class MageCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Всплеск огня", "Living Bomb", "Взрыв Living Bomb", "Fire Bomb", "Ring of Frost",
                     "Arcane Blast", "Supernova", "Ice Lance", "Frostfire Bolt", "Всплеск Frostfire", "Thunder",
                     "Blizzard", "Pyroblast", "Hydra", "Клив Hydra", "Sulfuras", "Sulfuras (удар)", "Hellfire",
-                    "Blood Violence", "Удар тьмы")
+                    "Blood Violence", "Удар тьмы", "Отражение урона", "Sunstrider Crown", "Shield of Death",
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws",
+                    "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)",
+                    "Crown of the Scourgelord", "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "bomb_period", "cd_temp", "flat_cdr", "armor_pen", "spell_mult",
                  "attack_potency", "auto_pct", "attack_base", "arch", "bound")
     BOOL_STATS = ()
-    NSRC, MAXA = 21, 160
+    NSRC, MAXA = 37, 160
 
     @property
     def ACTION_NAMES(self):  # noqa: N802 - the class attribute of the other engines

@@ -496,7 +496,7 @@ the hero x 1.5), the Fire Orb splash (x 1.5) and the Sulfuras splash (x 0.5); th
 Fixed with it: the Berserker's Surge of Toxins is DAMAGE_TYPE_DISEASE (PreDamage_Heroes) and no longer starts Blood
 Violence / Sigil procs.
 
-## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter)
+## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter, Mage)
 
 Summons_Group (Summon_Spawns: any non-hero unit with max life >= 5 but a few dummy types; Primal Instinct adds the
 Feral Druid himself):
@@ -511,6 +511,21 @@ DK: the ghoul (else a Bloodworm) while one is up, through the summon damage (pla
 current pet (else another one up), pet damage rules; Druid: a treant while they are up (10 s after the cast);
 Feral Druid: only with Primal Instinct, the hero himself is the biggest summon (a code attack through the class
 damage) and gets the Swimsuit on his attacks (item damage). Fixtures re-frozen as model_fix.
+
+## Mage: Part B, the direct path (2026-12-07)
+
+Mage scoring was a compiled closed form over the whole fight. Part B (user choice "variant a") adds a direct path:
+`mdeal` scores each damage event per kind and per dummy with that dummy's armour and pool, and feeds the shared layer
+(inc_apoc, inc_bv / inc_bv_summon, inc_dealt, inc_on_attack, attack_heal). A build takes it when it has an
+incoming-layer item, a pool / Voodoo item, armour penetration, Fire Orb, Sulfuras, Voidseeker, Iron Cleaver or the
+Blood Violence / Hellfire glyphs; every other build keeps the compiled score, and `INC_OFF` replays all 2760 Part-A
+fixtures bit-exact. Map fixes of the direct path: penetration only on auto attacks; Fire Orb splash 20 + 0.35 INT +
+Potency per dummy; Sulfuras (INT + Potency) Magical Type with spell crit; Hellfire without penetration; the echo is
+ENHANCED (no Potency, pool or Mallet); hydras are summons (no pool, Mallet x 0.5). The mage is an Intelligence hero,
+so the model heal is its own (Bloodlord's Regalia stores all of it). Chromatic Hourglass acts on Living Bomb (Q).
+CLS_SUMMONS: Dinokeeper's Warmace on the mage's auto attacks while a hydra is up (Lava Spawn fractions weigh it),
+1.6 x DCS through the hydra rules; Shugi's Swimsuit on hydra attacks (not the cleave). The kernel has no hydra crit or
+Pet Damage, so neither has these. Fixtures re-frozen (model_fix / incoming), 1626 of 2760 changed.
 
 ## Open item gaps found 2026-12-04 (all classes)
 
