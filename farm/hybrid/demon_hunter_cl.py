@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define NSRC 22
+#define NSRC 26
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -139,6 +139,10 @@ KERNEL = r"""
 #define N_BV 19  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 20  /* Sigil of Al'ar I09E */
 #define N_RAVEN 21  /* Black Raven I0HR */
+#define N_SWARM 22  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 23  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 24  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 25  /* Sinister Deathblade ram1 */
 
 /* nxt[] keys, in demon_hunter.simulate order */
 #define K_META 0
@@ -163,7 +167,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double fo_e[MAXT][BS + 1], fo_m[MAXT][BS + 1]; int fo_n[MAXT];
   double fo_t[MAXT], fo_lo[MAXT];
   double q_w[MAXQ], q_v[MAXQ]; uint q_s[MAXQ]; int q_k[MAXQ]; int qn; uint seq;
@@ -226,7 +230,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* s, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (s->seen & bit) s->src[id] = s->src[id] + amount;
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
@@ -447,7 +451,7 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
     }
   }
   factor *= taken(r, s, t, now, kind);
-  factor *= w * INC_MALLET(r, kind == 0 && name != N_SABER);
+  factor *= w * INC_MALLET(r, kind == 0 && INC_HERO_PLAIN(name));
   double weight_raw = raw * factor, coeff = scale * factor;
   double execute = exec_factor(r, now);
   double amount = (weight_raw + r->potency * coeff) * execute;
@@ -470,7 +474,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
   if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
   inc_bv(s, t, now, w * count);
-  if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi);
+  if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi, dcs(r, s, now));
   return share;
 }
 
@@ -485,7 +489,13 @@ double dcs(const Row* r, const St* s, double now) {
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   if (count <= 0.0) return;
   deal_core(r, s, name, raw / count, t, when, (magical == 2) ? 3 : magical ? 2 : 0, 0, 1.0, count);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -700,7 +710,7 @@ double fight(const Row* r, int* status_out) {
   if (r->targets > MAXT || r->targets < 1) { *status_out = 3; return 0.0; }
   s.targets = r->targets; s.status = 0; s.armed = 0;
   s.nord = 0; s.seen = 0u;
-  for (int i = 0; i < 9; i++) { s.seen |= 1u << i; s.ord[s.nord++] = i; s.src[i] = 0.0; }
+  for (int i = 0; i < 9; i++) { s.seen |= 1UL << i; s.ord[s.nord++] = i; s.src[i] = 0.0; }
   double luck_mult = 1.0 + r->luck;
   s.p_power = TM(r, T_POWER) ? chance01(0.25 * luck_mult) : 0.0;
   s.p_havoc = SP_HAVOC ? chance01(0.08 * luck_mult) : 0.0;
@@ -735,7 +745,8 @@ double fight(const Row* r, int* status_out) {
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, r->agi);
+    inc_bv_flush(r, &s, r->agi, 0);
+    s.nxt[K_HUNT] = inc_hourglass(r, &s, s.last_w, s.nxt[K_HUNT], cooldown_of(10.0, r));  /* Q: The Hunt A076 */
     double attack_at = (busy > next_attack) ? busy : next_attack;
     double cast_at = FAR;
     int choice = -1;
@@ -859,7 +870,7 @@ double fight(const Row* r, int* status_out) {
     recover(r, &s, moment);
     double power = dcs(r, &s, moment);
     if (r->imask & I_SERA) power += 0.01 * s.hp_max;
-    double auto_before = (s.seen & (1u << N_AUTO)) ? s.src[N_AUTO] : 0.0;
+    double auto_before = (s.seen & (1UL << N_AUTO)) ? s.src[N_AUTO] : 0.0;
     double share = deal(r, &s, N_AUTO, power, 0, moment, 1, s.meta, r->auto_pct, 1.0);
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - auto_before);
     on_attack(r, &s, 0, moment, share, 1.0);
@@ -898,7 +909,7 @@ double fight(const Row* r, int* status_out) {
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(r, &s, r->agi);
+  inc_bv_flush(r, &s, r->agi, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1318,14 +1329,14 @@ class DemonHunterCL(C.ExactCL):
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "spell_crit")
     BOOL_STATS = ()  # demon_hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 22, 160
+    NSRC, MAXA = 26, 160
 
     @property
     def SOURCE_NAMES(self):
         return ("Автоатака", "Immolation Aura", "The Hunt", F_NAMES[self.spec], "Chaos Blade", "Throw Glaive",
                 "Chaos Nova", "Singularity", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Отражение урона",
                 "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
 
     @staticmethod
     def module():
@@ -1355,5 +1366,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0V9"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

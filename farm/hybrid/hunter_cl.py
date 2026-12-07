@@ -75,7 +75,7 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 29
+#define NSRC 33
 #define CLS_SUMMONS 1  /* pets: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
@@ -183,6 +183,10 @@ KERNEL = r"""
 #define N_RAVEN 26  /* Black Raven I0HR */
 #define N_DINO 27  /* Dinokeeper's Warmace I0P2 */
 #define N_SWIM 28  /* Shugi's Swimsuit I0FF */
+#define N_SWARM 29  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 30  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 31  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 32  /* Sinister Deathblade ram1 */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, Split Shot and the
  * Steel Arrowheads Multi-Shot, ATTACK_TYPE_PIERCE); the hunter's spells are ATTACK_TYPE_NORMAL (Spells); pets and
@@ -210,7 +214,7 @@ typedef struct {
 typedef struct { double e[WS + 1], m[WS + 1]; int n; } Win;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   Win stung[MAXT], wound[MAXT], lock, hprow, pprow;
   double tk[4][12];  /* armour factor by kind and (Apocalypse -2 d, Sting -4, trap wound -3): [d * 4 + sv * 2 + wv] */
   int pk[MAXPET]; double pnext[MAXPET], pend[MAXPET], pstart[MAXPET]; int np;
@@ -264,7 +268,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* q, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (q->seen & bit) q->src[id] = q->src[id] + amount;
   else { q->seen |= bit; q->ord[q->nord++] = id; q->src[id] = 0.0 + amount; }
 }
@@ -462,7 +466,7 @@ int pay(const Row* r, St* s, double cost, double now) {
 /* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Serpent Sting, the trap wound, Chill) */
 double cls_buffs(const Row* r, St* s, int t, double now) {
   double n = wmass(&s->stung[t], now) + wmass(&s->wound[t], now);
-  if (r->imask & (I_FORB | I_ICLE)) n += CH_MASS(s, t, now);
+  if ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) n += CH_MASS(s, t, now);
   return n;
 }
 
@@ -528,7 +532,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     if (TM(r, T_POISON)) wmaybe(&s->stung[index], now, 10.0, attack * count);
     /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
     if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
-    inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi);
+    inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi, dcs(r, s, now));
     if ((r->imask & I_DINO) && pet_up(s, now) >= 0) inc_dino(r, s, index, now, attack * count);
   }
   double w = pre * count;
@@ -750,11 +754,18 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   } else if (!magical_type && r->glass) amount *= 1.15;  /* untyped: Glass Cannon only */
   /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
   amount *= taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN) * count
-            * INC_MALLET(r, magical_type == 0 && name != N_SABER);
+            * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name));
   double dealt = emit_pool(r, s, name, when, amount, (magical_type == 1) ? KD_MAG : (magical_type == 2) ? KD_PHYS : KD_EXEC, t);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
   note_damage_mana(r, s, count);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -814,7 +825,8 @@ double fight(const Row* r, int* status_out) {
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, r->agi);
+    inc_bv_flush(r, &s, r->agi, 0);
+    s.nxt[K_STING] = inc_hourglass(r, &s, s.last_w, s.nxt[K_STING], cooldown(r, 8.0, 0.0));  /* Q: Serpent Sting A0E3 */
     double attack_at = (next_attack >= busy) ? next_attack : busy;
     double cast_at = FIGHT * 10.0;
     int choice = -1;
@@ -952,7 +964,7 @@ double fight(const Row* r, int* status_out) {
     }
     /* Blade of the Fallen Seraph: +1% max HP attack damage */
     if (r->imask & I_SERA) raw += 0.01 * s.hp_max;
-    double before = s.src[N_AUTO] * ((s.seen & (1u << N_AUTO)) ? 1.0 : 0.0);
+    double before = s.src[N_AUTO] * ((s.seen & (1UL << N_AUTO)) ? 1.0 : 0.0);
     double share = hit(r, &s, N_AUTO, raw, moment, 0, 1.0, 1, r->attack_potency, 1.0, 1);
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     if (r->imask & I_SERA) {
@@ -1024,7 +1036,7 @@ double fight(const Row* r, int* status_out) {
     next_attack = moment + hunter_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(r, &s, r->agi);
+  inc_bv_flush(r, &s, r->agi, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1448,13 +1460,13 @@ class HunterCL(C.ExactCL):
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
                     "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
                  "mana_max", "mana_regen", "hp", "galactic", "spell_crit")
     BOOL_STATS = ()  # hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 29, 160
+    NSRC, MAXA = 33, 160
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
@@ -1492,6 +1504,6 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

@@ -104,7 +104,7 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 23
+#define NSRC 27
 #define CLS_SUMMONS 1  /* treants: Dinokeeper's Warmace, Shugi's Swimsuit */
 
 #define S_RING (1UL<<0)
@@ -199,6 +199,10 @@ KERNEL = r"""
 #define N_RAVEN 20  /* Black Raven I0HR */
 #define N_DINO 21  /* Dinokeeper's Warmace I0P2 */
 #define N_SWIM 22  /* Shugi's Swimsuit I0FF */
+#define N_SWARM 23  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 24  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 25  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 26  /* Sinister Deathblade ram1 */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on the auto attack; every druid spell is
  * ATTACK_TYPE_NORMAL (Spells); summons get no item penetration */
@@ -211,7 +215,7 @@ KERNEL = r"""
 """ + _ROW + r"""
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double tk[4][6], echo_ch;  /* armour factor by kind, [0] armour 15, [1] Wisp Guardian armour 12; + 2 / + 4: Apocalypse -2 / -4 */
 } Sco;
 
@@ -321,7 +325,7 @@ inline double exec_factor(const Row* r, double t) {
 }
 
 inline void add_src(Sco* q, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (q->seen & bit) q->src[id] = q->src[id] + amount;
   else { q->seen |= bit; q->ord[q->nord++] = id; q->src[id] = 0.0 + amount; }
 }
@@ -428,7 +432,7 @@ inline int rooted(const St* s, double now) { return now < s->root_until; }
 double cls_buffs(const Row* r, St* s, int t, double now) {
   double n = (t == 0) ? main_wisp(s, now) : wisp_count(s, now) / (double)s->targets;
   if (rooted(s, now)) n += 1.0;
-  if (r->imask & (I_FORB | I_ICLE)) n += CH_MASS(s, t, now);
+  if ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) n += CH_MASS(s, t, now);
   return n;
 }
 
@@ -559,14 +563,21 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     } else if (GM(sc, G_GLASS)) amount *= 1.15;
     /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1; the druid has no Physical bonus) */
     amount *= dtk(s->q, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, k == 0, w2, w4)
-              * exec_factor(sc, when) * count * share * INC_MALLET(sc, magical_type == 0 && name != N_SABER);
+              * exec_factor(sc, when) * count * share * INC_MALLET(sc, magical_type == 0 && INC_HERO_PLAIN(name));
     if (sc->pool_on) amount *= pool_share(sc, s, when, k == 0);
     if (amount != 0.0) add_src(s->q, name, amount);
     dealt += amount;
   }
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
   after_damage(s, r, when, count);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -724,7 +735,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
   double auto_count = (tl->auto_pct != 1.0) ? tl->auto_pct : 1.0;
   /* Blade of the Fallen Seraph: +1% max HP attack damage */
   double ad = tl->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0);
-  double before = q->src[N_AUTO] * ((q->seen & (1u << N_AUTO)) ? 1.0 : 0.0);
+  double before = q->src[N_AUTO] * ((q->seen & (1UL << N_AUTO)) ? 1.0 : 0.0);
   deal(s, tl, sc, q, N_AUTO, ad, now, auto_count, 1, main_wisp(s, now), 1.0);
   if (s->hp_on) attack_heal(tl, s, now, q->src[N_AUTO] - before);
   /* the ranged auto attack (E009, 800): Dark Ranger's Longbow Curse, arrows on critical strikes */
@@ -734,7 +745,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
     inc_longbow(tl, s, now, 0, auto_count, auto_count * cc, sc->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0),
                 s->targets);
   }
-  inc_on_attack(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel);
+  inc_on_attack(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel, sc->ad);
   if ((tl->imask & I_DINO) && now < s->tr_end) inc_dino(tl, s, 0, now, auto_count);
   if (tl->imask & I_SERA) {
     if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
@@ -859,7 +870,8 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
-    inc_bv_flush(tl, &s, sc->intel);
+    inc_bv_flush(tl, &s, sc->intel, 0);
+    s.ready[B_STARFIRE] = inc_hourglass(tl, &s, s.last_w, s.ready[B_STARFIRE], cast_cd(&s, tl, B_STARFIRE));  /* Q: Starfire A08N */
     double pk = peek(&s);
     double moment = (pk < next_attack) ? pk : next_attack;
     int hit_j = -1, hit_k = -1;
@@ -951,7 +963,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
     }
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(tl, &s, sc->intel);
+  inc_bv_flush(tl, &s, sc->intel, 1);
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
 #if REPORT
@@ -1160,12 +1172,12 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 23, 160
+    NSRC, MAXA = 27, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1213,6 +1225,6 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

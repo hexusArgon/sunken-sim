@@ -55,7 +55,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 28
+#define NSRC 32
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -150,6 +150,10 @@ KERNEL = r"""
 #define N_BV 25  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 26  /* Sigil of Al'ar I09E */
 #define N_RAVEN 27  /* Black Raven I0HR */
+#define N_SWARM 28  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 29  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 30  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 31  /* Sinister Deathblade ram1 */
 
 /* armour kinds of the penetration table (ArmorDamage_Increase) */
 #define P_PLAIN 0   /* spells without a type, ENHANCED */
@@ -191,7 +195,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double fi_e[MAXT][BS + 1], fi_m[MAXT][BS + 1]; int fi_n[MAXT]; double fi_t[MAXT], fi_lo[MAXT];
   double cl_e[MAXT][BS + 1], cl_m[MAXT][BS + 1]; int cl_n[MAXT]; double cl_t[MAXT], cl_lo[MAXT];
 #if SPEC == 1
@@ -253,7 +257,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* s, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (s->seen & bit) s->src[id] = s->src[id] + amount;
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
@@ -512,7 +516,7 @@ double cls_buffs(const Row* r, St* s, int t, double now) {
 #if SPEC == 2
   if (s->cleanse_until[t] > now) n += 1.0;
 #endif
-  if (r->imask & (I_FORB | I_ICLE)) n += CH_MASS(s, t, now);
+  if ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) n += CH_MASS(s, t, now);
   return n;
 }
 
@@ -568,7 +572,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   int pk = attack ? P_ATK : (kind == 1) ? P_MAG : (kind == 2) ? P_PHYS : P_PLAIN;
   double pot = potency_now(r, s, now);
   double luck_mult = 1.0 + r->luck;
-  double base = (raw + pot * potency_scale) * factor * mult * INC_MALLET(r, kind == 0 && !attack && name != N_SABER);
+  double base = (raw + pot * potency_scale) * factor * mult * INC_MALLET(r, kind == 0 && !attack && INC_HERO_PLAIN(name));
   if (attack && crit) base *= crit_factor(chance, 2.0 + r->rating);
   else if (r->spell_crit && crit) base *= crit_factor(chance, r->spell_mult + r->rating);
   const int melt = TM(r, T_MELT) != 0;
@@ -693,8 +697,15 @@ void dragon_strike(const Row* r, St* s, double now, int name, double w) {
  * DS procs. */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
   if (count <= 0.0) return;
-  int procs = (name != N_BV && name != N_SIGIL && name != N_SABER) ? 1 : 0;
+  int procs = (INC_PROC_DMG(name)) ? 1 : 0;
   hero_hit(r, s, name, raw / count, when, t, 1, magical, 0, 1.0, 1.0, procs, 1, count);
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -823,7 +834,8 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     loops += 1;
     if (loops > 400000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, s.strength);
+    inc_bv_flush(r, &s, s.strength, 0);
+    s.nxt[K_STRIKE] = inc_hourglass(r, &s, s.last_w, s.nxt[K_STRIKE], cooldown_of(7.0, r, 0.0));  /* Q: Dragon Strike A0OB */
     double attack_at = next_attack;
     if (busy > attack_at) attack_at = busy;
     if (clock > attack_at) attack_at = clock;
@@ -980,7 +992,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     double before = s.src[N_AUTO];
     double chaos = in_form(&s, moment) ? 1.25 : 1.0;
     hero_hit(r, &s, N_AUTO, power, moment, 0, 1, 2, 1, r->attack_potency, chaos, 1, 1, 1.0);
-    inc_on_attack(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength);
+    inc_on_attack(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength, dcs(r, &s));
     if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     /* Blade of the Fallen Seraph: the attack costs 1% of max HP (a damage instance taken) */
@@ -1034,7 +1046,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
   }
   *forms_out = forms;
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(r, &s, s.strength);
+  inc_bv_flush(r, &s, s.strength, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1499,13 +1511,13 @@ class DragonSentinelCL(C.ExactCL):
                     "Engulfing Flames", "Cleansing Fire", "Cleansing Fire (от лечения)", "Burning Heart",
                     "Ruby Dragon Form (огненные снаряды)", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Dragon Form", "Lifebinder", "Burnout", "Cleansing Fire", "Dragon Strike", "Blazing Shield")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen", "spell_crit")
     BOOL_STATS = ()  # dragon_sentinel.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 28, 160
+    NSRC, MAXA = 32, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
@@ -1536,6 +1548,6 @@ INCOMING_TALENTS = frozenset({"I0HQ", "I0JE"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack, Voidseeker / Iron Cleaver,
 # Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

@@ -457,9 +457,34 @@ Blood Violence ranks 3rd-7th of 13 glyphs; Black Raven enters the Berserker Head
 Fix found on the way: the report buffers were sized by stale host NSRC constants (an overflow since Saberclaws,
 crashed the Feral Druid report); class_cl sizes them by the kernel's #define NSRC, a test checks the names.
 
-Still not modelled from the same block (in the pools): Signet of the Swarm I07W (needs buff B00S), Coldspine Rod I08P
-(chill on Magical Type), Chromatic Hourglass I06O (Q cooldown), Crown of the Scourgelord I041 (Carrion Swarm dummy),
-Legacy of the Hanged I0DC (stun), Sinister Deathblade ram1 (6% x Luck on an attack: 1.5 x DCS DISEASE code attack).
+## More per-damage items (2026-12-07, every incoming-layer class)
+
+Row.imask is full; these six ride on Row.im2 (a pinc column holding bits, `INC_BITS2`, `INC2(r, I2_*)`):
+- Signet of the Swarm I07W: the item's aura puts B00S (Locust Swarm) on enemies within 500 (all dummies stand by the
+  hero). Signet_of_the_Swarm_Periodic every 1.25 s: the hero deals 10 + 0.2 x primary to each, again on
+  ((100 - life%) / 4)% x Luck (untyped, not an attack: Potency, Mallet x 1.5, per-damage procs). PreDamage_Items_Glyphs
+  Func009Func008Func011: non-DISEASE damage 3% x Luck: the hero deals 25 + 5 x level DISEASE. Sources "Signet of the
+  Swarm" / "(DISEASE)". Ticks are dealt at the flush up to the latest damage time and up to 30 s at the end.
+- Coldspine Rod I08P (Func008Func005): every Magical Type damage instance of the hero, (5 + 1% max mana)% x Luck:
+  gg_trg_Chill 4 s on the target (CC_Hero = the hero) -> `cls_chill`: Ice Cleaver and the class's chill tracker
+  (Voodoo Doll count, the DK's chill bonus). Magical instances are the ones the kernels already pass to inc_apoc(k=1).
+- Chromatic Hourglass I06O (Func008Func015): any damage 6% x Luck: the hero's Q ability (udg_Ability_Q) cooldown
+  minus 20% of its full cooldown while it cools down. Q per class: Berserker Toxic Sack A0A6, DK Blood Strike A0G1,
+  DH The Hunt A076, DS Dragon Strike A0OB, Druid Starfire A08N, Feral Druid Survival Instincts A0C4, Hunter Serpent
+  Sting A0E3, Monk Power Strike A0JS. `inc_hourglass` after each flush. With the kernels' cast-when-ready rotations a
+  shorter cooldown can lower the DPS a little (more casts of a weak Q, fixtures down to x0.94).
+- Crown of the Scourgelord I041 (Func008Func019): non-DISEASE damage 2.5% x Luck: the n065 dummy's Carrion Swarm
+  from the hero to the target; PreDamage_Dummies has the hero deal 0.75 x (AGI + STR + INT) DISEASE to each unit
+  hit (every dummy: they stand by the hero).
+- Legacy of the Hanged I0DC (Func008Func021): any damage 2% x Luck: stun 1.5 s: `inc_stun` moves that share of the
+  dummy's attacks due within 1.5 s to then (only matters with the incoming hits).
+- Sinister Deathblade ram1 (Func002Func005Func016Func002): a non-DISEASE attack of the holder 6% x Luck: the hero
+  deals 1.5 x DCS, ATTACK_TYPE_CHAOS / DAMAGE_TYPE_DISEASE with NextDamageIsAttack: it crits like an attack (the
+  attack's chance and multiplier), DISEASE armour without penetration, no type bonus, no Blood Violence, Mallet x 0.5.
+  Not modelled: its own Saberclaws / Apocalypse cripple procs (second order), Potency x Potency_Modifier, the
+  "+20% Spell damage taken" (the dummies deal physical attacks).
+Also fixed: the source ledger's `seen` mask is a ulong (the Hunter passed 32 sources: the auto attack vanished from
+the report and the fight); a test keeps NSRC <= 64.
 
 ## Progenitor Mallet I0HH (2026-12-07, every incoming-layer class)
 

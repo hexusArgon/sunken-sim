@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 26
+#define NSRC 30
 #define CLS_SUMMONS 1  /* ghouls, Bloodworms: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define MAXT 8
@@ -143,6 +143,10 @@ KERNEL = r"""
 #define N_RAVEN 23  /* Black Raven I0HR */
 #define N_DINO 24  /* Dinokeeper's Warmace I0P2 */
 #define N_SWIM 25  /* Shugi's Swimsuit I0FF */
+#define N_SWARM 26  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 27  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 28  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 29  /* Sinister Deathblade ram1 */
 
 /* ready[] keys */
 #define K_UF 0
@@ -164,7 +168,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double ob_e[MAXT][BS + 1], ob_m[MAXT][BS + 1]; int ob_n[MAXT];
   double pl_e[MAXT][BS + 1], pl_m[MAXT][BS + 1]; int pl_n[MAXT];
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT];
@@ -207,7 +211,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* s, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (s->seen & bit) s->src[id] = s->src[id] + amount;
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
@@ -417,10 +421,17 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   /* PreDamage_Increase: + Potency and the Blood Plague flat per instance */
   double flat = (potency_now(r, s, when) + plague_flat(r, s, t, when)) * count;
   double v = (raw + flat) * ty * increase(r, s, t, when) * ((magical == 1) ? taken_magic(r, s, t, when) : (magical == 2) ? apoc_taken(r, s, t, when, 0.0, iclv_pen(r)) : taken(r, s, t, when))
-             * exec_factor(r, when) * INC_MALLET(r, magical == 0 && name != N_SABER);
+             * exec_factor(r, when) * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name));
   add_src(s, name, v);
   dk_dealt(r, s, when, v, count);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 /* Death Knight: no class effect of damage taken (Will of the Necropolis, Anti-Magic Zone only reduce it) */
@@ -493,7 +504,7 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   note_damage_mana(r, s, procs);
   inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
   inc_bv(s, t, now, (name == N_AUTO) ? 1.0 : weight);
-  if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
+  if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str, dcs(r));
   if (name == N_AUTO && (r->imask & I_DINO) && summon_up(s, now) >= 0) inc_dino(r, s, t, now, 1.0);
   after_hit(r, s, t, now, procs, on_only);
   return amount;
@@ -661,7 +672,7 @@ double fight(const Row* r, int* status) {
   s.nact = 0;
 #endif
   s.nord = 0; s.seen = 0u;
-  for (int id = 0; id < 12; id++) { s.seen |= 1u << id; s.ord[s.nord++] = id; s.src[id] = 0.0; }
+  for (int id = 0; id < 12; id++) { s.seen |= 1UL << id; s.ord[s.nord++] = id; s.src[id] = 0.0; }
   s.status = 0;
   if (r->targets > MAXT || r->targets < 1) { *status = 3; return 0.0; }
   s.lm = 1.0 + r->luck;
@@ -706,7 +717,8 @@ double fight(const Row* r, int* status) {
     guard += 1;
     if (guard > 200000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, r->str);
+    inc_bv_flush(r, &s, r->str, 0);
+    s.ready[K_BS] = inc_hourglass(r, &s, s.last_w, s.ready[K_BS], cooldown_of(7.0, r, 0.0));  /* Q: Blood Strike A0G1 */
     double mn = s.ready[K_UF];
     for (int k = 1; k < 4; k++) if (s.ready[k] < mn) mn = s.ready[k];
     double spell_at = (mn > busy) ? mn : busy;
@@ -896,7 +908,7 @@ double fight(const Row* r, int* status) {
     break;
   }
   if (s.status) { *status = s.status; return 0.0; }
-  inc_bv_flush(r, &s, r->str);
+  inc_bv_flush(r, &s, r->str, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1314,12 +1326,12 @@ class DeathKnightCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Death Grip", "Blood Strike", "Unholy Fury", "Frost Strike", "Outbreak", "Plaguebearer",
                     "Unholy Strikes", "Breath of Sindragosa", "Army of the Dead", "Bloodworms", "Всплеск огня",
                     "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death",
-                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Unholy Fury", "Frost Strike", "Blood Strike", "Death Grip", "Empower Rune Weapon")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen")
-    NSRC, MAXA = 26, 160
+    NSRC, MAXA = 30, 160
 
     @staticmethod
     def module():
@@ -1351,5 +1363,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

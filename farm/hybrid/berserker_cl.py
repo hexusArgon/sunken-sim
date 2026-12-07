@@ -60,7 +60,7 @@ KERNEL = r"""
 #define MAXT 8
 #define MAXP 16
 #define VK 8
-#define NSRC 21
+#define NSRC 25
 #define LEVEL 15.0
 #define TROPHIES 200.0
 
@@ -138,6 +138,10 @@ KERNEL = r"""
 #define N_BV 18  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 19  /* Sigil of Al'ar I09E */
 #define N_RAVEN 20  /* Black Raven I0HR */
+#define N_SWARM 21  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 22  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 23  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 24  /* Sinister Deathblade ram1 */
 /* armour penetration kinds (ArmorDamage_Increase): none, Magical Type, Physical Type, attack (+ Physical Type) */
 #define PK_NONE 0
 #define PK_MAG 1
@@ -162,7 +166,7 @@ typedef struct {
 } PowT;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double va_e[MAXT][VK], va_m[MAXT][VK]; int va_n[MAXT];
   double surge_p[MAXT], surge_at[MAXT];
   double ch_t[MAXT][NCH], ch_q[MAXT][NCH]; int ch_n[MAXT];
@@ -204,7 +208,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* s, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (s->seen & bit) s->src[id] = s->src[id] + amount;
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
@@ -388,7 +392,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   double cf = crit_factor(chance, mult);
   double expected = amount * cf;
   double pot_coeff = potency_scale * increase * cf;
-  inc_on_attack(r, s, index, when, count, chance, mult, r->agi);
+  inc_on_attack(r, s, index, when, count, chance, mult, r->agi, dcs(r));
   if (TM(r, T_BHUNT)) {
     double c1 = (100.0 <= chance) ? 100.0 : chance;
     double share = ((0.0 >= c1) ? 0.0 : c1) / 100.0;
@@ -504,8 +508,8 @@ void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int
   /* PreDamage_Increase: + Potency per instance */
   double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : gen_mult(r, when))
              * taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE)
-             * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0) * INC_MALLET(r, magical == 0 && name != N_SABER);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, i, when, count);  /* the hero's item damage */
+             * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0) * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name));
+  if (INC_PROC_DMG(name)) inc_bv(s, i, when, count);  /* the hero's item damage */
   if (magical) {
     if (magical == 1) v *= 1.0 + r->magic_add;
     if (r->spell_crit) {
@@ -517,11 +521,18 @@ void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int
   add_src(s, name, v);
 }
 
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  chill_add(s, t, when, p);
+}
+
 /* Ancient Voodoo Doll: buffs on dummy i that the kernel tracks (Venomous Axes, Wounded, Surge of Toxins) */
 double cls_buffs(const Row* r, St* s, int i, double now) {
   double va = va_mass(s, i, now);
   double buffs = va + (TM(r, T_WOUND) ? va : 0.0);
-  if (r->imask & (I_FORB | I_ICLE)) buffs += chill_mass(s, i, now);
+  if ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) buffs += chill_mass(s, i, now);
   if (now - s->surge_at[i] <= 5.0) buffs += s->surge_p[i];
   return buffs;
 }
@@ -552,7 +563,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
   s.nact = 0;
 #endif
   s.nord = 0; s.seen = 0u;
-  for (int id = 0; id < 8; id++) { s.seen |= 1u << id; s.ord[s.nord++] = id; s.src[id] = 0.0; }
+  for (int id = 0; id < 8; id++) { s.seen |= 1UL << id; s.ord[s.nord++] = id; s.src[id] = 0.0; }
   s.status = 0; s.miss_b = 0; s.miss_e = 0;
   s.lm = 1.0 + r->luck;
   const int targets = r->targets;
@@ -577,7 +588,8 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, agi);
+    inc_bv_flush(r, &s, agi, 0);
+    next_sack = inc_hourglass(r, &s, s.last_w, next_sack, cooldown_of(10.0, r));  /* Q: Toxic Sack A0A6 */
     double land = s.npend ? s.pend[0] : FIGHT;
     double moment = next_attack;
     if (next_sack < moment) moment = next_sack;
@@ -664,7 +676,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
       if (r->imask & I_SERA) power += 0.01 * r->hp;
       double had_va = va_mass(&s, 0, moment);
       surge_consume(r, &s, 0, moment);
-      double auto_before = (s.seen & (1u << N_AUTO)) ? s.src[N_AUTO] : 0.0;
+      double auto_before = (s.seen & (1UL << N_AUTO)) ? s.src[N_AUTO] : 0.0;
       attack_hit(r, &s, N_AUTO, power, moment, r->attack_potency, 0, r->auto_pct);
       if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - auto_before);
       /* Frost Orb chills the attacked dummy; Ice Cleaver's Ice Nova (18% x Luck) chills every dummy: 4 s,
@@ -764,7 +776,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
     break;
   }
   if (s.status) { *status = s.status; *miss_b = s.miss_b; *miss_e = s.miss_e; return 0.0; }
-  inc_bv_flush(r, &s, agi);
+  inc_bv_flush(r, &s, agi, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1383,11 +1395,11 @@ class BerserkerCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Toxic Sack", "Skull Split", "Venomous Axes", "Surge of Toxins", "Way of the Snake",
                     "Axe Mastery", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Toxic Sack", "Skull Split")
     STAT_KEYS = ("agi", "str", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
-    NSRC, MAXA = 21, 64
+    NSRC, MAXA = 25, 64
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""
@@ -1455,5 +1467,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U5"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR", "I08J"})  # I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

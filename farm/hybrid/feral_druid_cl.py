@@ -64,7 +64,7 @@ KERNEL = r"""
 #define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 21
+#define NSRC 25
 #define CLS_SUMMONS 1  /* Primal Instinct: the hero is in Summons_Group (Dinokeeper, Swimsuit) */
 #define BS 8
 
@@ -168,6 +168,10 @@ KERNEL = r"""
 #define N_RAVEN 18  /* Black Raven I0HR */
 #define N_DINO 19  /* Dinokeeper's Warmace I0P2 */
 #define N_SWIM 20  /* Shugi's Swimsuit I0FF */
+#define N_SWARM 21  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 22  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 23  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 24  /* Sinister Deathblade ram1 */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack and the Razor Claws
  * shares dealt as ATTACK_TYPE_HERO attacks); Swipe / Savage Bite / Rake are ATTACK_TYPE_NORMAL (Spells) */
@@ -193,7 +197,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
 } Sco;
 
 typedef struct {
@@ -306,7 +310,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(Sco* q, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (q->seen & bit) q->src[id] = q->src[id] + amount;
   else { q->seen |= bit; q->ord[q->nord++] = id; q->src[id] = 0.0 + amount; }
 }
@@ -473,7 +477,7 @@ double tkmix(const St* s, int k, double share, double now, uint others) {
 double cls_buffs(const Row* r, St* s, int t, double now) {
   double n = (now <= s->rake[t] + 1e-9) ? 1.0 : 0.0;
   if (t == 0 && now < s->maim_until) n += 1.0;
-  if (r->imask & (I_FORB | I_ICLE)) n += CH_MASS(s, t, now);
+  if ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) n += CH_MASS(s, t, now);
   return n;
 }
 
@@ -612,7 +616,7 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
     for (int t = 0; t < s->targets && ac > 0.0; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
-      if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi);
+      if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi, dcs(r, s, now));
       /* Primal Instinct puts the hero into Summons_Group: Dinokeeper (the hero is the biggest summon), Swimsuit */
       if (f > 0.0 && r->prim) { inc_dino(r, s, t, now, ac * f); inc_swim(r, s, t, now, ac * f); }
     }
@@ -751,7 +755,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
   if (TM(r, T_FRESH)) raw += 0.02 * r->max_hp;
   /* Blade of the Fallen Seraph: +1% max HP attack damage */
   if (r->imask & I_SERA) raw += 0.01 * s->hp_max;
-  double before = q->src[N_AUTO] * ((q->seen & (1u << N_AUTO)) ? 1.0 : 0.0);
+  double before = q->src[N_AUTO] * ((q->seen & (1UL << N_AUTO)) ? 1.0 : 0.0);
   deal(s, r, q, N_AUTO, raw, now, 1.0, 1, 1.0, 0.0, 0, r->attack_potency, 1, 0u);
   if (s->hp_on) {
     attack_heal(r, s, now, q->src[N_AUTO] - before);
@@ -882,8 +886,8 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
   amount *= tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1) * exec_factor(r, when) * count
-            * INC_MALLET(r, magical_type == 0 && name != N_SABER);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+            * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name));
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
   if (r->pool_on) amount *= pool_t2(r, s, t, when);
   if (amount != 0.0) add_src(s->q, name, amount);
   if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, amount);
@@ -892,6 +896,13 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     s->mana = (r->mana_max <= v) ? r->mana_max : v;
   }
   if (s->hp_on) inc_dealt(r, s, when, amount / count, count);
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -1036,7 +1047,8 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
-    inc_bv_flush(r, &s, r->agi);
+    inc_bv_flush(r, &s, r->agi, 0);
+    s.ready_si = inc_hourglass(r, &s, s.last_w, s.ready_si, cooldown(r, &s, 9.0, 3, s.wild ? 1.0 : 0.0));  /* Q: Survival Instincts A0C4 */
     double pk = peek(&s);
     double moment = (pk < next_attack) ? pk : next_attack;
     int hit_j = -1, hit_k = -1;
@@ -1094,7 +1106,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
     else on_rake(&s, r, &q, now);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(r, &s, r->agi);
+  inc_bv_flush(r, &s, r->agi, 1);
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
 #if REPORT
@@ -1567,13 +1579,13 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 21, 160
+    NSRC, MAXA = 25, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1630,6 +1642,6 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

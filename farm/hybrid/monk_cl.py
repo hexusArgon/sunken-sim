@@ -63,7 +63,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 10
-#define NSRC 22
+#define NSRC 26
 #define MAXT 8
 #define MAXQ 8
 #define RANK 1.0
@@ -150,6 +150,10 @@ KERNEL = r"""
 #define N_BV 19  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 20  /* Sigil of Al'ar I09E */
 #define N_RAVEN 21  /* Black Raven I0HR */
+#define N_SWARM 22  /* Signet of the Swarm I07W periodic */
+#define N_SWARMD 23  /* Signet of the Swarm DISEASE proc */
+#define N_SCOURGE 24  /* Crown of the Scourgelord I041 */
+#define N_DBLADE 25  /* Sinister Deathblade ram1 */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, the Fortifying Brew attack
  * and the counter attack, ATTACK_TYPE_SIEGE / hero); the Monk's spells are ATTACK_TYPE_NORMAL (Spells) */
@@ -186,7 +190,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double q_w[MAXQ], q_c[MAXQ]; int qn;
   double nxt[4];
   double mana, mana_time, ps_buff_until, wrath_until, fof, bx_until, by_until, taken;
@@ -246,7 +250,7 @@ double exec_factor(const Row* r, double t) {
 }
 
 void add_src(St* s, int id, double amount) {
-  uint bit = 1u << id;
+  ulong bit = 1UL << id;
   if (s->seen & bit) s->src[id] = s->src[id] + amount;
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
@@ -350,7 +354,7 @@ double attack_mana_gain(const Row* r) {
 
 /* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Chill) */
 double cls_buffs(const Row* r, St* s, int t, double now) {
-  return (r->imask & (I_FORB | I_ICLE)) ? CH_MASS(s, t, now) : 0.0;
+  return ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
 }
 
 /* DamageIncrease_Amount on dummy t: Inner Harmony + the incoming layer (Giantsbane reads the real armour 15) */
@@ -433,6 +437,7 @@ void magic_all(const Row* r, St* s, int name, double raw, double now) {
 }
 
 /* physical attack through PreDamage_Increase on dummy t: FoF add, crit, Red Crane */
+double dcs(const Row* r, const St* s);
 double attack_hit(const Row* r, St* s, int name, double raw, double now, int red_crane, double potency_scale, int t) {
   double amount = raw + r->potency * potency_scale;
   if (s->fof > 0.0) { amount += s->fof; s->fof = 0.0; }
@@ -455,7 +460,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
   if (s->hp_on) inc_dealt(r, s, now, dealt, 1.0);
-  inc_on_attack(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength);
+  inc_on_attack(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength, dcs(r, s));
   return dealt;
 }
 
@@ -790,14 +795,21 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     if (r->glass) amount *= 1.15;
     amount *= pool_m(r, s, t, when);
   }
-  double dealt = amount * INC_MALLET(r, magical_type == 0 && name != N_SABER)
+  double dealt = amount * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
                  * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
-  if (name != N_BV && name != N_SIGIL && name != N_SABER) inc_bv(s, t, when, count);  /* the hero's item damage */
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
   note_damage_mana(r, s, count);
   if (magical_type == 1) fof_gain(r, s, dealt);
   if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
+}
+
+/* Coldspine Rod I08P: Chill 4 s with probability p on dummy t (gg_trg_Chill, CC_Hero = the hero): Ice Cleaver and
+ * the class's chill effects */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
 
 /* Tigereye Brew (PreDamage_Reduce, an evaded attack on the Monk): 40% x Luck Fist of the White Tiger, a code attack
@@ -824,7 +836,7 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   cut_wrath(r, s, crits, now);
   if (s->hp_on) { inc_dealt(r, s, now, dealt, q); code_attack_heal(r, s, now, dealt, q); }
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
-  inc_on_attack(r, s, j, now, q, chance, rating, s->strength);
+  inc_on_attack(r, s, j, now, q, chance, rating, s->strength, dcs(r, s));
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
@@ -929,7 +941,8 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
-    inc_bv_flush(r, &s, s.strength);
+    inc_bv_flush(r, &s, s.strength, 0);
+    s.nxt[K_PS] = inc_hourglass(r, &s, s.last_w, s.nxt[K_PS], cooldown_of(6.0, haste_at(r, &s, s.last_w), r));  /* Q: Power Strike A0JS */
     double attack_at = max3(next_attack, busy, clock);
     double cast_at = FAR;
     int choice = -1;
@@ -1137,7 +1150,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  inc_bv_flush(r, &s, s.strength);
+  inc_bv_flush(r, &s, s.strength, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1591,14 +1604,14 @@ class MonkCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Fortifying Brew (удар)", "Power Strike", "Power Strike (WW-повтор)",
                     "Celestial Attack (Xuen)", "White Tiger", "Wrath of Xuen", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = ("Power Strike", "Celestial Wrath", "Fortifying Brew", "Renewing Mist")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
                  "increase", "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass",
                  "cast_stun_lock", "hp", "armor")
     BOOL_STATS = ()  # monk.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 22, 160
+    NSRC, MAXA = 26, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "negt", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
@@ -1630,7 +1643,7 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0U9", "I0UB", "I0UD"}  # Scepter of Niu
 # map fixes after the Python model was removed: penetration only on attacks (I0NT, I0QN), Voidseeker / Iron Cleaver,
 # Fire Orb splash per dummy with Potency and the pool, Sulfuras splash per dummy with Potency (+ Fists of Fury), the echo
 # without penetration, Ice Cleaver, Dark Ranger's Longbow on the code attacks
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0NT", "I0QN", "I07Y", "I055", "I07O", "I0BR", "lgdh", "I08J"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 # Avatar of Yu'lon I0U7: Renewing Mist clears the pending Power Strike avatar (PowerStrike_Avatar = 0)
 MODEL_FIX_TALENTS = frozenset({"I0U7"})

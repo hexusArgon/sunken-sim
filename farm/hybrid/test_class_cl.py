@@ -160,6 +160,7 @@ class SourceCountTest(unittest.TestCase):
                    and isinstance(getattr(mod, k), type) and hasattr(getattr(mod, k), "NSRC")][-1]
             n = int(re.search(r"#define NSRC (\d+)", mod.KERNEL).group(1))
             self.assertEqual(cls.NSRC, n, hero)
+            self.assertLessEqual(n, 64, hero)  # the ulong `seen` mask of the source ledger
             names = cls.SOURCE_NAMES
             if isinstance(names, property):
                 for spec in mod.SPECS:

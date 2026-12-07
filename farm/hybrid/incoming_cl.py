@@ -88,8 +88,19 @@ INC_BITS = {
     "I0FF": 58,   # Shugi's Swimsuit: 10% x Luck on a summon's attack, the summon deals 75 more
 }
 
+# item -> bit of Row.im2 (Row.imask is full): carried as a pinc column (a double holding the bits, first copy only)
+INC_BITS2 = {
+    "I07W": 0,    # Signet of the Swarm: B00S aura; every 1.25 s 10 + 0.2 x primary (x2 by the dummy's missing life);
+                  # 3% x Luck on non-DISEASE damage: 25 + 5 x level DISEASE
+    "I08P": 1,    # Coldspine Rod: Magical Type damage (5 + 1% max mana)% x Luck: Chill 4 s
+    "I06O": 2,    # Chromatic Hourglass: any damage 6% x Luck: the Q ability's cooldown -20%
+    "I041": 3,    # Crown of the Scourgelord: non-DISEASE damage 2.5% x Luck: Carrion Swarm, 0.75 x (AGI+STR+INT) DISEASE
+    "I0DC": 4,    # Legacy of the Hanged: any damage 2% x Luck: stun 1.5 s
+    "ram1": 5,    # Sinister Deathblade: an attack 6% x Luck: 1.5 x DCS DISEASE code attack
+}
+
 # per-piece doubles (pinc), first copy only
-NINC = 16
+NINC = 17
 # evasion hit-chance factors of PreDamage_Reduce (multiplicative)
 HIT_FACTOR = {"I07A": 0.88, "I07C": 0.87, "I0IS": 0.84, "I0SU": 0.84, "I0DL": 0.82, "evtl": 0.95, "rwiz": 0.95,
               "rump": 0.95, "dust": 0.95, "I051": 0.92, "I0BM": 0.90, "I0U9": 0.90}
@@ -104,7 +115,7 @@ POOL_FLAT = {"I0AM": 0.03}            # Voodoo Doll
 VOODOO = {"spsh": 1.0}                # Ancient Voodoo Doll
 
 # Builds with any of these items depend on the incoming-hit model.
-INCOMING_ITEMS = frozenset(INC_BITS) | set(HIT_FACTOR) | set(RECV_MOD) | set(HT_ATTACK) | set(REGEN_MAXHP) \
+INCOMING_ITEMS = frozenset(INC_BITS) | set(INC_BITS2) | set(HIT_FACTOR) | set(RECV_MOD) | set(HT_ATTACK) | set(REGEN_MAXHP) \
     | set(HEAL_FLAT) | set(HEAL_POT) | set(POOL_FLAT) | set(VOODOO)
 
 
@@ -119,7 +130,7 @@ def inc_columns(item) -> list:
     return [regen, regen_pct, power, steal, RECV_MOD.get(code, 0.0), OWN_EXTRA.get(code, 0.0), pct, flat,
             REGEN_MAXHP.get(code, 0.0), HEAL_FLAT.get(code, 0.0), HEAL_FLAT_INT.get(code, 0.0), HEAL_POT.get(code, 0.0),
             POOL_FLAT.get(code, 0.0), VOODOO.get(code, 0.0), HIT_FACTOR.get(code, 1.0),
-            float(getattr(item, "armor", 0) or 0)]
+            float(getattr(item, "armor", 0) or 0), float(1 << INC_BITS2[code]) if code in INC_BITS2 else 0.0]
 
 
 def inc_tables(space, items) -> dict:
@@ -142,13 +153,16 @@ def _defines() -> str:
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
              49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET", 57: "DINO", 58: "SWIM"}
-    return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
+    two = {0: "SWARM", 1: "COLD", 2: "HOURG", 3: "SCOURGE", 4: "HANGED", 5: "DBLADE"}
+    return ("\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
+            + "\n".join(f"#define I2_{name} (1UL<<{bit})" for bit, name in sorted(two.items())) + "\n"
+            + "#define INC2(r, x) ((((ulong)(r)->im2) & (x)) != 0)\n")
 
 
 INC_ROW_FIELDS = r"""
   ulong imask;
   double regen, regen_pct, heal_power, lifesteal, recv_mod, own_extra, ht_atk_pct, ht_atk_flat, heal_flat, heal_flat_int;
-  double heal_pot, pool_flat, voodoo, armor_hero, regen_hp, hitmul, item_armor;
+  double heal_pot, pool_flat, voodoo, armor_hero, regen_hp, hitmul, item_armor, im2;
 """
 
 INC_ST_FIELDS = r"""
@@ -165,6 +179,7 @@ INC_ST_FIELDS = r"""
   double bv_p[MAXT], bv_w[MAXT]; int bv_on, bv_g;  /* per-damage procs: pending damage instances per dummy, their time */
   double rv_ready, rv_w; int rv_t;  /* Black Raven: the player's 2 s timer, the hero's last damage (time, dummy) */
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
+  double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
 """
 
 INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -176,7 +191,7 @@ INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
     (r)->lifesteal += (a)[3]; (r)->recv_mod += (a)[4]; (r)->own_extra += (a)[5]; (r)->ht_atk_pct += (a)[6]; \
     (r)->ht_atk_flat += (a)[7]; (r)->regen_hp += (a)[8]; (r)->heal_flat += (a)[9]; (r)->heal_flat_int += (a)[10]; \
     (r)->heal_pot += (a)[11]; (r)->pool_flat += (a)[12]; (r)->voodoo += (a)[13]; (r)->hitmul *= (a)[14]; \
-    (r)->item_armor += (a)[15]; } while (0)
+    (r)->item_armor += (a)[15]; (r)->im2 += (a)[16]; } while (0)
 """
 
 INC_C1 = r"""
@@ -191,7 +206,7 @@ void inc_sheet_init(Row* r) {
   r->imask = 0; r->regen = 0.0; r->regen_pct = 0.0; r->heal_power = 0.0; r->lifesteal = 0.0; r->recv_mod = 0.0;
   r->own_extra = 0.0; r->ht_atk_pct = 0.0; r->ht_atk_flat = 0.0; r->heal_flat = 0.0; r->heal_flat_int = 0.0;
   r->heal_pot = 0.0; r->pool_flat = 0.0; r->voodoo = 0.0; r->armor_hero = 0.0; r->regen_hp = 0.0; r->hitmul = 1.0;
-  r->item_armor = 0.0;
+  r->item_armor = 0.0; r->im2 = 0.0;
 }
 
 /* after the class folded hp: auras, % max HP regeneration; returns the HP regeneration stat */
@@ -334,6 +349,8 @@ double inc_apoc_mass(const St* s, int t, int k, double now) {
 }
 
 void inc_apoc(const Row* r, St* s, int t, double now, int k, double p) {
+  /* Coldspine Rod: every Magical Type damage instance of the hero (the kernels call inc_apoc for them) */
+  if (k == 1 && s->bv_on && p > 0.0 && now < FIGHT && INC2(r, I2_COLD)) { s->cold_p[t] += p; s->bv_w[t] = now; }
   if (!(r->imask & I_APOC) || p <= 0.0 || now >= FIGHT) return;
   if (p > 1.0) p = 1.0;
   int c = 0;
@@ -373,13 +390,19 @@ void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double
  * Kernels call inc_bv where the hero damages dummy t (inc_bv_summon for summons; n expected non-DISEASE instances);
  * the procs wait in bv_p and inc_bv_flush deals them from the event loop through item_dmg (item_dmg inside a damage
  * function would be call-graph recursion). INC_OFF (the kernel before the incoming layer): none of them. */
+/* item_dmg names that are not non-DISEASE damage of the hero (no per-damage procs: the Saberclaws dummy, the DISEASE
+ * procs) and names that are not the hero's untyped non-attack damage for Progenitor Mallet */
+#define INC_PROC_DMG(name) ((name) != N_BV && (name) != N_SIGIL && (name) != N_SABER && (name) != N_SWARMD \
+                            && (name) != N_SCOURGE && (name) != N_DBLADE)
+#define INC_HERO_PLAIN(name) ((name) != N_SABER && (name) != N_DBLADE)
 #if INC_OFF
 #define INC_BV_ON(r, g) 0
 #else
+#define INC_BV2 (I2_SWARM | I2_COLD | I2_HOURG | I2_SCOURGE | I2_HANGED)
 #ifdef CLS_SUMMONS
-#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM))) ? 1 : 0)
+#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM)) || INC2(r, INC_BV2)) ? 1 : 0)
 #else
-#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN))) ? 1 : 0)
+#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN)) || INC2(r, INC_BV2)) ? 1 : 0)
 #endif
 #endif
 /* Summon items (classes with summons define CLS_SUMMONS and cls_dino / cls_swim; the procs wait like the ones above):
@@ -404,12 +427,31 @@ void inc_bv_summon(St* s, int t, double when, double n) {
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
   s->bv_p[t] += n;
   s->bv_w[t] = when;
+  if (when > s->last_w) s->last_w = when;
 }
 void inc_bv(St* s, int t, double when, double n) {
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
   s->bv_p[t] += n;
   s->bv_w[t] = when;
+  if (when > s->last_w) s->last_w = when;
   if (when >= s->rv_w) { s->rv_w = when; s->rv_t = t; }
+}
+
+/* Legacy of the Hanged (stun 1.5 s) with probability p on dummy j at now: that share of its attacks before
+ * now + 1.5 s waits until then (the half-second grid of the incoming hits) */
+void inc_stun(St* s, int j, double now, double p) {
+  if (!s->hits_on || p <= 0.0) return;
+  if (p > 1.0) p = 1.0;
+  double until = now + 1.5;
+  int kn = (int)ceil((until - s->db[j]) / 0.5 - 1e-9);
+  if (kn >= INC_NG) kn = INC_NG - 1;
+  if (kn <= 0) return;
+  for (int i = 0; i < kn; i++) {
+    double moved = s->dm[j][i] * p;
+    if (moved <= 0.0) continue;
+    s->dm[j][i] -= moved;
+    s->dm[j][kn] += moved;
+  }
 }
 
 /* a Curse with probability p at `now` (3 s): the older windows keep (1 - p) of their mass */
@@ -463,6 +505,8 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->rv_ready = 0.0; s->rv_w = -1.0; s->rv_t = 0;
   for (int j = 0; j < MAXT; j++) { s->dn_p[j] = 0.0; s->sw_p[j] = 0.0; }
   s->dn_ready = 0.0;
+  for (int j = 0; j < MAXT; j++) s->cold_p[j] = 0.0;
+  s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -476,14 +520,25 @@ void inc_echo_curse(const Row* r, St* s, double now);
 void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double crit_n, double dcs, int targets);
 #endif
 #ifdef N_BV
-void inc_bv_flush(const Row* r, St* s, double primary);
+void inc_bv_flush(const Row* r, St* s, double primary, int final);
 #endif
+void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
+void cls_chill(const Row* r, St* s, int t, double when, double p);
+/* Chromatic Hourglass: the class's Q ability is cut by 20% of its cooldown cd per proc while it cools down;
+ * returns the new ready time (consumes the procs gathered by inc_bv_flush) */
+double inc_hourglass(const Row* r, St* s, double now, double ready, double cd) {
+  double n = s->hg_n;
+  s->hg_n = 0.0;
+  if (!INC2(r, I2_HOURG) || n <= 0.0 || ready <= now) return ready;
+  double v = ready - 0.20 * cd * n;
+  return (v > now) ? v : now;
+}
 #ifdef CLS_SUMMONS
 void cls_dino(const Row* r, St* s, int t, double when, double w);
 void cls_swim(const Row* r, St* s, int t, double when, double w);
 #endif
 #ifdef N_SABER
-void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
+void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs);
 #endif
 """
 
@@ -527,8 +582,22 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
 
 #ifdef N_BV
 /* deal the pending per-damage procs (primary: the hero's primary attribute now) */
-void inc_bv_flush(const Row* r, St* s, double primary) {
+void inc_bv_flush(const Row* r, St* s, double primary, int final) {
   if (!s->bv_on) return;
+  /* Signet of the Swarm: the 1.25 s periodic (every dummy has the B00S aura buff and stands within 500 of the hero:
+   * the hero deals 10 + 0.2 x primary, and again on ((100 - life%) / 4)% x Luck), ticks up to the latest damage time
+   * (final: to the end of the fight) */
+  if (INC2(r, I2_SWARM)) {
+    double upto = final ? FIGHT : s->last_w;
+    while (s->swarm_next <= upto && s->swarm_next < FIGHT) {
+      double tk = s->swarm_next;
+      s->swarm_next += 1.25;
+      for (int j = 0; j < r->targets; j++) {
+        double w = 1.0 + chance01(0.25 * (1.0 - target_hp(tk)) * s->lm);
+        item_dmg(r, s, N_SWARM, (10.0 + 0.2 * primary) * w, j, tk, 0, w);
+      }
+    }
+  }
   /* Black Raven first: its 7 hits are damage instances of the hero themselves (they wait for the next flush) */
   if ((r->imask & I_RAVEN) && s->rv_w >= 0.0 && s->rv_w >= s->rv_ready && s->rv_w < FIGHT) {
     double when = s->rv_w;
@@ -538,17 +607,39 @@ void inc_bv_flush(const Row* r, St* s, double primary) {
   double c = chance01(0.03 * s->lm);
   int kind = (r->imask & I_BRM) ? 1 : (r->imask & I_BRP) ? 2 : 0;
   double base = (20.0 + 1.6 * primary) * ((kind != 0) ? 1.5 : 1.0);
+  double scourge = 0.0, scourge_when = 0.0;
   for (int t = 0; t < MAXT; t++) {
     if (s->bv_p[t] <= 0.0) continue;
-    double w = s->bv_p[t] * c, when = s->bv_w[t];
+    double n = s->bv_p[t], w = n * c, when = s->bv_w[t];
     s->bv_p[t] = 0.0;
     if (w <= 0.0) continue;
+    /* Signet of the Swarm: 3% x Luck, the hero deals 25 + 5 x level DISEASE */
+    if (INC2(r, I2_SWARM)) item_dmg(r, s, N_SWARMD, (25.0 + 5.0 * LEVEL) * w, t, when, 0, w);
+    /* Crown of the Scourgelord: 2.5% x Luck, Carrion Swarm over the dummies */
+    if (INC2(r, I2_SCOURGE)) { scourge += n * chance01(0.025 * s->lm); scourge_when = when; }
+    /* Legacy of the Hanged: 2% x Luck, stun 1.5 s */
+    if (INC2(r, I2_HANGED)) inc_stun(s, t, when, 1.0 - pow(1.0 - chance01(0.02 * s->lm), n));
+    /* Chromatic Hourglass: 6% x Luck per damage instance, the class cuts its Q cooldown (inc_hourglass) */
+    if (INC2(r, I2_HOURG)) s->hg_n += n * chance01(0.06 * s->lm);
     if (s->bv_g) {
       item_dmg(r, s, N_BV, base * w, t, when, kind, w);
       if (kind != 0) inc_apoc(r, s, t, when, (kind == 1) ? 1 : 0, w);
     }
     if (r->imask & I_SIGIL) item_dmg(r, s, N_SIGIL, (50.0 + 2.0 * primary) * w, t, when, 0, w);
   }
+  /* Crown of the Scourgelord: the n065 dummy's Carrion Swarm (from the hero towards the target) crosses every dummy;
+   * PreDamage_Dummies has the hero deal 0.75 x (AGI + STR + INT) DISEASE to each unit it hits */
+  if (scourge > 0.0)
+    for (int j = 0; j < r->targets; j++)
+      item_dmg(r, s, N_SCOURGE, 0.75 * (r->agi + r->str + r->intel) * scourge, j, scourge_when, 0, scourge);
+  /* Coldspine Rod: (5 + 1% max mana)% x Luck per Magical Type hit: Chill 4 s (the class's chill: cls_chill) */
+  if (INC2(r, I2_COLD))
+    for (int t = 0; t < MAXT; t++) {
+      if (s->cold_p[t] <= 0.0) continue;
+      double w = s->cold_p[t] * chance01((0.05 + 0.0001 * r->mana_max) * s->lm);
+      s->cold_p[t] = 0.0;
+      if (w > 0.0) cls_chill(r, s, t, s->bv_w[t], (w < 1.0) ? w : 1.0);
+    }
 #ifdef CLS_SUMMONS
   /* Dinokeeper: the expected procs of this flush (one damage event), at most one (the 0.2 s cooldown) */
   double dn = 0.0, dn_when = 0.0;
@@ -582,10 +673,19 @@ void inc_bv_flush(const Row* r, St* s, double primary) {
  * Increase just set for this attack: Rating = the attack crit multiplier - 2). ATTACK_TYPE_NORMAL / DAMAGE_TYPE_NORMAL
  * code damage of an ally dummy: untyped, Potency, the pool, no penetration (not an attack), no crit of its own.
  * n = expected attack instances on dummy t, chance = the attack's crit chance, mult = its crit multiplier,
- * primary = the hero's primary attribute at that moment. */
-void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary) {
+ * primary = the hero's primary attribute at that moment, dcs = the attack's DCS (Sinister Deathblade). */
+void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs) {
   if (n <= 0.0 || now >= FIGHT) return;
   inc_apoc(r, s, t, now, 2, n);  /* Apocalypse cripple B08C */
+  /* Sinister Deathblade ram1 (Func002Func005Func016Func002: a non-DISEASE attack of the holder, 6% x Luck): the hero
+   * deals 1.5 x DCS, ATTACK_TYPE_CHAOS / DAMAGE_TYPE_DISEASE with NextDamageIsAttack: an attack, so it crits like
+   * one (the attack's chance and multiplier); DISEASE: the plain armour, no penetration, no type, no Blood Violence. */
+  if (INC2(r, I2_DBLADE)) {
+    double cd = (100.0 <= chance) ? 100.0 : chance;
+    cd = ((0.0 >= cd) ? 0.0 : cd) / 100.0;
+    double w = n * chance01(0.06 * s->lm);
+    item_dmg(r, s, N_DBLADE, 1.5 * dcs * (1.0 + cd * (mult - 1.0)) * w, t, now, 0, w);
+  }
   if (!(r->imask & I_SABER)) return;
   double c = (100.0 <= chance) ? 100.0 : chance;
   c = ((0.0 >= c) ? 0.0 : c) / 100.0;
