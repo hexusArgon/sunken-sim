@@ -1,4 +1,4 @@
-"""Exact OpenCL class fights (Shaman, Paladin, Monk, Necromancer, ...): parity with the Python sims and the farm span.
+"""Exact OpenCL class fights (Shaman, Paladin, ...): parity with the Python sims and the farm span.
 
 Runs on any OpenCL device with float64 (PoCL on CPU is fine); skips without one.
     python -m unittest farm.hybrid.test_class_cl
@@ -15,8 +15,7 @@ from farm.hybrid import class_cl as C
 from farm.hybrid import mage_cl
 
 CASES = (("shaman", "restoration"), ("shaman", "enhancement"), ("shaman", "elemental"),
-         ("paladin", "retribution"), ("paladin", "protection"), ("paladin", "holy"),
-         ("necromancer", "bone"), ("necromancer", "blood"), ("necromancer", "essence"))
+         ("paladin", "retribution"), ("paladin", "protection"), ("paladin", "holy"))
 _ENGINES = {}
 
 
@@ -92,8 +91,7 @@ class ClassCLTest(unittest.TestCase):
             self.assertTrue(check["ok"], (hero, spec, "timeline", check))
 
     def test_refine_matches_finish_sextuple(self):
-        specials = {"shaman": ("I00D", "I0BR"), "paladin": ("I0BR", "I0R0"),
-                    "necromancer": ("I0BR", "I0R5", "I0R6", "I0R7", "I0R8", "I0UN", "I06B", "I05W", "I0QN")}
+        specials = {"shaman": ("I00D", "I0BR"), "paladin": ("I0BR", "I0R0")}
         for hero, spec in CASES:
             engine, space, items, _sources = _engine(hero, spec)
             chunks = [mage_cl.sample(space, 1, 5)[0]]
@@ -110,8 +108,7 @@ class ClassCLTest(unittest.TestCase):
                 self.assertEqual(got[4], want[4])
 
     def test_span_payload_and_gate_match_cpu_runner(self):
-        for hero, spec in (("shaman", "enhancement"), ("paladin", "retribution"),
-                           ("necromancer", "blood")):
+        for hero, spec in (("shaman", "enhancement"), ("paladin", "retribution")):
             _engine(hero, spec)
             from farm.catalog import load
             space, items = load(hero, spec, "mixed", None, 80)

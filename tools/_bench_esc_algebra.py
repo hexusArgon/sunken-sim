@@ -11,7 +11,7 @@
                           against the CPU events reference (tol 1e-4 rel, DPS_TOL).
 
 python tools/_bench_esc_algebra.py --mode cpu --n 2
-.venv-dml\\Scripts\\python.exe tools\\_bench_esc_algebra.py --mode engine --n 2 --heroes berserker,necromancer
+.venv-dml\\Scripts\\python.exe tools\\_bench_esc_algebra.py --mode engine --n 2 --heroes siren,tinker
 Timings are wall clock per greedy, including trace/eval/score overhead.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from farm.hybrid.esc_algebra import greedy_points_algebra, score_cpu, score_engi
 from farm.hybrid.stat_kernel import greedy_points_batched, structural_skip_attrs  # noqa: E402
 from farm.hybrid.test_stat_kernel_greedy import _catalog_build, cpu_dps_many  # noqa: E402
 
-HEROES = ("necromancer",
+HEROES = (
           "siren", "tidewarrior", "tinker", "windmaster", "witch_doctor")
 TOL = 1e-4
 

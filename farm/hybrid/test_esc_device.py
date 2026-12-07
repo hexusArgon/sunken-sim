@@ -20,7 +20,7 @@ try:
 except Exception:  # pragma: no cover
     torch = None
 
-CASES = (("siren", "sharpshooter"), ("necromancer", "essence"), ("windmaster", "combat"))
+CASES = (("siren", "sharpshooter"), ("witch_doctor", "poison"), ("windmaster", "combat"))
 
 
 def _targets():

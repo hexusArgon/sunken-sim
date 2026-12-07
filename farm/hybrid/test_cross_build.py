@@ -81,7 +81,7 @@ class GreedyManyTests(unittest.TestCase):
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
 
     def test_lockstep_equals_sequential(self):
-        for hero, spec in (("windmaster", "combat"), ("siren", "sharpshooter"), ("necromancer", "essence")):
+        for hero, spec in (("windmaster", "combat"), ("siren", "sharpshooter"), ("witch_doctor", "poison")):
             many = cpu_dps_many(hero, spec)
             builds = [_catalog_build(hero, spec, i) for i in range(3)]
             rec = Recorder(many)
@@ -135,7 +135,7 @@ class DirectMLTests(unittest.TestCase):
         from farm.hybrid.registry import make_engine
 
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
-        for hero, spec in (("windmaster", "combat"), ("necromancer", "essence")):
+        for hero, spec in (("windmaster", "combat"), ("witch_doctor", "poison")):
             eng = make_engine(detect(hero, spec), hero, spec, 5)
             calls = _calls(hero, spec, 3)
             raw = eng.dps_many

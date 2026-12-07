@@ -2,7 +2,7 @@
 
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Necromancer карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u/w3t` (свой парсер `dump_obj.py`, т.к. `library._parse_objects` ломается на w3a).
 
-Сим `sunken_sim/necromancer.py` считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python3 extract/one_slot_necromancer.py` (пишет `extract/necromancer-one-slot.json`), быстрая проверка: `python3 extract/one_slot_necromancer.py --smoke`. Ключ пула классовых вещей — `"Necromancer"` (магазин 135, дроп 190, легендарки 8).
+Ядро `farm/hybrid/necromancer_cl.py` (Python-модель удалена 2026-12-07, эталоны — `farm/hybrid/fixtures/necromancer.json`) считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py necromancer` (пишет `extract/necromancer-one-slot.json`). Ключ пула классовых вещей — `"Necromancer"` (магазин 135, дроп 190, легендарки 8).
 
 ## Лист
 

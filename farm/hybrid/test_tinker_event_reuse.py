@@ -237,12 +237,6 @@ class HybridPolicyTests(unittest.TestCase):
 
 
 class DeferredEligibilityTests(unittest.TestCase):
-    def test_necromancer_call_of_grave_changes_cadence(self):
-        from sunken_sim import necromancer as n
-        b=Build(frozenset({n.TALENT_CALL_OF_THE_GRAVE}),frozenset(),(),0,0)
-        a=n.simulate(b,5,"bone");c=n.simulate(replace(b,potency_points=20),5,"bone")
-        self.assertNotEqual([(e[0],e[1]) for e in a.events],[(e[0],e[1]) for e in c.events])
-
     def test_windmaster_tornado_lifetime_changes_tape(self):
         from sunken_sim import windmaster as w
         b=Build(frozenset(),frozenset(),(),0,0)

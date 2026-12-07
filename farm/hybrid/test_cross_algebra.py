@@ -70,7 +70,7 @@ class LockstepTests(unittest.TestCase):
 
 class CrossAlgebraTests(unittest.TestCase):
     def test_finish_many_algebra_equals_sequential(self):
-        for hero, spec in (("windmaster", "combat"), ("necromancer", "essence")):
+        for hero, spec in (("windmaster", "combat"), ("witch_doctor", "poison")):
             many = cpu_dps_many(hero, spec)
             calls = _calls(hero, spec, 3)
             eng = _fake(hero, spec, many)

@@ -1,8 +1,8 @@
 """Exact float64 OpenCL kernel for Necromancer fights (Bone, Blood, Essence).
 
-One work-item scores one fight: unrank the six items, fold the sheet like
-``sunken_sim.necromancer.stats_of`` (intellect primary, Pet Damage, summon crit, Final Service
-health) and run every policy of ``necromancer.simulate`` (Transfusion on / off x Raise Dead on /
+One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like the
+removed ``sunken_sim.necromancer.stats_of`` (intellect primary, Pet Damage, summon crit, Final Service
+health) and run every policy of the removed ``necromancer.simulate`` (Transfusion on / off x Raise Dead on /
 off; Essence only with Raise Dead), keeping the best, with Ledger sums in insertion order.
 Skeletons are a list in spawn order (the weighted Skeletal Archer carries its weight), the
 event queue pops the smallest (time, seq). The Python closures that call each other
@@ -10,10 +10,11 @@ event queue pops the smallest (time, seq). The Python closures that call each ot
 explosion, where ``guard_ce`` makes the passive a no-op; Serration is a loop of three levels.
 Battle Frenzy / Silent Messenger: farm.hybrid.attack_procs_cl.
 
-``necromancer.simulate`` has no timeline cache, so every row is its own fight.
-Rows the kernel cannot score (more than MAXT targets, negative armour, queue or skeleton
-overflow) return a non-zero status and are re-scored by the Python oracle.
-Host side: farm.hybrid.class_cl.
+The Python model had no timeline cache, so every row is its own fight. Report mode (-DREPORT=1) keeps the
+best policy's sources in Ledger order, casts, mana left and the stat sheet. Negative armour: the host's
+shadow.armor_taken table. Rows with more than MAXT targets or a queue / skeleton / tombstone overflow return a
+non-zero status (no Python fallback: the model was removed 2026-12-07, frozen fights in
+farm/hybrid/fixtures/necromancer.json). Host side: farm.hybrid.class_cl.
 """
 
 from __future__ import annotations
@@ -32,6 +33,11 @@ KERNEL = r"""
 #ifndef TALENTS
 #define TALENTS 1
 #endif
+/* REPORT 1: the report kernel also keeps the best policy's final state (sources in Ledger order, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
 /* spec: 0 bone, 1 blood, 2 essence */
 #ifndef SPEC
 #define SPEC 0
@@ -48,6 +54,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 14
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 #define NSRC 19
 #define MAXT 8
 #define MAXQ 16
@@ -158,6 +165,7 @@ typedef struct {
   double luck, mana_max, mana_regen, cast_lock, hp, pet_damage, summon_crit, summon_rating;
   double cast_refund, cast_refund_flat, cast_refund_mastery, attack_mana, attack_mana_pct, attack_mana_crit, damage_mana_pct;
   double ex_thr[MAXE], ex_pct[MAXE];
+  __global const double* negt;
   int nexec, targets, glass, spell_crit;
   uint tmask, gmask;
   ulong mask;
@@ -173,7 +181,20 @@ typedef struct {
   double hero_taken, summon_taken, pen_taken, intel_i, mastery_i;
   int teeth_lvl, rd_ticks, guard_ce, armed, status, targets, use_raise;
   AP ap;
+#if REPORT
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
 } St;
+
+/* actions: Grim Scythe, Corpse Explosion, Tombstone, Transfusion, Teeth (host ACTION_NAMES, ids = K_*) */
+void act(St* s, double now, int id) {
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = id; }
+  s->nact++;
+#else
+  (void)s; (void)now; (void)id;
+#endif
+}
 
 double target_hp(double t) {
   double v = 1.0 - t / FIGHT;
@@ -207,10 +228,12 @@ void add_src(St* s, int id, double amount) {
   else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
 }
 
-double armor_mult(St* s, double armor) {
-  if (armor > 0.0) return 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor);
-  if (armor < 0.0) { if (!s->status) s->status = 4; return 1.0; }
-  return 1.0;
+/* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+double armor_mult(const Row* r, double a) {
+  if (a > 0.0) return 1.0 - (a * 0.04) / (1.0 + 0.04 * a);
+  if (a == 0.0) return 1.0;
+  if (a == (double)(long)a && -a <= (double)NNEG) return r->negt[(int)(-a) - 1];
+  return 2.0 - pow(1.0 - 0.04, -a);
 }
 
 void recover(const Row* r, St* s, double now) {
@@ -439,19 +462,25 @@ double max3(double a, double b, double c) {
   return (c > m) ? c : m;
 }
 
-/* necromancer._simulate(build, targets, spec, policy) -> dps */
+/* the removed necromancer._simulate(build, targets, spec, policy) -> dps */
+#if REPORT
+double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out, St* keep) {
+#else
 double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
+#endif
   St s;
+#if REPORT
+  s.nact = 0;
+#endif
   if (r->targets > MAXT) { *status_out = 3; return 0.0; }
   s.targets = r->targets; s.status = 0; s.armed = 0;
   s.use_raise = use_raise && !SP_ESS;
   s.nord = 1; s.seen = 1u; s.ord[0] = N_AUTO; s.src[N_AUTO] = 0.0;
   s.intel_i = (double)(int)r->intel;
   s.mastery_i = (double)(int)r->mastery;
-  s.hero_taken = armor_mult(&s, 15.0 - r->armor_pen);
-  s.summon_taken = armor_mult(&s, 15.0);
-  s.pen_taken = armor_mult(&s, 15.0 - 8.0);
-  if (s.status) { *status_out = s.status; return 0.0; }
+  s.hero_taken = armor_mult(r, 15.0 - r->armor_pen);
+  s.summon_taken = armor_mult(r, 15.0);
+  s.pen_taken = armor_mult(r, 15.0 - 8.0);
   s.mana = r->mana_max; s.mana_time = 0.0; s.hp = r->hp;
   s.last_gs = 0.0; s.swift_until = -1.0; s.globe_until = -1.0; s.teeth_lvl = 1; s.rd_ticks = 0; s.guard_ce = 0;
   s.qn = 0; s.seq = 0u; s.kn = 0; s.tn = 0;
@@ -569,6 +598,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       double cost = (key == K_GS || key == K_TEETH) ? 20.0 : 25.0;
       if (!pay(r, &s, cost, moment, 1)) { s.nxt[key] = moment + 0.25; continue; }
       double hit_at = moment + CAST_POINT;
+      act(&s, moment, key);
       busy = moment + cast_time + r->cast_lock;
       if (r->mask & S_SULF) { if (!s.armed) s.armed = 1; }
       double haste = r->haste;
@@ -692,23 +722,38 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
   if (s.status) { *status_out = s.status; return 0.0; }
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
+#if REPORT
+  recover(r, &s, FIGHT);
+  *keep = s;
+#endif
   return total / FIGHT;
 }
 
 /* necromancer.simulate: (Transfusion, Raise Dead) in POLICIES order, Essence without the no-Raise-Dead ones */
+#if REPORT
+double fight(const Row* r, int* status_out, St* keep_s) {
+  St ts;
+#define SIM(t, d, st) sim_policy(r, t, d, st, &ts)
+#define KEEP() do { *keep_s = ts; } while (0)
+#else
 double fight(const Row* r, int* status_out) {
+#define SIM(t, d, st) sim_policy(r, t, d, st)
+#define KEEP() do { } while (0)
+#endif
   double best = 0.0;
   int have = 0;
   for (int tr = 1; tr >= 0; tr--)
     for (int rd = 1; rd >= 0; rd--) {
       if (SP_ESS && !rd) continue;
       int st = 0;
-      double d = sim_policy(r, tr, rd, &st);
+      double d = SIM(tr, rd, &st);
       if (st) { *status_out = st; return 0.0; }
-      if (!have || d > best + 1e-9) { best = d; have = 1; }
+      if (!have || d > best + 1e-9) { best = d; have = 1; KEEP(); }
     }
   return best;
 }
+#undef SIM
+#undef KEEP
 
 #define IDX(item, slots, leg, orb, amp) (((((long)(item) * 7 + (slots)) * 2 + (leg)) * 2 + (orb)) * 2 + (amp))
 
@@ -716,7 +761,7 @@ typedef struct {
   __global const long* dp0; __global const long* dp1; long count_without; long total;
   int npieces; __global const int* pkind; __global const int* pamp;
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
-  __global const double* pal; __global const double* base;
+  __global const double* pal; __global const double* base; __global const double* negt;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -757,7 +802,7 @@ int unrank(Tab* T, long index, int* chosen) {
   return (rank != 0 || k != 6) ? 1 : 0;
 }
 
-/* necromancer.stats_of(build) */
+/* the removed necromancer.stats_of(build) */
 void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group) {
   int first[6];
   double strength = T->base[1], agility = T->base[2], intel = T->base[0];
@@ -779,6 +824,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -823,7 +869,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
       for (int j = 0; j < 4; j++) if (a[10 + j] != 0.0) pet_damage += a[10 + j];
     }
   }
-  r->tmask = tmask; r->gmask = gmask; r->mask = mask;
+  r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (GM(r, G_FORT)) intel += 34.0;
   if (GM(r, G_SUPR)) mastery += 20.0;
@@ -886,6 +932,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->glass = (GM(r, G_GLASS) || (mask & S_GLAS)) ? 1 : 0;
 }
 
+#if !REPORT
 double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group) {
   int chosen[6];
   if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
@@ -893,18 +940,20 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
   sheet(T, &r, chosen, tmask, gmask, pts, targets, group);
   return fight(&r, status);
 }
+#endif
 
 #define TAB_ARGS \
     __global const long* dp0, __global const long* dp1, const long count_without, const long total, \
     const int npieces, __global const int* pkind, __global const int* pamp, \
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
-    __global const double* pal, __global const double* base
+    __global const double* pal, __global const double* base, __global const double* negt
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base;
+  T.pal = pal; T.base = base; T.negt = negt;
 
+#if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
 {
@@ -931,6 +980,83 @@ __kernel void cls_rows(const int n, const int targets, __global const long* chun
   double d = row_value(&T, chunks[gid], tmasks[gid], gmasks[gid], pts, targets, &status, &group);
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen and any build outside the pool's 6-item ranks. */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+#if !REPORT
+__kernel void cls_pick(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    Row r;
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = fight(&r, &status);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+}
+#else
+#define NSTAT 29
+__kernel void cls_report(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  St ks; Row r;
+  ks.nact = 0; ks.mana = 0.0; ks.nord = 0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    d = fight(&r, &status, &ks);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+  out_nord[gid] = ks.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < ks.nord) ? ks.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < ks.nord) ? ks.src[ks.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.str; o[1] = r.agi; o[2] = r.intel; o[3] = r.potency; o[4] = r.mastery; o[5] = r.damage; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.magic_add; o[11] = r.phys_add; o[12] = r.armor_pen;
+    o[13] = r.cd_temp; o[14] = r.flat_cdr; o[15] = r.luck; o[16] = r.mana_max; o[17] = r.mana_regen;
+    o[18] = r.auto_pct; o[19] = r.attack_potency; o[20] = r.spell_mult; o[21] = r.spell_crit ? 1.0 : 0.0;
+    o[22] = (r.mask & S_GALA) ? 1.0 : 0.0; o[23] = r.glass ? 1.0 : 0.0; o[24] = r.cast_lock; o[25] = r.hp;
+    o[26] = r.pet_damage; o[27] = r.summon_crit; o[28] = r.summon_rating;
+  }
+}
+#endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
@@ -942,35 +1068,50 @@ SPECIAL_BITS = {
 TALENT_BITS = {
     "I09Q": 0, "I0LC": 1, "I0L8": 2, "I0LA": 3, "I0LB": 4, "I0LD": 5, "I0L9": 6, "I0LF": 7, "I086": 8,
     "I05T": 9, "I0FI": 10, "I0LE": 11, "I057": 12, "I0OK": 13, "I0OL": 14, "I0OM": 15, "I05Z": 16,
-    # necromancer.IGNORED_TALENTS and the talent pages: no effect on the fight
+    # IGNORED_TALENTS (talent pages, Blood Rush): no effect on the fight
     "I078": 20, "I0MD": 21, "I0MC": 22,
 }
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9}
 NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
 SPECS = {"bone": 0, "blood": 1, "essence": 2}
+NNEG = 32
+
+# Level-15 Necromancer O00H (map 2.5.2c), moved from the removed sunken_sim.necromancer model
+LEVEL = 15
+BASE_STR = int(14 + (LEVEL - 1) * 1.4)  # O00H ustr/ustp
+BASE_AGI = int(10 + (LEVEL - 1) * 1.0)  # uagi (uagp missing in the w3u: 1.0 from a level-6 fit)
+BASE_INT = int(26 + (LEVEL - 1) * 2.6)  # uint/uinp
+BASE_HP = 230.0
+BASE_MANA = 175.0
+HERO_CLASS = "Necromancer"
+WHITE_BASE = 14.0  # O00H ua1b 13 + 1d1
+SWING = 1.85  # O00H ua1c
+FINAL_SERVICE_STACKS = 25 * LEVEL  # Final Service A0BS long-term stacks (+1 max HP each), 25 per level
+TALENT_NAMES = {
+    "I09Q": "Blood Bomb", "I0LC": "Swift Harvest", "I0L8": "Sanguine Fury", "I0LA": "Gravedigger",
+    "I0LB": "Skeletal Archer", "I0LD": "Essence from Blood", "I0L9": "Serration", "I0LF": "Reaper of Souls",
+    "I086": "Executor's Swing", "I05T": "Blood Reaper", "I0FI": "Hour of the Dead", "I0LE": "Life from Death",
+    "I057": "Blood Sacrifice", "I0OK": "Call of the Grave", "I0OL": "Dark Bargain", "I0OM": "Bloody Scythe",
+    "I05Z": "Lord of the Dead",
+}
+# Pages are UI; Blood Rush is damage reduction only (before Part B a dummy dealt no damage).
+IGNORED_TALENTS = frozenset({"I0MD", "I0MC", "I078"})
 
 
 def necromancer_tables(space, items, sources) -> dict:
     """class_cl.character_tables (intellect primary) with the Necromancer per-piece columns."""
     import re
 
-    from sunken_sim import necromancer as N, pressure, shadow
+    from sunken_sim import pressure, shadow
 
-    if (N.WHITE_BASE, N.SWING, N.BASE_MANA, N.BASE_HP, N.RANK, N.FINAL_SERVICE_STACKS, N.GS_CD, N.GS_MANA, N.CE_CD,
-            N.CE_MANA, N.TOMB_CD, N.TOMB_MANA, N.TRANS_CD, N.TRANS_MANA, N.TEETH_CD, N.TEETH_MANA, N.GS_DELAY,
-            N.SWIFT_AS, N.SWIFT_DUR, N.SPECTRAL_DUR, N.GLOBE_DUR, N.SANGUINE_AS, N.SKELETON_LIFE, N.SWINGS,
-            N.POLICIES, N.BASE_STR, N.BASE_AGI, N.BASE_INT, pressure.STR_HP, shadow.LEVEL) != \
-            (14.0, 1.85, 175.0, 230.0, 1, 375, 6.0, 20.0, 12.0, 25.0, 13.0, 25.0, 5.0, 25.0, 6.0, 20.0, 0.20,
-             0.30, 4.0, 4.0, 6.0, 0.23, 11.0,
-             {"warrior": 1.8, "assassin": 1.53, "executor": 1.8, "mage": 1.8, "archer": 1.2},
-             ((True, True), (True, False), (False, True), (False, False)), 33, 24, 62, 15.0, 15):
-        raise ValueError("kernel constants assume the 2026-11-14 necromancer")
-    if (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
-        raise ValueError("kernel constants assume cast 0.15 + 0.30")
+    if shadow.LEVEL != LEVEL:
+        raise ValueError("kernel constants assume the level-15 necromancer")
+    if (shadow.CAST_POINT, shadow.CAST_BACKSWING, pressure.STR_HP) != (0.15, 0.30, 15.0):
+        raise ValueError("kernel constants assume cast 0.15 + 0.30 and 15 health per strength")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(N.BASE_INT), float(N.BASE_STR), float(N.BASE_AGI), float(N.BASE_HP)],
+                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)],
                            "Necromancer")
     pieces = space.pieces
     n = len(pieces)
@@ -998,31 +1139,44 @@ def necromancer_tables(space, items, sources) -> dict:
         ]
     t["fold"] = np.ascontiguousarray(fold.reshape(-1))
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))
+    # negative armour (armour penetration above the dummy's 15): the Python value itself
+    t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
     return t
 
 
 class NecromancerCL(C.ExactCL):
     hero = "necromancer"
+    PYTHON = False  # sunken_sim.necromancer fight model removed 2026-12-07: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
     KEY_FREE = ()  # no timeline cache: every ESC trial is its own fight
+    SOURCE_NAMES = ("Автоатака", "Corpse Explosion (пассив)", "Grim Scythe (пассив)", "Grim Scythe",
+                    "Bloody Scythe (взрыв)", "Corpse Explosion", "Tombstone (аура)", "Скелеты (Raise Dead/Tombstone)",
+                    "Skeletal Archer", "Assassin (Lord)", "Executor (Lord)", "Mage (Lord)", "Executor (эхо)", "Serration",
+                    "Blood Bomb (взрыв скелета)", "Teeth", "Всплеск огня", "Sulfuras", "Sulfuras (удар)")
+    ACTION_NAMES = ("Grim Scythe", "Corpse Explosion", "Tombstone", "Transfusion", "Teeth")
+    STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
+                 "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
+                 "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass", "cast_stun_lock", "hp",
+                 "pet_damage", "summon_crit", "summon_rating")
+    BOOL_STATS = ()  # necromancer.stats_of keeps 1.0 / 0.0
+    NSRC, MAXA = 19, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-                  "pal", "base")
+                  "pal", "base", "negt")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
 
     @staticmethod
     def module():
-        from sunken_sim import necromancer
-
-        return necromancer
+        raise RuntimeError("necromancer: the Python fight model was removed (2026-12-07)")
 
     def tables(self, space, items, sources):
         return necromancer_tables(space, items, sources)
 
     def timeline_key(self, build):
+        # the removed necromancer model had no timeline cache: every ESC point is its own fight
         from dataclasses import fields
 
         return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))
