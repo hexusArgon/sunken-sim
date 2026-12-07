@@ -104,7 +104,8 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 21
+#define NSRC 23
+#define CLS_SUMMONS 1  /* treants: Dinokeeper's Warmace, Shugi's Swimsuit */
 
 #define S_RING (1UL<<0)
 #define S_SULF (1UL<<1)
@@ -196,6 +197,8 @@ KERNEL = r"""
 #define N_BV 18  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 19  /* Sigil of Al'ar I09E */
 #define N_RAVEN 20  /* Black Raven I0HR */
+#define N_DINO 21  /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 22  /* Shugi's Swimsuit I0FF */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on the auto attack; every druid spell is
  * ATTACK_TYPE_NORMAL (Spells); summons get no item penetration */
@@ -217,7 +220,7 @@ typedef struct {
   double f_end[MAXF];
   double w_end[MAXW], w_w[MAXW]; uchar w_main[MAXW];
   double ready[4]; int has[4];
-  double mana, mana_time, root_until;
+  double mana, mana_time, root_until, tr_end;  /* tr_end: the treants are up until */
   uint seq;
   int qn, nf, nw, status, bound, targets, armed;
   double surge, wisp_life;
@@ -513,6 +516,25 @@ void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, dou
   if (s->hp_on) inc_dealt(tl, s, now, dealt / count, count);
 }
 
+/* a treant's damage on dummy t (summons: no item penetration, no Potency; the wisp armour as the treants' own hits) */
+void treant_hit(const Row* r, St* s, int name, double raw, int t, double when, double w, int attack) {
+  const Row* sc = s->sc;
+  double w2 = 0.0, w4 = 0.0;
+  if (s->ap_on) {
+    double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
+    w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
+  }
+  double amount = raw * 1.0 * dtk(s->q, P_PLAIN, 0, w2, w4) * exec_factor(sc, when) * INC_MALLET(sc, 0) * w;
+  if (amount != 0.0) add_src(s->q, name, amount);
+  inc_bv_summon(s, t, when, w);
+  if (attack) inc_swim(r, s, t, when, w);
+}
+/* Dinokeeper's Warmace: a treant attacks for 1.6 x the druid's DCS; Shugi's Swimsuit: the treant deals 75 more */
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  if (when < s->tr_end) treant_hit(r, s, N_DINO, 1.6 * s->sc->ad, t, when, w, 1);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) { treant_hit(r, s, N_SWIM, 75.0, t, when, w, 0); }
+
 /* item_dmg of the incoming layer: a damage instance of the druid per count on dummy t (Potency per instance;
  * magical: the Magical Type multiplier, Voidseeker, spell crit; else untyped: Glass Cannon only) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
@@ -691,6 +713,7 @@ void resolve(St* s, const Row* tl, const Row* sc, Sco* q, int name, double now) 
     if (first) push(s, now + 1.0, K_ROOT, 0.0, 0);
     if (TM(tl, T_FORCE) || (tl->mask & S_TREANTI)) {
       for (int k = 0; k < 2; k++) push(s, now + 1.65, K_TREANT, now + 10.0, 0);
+      s->tr_end = now + 10.0;
     }
   }
 }
@@ -712,6 +735,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
                 s->targets);
   }
   inc_on_attack(tl, s, 0, now, auto_count, sc->crit, 2.0 + sc->rating, sc->intel);
+  if ((tl->imask & I_DINO) && now < s->tr_end) inc_dino(tl, s, 0, now, auto_count);
   if (tl->imask & I_SERA) {
     if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
     taken_event(tl, s, now, 1.0, 0.0);
@@ -812,7 +836,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   q.nord = 0; q.seen = 0u;
   s.status = 0; s.bound = bound; s.targets = tl->targets; s.armed = 0;
   s.qn = 0; s.seq = 0u; s.nf = 0; s.nw = 0;
-  s.mana = tl->mana_max; s.mana_time = 0.0; s.root_until = -1.0;
+  s.mana = tl->mana_max; s.mana_time = 0.0; s.root_until = -1.0; s.tr_end = -1.0;
   s.surge = TM(tl, T_SURGE) ? 1.5 : 1.0;
   s.lm = 1.0 + tl->luck; s.tnow = 0.0; s.sc = sc; s.q = &q;
   s.rn_n = 0; s.rn_t = 0.0; s.rn_lo = INFINITY;
@@ -920,6 +944,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
         double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * INC_MALLET(sc, 0);
         if (amount != 0.0) add_src(&q, N_TREANTS, amount);
         inc_bv_summon(&s, 0, now, 1.0);
+        inc_swim(tl, &s, 0, now, 1.0);
         if (rooted(&s, now)) root_tick(&s, tl, sc, &q, now, 1.0, main_wisp(&s, now));
         if (now + 1.65 <= expire + 1e-9) push(&s, now + 1.65, K_TREANT, expire, 0);
       }
@@ -1135,12 +1160,12 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 21, 160
+    NSRC, MAXA = 23, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1188,6 +1213,6 @@ INCOMING_TALENTS = frozenset({"I0K5", "I0P4", "I08S", "I08Q"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on the auto attack (Wisp armour kept), Voidseeker /
 # Iron Cleaver, Fire Orb splash through the class damage, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I0BR: Sulfuras splash Potency + pool (2026-11-30); I08J: Longbow arrows (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

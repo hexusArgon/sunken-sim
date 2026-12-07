@@ -64,7 +64,8 @@ KERNEL = r"""
 #define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 19
+#define NSRC 21
+#define CLS_SUMMONS 1  /* Primal Instinct: the hero is in Summons_Group (Dinokeeper, Swimsuit) */
 #define BS 8
 
 #define S_RING (1UL<<0)
@@ -165,6 +166,8 @@ KERNEL = r"""
 #define N_BV 16  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 17  /* Sigil of Al'ar I09E */
 #define N_RAVEN 18  /* Black Raven I0HR */
+#define N_DINO 19  /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 20  /* Shugi's Swimsuit I0FF */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack and the Razor Claws
  * shares dealt as ATTACK_TYPE_HERO attacks); Swipe / Savage Bite / Rake are ATTACK_TYPE_NORMAL (Spells) */
@@ -602,7 +605,7 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
       if (f > 0.0) inc_longbow(r, s, now, t, ac * f, ac * f * cc, dcs(r, s, now), s->targets);
     }
   }  /* Saberclaws, Apocalypse's cripple: the auto attack and the Razor Claws shares (IsDamageAttack) */
-  if (r->imask & (I_SABER | I_APOC)) {
+  if (r->imask & (I_SABER | I_APOC | I_DINO | I_SWIM)) {
     double ac = attack ? count : count * attack_share;
     double cm = r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus;
     int n_others = 0;
@@ -610,6 +613,8 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     for (int t = 0; t < s->targets && ac > 0.0; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
       if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi);
+      /* Primal Instinct puts the hero into Summons_Group: Dinokeeper (the hero is the biggest summon), Swimsuit */
+      if (f > 0.0 && r->prim) { inc_dino(r, s, t, now, ac * f); inc_swim(r, s, t, now, ac * f); }
     }
   }
   /* Apocalypse: the hero's Magical / Physical Type damage faerie-fires each target it hits (not with Primal Instinct);
@@ -855,6 +860,16 @@ void on_rake(St* s, const Row* r, Sco* q, double now) {
   /* Bear Form (Guardian): every Rake tick heals 3 x level(A0MN) + 0.3% max HP (own Healing Type) per target */
   if (SP_BEAR && s->hp_on) { s->tnow = now; heal_mod(r, s, 3.0 * 1.0 + (0.03 / 10.0) * s->hp_max, (double)nl, 1, 1, 1); }
   push(s, now + s->rake_period, K_RAKE, 0);
+}
+
+/* Dinokeeper's Warmace (Primal Instinct): the hero, the only summon, attacks dummy t for 1.6 x DCS (a code attack);
+ * Shugi's Swimsuit: the hero (a summon) deals 75 more, untyped */
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  deal(s, r, s->q, N_DINO, 1.6 * dcs(r, s, when), when, w, 1, (t == 0) ? 1.0 : 0.0, 0.0, 0, 1.0, 0, (t == 0) ? 0u : (1u << t));
+}
+void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count);
+void cls_swim(const Row* r, St* s, int t, double when, double w) {
+  item_dmg(r, s, N_SWIM, 75.0 * w, t, when, 0, w);
 }
 
 /* item_dmg of the incoming layer: a damage instance of the hero per count on dummy t (Potency per instance;
@@ -1552,13 +1567,13 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 19, 160
+    NSRC, MAXA = 21, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1615,6 +1630,6 @@ MODEL_FIX_TALENTS = frozenset({"I0RS"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash through the class damage (AGI), Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J", "schl"})  # I08J: Longbow arrows on the Razor Claws shares; schl: Tiger's Visage (2026-12-04)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

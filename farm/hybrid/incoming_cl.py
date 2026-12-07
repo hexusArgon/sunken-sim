@@ -84,6 +84,8 @@ INC_BITS = {
     "I09E": 54,   # Sigil of Al'ar: 3% x Luck on any non-DISEASE damage, the hero deals 50 + 2 x primary (DISEASE)
     "I0HR": 55,   # Black Raven: the hero's damage, once per 2 s: 7 x 30 untyped magic damage to the target
     "I0HH": 56,   # Progenitor Mallet: the hero's untyped non-attack damage x 1.5, every other damage of the player x 0.5
+    "I0P2": 57,   # Dinokeeper's Warmace: 25% x Luck on a hero attack, the biggest summon attacks for 1.6 x DCS (0.2 s cd)
+    "I0FF": 58,   # Shugi's Swimsuit: 10% x Luck on a summon's attack, the summon deals 75 more
 }
 
 # per-piece doubles (pinc), first copy only
@@ -139,7 +141,7 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET"}
+             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET", 57: "DINO", 58: "SWIM"}
     return "\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
 
 
@@ -162,6 +164,7 @@ INC_ST_FIELDS = r"""
   double ap_e[MAXT][3][5], ap_m[MAXT][3][5]; int ap_n[MAXT][3], ap_on;  /* Apocalypse B08A / B08B / B08C (3 s) per dummy */
   double bv_p[MAXT], bv_w[MAXT]; int bv_on, bv_g;  /* per-damage procs: pending damage instances per dummy, their time */
   double rv_ready, rv_w; int rv_t;  /* Black Raven: the player's 2 s timer, the hero's last damage (time, dummy) */
+  double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
 """
 
 INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -373,8 +376,30 @@ void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double
 #if INC_OFF
 #define INC_BV_ON(r, g) 0
 #else
+#ifdef CLS_SUMMONS
+#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM))) ? 1 : 0)
+#else
 #define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN))) ? 1 : 0)
 #endif
+#endif
+/* Summon items (classes with summons define CLS_SUMMONS and cls_dino / cls_swim; the procs wait like the ones above):
+ * - Dinokeeper's Warmace I0P2 (Func002Func005Func012Func008): an IsDamageAttack of the holder, 25% x Luck, the
+ *   player's Summons_Group not empty, the player's 0.2 s cooldown: the summon with the most max life deals 1.6 x the
+ *   holder's DCS to the target, NextDamageIsAttack (a summon attack), ATTACK_TYPE_NORMAL / DAMAGE_TYPE_NORMAL.
+ *   The class calls inc_dino(t, n) on the hero's attack instances while a summon is up.
+ * - Shugi's Swimsuit I0FF (Func002Func005Func016Func064): an IsDamageAttack of a unit in Summons_Group, 10% x Luck:
+ *   that unit deals 75 to the target (untyped, not an attack). The class calls inc_swim(t, n) on summon attacks. */
+void inc_dino(const Row* r, St* s, int t, double when, double n) {
+  if (!(r->imask & I_DINO) || n <= 0.0 || when >= FIGHT) return;
+  s->dn_p[t] += n;
+  s->bv_w[t] = when;
+}
+void inc_swim(const Row* r, St* s, int t, double when, double n) {
+  if (!(r->imask & I_SWIM) || n <= 0.0 || when >= FIGHT) return;
+  s->sw_p[t] += n;
+  s->bv_w[t] = when;
+}
+
 void inc_bv_summon(St* s, int t, double when, double n) {
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
   s->bv_p[t] += n;
@@ -436,6 +461,8 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->bv_on = 0; s->bv_g = 0;  /* the class sets them: bv_g = its Blood Violence glyph bit, bv_on = INC_BV_ON */
   for (int j = 0; j < MAXT; j++) { s->bv_p[j] = 0.0; s->bv_w[j] = 0.0; }
   s->rv_ready = 0.0; s->rv_w = -1.0; s->rv_t = 0;
+  for (int j = 0; j < MAXT; j++) { s->dn_p[j] = 0.0; s->sw_p[j] = 0.0; }
+  s->dn_ready = 0.0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -450,6 +477,10 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
 #endif
 #ifdef N_BV
 void inc_bv_flush(const Row* r, St* s, double primary);
+#endif
+#ifdef CLS_SUMMONS
+void cls_dino(const Row* r, St* s, int t, double when, double w);
+void cls_swim(const Row* r, St* s, int t, double when, double w);
 #endif
 #ifdef N_SABER
 void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary);
@@ -518,6 +549,28 @@ void inc_bv_flush(const Row* r, St* s, double primary) {
     }
     if (r->imask & I_SIGIL) item_dmg(r, s, N_SIGIL, (50.0 + 2.0 * primary) * w, t, when, 0, w);
   }
+#ifdef CLS_SUMMONS
+  /* Dinokeeper: the expected procs of this flush (one damage event), at most one (the 0.2 s cooldown) */
+  double dn = 0.0, dn_when = 0.0;
+  for (int t = 0; t < MAXT; t++) if (s->dn_p[t] > 0.0) { dn += s->dn_p[t]; dn_when = s->bv_w[t]; }
+  if (dn > 0.0) {
+    double c = chance01(0.25 * s->lm);
+    double p = 1.0 - pow(1.0 - c, dn);  /* the 0.2 s cooldown: one proc per damage event (attacks are slower) */
+    for (int t = 0; t < MAXT; t++) {
+      if (s->dn_p[t] <= 0.0) continue;
+      double w = p * s->dn_p[t] / dn;
+      s->dn_p[t] = 0.0;
+      if (w > 0.0) cls_dino(r, s, t, s->bv_w[t], w);
+    }
+    (void)dn_when;
+  }
+  for (int t = 0; t < MAXT; t++) {
+    if (s->sw_p[t] <= 0.0) continue;
+    double w = s->sw_p[t] * chance01(0.10 * s->lm);
+    s->sw_p[t] = 0.0;
+    if (w > 0.0) cls_swim(r, s, t, s->bv_w[t], w);
+  }
+#endif
 }
 #endif
 

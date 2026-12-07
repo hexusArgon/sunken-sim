@@ -392,7 +392,7 @@ Guardian; nothing in Primal, O00R). Modelled:
 - Skyfeather Gloves I0T2: the hero restores 1% of summon damage x (1 + 1% per 25 max mana).
 Also fixed for the hero without the talent: Tiger's Visage schl gives + 50% of the item Pet Damage as DamageIncrease.
 Not modelled (no class models them yet, hero branch included): Dinokeeper's Warmace I0P2 (a summon deals 160% AD on 25%
-x Luck of attacks), Shugi's Swimsuit I0FF, Frostwolf Insignia I09F, I0H7 / I0TY heals (Saberclaws I06K and Apocalypse
+x Luck of attacks), Shugi's Swimsuit I0FF (done 2026-12-07), Frostwolf Insignia I09F, I0H7 / I0TY heals (Saberclaws I06K and Apocalypse
 I07U: done 2026-12-06, see below),
 Skyfeather's mana-scaled Pet Damage; see the open item gaps below.
 One-slot: Primal Instinct alone Guardian 166.4 -> 149.8, Savage 193.9 -> 169.5 (x 0.90, no crit); with pet items and
@@ -471,8 +471,24 @@ the hero x 1.5), the Fire Orb splash (x 1.5) and the Sulfuras splash (x 0.5); th
 Fixed with it: the Berserker's Surge of Toxins is DAMAGE_TYPE_DISEASE (PreDamage_Heroes) and no longer starts Blood
 Violence / Sigil procs.
 
+## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter)
+
+Summons_Group (Summon_Spawns: any non-hero unit with max life >= 5 but a few dummy types; Primal Instinct adds the
+Feral Druid himself):
+- Dinokeeper's Warmace (Func002Func005Func012Func008): an IsDamageAttack of the holder, 25% x Luck, the group not
+  empty, the player's 0.2 s cooldown: the summon with the most max life deals 1.6 x the holder's DCS to the target,
+  NextDamageIsAttack (a summon attack: summon crit, Pet Damage %, it can proc the Swimsuit), untyped.
+- Shugi's Swimsuit (Func002Func005Func016Func064): an IsDamageAttack of a unit in the group, 10% x Luck: that unit
+  deals 75 to the target, untyped, not an attack.
+Shared `inc_dino` / `inc_swim` (pending like the per-damage procs, flushed with them; one Dinokeeper per damage event
+stands for the cooldown, attacks are slower than 0.2 s) and per class `cls_dino` / `cls_swim`:
+DK: the ghoul (else a Bloodworm) while one is up, through the summon damage (plague flat, no Potency); Hunter: the
+current pet (else another one up), pet damage rules; Druid: a treant while they are up (10 s after the cast);
+Feral Druid: only with Primal Instinct, the hero himself is the biggest summon (a code attack through the class
+damage) and gets the Swimsuit on his attacks (item damage). Fixtures re-frozen as model_fix.
+
 ## Open item gaps found 2026-12-04 (all classes)
 
-Item effects that no class kernel models (stats only): Progenitor Mallet I0HH (done 2026-12-07, see above), Saberclaws I06K (done 2026-12-06 for the incoming-layer classes, see above), Dinokeeper's Warmace I0P2, Shugi's
-Swimsuit I0FF, Apocalypse I07U (done 2026-12-06 for the incoming-layer classes, see above), Glyph of Blood Violence I0H6 (done 2026-12-07, see above; 3% x Luck: 20 + 1.6
-primary). Waiting for the user.
+Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor
+Mallet I0HH, Saberclaws I06K, Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF, Apocalypse I07U, Glyph of Blood
+Violence I0H6 (see the sections above). Mage, Necromancer, Paladin, Priest and Shaman get them with their Part B.

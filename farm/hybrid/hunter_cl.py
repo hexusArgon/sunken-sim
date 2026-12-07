@@ -75,7 +75,8 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 27
+#define NSRC 29
+#define CLS_SUMMONS 1  /* pets: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
@@ -180,6 +181,8 @@ KERNEL = r"""
 #define N_BV 24  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 25  /* Sigil of Al'ar I09E */
 #define N_RAVEN 26  /* Black Raven I0HR */
+#define N_DINO 27  /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 28  /* Shugi's Swimsuit I0FF */
 
 /* armour kinds (ArmorDamage_Increase): item penetration only on attacks (the auto attack, Split Shot and the
  * Steel Arrowheads Multi-Shot, ATTACK_TYPE_PIERCE); the hunter's spells are ATTACK_TYPE_NORMAL (Spells); pets and
@@ -495,6 +498,7 @@ void note_damage_mana(const Row* r, St* s, double count) {
 }
 
 /* hunter hit (PreDamage_Increase); attack = probability the event is an attack; returns the crit share */
+int pet_up(const St* s, double now);
 double hit(const Row* r, St* s, int name, double raw, double now, int index, double attack, int typed,
            double potency_scale, double count, int auto_hit) {
   double amount = raw + potency_now(r, s, now) * potency_scale;
@@ -525,6 +529,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
     if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
     inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi);
+    if ((r->imask & I_DINO) && pet_up(s, now) >= 0) inc_dino(r, s, index, now, attack * count);
   }
   double w = pre * count;
   double dealt = 0.0;
@@ -565,6 +570,7 @@ double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, 
   double w = pre * weight * INC_MALLET(r, 0);
   if (w != 0.0) emit(r, s, name, now, w, KD_EXEC);
   inc_bv_summon(s, index, now, weight);  /* a pet's damage instance */
+  if (attack) inc_swim(r, s, index, now, weight);
   return share;
 }
 
@@ -701,6 +707,14 @@ void add_pet(St* s, int kind, double next, double end, double start) {
   s->pk[i] = kind; s->pnext[i] = next; s->pend[i] = end; s->pstart[i] = start;
 }
 
+/* the pet with the most max life that is up at now (the current pet first), -1: none */
+int pet_up(const St* s, double now) {
+  int kind = -1;
+  for (int i = 0; i < s->np; i++)
+    if (s->pstart[i] <= now && now < s->pend[i]) { if (s->pk[i] == CUR_PET) return CUR_PET; kind = s->pk[i]; }
+  return kind;
+}
+
 void add_pending(St* s, double t, int kind, int index) {
   if (s->nd >= MAXPEND) { if (!s->status) s->status = 5; return; }
   int i = s->nd++;
@@ -713,6 +727,16 @@ double hm(const Row* r, double a) {
   if (a == 0.0) return 1.0;
   if (a == (double)(long)a && -a <= (double)NNEG) return r->negt[(int)(-a) - 1];
   return 2.0 - pow(1.0 - 0.04, -a);
+}
+
+/* Dinokeeper's Warmace: the biggest pet attacks for 1.6 x the hunter's DCS; Shugi's Swimsuit: the pet deals 75 more */
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  int kind = pet_up(s, when);
+  if (kind >= 0) pet_hit(r, s, N_DINO, 1.6 * dcs(r, s, when), when, kind, t, 1, w);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) {
+  int kind = pet_up(s, when);
+  pet_hit(r, s, N_SWIM, 75.0, when, (kind >= 0) ? kind : CUR_PET, t, 0, w);
 }
 
 /* item_dmg of the incoming layer: a damage instance of the hunter per count on dummy t (Potency per instance;
@@ -1424,13 +1448,13 @@ class HunterCL(C.ExactCL):
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
                     "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
                  "mana_max", "mana_regen", "hp", "galactic", "spell_crit")
     BOOL_STATS = ()  # hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 27, 160
+    NSRC, MAXA = 29, 160
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
@@ -1468,6 +1492,6 @@ INCOMING_TALENTS = frozenset()
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 # map fixes after the Python model was removed: penetration only on attacks, Voidseeker / Iron Cleaver, Fire Orb
 # splash per dummy with Potency, Sulfuras splash with Potency, the echo without penetration, Ice Cleaver
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
+MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I031", "I0DU", "I0IU", "I0JU", "I0NT", "I0QN", "I0QV", "I07Y", "I055", "I07O", "lgdh",
                              "I0BR", "I08J"})  # I08J: Aspect of the Eagle at attack range 650 (2026-11-30)
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})

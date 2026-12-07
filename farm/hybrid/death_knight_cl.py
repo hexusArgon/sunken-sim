@@ -50,7 +50,8 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 24
+#define NSRC 26
+#define CLS_SUMMONS 1  /* ghouls, Bloodworms: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define MAXT 8
 #define BS 8
@@ -140,6 +141,8 @@ KERNEL = r"""
 #define N_BV 21  /* Glyph of Blood Violence I0H6 */
 #define N_SIGIL 22  /* Sigil of Al'ar I09E */
 #define N_RAVEN 23  /* Black Raven I0HR */
+#define N_DINO 24  /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 25  /* Shugi's Swimsuit I0FF */
 
 /* ready[] keys */
 #define K_UF 0
@@ -474,6 +477,7 @@ void note_damage_mana(const Row* r, St* s, double count) {
   }
 }
 
+int summon_up(const St* s, double now);
 double deal(const Row* r, St* s, int name, double raw, int t, double now, int magical, double potency_scale,
             double weight, double procs, int on_only) {
   double pot = potency_now(r, s, now);
@@ -490,8 +494,17 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
   inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
   inc_bv(s, t, now, (name == N_AUTO) ? 1.0 : weight);
   if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str);
+  if (name == N_AUTO && (r->imask & I_DINO) && summon_up(s, now) >= 0) inc_dino(r, s, t, now, 1.0);
   after_hit(r, s, t, now, procs, on_only);
   return amount;
+}
+
+/* a ghoul / Bloodworm up at now: the ghoul (more max life) first; -1 none */
+int summon_up(const St* s, double now) {
+  int kind = -1;
+  for (int k = 0; k < s->ns; k++)
+    if (s->se[k] - ((s->sk[k] == 0) ? 16.0 : 7.0) <= now + 1e-9 && now < s->se[k]) { if (s->sk[k] == 0) return 0; kind = s->sk[k]; }
+  return kind;
 }
 
 double summon_hit(const Row* r, St* s, int name, double raw, int t, double now, double weight) {
@@ -501,10 +514,19 @@ double summon_hit(const Row* r, St* s, int name, double raw, int t, double now, 
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, weight);
   inc_bv_summon(s, t, now, weight);
+  if (name != N_SWIM) inc_swim(r, s, t, now, weight);  /* the summons' attacks (and the Dinokeeper strike) */
   /* Bloodworm o01U hits heal the DK for 50% (OnDamage_Heroes; healer = the worm, the DK player's unit) */
   if (name == N_WORMS && s->hp_on) heal_mod(r, s, 0.50 * amount, weight, 0, 1, 0);
   after_hit(r, s, t, now, weight, 0);
   return amount;
+}
+
+/* Dinokeeper's Warmace: the ghoul (else a Bloodworm) attacks for 1.6 x the DK's DCS; Shugi's Swimsuit: 75 more */
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  if (summon_up(s, when) >= 0) summon_hit(r, s, N_DINO, 1.6 * dcs(r), t, when, w);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) {
+  summon_hit(r, s, N_SWIM, 75.0, t, when, w);
 }
 
 void unholy_strikes(const Row* r, St* s, double now) {
@@ -1292,12 +1314,12 @@ class DeathKnightCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Death Grip", "Blood Strike", "Unholy Fury", "Frost Strike", "Outbreak", "Plaguebearer",
                     "Unholy Strikes", "Breath of Sindragosa", "Army of the Dead", "Bloodworms", "Всплеск огня",
                     "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death",
-                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven")
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     ACTION_NAMES = ("Unholy Fury", "Frost Strike", "Blood Strike", "Death Grip", "Empower Rune Weapon")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen")
-    NSRC, MAXA = 24, 160
+    NSRC, MAXA = 26, 160
 
     @staticmethod
     def module():
@@ -1329,5 +1351,5 @@ INCOMING_ITEMS = INC.INCOMING_ITEMS | {"I0NJ", "I0NM"}
 
 # map fixes the Python model lacked (tools/refreeze_fixtures.py marks those fights "model_fix"): the Sulfuras splash
 # gets Potency and the DamageIncrease pool per dummy (2026-11-30)
-MODEL_FIX_ITEMS = frozenset({"I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR"})
+MODEL_FIX_ITEMS = frozenset({"I0P2", "I0FF", "I0HH", "I09E", "I0HR", "I06K", "I07U", "I0BR"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
