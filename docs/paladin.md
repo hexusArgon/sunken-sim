@@ -104,6 +104,27 @@ Ardent Defender срабатывает от смертельного урона,
 | Judgement Helm | I0QX | +18% скорости атаки, +14% спешки. Crusader Strike `× (1 + 0,05 × молоты)` |
 | Lightbringer's Shoulderguards | I0QY | +12 силы, +12 интеллекта. Текст: −1,8 с к Holy Light |
 
+## Входящий урон и прямой путь (Part B, 2026-12-08)
+
+Манекены бьют паладина (5% max HP раз в 1 с каждый); здоровье 300 + 15 STR + предметы, броня 0,1 AGI + предметы;
+модельное лечение 75% каждые 3 с — от союзника (герой на Strength). Своих эффектов паладина от HP или входящих ударов,
+влияющих на DPS, нет; здоровье считается только для предметов слоя. Лечат: удар Crusader Strike (20 + 40 × ранг + 4%
+max HP), Righteousness I0OT (Righteous Fury: 25 + 7% HP + 7% маны).
+
+Правка по карте, которая работает и без предметов: Infusion of Light I0ND — каждое лечение паладином героя (себя при
+ударе Crusader Strike и Righteous Fury) с шансом 3% × Luck сокращает остаток перезарядки всех его способностей на 20%
+базовой (ожидание). При жадной ротации это иногда снижает DPS (как Chromatic Hourglass).
+
+Прямой путь (урон по каждому манекену со своей бронёй, пулом и процами) — у сборок с вещью слоя, пулом / Voodoo,
+пробиванием, Fire Orb, Sulfuras, Voidseeker I07Y, Iron Cleaver I055 или глифом Blood Violence I0H6; остальные считаются
+прежней формулой (с `INC_OFF` все 2760 боёв фикстур бит в бит). На прямом пути:
+- пробивание предметов — только автоатака; молот, Crusader Strike, Righteous Fury, Divine Storm, Hammer of Justice —
+  заклинания (ATTACK_TYPE_NORMAL) без пробивания; Voidseeker на магические, Iron Cleaver на физические и атаки;
+- Fire Orb: 20 + 0,35 STR + Potency на каждую цель, пул; Sulfuras: STR + Potency магическим с критом заклинаний и пулом;
+  эхо — ENHANCED (без Potency, пула, Mallet);
+- Potency молота Divine Toll — на каждый экземпляр (раньше одна на взвешенный удар);
+- Progenitor Mallet ×0,5 (весь урон паладина типизирован); Chromatic Hourglass режет Crusader Strike (Q = A0GE).
+
 ## Что сим не делает
 
 Luck на Judgement и Infusion of Light. Срез кулдаунов от Infusion of Light. Лечение Crusader Strike, из-за которого Infusion of Light вообще может сработать с автоатаки. Стан с автоатаки, если текст вещи оглушает при ударе, а не при касте.

@@ -890,5 +890,74 @@ class NecromancerIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class PaladinIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, paladin_cl as PM
+
+        space, items = C.full_space("paladin", "Paladin", PM.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.PM, cls.space, cls.items, cls.src = PM, space, items, src
+        cls.engines = {spec: PM.PaladinCL(space, items, src, 5, None, spec) for spec in ("retribution",)}
+
+        class Off(PM.PaladinCL):
+            KERNEL = "#define INC_OFF 1\n" + PM.KERNEL
+
+        cls.off = {"retribution": Off(space, items, src, 5, None, "retribution")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_compiled_path_without_triggers(self) -> None:
+        on = self.engines["retribution"].report(("I026",), ("I04C",), points=self.zero)
+        off = self.off["retribution"].report(("I026",), ("I04C",), points=self.zero)
+        self.assertEqual(on["dps"], off["dps"])
+
+    def test_penetration_only_on_attacks(self) -> None:
+        PM = self.PM
+
+        class NoPen(PM.PaladinCL):
+            def tables(self, space, items, sources):
+                t = super().tables(space, items, sources)
+                u = t["uniq"].reshape(len(space.pieces), -1).copy()
+                u[:, 3] = 0.0
+                t["uniq"] = np.ascontiguousarray(u.reshape(-1))
+                return t
+
+        nopen = NoPen(self.space, self.items, self.src, 5, None, "retribution")
+        pen = self.engines["retribution"].report(("I0NT", "I0HR"), points=self.zero)
+        flat = nopen.report(("I0NT", "I0HR"), points=self.zero)
+        self.assertGreater(pen["stats"]["armor_pen"], 0.0)
+        self.assertEqual(pen["sources"]["Blessed Hammer"], flat["sources"]["Blessed Hammer"])
+        self.assertGreater(pen["sources"]["Автоатака"], flat["sources"]["Автоатака"])
+
+    def test_fire_orb_splash_strength_and_potency(self) -> None:
+        e = self.engines["retribution"]
+        a = e.report(("I07O",), points=self.zero)
+        b = e.report(("I07O",), points=dict(self.zero, potency=20))
+        self.assertEqual(len(a["actions"]), len(b["actions"]))
+        want = 10.0 / (20.0 + 0.35 * a["stats"]["str"])
+        self.assertAlmostEqual(b["sources"]["Всплеск огня"] / a["sources"]["Всплеск огня"] - 1.0, want, places=9)
+
+    def test_infusion_of_light_cuts_cooldowns(self) -> None:
+        on = self.engines["retribution"].report((), ("I0ND",), points=dict(self.zero, luck=20))
+        off = self.off["retribution"].report((), ("I0ND",), points=dict(self.zero, luck=20))
+        self.assertGreater(len(on["actions"]), len(off["actions"]))
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "paladin.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "retribution" and c["targets"] == 5]
+        e = self.off["retribution"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

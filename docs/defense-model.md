@@ -496,7 +496,7 @@ the hero x 1.5), the Fire Orb splash (x 1.5) and the Sulfuras splash (x 0.5); th
 Fixed with it: the Berserker's Surge of Toxins is DAMAGE_TYPE_DISEASE (PreDamage_Heroes) and no longer starts Blood
 Violence / Sigil procs.
 
-## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter, Mage, Necromancer)
+## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter, Mage, Necromancer, Paladin)
 
 Summons_Group (Summon_Spawns: any non-hero unit with max life >= 5 but a few dummy types; Primal Instinct adds the
 Feral Druid himself):
@@ -542,6 +542,18 @@ penetration only on attacks (auto MAGIC, Teeth PIERCE with NextDamageIsAttack, t
 Blood Reaper x 0.88 and Blood Sacrifice on item damage too; the Corpse Explosion passive on any non-DISEASE damage of the
 player (items included). Skeletons are summons (no item penetration, no pool, Mallet x 0.5); Dinokeeper / Swimsuit go
 through the skeleton damage (Potency, Pet Damage, summon crit on attacks). Hourglass Q: Grim Scythe A0I6.
+
+## Paladin: Part B (2026-12-08)
+
+Strength hero (the model heal from an ally), H000 health 300 + 15 STR + item Health, armour 0.1 AGI + items. No class
+effect reads the Paladin's health or the incoming hits; health matters only for the layer's items. Own heals: the
+Crusader Strike hit 20 + 40 x rank + 4% max HP, Righteousness I0OT on Righteous Fury 25 + 7% max HP + 7% max mana.
+Map fix independent of the layer: Infusion of Light I0ND (Healing Func014: a heal of the Paladin on a hero, 3% x Luck)
+cuts every Strength ability's remaining cooldown by 20% of its base (expected value, at those two heals). The direct path
+(same triggers as the other classes) scores per dummy; spells and the Paladin's code damage are ATTACK_TYPE_NORMAL (no
+item penetration), the auto attack takes it; Fire Orb 20 + 0.35 STR + Potency per dummy, Sulfuras STR + Potency Magical
+with spell crit and the pool, the echo ENHANCED; Divine Toll's weighted hammer gets Potency per instance. Hourglass Q:
+Crusader Strike A0GE. INC_OFF replays all Part-A fixtures.
 
 ## Open item gaps found 2026-12-04 (all classes)
 
