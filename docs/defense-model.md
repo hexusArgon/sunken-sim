@@ -496,7 +496,7 @@ the hero x 1.5), the Fire Orb splash (x 1.5) and the Sulfuras splash (x 0.5); th
 Fixed with it: the Berserker's Surge of Toxins is DAMAGE_TYPE_DISEASE (PreDamage_Heroes) and no longer starts Blood
 Violence / Sigil procs.
 
-## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter, Mage)
+## Summon items: Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF (2026-12-07; DK, Druid, Feral Druid, Hunter, Mage, Necromancer)
 
 Summons_Group (Summon_Spawns: any non-hero unit with max life >= 5 but a few dummy types; Primal Instinct adds the
 Feral Druid himself):
@@ -526,6 +526,22 @@ so the model heal is its own (Bloodlord's Regalia stores all of it). Chromatic H
 CLS_SUMMONS: Dinokeeper's Warmace on the mage's auto attacks while a hydra is up (Lava Spawn fractions weigh it),
 1.6 x DCS through the hydra rules; Shugi's Swimsuit on hydra attacks (not the cleave). The kernel has no hydra crit or
 Pet Damage, so neither has these. Fixtures re-frozen (model_fix / incoming), 1626 of 2760 changed.
+
+## Necromancer: Part B (2026-12-08)
+
+Intelligence hero (own model heal). Health readers: Dark Bargain I0OL (CDR + 0.05 + 0.01 x missing% / 2 at the cast)
+and Blood Sacrifice I057 (while life > 25%, each damage instance of the player: +0.5% max HP, x 1.25 Magical, and the
+necro takes it from negm_0344). Self-damage (Corpse Explosion / Teeth 8% of current health, Blood Sacrifice) runs
+taken_event like the DK spell cost. Heals (own Healing Type): Transfusion globe 15% max HP, Teeth 4% max HP per dummy,
+Blood Reaper per Grim Scythe passive 10 + 10 x rank + 1% max HP + 3% max mana and Blood_Reaper_Magical every 1.00 s
+(3% of the hero's magical damage, when hurt). The hero's damage takes a direct path (per dummy armour kind, pool,
+Mallet, per-damage procs) when a build has a layer item, pool / Voodoo, penetration, Fire Orb, Sulfuras, Voidseeker,
+Iron Cleaver or Blood Violence; otherwise the compiled Part-A arithmetic (INC_OFF replays all fixtures). Map fixes:
+penetration only on attacks (auto MAGIC, Teeth PIERCE with NextDamageIsAttack, the Executor echo MAGIC); Fire Orb
+20 + 0.35 INT + Potency per dummy; Sulfuras INT + Potency Magical with spell crit and the pool, the echo ENHANCED;
+Blood Reaper x 0.88 and Blood Sacrifice on item damage too; the Corpse Explosion passive on any non-DISEASE damage of the
+player (items included). Skeletons are summons (no item penetration, no pool, Mallet x 0.5); Dinokeeper / Swimsuit go
+through the skeleton damage (Potency, Pet Damage, summon crit on attacks). Hourglass Q: Grim Scythe A0I6.
 
 ## Open item gaps found 2026-12-04 (all classes)
 
