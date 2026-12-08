@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "priest": "shadow",
     "rogue": "rogue",
     "shaman": "shaman",
     "siren": "siren",
@@ -58,7 +57,6 @@ WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
     {("warrior", spec) for spec in WARRIOR_SPECS}
     | {("shaman", spec) for spec in SHAMAN_SPECS}
-    | {("priest", spec) for spec in PRIEST_SPECS}
     | {("rogue", spec) for spec in ROGUE_SPECS}
     | {("warlock", spec) for spec in WARLOCK_SPECS}
     | {("siren", spec) for spec in SIREN_SPECS}
@@ -141,9 +139,6 @@ def make_engine(device, hero: str, spec: str, targets: int):
 
             engine = getattr(importlib.import_module(f"farm.hybrid.{hero}"), KIND_HEROES[hero][1])
             return engine(device, hero, spec, targets)
-        from farm.hybrid.priest import PriestFights
-
-        return PriestFights(device, hero, spec, targets)
     if kind == LOCKED:
         from farm.hybrid.lock import assert_gpu_allowed
 
@@ -161,8 +156,6 @@ def cpu_dps(hero: str, spec: str, targets: int, build) -> float:
 def specs_of(hero: str) -> tuple[str, ...]:
     import importlib
 
-    if hero == "priest":
-        return PRIEST_SPECS
     module = importlib.import_module(f"sunken_sim.{MODULES[hero]}")
     return tuple(getattr(module, "SPECS"))
 

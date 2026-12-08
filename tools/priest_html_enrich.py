@@ -8,16 +8,16 @@ Reads a finished top-80 farm result (level 15, ESC 30 greedy; by default the
 GPU run in sunken-sim-runs/priest-<spec>-opencl-top80-gpu), re-sims every
 displayed run ("Shop + drop" = top, top_shop, top_random per
 .cursor/rules/sim-canvas.mdc; top_shop_random is not shown; 5 targets, the
-run's ESC points) with sunken_sim.shadow.simulate and writes Report fields
-(sources, actions, stats, mana_left, bound_spell) plus in-context talent /
-glyph scans to docs/sim-html/sources/priest-<spec>-enriched.json.
+run's ESC points) with the exact OpenCL Priest kernel's report (the Python model
+was removed 2026-12-08) and writes its fields (sources, actions, stats,
+mana_left, bound_spell) plus in-context talent / glyph scans to
+docs/sim-html/sources/priest-<spec>-enriched.json.
 
 Talent scan: every 3-talent combo (4 with Mind Amplifier) of the spec's farm
 talents, with the run's items, glyphs and ESC points. Talent DPS = best combo
 that contains it. Glyph scan: every 3-glyph combo, with the run's items,
-talents and ESC points. The scans use the exact OpenCL Priest kernel
-(farm/hybrid/priest_cl.py, bit-identical to simulate) when an OpenCL float64
-device is present; PRIEST_ENRICH_CL=0 forces Python.
+talents and ESC points. Every fight runs on farm/hybrid/priest_cl.py (an
+OpenCL float64 device is required).
 """
 
 from __future__ import annotations
@@ -38,9 +38,11 @@ TOP = int(os.environ.get("PRIEST_TOP", "80"))
 os.environ.setdefault("FARM_DATA", str(ROOT.parent / "sunken-sim-runs" / f"priest-{SPEC}-opencl-top{TOP}-gpu"))
 
 from farm.catalog import load  # noqa: E402
-from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+from sunken_sim.esc import ESC_ATTRS  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
-from sunken_sim.shadow import FIGHT, LEVEL, MIND_AMPLIFIER, Build, simulate  # noqa: E402
+from sunken_sim.shadow import FIGHT, LEVEL, MIND_AMPLIFIER  # noqa: E402
 
 
 def _default_farm() -> Path:
@@ -68,36 +70,36 @@ _CL = None
 
 
 def _engine():
-    """Exact OpenCL kernel for the talent/glyph scans, or None (Python scans)."""
+    """The exact OpenCL Priest kernel on the farm's space."""
     global _CL
     if _CL is None:
-        _CL = False
-        if os.environ.get("PRIEST_ENRICH_CL", "1") != "0":
-            try:
-                from farm.hybrid.priest_cl import PriestCL
-                from farm.runner import source_map
+        from farm.hybrid.priest_cl import PriestCL
+        from farm.runner import source_map
 
-                space, items = load(hero="priest", spec=SPEC, pool="mixed", top=TOP)
-                _CL = PriestCL(space, items, source_map(items), TARGETS, spec=SPEC)
-                print("talent/glyph scans on", _CL.name, flush=True)
-            except Exception as exc:
-                print(f"OpenCL unavailable ({type(exc).__name__}: {exc}); Python scans", flush=True)
-    return _CL or None
-
-
-def build_of(items, talents, glyphs, points) -> Build:
-    bare = Build(frozenset(talents), frozenset(glyphs), tuple(items), 0, 0)
-    return apply_points(bare, points)
+        space, items = load(hero="priest", spec=SPEC, pool="mixed", top=TOP)
+        _CL = PriestCL(space, items, source_map(items), TARGETS, spec=SPEC)
+        print("fights on", _CL.name, flush=True)
+    return _CL
 
 
 def scan(entry, items, combos) -> list[float]:
-    """simulate().dps of (talents, glyphs, points) builds with the run's items."""
+    """The simulate().dps (mode 0) of (talents, glyphs, points) builds with the run's items."""
     engine = _engine()
-    chunk = entry.get("chunk")
-    if engine is not None and chunk is not None and 0 <= int(chunk) < SPACE.total \
-            and list(SPACE.decode(int(chunk))[0]) == [it.rawcode for it in items]:
-        return engine.scores(int(chunk), combos, mode=0)
-    return [simulate(build_of(items, t, g, p), TARGETS, spec=SPEC, use_history=False).dps for t, g, p in combos]
+    codes = [it.rawcode for it in items]
+    pick = engine.picks_of(codes)
+    dps, _g, status = engine.pick([pick] * len(combos), [engine.talent_mask(t) for t, _g2, _p in combos],
+                                  [engine.glyph_mask(g) for _t, g, _p in combos],
+                                  [[int(p.get(a, 0)) for a in ESC_ATTRS] for _t, _g2, p in combos])
+    if status.any():
+        raise RuntimeError(f"priest kernel declined {int((status != 0).sum())} scan fights")
+    return [float(d) for d in dps]
+
+
+def report_of(items, talents, glyphs, points):
+    """The kernel's report in the shape of the removed shadow.simulate Report."""
+    r = _engine().report([it.rawcode for it in items], talents, glyphs, points)
+    return SimpleNamespace(dps=r["dps"], total=r["total"], sources=r["sources"], actions=r["actions"], stats=r["stats"],
+                           mana_left=r["mana_left"], bound_spell=r["bound_spell"], orb_mode=r["orb_mode"])
 
 
 def stats_rows(report, points) -> list[list[str]]:
@@ -141,7 +143,7 @@ def enrich(entry: dict) -> dict:
     talents = [TALENT_CODE[n] for n in entry["talents"]]
     glyphs = [GLYPH_CODE[n] for n in entry["glyphs"]]
     points = {k: int(entry["points"].get(k, 0)) for k in ESC_ATTRS}
-    report = simulate(build_of(items, talents, glyphs, points), TARGETS, spec=SPEC, use_history=False)
+    report = report_of(items, talents, glyphs, points)
     sources = sorted(((name, round(total / FIGHT, 1)) for name, total in report.sources.items()), key=lambda r: -r[1])
     actions = []
     if report.orb_mode:

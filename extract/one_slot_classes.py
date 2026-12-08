@@ -3,6 +3,7 @@
     python3.11 extract/one_slot_classes.py           # all three
     python3.11 extract/one_slot_classes.py mage      # only the Mage block (exact OpenCL kernel), the others kept
     python3.11 extract/one_slot_classes.py paladin   # only the Paladin block (exact OpenCL kernel)
+    python3.11 extract/one_slot_classes.py priest    # only the Priest block (exact OpenCL kernel)
 """
 
 import json
@@ -13,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from sunken_sim.library import load_items
-from sunken_sim.search import LEGENDARIES, TALENTS as PRIEST_TALENTS, ignored_item_names, pools_for
-from sunken_sim.shadow import ORB_MODE, Build
+from sunken_sim.search import LEGENDARIES, ignored_item_names, pools_for
+from sunken_sim.shadow import ORB_MODE
 
 PRIEST_SPECS = (("Shadow", "shadow"), ("Discipline", "discipline"), ("Holy", "holy"))
 PALADIN_SPECS = (("Retribution", "retribution"), ("Protection", "protection"), ("Holy", "holy"))
@@ -47,12 +48,6 @@ def catalog_items(hero: str) -> list[tuple[str, str, str, object]]:
 def tip_of(code: str, items: dict) -> str:
     item = items.get(code)
     return item.tip if item is not None else ""
-
-
-def fight_priest(build: Build, spec: str) -> float:
-    from sunken_sim.shadow import simulate
-
-    return simulate(build, 5, spec=spec, use_history=False).dps
 
 
 def measure_gpu(hero: str, class_name: str, module: str, engine: str, specs) -> dict:
@@ -100,48 +95,28 @@ def measure_mage() -> dict:
     return measure_gpu("mage", "Mage", "farm.hybrid.mage_cl", "MageCL", MAGE_SPECS)
 
 
+def measure_priest() -> dict:
+    """The Priest block on the exact OpenCL kernel (the Python model was removed 2026-12-08)."""
+    return measure_gpu("priest", "Priest", "farm.hybrid.priest_cl", "PriestCL", PRIEST_SPECS)
+
+
 def measure_paladin() -> dict:
     """The Paladin block on the exact OpenCL kernel (the Python model was removed 2026-12-08)."""
     return measure_gpu("paladin", "Paladin", "farm.hybrid.paladin_cl", "PaladinCL", PALADIN_SPECS)
 
 
-def measure(hero: str, specs, talents: dict, fight) -> dict:
-    by_code = {item.rawcode: item for item in load_items()}
-    bare = [round(fight(Build(frozenset(), frozenset(), (), 0, 0, 0, 0), spec), 1) for _title, spec in specs]
-    print(hero, "bare", bare, flush=True)
-    item_rows = []
-    for label, rawcode, source, item in catalog_items(hero):
-        numbers = [round(fight(Build(frozenset(), frozenset(), (item,), 0, 0, 0, 0), spec), 1) for _t, spec in specs]
-        item_rows.append({"name": label, "tip": item.tip, "code": rawcode, "source": source, "dps": numbers})
-        print(hero, "item", label, numbers, flush=True)
-    item_rows.sort(key=lambda row: (-row["dps"][0], row["name"]))
-    talent_rows = []
-    for code, name in sorted(talents.items(), key=lambda pair: pair[1]):
-        numbers = [round(fight(Build(frozenset({code}), frozenset(), (), 0, 0, 0, 0), spec), 1) for _t, spec in specs]
-        talent_rows.append({"name": name, "tip": tip_of(code, by_code), "dps": numbers})
-        print(hero, "talent", name, numbers, flush=True)
-    talent_rows.sort(key=lambda row: (-row["dps"][0], row["name"]))
-    return {
-        "specs": [title for title, _spec in specs],
-        "bare": bare,
-        "items": item_rows,
-        "talents": talent_rows,
-    }
-
-
 def main() -> None:
     out = Path(__file__).with_name("one-slot-classes.json")
-    if sys.argv[1:] in (["mage"], ["paladin"]):
+    blocks = {"mage": ("Mage", measure_mage), "paladin": ("Paladin", measure_paladin), "priest": ("Priest", measure_priest)}
+    if sys.argv[1:2] and sys.argv[1] in blocks:
         payload = json.loads(out.read_text(encoding="utf-8"))
-        if sys.argv[1] == "mage":
-            payload["Mage"] = measure_mage()
-        else:
-            payload["Paladin"] = measure_paladin()
+        name, fn = blocks[sys.argv[1]]
+        payload[name] = fn()
         out.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         print("wrote", out, f"({sys.argv[1]} block)", flush=True)
         return
     payload = {
-        "Priest": measure("Priest", PRIEST_SPECS, PRIEST_TALENTS, fight_priest),
+        "Priest": measure_priest(),
         "Paladin": measure_paladin(),
         "Mage": measure_mage(),
     }

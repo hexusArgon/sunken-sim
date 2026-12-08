@@ -29,7 +29,8 @@ CLASS = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL"),
          "monk": ("Monk", "farm.hybrid.monk_cl", "MonkCL"),
          "mage": ("Mage", "farm.hybrid.mage_cl", "MageCL"),
          "necromancer": ("Necromancer", "farm.hybrid.necromancer_cl", "NecromancerCL"),
-         "paladin": ("Paladin", "farm.hybrid.paladin_cl", "PaladinCL")}
+         "paladin": ("Paladin", "farm.hybrid.paladin_cl", "PaladinCL"),
+         "priest": ("Priest", "farm.hybrid.priest_cl", "PriestCL")}
 REFINE = 6  # HTML top builds per spec: Python finish_sextuple == GPU refine (talents, glyphs, ESC points)
 RANDOM = 400
 
@@ -114,7 +115,7 @@ def main() -> None:
     hero = sys.argv[1]
     class_name, modname, clsname = CLASS[hero]
     mod = importlib.import_module(modname)
-    sim = importlib.import_module(f"sunken_sim.{hero}")
+    sim = importlib.import_module("sunken_sim.shadow" if hero == "priest" else f"sunken_sim.{hero}")
     space, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
     sources = R.source_map(items)
     rng = random.Random(20261121)
@@ -132,7 +133,7 @@ def main() -> None:
                 build = apply_points(Build(frozenset(c["talents"]), frozenset(c["glyphs"]), tuple(items[x] for x in c["items"]),
                                            0, 0, 0, 0), c["points"])
                 # mage.simulate(build, targets, counter, bound_spell, spec): the farm's call, no history cache
-                rep = (sim.simulate(build, targets, spec=spec, use_history=False) if hero == "mage"
+                rep = (sim.simulate(build, targets, spec=spec, use_history=False) if hero in ("mage", "priest")
                        else sim.simulate(build, targets, spec))
                 if s or float(d) != rep.dps:
                     bad += 1

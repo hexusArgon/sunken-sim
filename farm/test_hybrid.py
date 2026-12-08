@@ -152,15 +152,17 @@ class RegistryTest(unittest.TestCase):
 
         # the Mage has no Python fight model (2026-12-04): no hybrid engine, it runs on OpenCL only
         self.assertEqual(registry.status("mage", "fire"), registry.CPU)
+        # the Priest is GPU only since 2026-12-08 (OpenCL route, no hybrid engine)
         for spec in registry.PRIEST_SPECS:
-            self.assertEqual(registry.status("priest", spec), registry.GPU_TIMELINE)
+            self.assertEqual(registry.status("priest", spec), registry.CPU)
         # every real spec is ported; cpu-only is what an unknown spec falls back to
         self.assertEqual(registry.status("warrior", "no_such_spec"), registry.CPU)
         for hero, (specs, _cls) in registry.KIND_HEROES.items():
             for spec in specs:
                 self.assertEqual(registry.status(hero, spec), registry.GPU_TIMELINE)
         self.assertFalse(registry.gpu_engine_for("mage", "fire"))
-        self.assertTrue(registry.gpu_engine_for("priest", "holy"))
+        self.assertFalse(registry.gpu_engine_for("priest", "holy"))
+        self.assertTrue(registry.gpu_engine_for("warrior", "arms"))
 
     def test_matrix_covers_every_class(self):
         from farm.hybrid import registry
@@ -194,19 +196,6 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(ticks[0]["hybrid"]["status"], "cpu-only")
         self.assertFalse(ticks[0]["hybrid"]["gpu_fights"])
 
-    def test_priest_passes_engine_eval_span(self):
-        from farm.hybrid import engine
-
-        with mock.patch("farm.hybrid.mage_priest_preflight.isolated_preflight", return_value={"ok": True, "meta": {"device": "dml", "name": "fixture"}, "lifecycle": {"exited": True, "exitcode": 0}}), \
-             mock.patch.object(cpu_runner, "run_job", return_value={"done": 1}) as old, \
-             mock.patch.object(hybrid_runner, "prep_check", return_value={"parity": True}), \
-             mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
-             mock.patch.object(hybrid_runner, "fight_check", return_value={"ok": True, "n": 1}):
-            ticks = []
-            hybrid_runner.run_job(_job("priest", "shadow"), {}, ticks.append)
-        self.assertIs(old.call_args.kwargs.get("eval_fn"), engine.eval_span)
-        self.assertEqual(ticks[0]["hybrid"]["status"], "gpu-timeline")
-
 
 class EngineFallbackTest(unittest.TestCase):
     """farm.hybrid.engine.eval_span: a worker that fails its self-check runs the old eval_span."""
@@ -226,7 +215,7 @@ class EngineFallbackTest(unittest.TestCase):
         engine.reset()
         sub = {"start": 0, "done": 1, "fights": 1, "hits": [], "errors": 0, "error": ""}
         with mock.patch.multiple(
-            cpu_runner, _HERO="priest", _SPEC="shadow", _TARGETS=5, _SPACE=FakeSpace([("A", "B", "C")]),
+            cpu_runner, _HERO="warrior", _SPEC="arms", _TARGETS=5, _SPACE=FakeSpace([("A", "B", "C")]),
             _ITEMS=_items(), _SOURCES={}, _STOP=None, create=True,
         ), mock.patch.object(cpu_runner, "eval_span", return_value=sub) as old, \
              mock.patch.object(cpu_runner, "claim_item_bars", return_value=False), \
@@ -249,37 +238,6 @@ class EngineFallbackTest(unittest.TestCase):
         old.assert_not_called()
         self.assertEqual(state, "gpu")
         self.assertEqual(out["fights"], 1)
-
-
-class PriestTest(unittest.TestCase):
-    """GPU compile stage for Priest (farm.hybrid.priest) vs the CPU sim."""
-
-    def _parity(self, info):
-        from farm.hybrid import registry
-        from farm.hybrid.engine import compare
-
-        for spec in registry.PRIEST_SPECS:
-            with self.subTest(spec=spec):
-                try:
-                    builds = _sample("priest", spec, 16, 11)
-                except Exception as exc:  # catalog cache missing on this box
-                    self.skipTest(f"catalog: {exc}")
-                ref = [registry.cpu_dps("priest", spec, 5, b) for b in builds]
-                got = registry.make_engine(info, "priest", spec, 5).dps_many(builds)
-                res = compare(ref, got)
-                self.assertTrue(res["ok"], res)
-
-    @unittest.skipUnless(HAS_TORCH, "torch not installed")
-    def test_priest_torch_cpu_parity(self):
-        from farm.hybrid.device import DeviceInfo
-
-        self._parity(DeviceInfo("cpu", "cpu"))
-
-    def test_priest_dml_parity_if_present(self):
-        info = detect("priest", "shadow")
-        if not info.gpu:
-            self.skipTest(f"no DirectML: {info.reason}")
-        self._parity(info)
 
 
 if __name__ == "__main__":

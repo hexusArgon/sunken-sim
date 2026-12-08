@@ -140,7 +140,7 @@ Staff CD-reset only stacks on Overpowered/pads (CPU gate). Opt out: `FARM_HYBRID
 Parity 2026-11-05: 8×fire + 8×frost = 16/16 vs CPU simulate (RX 6800 XT DirectML).
 
 ## Priest Shadow / Discipline / Holy
-Код: `farm/hybrid/priest.py` + `priest_gpu_timeline.py` + `sunken_sim/shadow.py`.
+Код удалён 2026-12-08: Priest — только GPU (`farm/hybrid/priest_cl.py`, эталоны `farm/hybrid/fixtures/priest.json`).
 Status: **gpu-timeline**. Crit, potency and luck rescore the same tape;
 PriestFights clusters GPU timelines by `_timeline_key`.
 Feral deal events store raw weight plus `pot_coeff` (2026-11-07); score
@@ -292,11 +292,7 @@ python -m unittest farm.test_hybrid
 
 ## Priest GPU timeline (shadow / discipline / holy)
 
-farm/hybrid/priest_gpu_timeline.py — batched f64 clocks on CPU, kind-score on DirectML.
-Mirrors sunken_sim.shadow._fight_events (CAST_POINT finish queue, SWP Cosmic EV, Radiance/Renew/Image).
-Gate: FARM_HYBRID_GPU_TIMELINE. Parity: 	ools/_parity_priest_gpu_tl.py (16 builds × 3 specs, ≤1e-4).
-Batch fix: on_swp expiry zeroing must be masked to rows whose tick fires (otherwise sibling rows clear EV weights early).
-
+Removed 2026-12-08 together with the Python Priest model (`sunken_sim.shadow.simulate`). Every Priest fight runs on the exact OpenCL kernel `farm/hybrid/priest_cl.py`; references are frozen in `farm/hybrid/fixtures/priest.json`.
 
 ## ESC-алгебра: flat-герои (2026-11-06)
 

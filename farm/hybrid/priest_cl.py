@@ -1,36 +1,25 @@
 """Exact float64 OpenCL kernel for Priest fights (Shadow, Discipline, Holy).
 
-One work-item scores one fight: unrank the six items of a chunk, fold the sheet
-the way ``sunken_sim.shadow.character`` does (talents, glyphs, ESC points and
-the baked Frenzy / on-crit attack-speed uptimes included), run
-``shadow._fight_events`` for the job's spec (every Diamond Ring binding) and
-score the event stream two ways:
+One work-item scores one fight: unrank the six items of a chunk (or take explicit pieces), fold the sheet the way
+the removed ``sunken_sim.shadow.character`` did for the Priest (talents, glyphs, ESC points and the baked Frenzy /
+on-crit attack-speed uptimes included), run the removed ``shadow._fight_events`` for the job's spec (every
+Diamond Ring binding) and score the event stream two ways:
 
-* ``score_events`` - what ``shadow.simulate(...).dps`` returns (item-only scan,
-  talent and glyph choice);
-* ``compile_events`` + ``score_compiled`` - what ``farm.score._priest`` uses to
-  rank ESC points.
+* mode 0 - what ``shadow.simulate(...).dps`` returned (item-only scan, talent and glyph choice);
+* mode 1 - ``compile_events`` + ``score_compiled``, what ``farm.score._priest`` used to rank ESC points.
 
-Both are accumulated while the events happen, in the order Python appends them,
-so every sum is the same sequence of float64 operations.
+Report mode (-DREPORT=1, kernel priest_report) keeps the best binding's sources (after armour) in Ledger order, the
+casts, mana left, the sheet and the bound spell. Exactness: float64, ``FP_CONTRACT OFF``, the operation order of
+the Python model. ``math.exp`` (the Silent Messenger on-crit haste uptime) is looked up in a table the host fills
+with Python's own ``math.exp``; a missing argument is computed on the host and the row runs again.
 
-Exactness: float64 everywhere, ``FP_CONTRACT OFF``, the operation order of the
-Python oracle.  ``math.exp`` (the Silent Messenger on-crit haste uptime) is
-never computed on the device: the kernel looks the exact argument up in a table
-that the host fills with the host Python's own ``math.exp``; a missing argument
-is reported, computed on the host and the row is run again.
-
-The ESC search in ``farm.score._priest`` reuses cached timelines
-(``shadow._TIMELINE``).  Its key leaves out a few inputs of the fight (luck for
-Cosmic Horrors, crit for Magic Shiv, mastery for mastery refunds), so a trial
-can be scored on the events of an earlier trial with the same key.
-``PriestCL.refine`` replays that: each ESC row carries the points of the first
-trial that had its key, the fight runs on those, the score uses the row's own.
+The ESC search replays the removed model's timeline cache within a sextuple: a trial whose key (its points
+outside KEY_FREE) was seen before runs its fight on the first such trial's points (``refine``). The Python model
+was removed 2026-12-08: frozen fights in farm/hybrid/fixtures/priest.json.
 """
 
 from __future__ import annotations
 
-import contextlib
 import itertools
 import math
 import os
@@ -44,6 +33,12 @@ KERNEL = r"""
 #ifndef TALENTS
 #define TALENTS 1
 #endif
+/* REPORT 1: the report kernel also keeps the best binding's final state (sources, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 /* spec: 0 shadow, 1 discipline, 2 holy (one program per spec) */
 #ifndef SPEC
 #define SPEC 0
@@ -191,6 +186,8 @@ typedef struct {
   int spell_crit, nexec, targets;
   uint tmask, gmask;
   ulong mask;
+  __global const double* negt;
+  double agi, healing_power, pet_damage;  /* report only */
 } Row;
 
 /* score_events constants of the scored sheet, plus the per-source sums */
@@ -221,6 +218,9 @@ typedef struct {
   uint seq;
   int hn, nw, armed, status, nb;
   int has[NS];
+#if REPORT
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
 } St;
 
 inline double target_hp(double t) {
@@ -235,10 +235,12 @@ inline double crit_factor(double chance, double mult) {
   return 1.0 + c * (mult - 1.0);
 }
 
-inline double armor_taken(double armor, int* status) {
-  if (armor > 0.0) return 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor);
-  if (armor < 0.0) { *status = 4; return 1.0; }
-  return 1.0;
+/* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+inline double armor_taken(const Row* r, double a) {
+  if (a > 0.0) return 1.0 - (a * 0.04) / (1.0 + 0.04 * a);
+  if (a == 0.0) return 1.0;
+  if (a == (double)(long)a && -a <= (double)NNEG) return r->negt[(int)(-a) - 1];
+  return 2.0 - pow(1.0 - 0.04, -a);
 }
 
 inline double exec_factor(const Row* r, double t) {
@@ -493,12 +495,12 @@ NI double score_compiled(const Row* sc, const Comp* c, int* status) {
   double glass = GM(sc, G_GLASS) ? 1.15 : 1.0;
   if (c->hell_exec != 0.0) total += (c->hell_raw + potency) * glass * c->hell_exec;
   if (c->blood != 0.0) total += 0.03 * (20.0 + 1.6 * intel + potency) * glass * c->blood;
-  total *= armor_taken(15.0 - sc->armor_pen, status);
+  total *= armor_taken(sc, 15.0 - sc->armor_pen);
   if (sc->stab_chance != 0.0 && c->auto_w != 0.0) {
     double chance = sc->stab_chance * (1.0 + luck);
     double raw = sc->stab_ratio * sc->ad;
     double stab = (raw + potency * sc->attack_potency) * sc->auto_pct * attack_c * 1.25 * chance * c->auto_w;
-    total += stab * armor_taken(15.0, status);
+    total += stab * armor_taken(sc, 15.0);
   }
   return total;
 }
@@ -661,6 +663,10 @@ void begin_cast(St* s, const Row* tl, int name, double now) {
   double v = s->mana + back;
   s->mana = (v < tl->mana_max) ? v : tl->mana_max;
   s->ready[name] = now + s->spell_cd[name];
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = name; }
+  s->nact++;
+#endif
   if (tl->mask & S_SULF) s->armed = 1;
   s->busy_until = now + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
   s->hero_ready = s->busy_until;
@@ -668,8 +674,15 @@ void begin_cast(St* s, const Row* tl, int name, double now) {
 }
 
 /* shadow._fight_events on the timeline sheet; returns score_events total / FIGHT on the scored sheet */
+#if REPORT
+NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int* status_out, St* ks, Sco* kq) {
+#else
 NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int* status_out) {
+#endif
   St s; Sco q;
+#if REPORT
+  s.nact = 0;
+#endif
   sco_init(sc, &q);
 #if TALENTS
   if (comp) {
@@ -779,15 +792,18 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
     if (s.nb) flush(&s, sc, &q, c, comp);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
-  int st = 0;
-  double taken = armor_taken(15.0 - sc->armor_pen, &st);
-  double taken_stab = armor_taken(15.0, &st);
-  if (st) { *status_out = st; return 0.0; }
+  double taken = armor_taken(sc, 15.0 - sc->armor_pen);
+  double taken_stab = armor_taken(sc, 15.0);
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) {
     int id = q.ord[i];
     total += q.src[id] * ((id == SRC_STAB) ? taken_stab : taken);
   }
+#if REPORT
+  recover_mana(&s, tl, FIGHT);
+  for (int i = 0; i < q.nord; i++) { int id = q.ord[i]; q.src[id] = q.src[id] * ((id == SRC_STAB) ? taken_stab : taken); }
+  *ks = s; *kq = q;
+#endif
   return total / FIGHT;
 }
 
@@ -800,6 +816,7 @@ typedef struct {
   int nmag; __global const int* mag_kind; __global const int* mag_id; __global const double* mag_amt;
   int nphy; __global const int* phy_kind; __global const int* phy_id; __global const double* phy_amt;
   __global const double* base; __global const ulong* ek; __global const double* ev; int ne;
+  __global const double* negt;
 } Tab;
 
 /* farm chunk -> six piece ids; 0 on success */
@@ -878,6 +895,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -907,7 +925,8 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
     if (T->psrc[p] == 1) has_shop = 1;
     else if (T->psrc[p] == 2) has_drop = 1;
   }
-  r->tmask = tmask; r->gmask = gmask; r->mask = mask;
+  r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
+  r->agi = agility; r->healing_power = (double)pts[2]; r->pet_damage = 0.015 * (double)pts[10];
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (GM(r, G_FORT)) intel += 34.0;
   if (GM(r, G_SUPR)) mastery += 20.0;
@@ -1019,14 +1038,21 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   return 0;
 }
 
-/* mode 0: shadow.simulate(...).dps; mode 1: farm.score._priest ESC score (compile + score_compiled) */
-double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, const int* tlpts, int mode, int targets,
-                 int* status, int* group, ulong* miss) {
-  int chosen[6];
-  if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
+/* mode 0: shadow.simulate(...).dps; mode 1: farm.score._priest ESC score (compile + score_compiled).
+ * REPORT: keeps the best Diamond Ring binding's state (bound: its spell, -1 without the ring) */
+#if REPORT
+double value_of(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pts, const int* tlpts, int mode, int targets,
+                int* status, int* group, ulong* miss, Row* rsc, St* ks, Sco* kq, int* bound_out) {
+#else
+double value_of(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pts, const int* tlpts, int mode, int targets,
+                int* status, int* group, ulong* miss) {
+#endif
   Row sc;
   int st = sheet(T, &sc, chosen, tmask, gmask, pts, targets, group, miss);
   if (st) { *status = st; return 0.0; }
+#if REPORT
+  *rsc = sc;
+#endif
   int same = 1;
   for (int j = 0; j < NP; j++) if (pts[j] != tlpts[j]) { same = 0; break; }
   Row tl;
@@ -1047,12 +1073,22 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, con
   int spells[NS];
   int ring = (sc.mask & S_RING) != 0;
   int nv = ring ? cast_spells(&sc, spells) : 1;
+#if REPORT
+  St ts; Sco tq;
+#endif
   for (int i = 0; i < nv; i++) {
+#if REPORT
+    double d = fight(&tl, &sc, ring ? spells[i] : -1, &c, comp, status, &ts, &tq);
+#else
     double d = fight(&tl, &sc, ring ? spells[i] : -1, &c, comp, status);
+#endif
     if (*status) return 0.0;
     if (i == 0 || d > best) {
       best = d;
       if (comp) best_c = c;
+#if REPORT
+      *ks = ts; *kq = tq; *bound_out = ring ? spells[i] : -1;
+#endif
     }
   }
   if (!comp) return best;
@@ -1060,21 +1096,32 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, con
   return total / FIGHT;
 }
 
+#if !REPORT
+double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, const int* tlpts, int mode, int targets,
+                 int* status, int* group, ulong* miss) {
+  int chosen[6];
+  if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
+  return value_of(T, chosen, tmask, gmask, pts, tlpts, mode, targets, status, group, miss);
+}
+#endif
+
 #define TAB_ARGS \
     __global const long* dp0, __global const long* dp1, const long count_without, const long total, \
     const int npieces, __global const int* pkind, __global const int* pamp, \
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
     const int nmag, __global const int* mag_kind, __global const int* mag_id, __global const double* mag_amt, \
     const int nphy, __global const int* phy_kind, __global const int* phy_id, __global const double* phy_amt, \
-    __global const double* base, __global const ulong* ek, __global const double* ev, const int ne
+    __global const double* base, __global const double* negt, __global const ulong* ek, __global const double* ev, \
+    const int ne
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
   T.nmag = nmag; T.mag_kind = mag_kind; T.mag_id = mag_id; T.mag_amt = mag_amt; \
   T.nphy = nphy; T.phy_kind = phy_kind; T.phy_id = phy_id; T.phy_amt = phy_amt; \
-  T.base = base; T.ek = ek; T.ev = ev; T.ne = ne;
+  T.base = base; T.ek = ek; T.ev = ev; T.ne = ne; T.negt = negt;
 
+#if !REPORT
 __kernel void priest_bare(const long start, const int n, const int targets, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status, __global ulong* out_miss)
 {
@@ -1109,6 +1156,82 @@ __kernel void priest_rows(const int n, const int targets, const int mode, __glob
   out_status[gid] = (uchar)status;
   out_miss[gid] = miss;
 }
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen, fixtures and any build outside the pool's 6-item ranks */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+#if !REPORT
+__kernel void priest_pick(const int n, const int targets, const int mode, __global const int* picks,
+    __global const uint* tmasks, __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, __global ulong* out_miss)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  ulong miss = 0;
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else d = value_of(&T, chosen, tmasks[gid], gmasks[gid], pts, pts, mode, targets, &status, &group, &miss);
+  out_dps[gid] = d;
+  out_group[gid] = (uchar)group;
+  out_status[gid] = (uchar)status;
+  out_miss[gid] = miss;
+}
+#else
+#define NSTAT 25
+__kernel void priest_report(const int n, const int targets, __global const int* picks,
+    __global const uint* tmasks, __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, __global ulong* out_miss,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats,
+    __global int* out_bound)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6], bound = -1;
+  ulong miss = 0;
+  double d = 0.0;
+  St ks; Sco kq; Row r;
+  ks.nact = 0; ks.mana = 0.0; kq.nord = 0; r.mana_max = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else d = value_of(&T, chosen, tmasks[gid], gmasks[gid], pts, pts, 0, targets, &status, &group, &miss, &r, &ks, &kq, &bound);
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status; out_miss[gid] = miss;
+  out_bound[gid] = bound;
+  out_nord[gid] = kq.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < kq.nord) ? kq.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < kq.nord) ? kq.src[kq.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.intel; o[1] = r.str; o[2] = r.agi; o[3] = r.ad; o[4] = r.potency; o[5] = r.mastery; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.luck; o[11] = r.healing_power; o[12] = r.pet_damage;
+    o[13] = r.mana_max; o[14] = r.mana_regen; o[15] = r.swing; o[16] = r.swp_period; o[17] = r.cd_temp;
+    o[18] = r.flat_cdr; o[19] = r.armor_pen; o[20] = r.spell_mult; o[21] = r.spell_crit ? 1.0 : 0.0;
+    o[22] = r.attack_potency; o[23] = r.auto_pct; o[24] = r.cast_lock;
+  }
+}
+#endif
 """
 
 SPECIAL_BITS = {
@@ -1124,13 +1247,19 @@ GLYPH_BITS = {
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
 }
 # Codes the priest oracle never reads: picking them changes nothing in the fight.
-NO_EFFECT = {"I0EN"}
+NO_EFFECT = {"I0EN", "I0PT"}  # Arc Striking, Dark Evangelism: read nowhere in the fight
 SPECS = {"shadow": 0, "discipline": 1, "holy": 2}
+TALENT_NAMES = {"I0KF": "Dark Torment", "I0HL": "Psychic Link", "I0PU": "Insanity", "I0PS": "Catharsis",
+                "I0HP": "Cosmic Horrors", "I0SA": "Clairvoyance", "I0SB": "Answered Prayers", "I0SC": "Touch of the Naaru",
+                "I0KG": "Smite", "I0MJ": "Empyreal Blaze", "I0KH": "Blinding Light", "I0PT": "Dark Evangelism"}
 NF = 15
 NU = 48
 NP = 11
 MULTI = 4
 EXP_MISS = 7
+# ESC points that never reach shadow._timeline_key (the replayed fight of an ESC trial may come from other values)
+KEY_FREE = ("health", "healing_power", "damage", "mastery", "pet_damage")
+NSRC_HOST = 16  # #define NSRC
 MAX_EXP_ROUNDS = 8
 
 
@@ -1287,11 +1416,13 @@ def tables(space, items: dict, sources: dict) -> dict:
         "phy_id": np.asarray([m[1] for m in phy] or [-1], dtype=np.int32),
         "phy_amt": np.asarray([m[2] for m in phy] or [0.0], dtype=np.float64),
         "base": np.asarray([shadow.BASE_INT, shadow.BASE_STR, shadow.BASE_AGI], dtype=np.float64),
+        # negative armour (armour penetration above the dummy's 15): the Python value itself
+        "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, 33)], dtype=np.float64),
     }
 
 
 TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "base")
+              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "base", "negt")
 SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32, "nphy": np.int32}
 
 
@@ -1311,79 +1442,6 @@ def glyph_mask(codes) -> int:
             continue
         mask |= 1 << GLYPH_BITS[c]
     return mask
-
-
-# ---------------------------------------------------------------- Python reference
-class _NoStore(dict):
-    """A shadow._TIMELINE that never keeps anything: every simulate() runs its own fight."""
-
-    def __setitem__(self, key, value):
-        pass
-
-
-@contextlib.contextmanager
-def uncached():
-    from sunken_sim import shadow
-
-    old = shadow._TIMELINE
-    shadow._TIMELINE = _NoStore()
-    try:
-        yield
-    finally:
-        shadow._TIMELINE = old
-
-
-def make_build(space, items: dict, chunk: int, talents=(), glyphs=(), points: dict | None = None):
-    from sunken_sim.esc import apply_points
-    from sunken_sim.shadow import Build
-
-    codes = space.decode(chunk)[0]
-    build = Build(frozenset(talents), frozenset(glyphs), tuple(items[c] for c in codes), 0, 0, 0, 0)
-    return apply_points(build, points) if points else build
-
-
-def py_value(spec: str, targets: int, build, build_tl=None, mode: int = 0) -> float:
-    """What the kernel computes, in Python: the fight on build_tl's sheet, the score on build's.
-
-    mode 0 is shadow.simulate(build).dps, mode 1 the farm.score._priest ESC score.
-    With build_tl=None both are the same build (no cached timeline in play).
-    """
-    from sunken_sim import shadow
-
-    build_tl = build if build_tl is None else build_tl
-    stats = shadow.character(build)
-    st_tl = stats if build_tl is build else shadow.character(build_tl)
-    variants = shadow._cast_spells(build, spec) if shadow._wears(build, "I00D") else [None]
-    best = None
-    for bound in variants:
-        events, _actions, windows, _left = shadow._fight_events(build_tl, st_tl, spec, targets, bound)
-        total, _sources = shadow.score_events(events, build, stats, spec=spec, windows=windows)
-        dps = total / shadow.FIGHT
-        if best is None or dps > best[0]:
-            best = (dps, events, windows)
-    if mode == 0:
-        return best[0]
-    compiled = shadow.compile_events(best[1], build, stats, spec, best[2])
-    return shadow.score_compiled(compiled, stats, stats["potency"], min(100.0, stats["crit"]), stats["mastery"],
-                                 stats["luck"]) / shadow.FIGHT
-
-
-def esc_score(spec: str, targets: int, build) -> float:
-    """farm.score._priest's score closure for one build, with no timeline reuse."""
-    from farm.hybrid.mage_priest_resources import canonical_final_dps
-
-    with uncached():
-        return canonical_final_dps("priest", spec, targets, build)
-
-
-def timeline_key(spec: str, targets: int, build):
-    """The shadow._TIMELINE key(s) simulate() would look up for this build."""
-    from sunken_sim import shadow
-
-    stats = shadow.character(build)
-    if shadow._wears(build, "I00D"):
-        return tuple(shadow._timeline_key(build, stats, spec, targets, b) for b in shadow._cast_spells(build, spec))
-    return shadow._timeline_key(build, stats, spec, targets, None)
 
 
 # ---------------------------------------------------------------- device engine
@@ -1562,13 +1620,123 @@ class PriestCL:
         return dps, group, status
 
     # -- Python reference for declined rows -----------------------------
+    # -- explicit pieces and the report (kernels priest_pick / priest_report) --
+    SOURCE_NAMES = ("Автоатака", "Удар тьмы", "Mind Spike", "Void Rift", "Naaru", "Shadow Word: Pain",
+                    "Shadow Word: Pain (удар при обновлении)", "Thunder", "Radiance", "Empyreal Blaze", "Smite",
+                    "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Hellfire", "Blood Violence")
+    ACTION_NAMES = ("Shadow Word: Pain", "Mind Spike", "Void Rift", "Divine Image", "Radiance", "Renew")
+    STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
+                 "healing_power", "pet_damage", "mana_max", "mana_regen", "swing", "swp_period", "cd_temp", "flat_cdr",
+                 "armor_pen", "spell_mult", "spell_crit", "attack_potency", "auto_pct", "cast_stun_lock")
+    MAXA = 160
+
+    def picks_of(self, codes) -> list[int]:
+        """Piece indices of the codes, padded with -1 (empty slots) to six."""
+        index = {p.code: i for i, p in enumerate(self.space.pieces)}
+        out = [index[c] for c in codes]
+        if len(out) > 6:
+            raise ValueError("more than six items")
+        return out + [-1] * (6 - len(out))
+
+    def talent_mask(self, codes) -> int:
+        return talent_mask(codes)
+
+    def glyph_mask(self, codes) -> int:
+        return glyph_mask(codes)
+
+    def _launch_pick(self, mode, picks, tmasks, gmasks, points):
+        cl = self.cl
+        n = len(picks)
+        self._ensure(n)
+        mf = cl.mem_flags
+
+        def buf(a):
+            return cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(a))
+
+        if not hasattr(self, "k_pick"):
+            self.k_pick = cl.Kernel(self.p_full, "priest_pick")
+        args = [buf(np.asarray(picks, dtype=np.int32).reshape(n, 6)), buf(np.asarray(tmasks, dtype=np.uint32)),
+                buf(np.asarray(gmasks, dtype=np.uint32)), buf(np.asarray(points, dtype=np.int32).reshape(n, NP))]
+        self.k_pick.set_args(np.int32(n), np.int32(self.targets), np.int32(mode), *args, *self.tab_args,
+                             *self._exp_args(), self.out_dps, self.out_group, self.out_status, self.out_miss)
+        cl.enqueue_nd_range_kernel(self.queue, self.k_pick, (n,), None)
+        out = self._read(n)
+        del args
+        return out
+
+    def pick(self, picks, tmasks, gmasks, points, mode: int = 0):
+        """Explicit pieces (piece indices, -1 = empty): (dps, group, status); mode 0 = simulate().dps."""
+        n = len(picks)
+        if n == 0:
+            return np.empty(0), np.empty(0, np.uint8), np.empty(0, np.uint8)
+        picks = np.asarray(picks, dtype=np.int32).reshape(n, 6)
+        tmasks = np.asarray(tmasks, dtype=np.uint32)
+        gmasks = np.asarray(gmasks, dtype=np.uint32)
+        points = np.asarray(points, dtype=np.int32).reshape(n, NP)
+        dps, group, status, miss = self._launch_pick(mode, picks, tmasks, gmasks, points)
+
+        def rerun(idx):
+            return self._launch_pick(mode, picks[idx], tmasks[idx], gmasks[idx], points[idx])
+
+        self._settle(dps, group, status, miss, rerun)
+        return dps, group, status
+
+    def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
+        """One fight (the best Diamond Ring binding): dps, sources in Ledger order (after armour), casts, mana left,
+        the sheet, the bound spell and the Elemental Orb mode - what shadow.simulate's Report carried."""
+        from sunken_sim.esc import ESC_ATTRS
+        from sunken_sim.shadow import ORB_MODE
+
+        cl = self.cl
+        mf = cl.mem_flags
+        if not hasattr(self, "k_report"):
+            opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"]
+            self._p_report = cl.Program(self.ctx, KERNEL).build(options=opts)
+            self.k_report = cl.Kernel(self._p_report, "priest_report")
+        pts = [int((points or {}).get(a, 0)) for a in ESC_ATTRS]
+        for _ in range(MAX_EXP_ROUNDS + 1):
+            ins = [np.asarray([self.picks_of(codes)], dtype=np.int32), np.asarray([talent_mask(talents)], dtype=np.uint32),
+                   np.asarray([glyph_mask(glyphs)], dtype=np.uint32), np.asarray([pts], dtype=np.int32)]
+            bufs = [cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(a)) for a in ins]
+            outs = {"dps": np.zeros(1, np.float64), "group": np.zeros(1, np.uint8), "status": np.zeros(1, np.uint8),
+                    "miss": np.zeros(1, np.uint64), "src": np.zeros(NSRC_HOST, np.float64), "ord": np.zeros(NSRC_HOST, np.int32),
+                    "nord": np.zeros(1, np.int32), "mana": np.zeros(1, np.float64), "act_t": np.zeros(self.MAXA, np.float64),
+                    "act_id": np.zeros(self.MAXA, np.int32), "nact": np.zeros(1, np.int32),
+                    "stats": np.zeros(len(self.STAT_KEYS), np.float64), "bound": np.zeros(1, np.int32)}
+            obufs = {k: cl.Buffer(self.ctx, mf.WRITE_ONLY, v.nbytes) for k, v in outs.items()}
+            self.k_report.set_args(np.int32(1), np.int32(self.targets), *bufs, *self.tab_args, *self._exp_args(),
+                                   *[obufs[k] for k in outs])
+            cl.enqueue_nd_range_kernel(self.queue, self.k_report, (1,), None)
+            for k, v in outs.items():
+                cl.enqueue_copy(self.queue, v, obufs[k])
+            self.queue.finish()
+            if int(outs["status"][0]) == EXP_MISS:
+                self.exp_add(outs["miss"])
+                continue
+            break
+        if int(outs["status"][0]):
+            raise RuntimeError(f"priest report: kernel status {int(outs['status'][0])}")
+        nact = int(outs["nact"][0])
+        if nact > self.MAXA:
+            raise RuntimeError("priest report: more casts than the kernel keeps")
+        names = self.SOURCE_NAMES
+        sources = {names[int(outs["ord"][i])]: float(outs["src"][i]) for i in range(int(outs["nord"][0]))}
+        bound = int(outs["bound"][0])
+        stats = dict(zip(self.STAT_KEYS, (float(x) for x in outs["stats"])))
+        mode = next((name for code, name in ORB_MODE.items() if code in set(codes)), None)
+        total = 0
+        for v in sources.values():
+            total = total + v
+        return {"dps": float(outs["dps"][0]), "total": float(total), "sources": sources,
+                "actions": [(float(outs["act_t"][i]), self.ACTION_NAMES[int(outs["act_id"][i])]) for i in range(nact)],
+                "mana_left": float(outs["mana"][0]), "stats": stats,
+                "bound_spell": self.ACTION_NAMES[bound] if bound >= 0 else None, "orb_mode": mode}
+
     def oracle_bare(self, chunk: int) -> float:
-        return py_value(self.spec, self.targets, make_build(self.space, self.items, chunk))
+        raise RuntimeError("priest: the Python fight model was removed (2026-12-08)")
 
     def oracle_fight(self, chunk: int, talents, glyphs, points: dict, tl_points: dict | None = None, mode: int = 0) -> float:
-        build = make_build(self.space, self.items, chunk, talents, glyphs, points)
-        build_tl = None if tl_points is None else make_build(self.space, self.items, chunk, talents, glyphs, tl_points)
-        return py_value(self.spec, self.targets, build, build_tl, mode)
+        raise RuntimeError("priest: the Python fight model was removed (2026-12-08)")
 
     def scores(self, chunk: int, builds: list, mode: int = 0) -> list[float]:
         """Exact values for (talents, glyphs, points dict[, timeline points dict]) of one chunk."""
@@ -1593,8 +1761,8 @@ class PriestCL:
         The ESC trials replay simulate()'s timeline cache within the sextuple: a
         trial whose key was seen before runs on the first such trial's points.
         """
-        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, apply_points, empty_points, points_payload
-        from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS, Build
+        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, points_payload
+        from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS
 
         picks = picks_with if any(item.rawcode == MIND_AMPLIFIER for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
@@ -1612,11 +1780,14 @@ class PriestCL:
             if dps > best_dps:
                 best_dps = dps
                 best_glyphs = combo
-        base = Build(frozenset(best_talents), frozenset(best_glyphs), equipped, 0, 0, 0, 0)
         seen: dict = {}
 
         def timeline(points: dict) -> dict:
-            key = timeline_key(self.spec, self.targets, apply_points(base, points))
+            # the removed shadow._timeline_key within one sextuple: the same items, talents and glyphs, so two ESC
+            # trials share a key exactly when their points outside KEY_FREE are equal (mana, haste, attack speed,
+            # crit, potency and luck reach the key through the sheet or directly; damage, mastery, health, healing
+            # and pet damage never do)
+            key = tuple(int(points.get(a, 0)) for a in ESC_ATTRS if a not in KEY_FREE)
             return seen.setdefault(key, dict(points))
 
         # sunken_sim.esc.greedy_points, one device launch per step
@@ -1645,120 +1816,13 @@ class PriestCL:
         return pointed, best_talents, best_glyphs, points_payload(counts), fights
 
 
-# ---------------------------------------------------------------- parity against the real Python entry points
-def oracle(space, items: dict, targets: int, index: int, spec: str) -> float:
-    """farm.score.item_dps for one chunk, every fight run (no timeline reuse)."""
-    from farm.score import item_dps
-
-    codes = space.decode(index)[0]
-    with uncached():
-        return item_dps("priest", spec, targets, tuple(items[c] for c in codes))
-
-
-def parity(engine: PriestCL, space, items: dict, sources: dict, targets: int, indices) -> dict:
-    """Bit-exact comparison of the bare scan against farm.score.item_dps (dps and source group)."""
-    from farm.hybrid.mage_cl import GROUP_NAMES
-    from farm.runner import build_group
-
-    indices = [int(i) for i in indices]
-    bad = []
-    fallback = 0
-    if not indices:
-        return {"rows": 0, "mismatches": 0, "status_rows": 0, "examples": [], "ok": True}
-    for index in indices:
-        dps, group, status = engine.bare(index, 1)
-        ref = oracle(space, items, targets, index, engine.spec)
-        if status[0]:
-            fallback += 1
-            continue
-        codes = space.decode(index)[0]
-        ref_group = build_group([sources.get(c, "drop") for c in codes])
-        if float(dps[0]).hex() != float(ref).hex() or GROUP_NAMES[int(group[0])] != ref_group:
-            bad.append({"chunk": index, "kernel": float(dps[0]), "oracle": float(ref)})
-    return {"rows": len(indices), "mismatches": len(bad), "status_rows": fallback, "examples": bad[:5], "ok": not bad}
-
-
-def random_builds(space, count: int, seed: int) -> list:
-    """(chunk, talents, glyphs, points) drawn like refinement: legal picks, ESC under cap 20, total <= 30."""
-    from farm.hybrid.mage_cl import random_builds as _random_builds
-
-    return _random_builds(space, count, seed)
-
-
-def parity_full(engine: PriestCL, space, items: dict, targets: int, builds, mode: int = 0) -> dict:
-    """Bit-exact comparison of talent/glyph/ESC fights: mode 0 against shadow.simulate(...).dps,
-    mode 1 against farm.score._priest's ESC score."""
-    from sunken_sim import shadow
-    from sunken_sim.esc import ESC_ATTRS
-
-    chunks = [b[0] for b in builds]
-    dps, _g, status = engine.rows(chunks, [talent_mask(b[1]) for b in builds], [glyph_mask(b[2]) for b in builds],
-                                  [[b[3][a] for a in ESC_ATTRS] for b in builds], None, mode)
-    bad = []
-    fallback = 0
-    for (chunk, talents, glyphs, points), value, st in zip(builds, dps, status):
-        if st:
-            fallback += 1
-            continue
-        build = make_build(space, items, chunk, talents, glyphs, points)
-        if mode == 0:
-            with uncached():
-                ref = shadow.simulate(build, targets, spec=engine.spec, use_history=False).dps
-        else:
-            ref = esc_score(engine.spec, targets, build)
-        if float(value).hex() != float(ref).hex():
-            bad.append({"chunk": chunk, "talents": talents, "glyphs": glyphs, "points": {k: v for k, v in points.items() if v},
-                        "kernel": float(value), "oracle": float(ref)})
-    return {"rows": len(builds), "mismatches": len(bad), "status_rows": fallback, "examples": bad[:5], "ok": not bad}
-
-
-def parity_timeline(engine: PriestCL, space, items: dict, targets: int, builds, seed: int) -> dict:
-    """Rows whose fight runs on other points than their score (the replayed timeline cache)."""
-    import random
-
-    from sunken_sim.esc import ESC_ATTRS
-
-    rng = random.Random(seed)
-    tl = []
-    for _chunk, _t, _g, points in builds:
-        other = dict(points)
-        for _ in range(rng.randrange(1, 4)):
-            a = rng.choice(ESC_ATTRS)
-            other[a] = max(0, min(20, other[a] + rng.choice((-2, -1, 1, 2))))
-        tl.append(other)
-    mode = 1
-    dps, _g, status = engine.rows([b[0] for b in builds], [talent_mask(b[1]) for b in builds],
-                                  [glyph_mask(b[2]) for b in builds], [[b[3][a] for a in ESC_ATTRS] for b in builds],
-                                  [[p[a] for a in ESC_ATTRS] for p in tl], mode)
-    bad = []
-    fallback = 0
-    for (chunk, talents, glyphs, points), other, value, st in zip(builds, tl, dps, status):
-        if st:
-            fallback += 1
-            continue
-        ref = engine.oracle_fight(chunk, talents, glyphs, points, other, mode)
-        if float(value).hex() != float(ref).hex():
-            bad.append({"chunk": chunk, "kernel": float(value), "oracle": float(ref)})
-    return {"rows": len(builds), "mismatches": len(bad), "status_rows": fallback, "examples": bad[:5], "ok": not bad}
-
-
+# ---------------------------------------------------------------- checks (no Python model since 2026-12-08)
 def self_check(engine: PriestCL, space, items: dict, sources: dict, targets: int, rows: int, full: int, seed: int):
-    """(bare parity, fight parity): random chunks, then random talent/glyph/ESC fights scored both ways
-    (simulate().dps and the ESC score) and with a replayed timeline."""
-    from farm.hybrid.mage_cl import sample
+    """(bare check, fight check): the frozen fights of farm/hybrid/fixtures/priest.json (Python == GPU before the
+    removal, the current kernel for fights changed on purpose) and the chunk paths against the explicit pieces."""
+    from farm.hybrid.class_cl import fixture_check
 
-    check = parity(engine, space, items, sources, targets, sample(space, rows, seed))
-    builds = random_builds(space, full, seed + 1)
-    parts = [parity_full(engine, space, items, targets, builds, 0), parity_full(engine, space, items, targets, builds, 1),
-             parity_timeline(engine, space, items, targets, builds, seed + 2)]
-    fights = {
-        "rows": sum(p["rows"] for p in parts),
-        "mismatches": sum(p["mismatches"] for p in parts),
-        "status_rows": sum(p["status_rows"] for p in parts),
-        "examples": [e for p in parts for e in p["examples"]][:5],
-        "ok": all(p["ok"] for p in parts),
-    }
-    return check, fights
+    return fixture_check(engine, rows, full, seed)
 
 
 def find_chunk(space, codes) -> int:
@@ -1779,17 +1843,3 @@ def find_chunk(space, codes) -> int:
     if sorted(space.decode(lo)[0]) != sorted(codes):
         raise KeyError(f"{codes} is not a chunk of this space")
     return lo
-
-
-def finish_reference(spec: str, targets: int, equipped: tuple, space):
-    """farm.score.finish_sextuple as one CPU worker runs it on a fresh timeline cache."""
-    from farm.score import finish_sextuple
-    from sunken_sim import shadow
-
-    old = shadow._TIMELINE
-    shadow._TIMELINE = {}
-    try:
-        return finish_sextuple("priest", spec, targets, equipped, space.talents, space.glyphs, space.picks_without,
-                               space.picks_with, space.glyph_picks)
-    finally:
-        shadow._TIMELINE = old

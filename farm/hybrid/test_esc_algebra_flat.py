@@ -73,21 +73,6 @@ class FlatAlgebraTest(unittest.TestCase):
         self.assertEqual(warrior._TIMELINE, before)
         self.assertNotIn("crit_points", tr.fields)
 
-    def test_priest_all_specs_match_full_greedy(self):
-        self.assertIn("shadow", A.FLAT_SOURCE_HEROES)
-        self.assertIn("priest", A.ALGEBRA_HEROES)
-        self.assertNotIn("shadow", A.ALGEBRA_HEROES)
-        self.assertNotIn("mage", A.ALGEBRA_HEROES)  # GPU only since 2026-12-04
-        for hero, specs in (("priest", ("shadow", "discipline", "holy")),):
-            for spec in specs:
-                with self.subTest(hero=hero, spec=spec):
-                    build = _catalog_build(hero, spec, 0)
-                    many = _many(hero, spec)
-                    ref = greedy_points(lambda c: many([apply_points(build, c)])[0])
-                    got = A.greedy_points_algebra(many, build, hero, spec, 5, skip=structural_skip_attrs(hero))
-                    self.assertEqual(got[1], ref[1], f"{hero}/{spec}")
-                    self.assertAlmostEqual(got[0], ref[0], delta=1e-9 * max(1.0, abs(ref[0])))
-
 
 if __name__ == "__main__":
     unittest.main()

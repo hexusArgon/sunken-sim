@@ -50,12 +50,11 @@ ALGEBRA_HEROES = frozenset({
 FLAT_SOURCE_HEROES = frozenset({
     "rogue", "warlock", "warrior",
     "shaman",
-    "shadow",
 })
 # Farm id for sunken_sim.shadow is priest. Mage/priest traces must call
 # simulate(..., use_history=False); the history cache otherwise disagrees
 # with a fresh tape (crit/potency vs damage/mana on catalog builds).
-_FARM_NAME = {"shadow": "priest"}
+_FARM_NAME: dict = {}  # sunken_sim.shadow (the Priest) left with its fight model (2026-12-08)
 ALGEBRA_HEROES = ALGEBRA_HEROES | frozenset(_FARM_NAME.get(h, h) for h in FLAT_SOURCE_HEROES)
 
 

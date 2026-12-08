@@ -91,7 +91,7 @@ PET_DAMAGE_HEROES = frozenset({
     "witch_doctor",
 })
 
-_MODULE_ALIAS = {"priest": "shadow"}  # mirrors registry.MODULES
+_MODULE_ALIAS: dict = {}  # mirrors registry.MODULES (the Priest is GPU only since 2026-12-08)
 _ROOT = Path(__file__).resolve().parents[2]
 _SHARED = (
     "sunken_sim/shadow.py",

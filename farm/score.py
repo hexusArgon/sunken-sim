@@ -91,16 +91,10 @@ def _module(hero: str):
 
 
 def _fight(hero: str, spec: str, targets: int, build: Build) -> float:
-    if hero == "priest":
-        from sunken_sim.shadow import simulate
-
-        return simulate(build, targets, spec=spec, use_history=False).dps
     return _module(hero).simulate(build, targets, spec).dps
 
 
 def score_build(hero: str, spec: str, targets: int, build: Build) -> tuple[float, dict[str, int], int]:
-    if hero == "priest":
-        return _priest(spec, targets, build)
     return _generic(hero, spec, targets, build)
 
 
@@ -109,33 +103,5 @@ def _generic(hero: str, spec: str, targets: int, build: Build) -> tuple[float, d
     spent = sum(int(v) for v in points.values()) if isinstance(points, dict) else sum(points)
     fights = 1 if spent == 0 else SKILL_POINTS * len(ESC_ATTRS)
     return dps, points, fights
-
-
-def _priest(spec: str, targets: int, build: Build) -> tuple[float, dict[str, int], int]:
-    from sunken_sim.esc import apply_points, greedy_points, points_payload
-    from sunken_sim.shadow import FIGHT, character, compile_events, score_compiled, simulate
-
-    def score(pts: dict) -> float:
-        trial = apply_points(build, pts)
-        fresh: dict = {"targets": targets}
-        simulate(trial, targets, fresh, spec=spec, use_history=False)
-        if "events" not in fresh:
-            return -1.0
-        st = character(trial)
-        compiled = compile_events(fresh["events"], trial, st, spec, fresh.get("windows"))
-        return (
-            score_compiled(
-                compiled,
-                st,
-                st["potency"],
-                min(100.0, st["crit"]),
-                st["mastery"],
-                st["luck"],
-            )
-            / FIGHT
-        )
-
-    dps, pts = greedy_points(score)
-    return dps, points_payload(pts), SKILL_POINTS * len(ESC_ATTRS)
 
 

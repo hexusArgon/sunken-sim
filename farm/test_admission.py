@@ -201,23 +201,4 @@ class PipelineTest(unittest.TestCase):
                     self.assertEqual(refined,int(admit))
 
 
-@unittest.skipUnless(os.environ.get('FARM_ADMISSION_DML_TEST')=='1','explicit bounded DirectML integration')
-class ShadowDirectMLTest(unittest.TestCase):
-    def test_old_shadow_winner_is_a_documented_gate_limitation_cpu_dml(self):
-        from sunken_sim import shadow
-        from sunken_sim.library import load_items
-        from sunken_sim.search import TALENTS,GLYPHS
-        from farm.hybrid import engine as H
-        from farm.hybrid.device import detect
-        from farm.hybrid.priest import PriestFights
-        codes=('I00D','I048','I0FW','I0JO','I0NT','fgrd');items={i.rawcode:i for i in load_items() if i.rawcode in codes}
-        space=NS(decode=lambda i:(codes,(),()),talents=['I0HL','I0HP','I0KF','I0PS','I0PU','I0SA','I0SB','I0SC'],glyphs=['I07B','I0AV','I0EJ','I0EK','I0EN','I0GZ','I0H3','I0H5','I0H6','I0HC','I0JA','I0OF'],picks_without=3,picks_with=4,glyph_picks=3,talent_names=TALENTS,glyph_names=GLYPHS)
-        dev=detect('priest','shadow');self.assertEqual(dev.kind,'dml');gpu=PriestFights(dev,'priest','shadow',5)
-        # Historical full winner3523.8288 loses at bare1437.6508 < floor1466.4726.
-        with mock.patch.dict(os.environ,{'FARM_HYBRID_GPU_TIMELINE':'1','FARM_HYBRID_ESC_ALGEBRA':'0'}), mock.patch.multiple(R,_SPACE=space,_ITEMS=items,_SOURCES=R.source_map(items),_HERO='priest',_SPEC='shadow',_TARGETS=5,_STOP=None,_BAR=(slots(scores=[1466.4726078431374]*10),threading.Lock())), mock.patch('farm.score.finish_sextuple',side_effect=AssertionError('rejected before refinement')),mock.patch.object(gpu,'finish_many',side_effect=AssertionError('rejected before refinement')),mock.patch.object(gpu,'finish_sextuple',side_effect=AssertionError('rejected before refinement')):
-            shadow._TIMELINE.clear();cpu=R.eval_span(973490555,973490556)
-            with mock.patch.object(H,'_engine',return_value=gpu),mock.patch.object(H,'_ENGINE_STATE','gpu'):hybrid=H.eval_span(973490555,973490556)
-        for result in (cpu,hybrid):
-            self.assertEqual(result['errors'],0);self.assertEqual(result['hits'],[]);self.assertEqual(result['fights'],1)
-
 if __name__=='__main__':unittest.main()

@@ -2,7 +2,8 @@
 from __future__ import annotations
 import math
 # the Mage left with its Python fight model (2026-12-04): it runs on the exact OpenCL kernel only
-SCOPED_SPECS = frozenset({("priest", "shadow"), ("priest", "discipline"), ("priest", "holy")})
+# the Priest left with its Python fight model (2026-12-08) too: no DirectML-scoped spec is left
+SCOPED_SPECS = frozenset()
 
 def notice(message):
     try:
@@ -22,17 +23,8 @@ def worker_count(job):
 
 def canonical_final_dps(hero, spec, targets, build):
     """Same selected-build scoring route as farm.score.score_build, no repeated search."""
-    if hero != "priest":
-        from farm.hybrid.registry import cpu_dps
-        return cpu_dps(hero, spec, targets, build)
-    from sunken_sim.shadow import FIGHT, character, compile_events, score_compiled, simulate
-    fresh = {"targets": targets}
-    simulate(build, targets, fresh, spec=spec, use_history=False)
-    if "events" not in fresh:
-        return -1.0  # same sentinel as farm.score._priest's score closure
-    stats = character(build)
-    compiled = compile_events(fresh["events"], build, stats, spec, fresh.get("windows"))
-    return score_compiled(compiled, stats, stats["potency"], min(100.0, stats["crit"]), stats["mastery"], stats["luck"]) / FIGHT
+    from farm.hybrid.registry import cpu_dps
+    return cpu_dps(hero, spec, targets, build)
 
 def canonical_esc(engine, builds, results):
     if not scoped(getattr(engine, "hero", None), getattr(engine, "spec", None)):
