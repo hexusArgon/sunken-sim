@@ -1,9 +1,11 @@
 """Exact float64 OpenCL kernel for Paladin fights (Retribution, Protection, Holy).
 
-One work-item scores one fight: unrank the six items, fold the sheet like
-``sunken_sim.paladin.stats_of`` (strength primary, own typed adds, luck from
-tooltips), run ``paladin._fight_events`` and score each event as
-``paladin.score_events`` the moment it is emitted.  Host side: farm.hybrid.class_cl.
+One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like the removed
+``sunken_sim.paladin.stats_of`` (strength primary, own typed adds, luck from tooltips), run its ``_fight_events``
+and score each event as its ``score_events`` the moment it is emitted. Report mode (-DREPORT=1) keeps the sources
+in Ledger order, casts, mana left and the stat sheet. Negative armour: the host's shadow.armor_taken table. The
+Python model was removed 2026-12-08 (frozen fights: farm/hybrid/fixtures/paladin.json). Host side:
+farm.hybrid.class_cl.
 """
 
 from __future__ import annotations
@@ -23,6 +25,12 @@ KERNEL = r"""
 #ifndef TALENTS
 #define TALENTS 1
 #endif
+/* REPORT 1: the report kernel also keeps the final state (sources in Ledger order, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 /* spec: 0 retribution, 1 protection, 2 holy */
 #ifndef SPEC
 #define SPEC 0
@@ -102,6 +110,7 @@ typedef struct {
   int spell_crit, nexec, targets, glass;
   uint tmask, gmask;
   ulong mask;
+  __global const double* negt;
 } Row;
 
 typedef struct {
@@ -121,10 +130,12 @@ inline double crit_factor(double chance, double mult) {
   return 1.0 + c * (mult - 1.0);
 }
 
-inline double armor_taken(double armor, int* status) {
-  if (armor > 0.0) return 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor);
-  if (armor < 0.0) { *status = 4; return 1.0; }
-  return 1.0;
+/* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+inline double armor_taken(const Row* r, double a) {
+  if (a > 0.0) return 1.0 - (a * 0.04) / (1.0 + 0.04 * a);
+  if (a == 0.0) return 1.0;
+  if (a == (double)(long)a && -a <= (double)NNEG) return r->negt[(int)(-a) - 1];
+  return 2.0 - pow(1.0 - 0.04, -a);
 }
 
 inline double exec_factor(const Row* r, double t) {
@@ -174,7 +185,20 @@ typedef struct {
   int nh;
   double mana, mana_time;
   AP ap;
+#if REPORT
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
 } St;
+
+/* actions: Crusader Strike, Blessed Hammer, Hammer of Justice (host ACTION_NAMES) */
+void act(St* s, double now, int id) {
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = id; }
+  s->nact++;
+#else
+  (void)s; (void)now; (void)id;
+#endif
+}
 
 inline void recover(St* s, const Row* tl, double now) {
   if (now > s->mana_time && s->mana < tl->mana_max) {
@@ -224,11 +248,16 @@ void keep_hammers(St* s, double moment) {
 }
 
 /* paladin._fight_events on the timeline sheet, each event scored on the scored sheet */
+#if REPORT
+double fight(const Row* tl, const Row* sc, __global const double* orbit, int olen, int* status, St* ks, Sco* kq) {
+#else
 double fight(const Row* tl, const Row* sc, __global const double* orbit, int olen, int* status) {
+#endif
   St s; Sco q;
-  int st = 0;
-  q.taken = armor_taken(15.0 - sc->armor_pen, &st);
-  if (st) { *status = st; return 0.0; }
+#if REPORT
+  s.nact = 0;
+#endif
+  q.taken = armor_taken(sc, 15.0 - sc->armor_pen);
   q.attack_c = crit_factor(sc->crit, 2.0 + sc->rating);
   q.spell_c = sc->spell_crit ? crit_factor(sc->crit, sc->spell_mult + sc->rating) : 1.0;
   q.knowledge = (SP_RET && TM(sc, T_KNOW)) ? (1.0 + 0.003 * sc->intel) : 1.0;
@@ -369,6 +398,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     }
     if (moment == next_cs) {
       if (!pay(&s, tl, 15.0, moment)) { next_cs = moment + 0.25; continue; }
+      act(&s, moment, 0);
       cs_until = moment + 4.0;
       if (sulf) armed = 1;
       if (zeal) { zeal_charges = 2; zeal_until = moment + 4.0; }
@@ -379,6 +409,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     }
     if (moment == next_hammer) {
       if (!pay(&s, tl, 5.0, moment)) { next_hammer = moment + 0.25; continue; }
+      act(&s, moment, 1);
       double weights[2] = {1.0, toll};
       double starts[2] = {moment + CAST_POINT, moment + CAST_POINT + 0.5};
       for (int k = 0; k < 2; k++) {
@@ -399,6 +430,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     }
     if (hoj && moment == next_hoj) {
       if (!pay(&s, tl, 0.0, moment)) { next_hoj = moment + 0.25; continue; }
+      act(&s, moment, 2);
       double raw = (60.0 + 1.75 * tl->str) * (1.0 + 0.01 * tl->intel);
       double mnow = tl->mastery + mastery_bonus;
       emit(sc, &q, N_HOJ, raw, 1, 1.0, moment, 1.0, mnow, 0);
@@ -414,6 +446,10 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
   }
   double total = 0.0;
   for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
+#if REPORT
+  recover(&s, tl, FIGHT);
+  *ks = s; *kq = q;
+#endif
   return total / FIGHT;
 }
 
@@ -424,6 +460,7 @@ typedef struct {
   int npieces; __global const int* pkind; __global const int* pamp;
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   __global const double* pal; __global const double* base; __global const double* orbit; __global const int* olen;
+  __global const double* negt;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -483,6 +520,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -525,7 +563,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
       for (int j = 0; j < 4; j++) luck += a[5 + j];
     }
   }
-  r->tmask = tmask; r->gmask = gmask; r->mask = mask;
+  r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (GM(r, G_FORT)) strength += 34.0;
   if (GM(r, G_SUPR)) mastery += 20.0;
@@ -586,6 +624,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->glass = (GM(r, G_GLASS) || (mask & S_GLAS)) ? 1 : 0;
 }
 
+#if !REPORT
 double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, const int* tlpts, int targets,
                  int* status, int* group) {
   int chosen[6];
@@ -600,18 +639,21 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, con
   int dh = TM(&tl, T_DHAM) ? 1 : 0;
   return fight(&tl, &sc, T->orbit + dh * MAXO, T->olen[dh], status);
 }
+#endif
 
 #define TAB_ARGS \
     __global const long* dp0, __global const long* dp1, const long count_without, const long total, \
     const int npieces, __global const int* pkind, __global const int* pamp, \
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
-    __global const double* pal, __global const double* base, __global const double* orbit, __global const int* olen
+    __global const double* pal, __global const double* base, __global const double* orbit, __global const int* olen, \
+    __global const double* negt
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base; T.orbit = orbit; T.olen = olen;
+  T.pal = pal; T.base = base; T.orbit = orbit; T.olen = olen; T.negt = negt;
 
+#if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
     __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
 {
@@ -638,6 +680,85 @@ __kernel void cls_rows(const int n, const int targets, __global const long* chun
   double d = row_value(&T, chunks[gid], tmasks[gid], gmasks[gid], pts, tlp, targets, &status, &group);
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen and any build outside the pool's 6-item ranks.
+ * The fight and the score use the same points (no timeline cache replay). */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+#if !REPORT
+__kernel void cls_pick(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    Row r;
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    int dh = TM(&r, T_DHAM) ? 1 : 0;
+    d = fight(&r, &r, T.orbit + dh * MAXO, T.olen[dh], &status);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+}
+#else
+#define NSTAT 24
+__kernel void cls_report(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  St ks; Sco kq; Row r;
+  ks.nact = 0; ks.mana = 0.0; kq.nord = 0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else {
+    sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
+    int dh = TM(&r, T_DHAM) ? 1 : 0;
+    d = fight(&r, &r, T.orbit + dh * MAXO, T.olen[dh], &status, &ks, &kq);
+  }
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+  out_nord[gid] = kq.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < kq.nord) ? kq.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < kq.nord) ? kq.src[kq.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.str; o[1] = r.agi; o[2] = r.intel; o[3] = r.potency; o[4] = r.mastery; o[5] = r.damage; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.magic_add; o[11] = r.phys_add; o[12] = r.armor_pen;
+    o[13] = r.cd_temp; o[14] = r.flat_cdr; o[15] = r.luck; o[16] = r.mana_max; o[17] = r.mana_regen;
+    o[18] = r.auto_pct; o[19] = r.attack_potency; o[20] = r.spell_mult; o[21] = r.spell_crit ? 1.0 : 0.0;
+    o[22] = (r.mask & S_GALA) ? 1.0 : 0.0; o[23] = r.cast_lock;
+  }
+}
+#endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
@@ -656,22 +777,43 @@ GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, 
 # glyphs that sunken_sim.paladin (stats_of, _mana_regen, the fight) never reads
 NO_EFFECT = {"I0H3", "I0H5", "I0H6", "I0EN"}
 SPECS = {"retribution": 0, "protection": 1, "holy": 2}
+NNEG = 32
+# Blessed Hammer orbit hit offsets (the removed paladin._orbit_hits: 9 s / 100 and Divine Hammer 12 s / 150),
+# bit-exact float64
+ORBIT = {
+    (9.0, 100.0): (float.fromhex("0x1.70a3d70a3d70ap-3"), float.fromhex("0x1.9eb851eb851f1p+0"), float.fromhex("0x1.b5c28f5c28f4bp+1"), float.fromhex("0x1.599999999999ap+2"), float.fromhex("0x1.cccccccccccdep+2")),
+    (12.0, 150.0): (float.fromhex("0x1.70a3d70a3d70ap-3"), float.fromhex("0x1.70a3d70a3d70fp+0"), float.fromhex("0x1.9eb851eb851ddp+1"), float.fromhex("0x1.4e147ae147ae0p+2"), float.fromhex("0x1.c147ae147ae24p+2"), float.fromhex("0x1.1a3d70a3d70a6p+3"), float.fromhex("0x1.5999999999984p+3")),
+}
+
+# Level-15 Paladin H000 (map 2.5.2c), moved from the removed sunken_sim.paladin model
+LEVEL = 15
+BASE_STR = int(25 + (LEVEL - 1) * 2.5)
+BASE_AGI = int(10 + (LEVEL - 1) * 1.0)
+BASE_INT = int(15 + (LEVEL - 1) * 1.5)
+WHITE_BASE = 13.0
+SWING = 1.85
+BASE_MANA = 120.0
+HERO_CLASS = "Paladin"
+TALENT_NAMES = {
+    "I0OT": "Righteousness", "I09Y": "Divine Toll", "I09R": "Divine Knowledge", "I069": "Holy Avenger",
+    "I064": "Divine Hammer", "I04C": "Divine Storm", "I09L": "Beacon of Light", "I01J": "Zeal",
+    "I0NG": "Hammer of Justice", "I0I1": "Guarded by the Light", "I09Z": "Barrier of Faith", "I0OR": "Holy Aura",
+    "I0OQ": "Sacred Touch", "I0G8": "Hammer Mastery", "I0OU": "Redemption", "I0OS": "Judgement", "I0NC": "Crusade",
+    "I0ND": "Infusion of Light",
+}
 
 
 def paladin_tables(space, items, sources) -> dict:
     """class_cl.character_tables plus the paladin-only per-piece columns and the hammer orbits."""
     import re
 
-    from sunken_sim import paladin, shadow
+    from sunken_sim import shadow
     from sunken_sim.stacking import stack_fields
 
-    if (paladin.SWING, paladin.WHITE_BASE, paladin.BASE_MANA, paladin.RANK) != (1.85, 13.0, 120.0, 1):
-        raise ValueError("kernel constants assume the 2026-11-10 paladin")
-    if (paladin.CS_COOLDOWN, paladin.CS_BUFF, paladin.HAMMER_COOLDOWN, paladin.CS_MANA, paladin.HAMMER_MANA,
-            paladin.HOJ_MANA, paladin.HOJ_COOLDOWN) != (6.0, 4.0, 4.5, 15.0, 5.0, 0.0, 18.0):
-        raise ValueError("kernel constants assume the 2026-11-10 paladin")
+    if shadow.LEVEL != LEVEL or (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
+        raise ValueError("kernel constants assume the level-15 paladin and cast 0.15 + 0.30")
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(paladin.BASE_INT), float(paladin.BASE_STR), float(paladin.BASE_AGI)], "Paladin")
+                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI)], "Paladin")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()
@@ -701,7 +843,7 @@ def paladin_tables(space, items, sources) -> dict:
     orbit = np.zeros((2, MAXO), dtype=np.float64)
     olen = np.zeros(2, dtype=np.int32)
     for k, key in enumerate(((9.0, 100.0), (12.0, 150.0))):
-        hits = paladin._ORBIT[key]
+        hits = ORBIT[key]
         if len(hits) > MAXO:
             raise ValueError("hammer orbit longer than the kernel table")
         orbit[k, : len(hits)] = hits
@@ -710,34 +852,45 @@ def paladin_tables(space, items, sources) -> dict:
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))
     t["orbit"] = np.ascontiguousarray(orbit.reshape(-1))
     t["olen"] = olen
+    # negative armour (armour penetration above the dummy's 15): the Python value itself
+    t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
     return t
 
 
 class PaladinCL(C.ExactCL):
     hero = "paladin"
+    PYTHON = False  # sunken_sim.paladin fight model removed 2026-12-08: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
+    TALENT_NAMES = TALENT_NAMES
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
-    KEY_FREE = ("health", "healing_power")  # ESC points left out of the timeline key
+    KEY_FREE = ()  # no timeline cache: every ESC trial is its own fight
+    SOURCE_NAMES = ("Blessed Hammer", "Crusader Strike", "Divine Storm", "Автоатака", "Righteous Fury", "Всплеск огня",
+                    "Sulfuras", "Sulfuras (удар)", "Hammer of Justice", "Stun")
+    ACTION_NAMES = ("Crusader Strike", "Blessed Hammer", "Hammer of Justice")
+    STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
+                 "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
+                 "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "cast_stun_lock")
+    BOOL_STATS = ()  # paladin.stats_of keeps 1.0 / 0.0
+    NSRC, MAXA = 10, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-                  "pal", "base", "orbit", "olen")
+                  "pal", "base", "orbit", "olen", "negt")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}
 
     @staticmethod
     def module():
-        from sunken_sim import paladin
-
-        return paladin
+        raise RuntimeError("paladin: the Python fight model was removed (2026-12-08)")
 
     def tables(self, space, items, sources):
         return paladin_tables(space, items, sources)
 
     def timeline_key(self, build):
-        from sunken_sim import paladin
+        # no timeline cache left: the health / healing points the removed key skipped never reached the fight
+        from dataclasses import fields
 
-        return paladin._timeline_key(build, paladin.stats_of(build), self.spec, self.targets)
+        return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))
 
 
 oracle = C.oracle

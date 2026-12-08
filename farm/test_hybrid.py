@@ -71,7 +71,7 @@ class FallbackTest(unittest.TestCase):
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
              mock.patch.object(hybrid_runner, "fight_check", side_effect=RuntimeError("no fights here")):
             ticks = []
-            out = hybrid_runner.run_job(_job("paladin", "retribution"), {}, ticks.append)
+            out = hybrid_runner.run_job(_job("warrior", "arms"), {}, ticks.append)
         self.assertEqual(out, {"done": 1})
         old.assert_called_once()
         self.assertEqual(ticks[0]["hybrid"]["device"], "cpu")
@@ -155,7 +155,7 @@ class RegistryTest(unittest.TestCase):
         for spec in registry.PRIEST_SPECS:
             self.assertEqual(registry.status("priest", spec), registry.GPU_TIMELINE)
         # every real spec is ported; cpu-only is what an unknown spec falls back to
-        self.assertEqual(registry.status("paladin", "no_such_spec"), registry.CPU)
+        self.assertEqual(registry.status("warrior", "no_such_spec"), registry.CPU)
         for hero, (specs, _cls) in registry.KIND_HEROES.items():
             for spec in specs:
                 self.assertEqual(registry.status(hero, spec), registry.GPU_TIMELINE)
@@ -179,7 +179,7 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.make_engine(DeviceInfo("cpu", "cpu"), "mage", "fire", 5)
         with self.assertRaises(ValueError):
-            registry.make_engine(DeviceInfo("cpu", "cpu"), "paladin", "no_such_spec", 5)
+            registry.make_engine(DeviceInfo("cpu", "cpu"), "warrior", "no_such_spec", 5)
 
     def test_cpu_only_spec_runs_old_fights(self):
         with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "cpu"}), \
@@ -188,7 +188,7 @@ class RegistryTest(unittest.TestCase):
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
              mock.patch.object(hybrid_runner, "fight_check") as check:
             ticks = []
-            hybrid_runner.run_job(_job("paladin", "no_such_spec"), {}, ticks.append)
+            hybrid_runner.run_job(_job("warrior", "no_such_spec"), {}, ticks.append)
         check.assert_not_called()
         self.assertNotIn("eval_fn", old.call_args.kwargs)
         self.assertEqual(ticks[0]["hybrid"]["status"], "cpu-only")

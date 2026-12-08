@@ -150,7 +150,7 @@ stays because Razor extra attack share and Sulfuras echo change stored
 weights. FeralDruidFights clusters GPU timelines by that key.
 
 ## Paladin Retribution / Protection / Holy
-Код: `farm/hybrid/paladin.py` + `paladin_gpu_timeline.py` + `sunken_sim/paladin.py`.
+Код удалён 2026-12-08: Paladin — только GPU (`farm/hybrid/paladin_cl.py`).
 Status: **gpu-timeline**. Fixed-capacity hammer slots (MAX_HAMMERS=24; 8 overflowed
 with Divine Hammer 12s + Divine Toll mid-fight), orbit tables, CS/HoJ/auto priority
 clocks. Opt out: `FARM_HYBRID_GPU_TIMELINE=0`.

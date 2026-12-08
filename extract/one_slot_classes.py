@@ -2,6 +2,7 @@
 
     python3.11 extract/one_slot_classes.py           # all three
     python3.11 extract/one_slot_classes.py mage      # only the Mage block (exact OpenCL kernel), the others kept
+    python3.11 extract/one_slot_classes.py paladin   # only the Paladin block (exact OpenCL kernel)
 """
 
 import json
@@ -54,47 +55,54 @@ def fight_priest(build: Build, spec: str) -> float:
     return simulate(build, 5, spec=spec, use_history=False).dps
 
 
-def fight_paladin(build: Build, spec: str) -> float:
-    from sunken_sim.paladin import simulate
+def measure_gpu(hero: str, class_name: str, module: str, engine: str, specs) -> dict:
+    """A class block on its exact OpenCL kernel (GPU-only classes): same rows, rounding and order as measure()."""
+    import importlib
 
-    return simulate(build, 5, spec=spec).dps
-
-
-def measure_mage() -> dict:
-    """The Mage block on the exact OpenCL kernel (the Python model was removed 2026-12-04): same rows, rounding, order."""
     from farm import runner as R
-    from farm.hybrid import class_cl as C, mage_cl as M
+    from farm.hybrid import class_cl as C
     from sunken_sim.esc import ESC_ATTRS
 
+    M = importlib.import_module(module)
     by_code = {item.rawcode: item for item in load_items()}
-    space, items = C.full_space("mage", "Mage", M.TALENT_NAMES)
-    engines = {spec: M.MageCL(space, items, R.source_map(items), 5, None, spec) for _t, spec in MAGE_SPECS}
+    space, items = C.full_space(hero, class_name, M.TALENT_NAMES)
+    engines = {spec: getattr(M, engine)(space, items, R.source_map(items), 5, None, spec) for _t, spec in specs}
     zero = [0] * len(ESC_ATTRS)
 
     def run(builds):
         """[(codes, talents)] -> per build the rounded DPS of every spec"""
         cols = []
-        for _t, spec in MAGE_SPECS:
+        for _t, spec in specs:
             e = engines[spec]
             dps, _g, status = e.pick([e.picks_of(c) for c, _ in builds], [e.talent_mask(t) for _, t in builds],
                                      [0] * len(builds), [zero] * len(builds))
             if status.any():
-                raise SystemExit(f"mage {spec}: kernel declined {int((status != 0).sum())} one-slot rows")
+                raise SystemExit(f"{hero} {spec}: kernel declined {int((status != 0).sum())} one-slot rows")
             cols.append([round(float(d), 1) for d in dps])
         return [list(row) for row in zip(*cols)]
 
-    rows = catalog_items("Mage")
+    rows = catalog_items(class_name)
     talents = sorted(M.TALENT_NAMES.items(), key=lambda pair: pair[1])
     out = run([((), ())] + [((code,), ()) for _l, code, _s, _i in rows] + [((), (code,)) for code, _n in talents])
     bare, item_dps, talent_dps = out[0], out[1:1 + len(rows)], out[1 + len(rows):]
-    print("Mage", "bare", bare, flush=True)
+    print(class_name, "bare", bare, flush=True)
     item_rows = [{"name": label, "tip": item.tip, "code": rawcode, "source": source, "dps": numbers}
                  for (label, rawcode, source, item), numbers in zip(rows, item_dps)]
     item_rows.sort(key=lambda row: (-row["dps"][0], row["name"]))
     talent_rows = [{"name": name, "tip": tip_of(code, by_code), "dps": numbers}
                    for (code, name), numbers in zip(talents, talent_dps)]
     talent_rows.sort(key=lambda row: (-row["dps"][0], row["name"]))
-    return {"specs": [title for title, _spec in MAGE_SPECS], "bare": bare, "items": item_rows, "talents": talent_rows}
+    return {"specs": [title for title, _spec in specs], "bare": bare, "items": item_rows, "talents": talent_rows}
+
+
+def measure_mage() -> dict:
+    """The Mage block on the exact OpenCL kernel (the Python model was removed 2026-12-04)."""
+    return measure_gpu("mage", "Mage", "farm.hybrid.mage_cl", "MageCL", MAGE_SPECS)
+
+
+def measure_paladin() -> dict:
+    """The Paladin block on the exact OpenCL kernel (the Python model was removed 2026-12-08)."""
+    return measure_gpu("paladin", "Paladin", "farm.hybrid.paladin_cl", "PaladinCL", PALADIN_SPECS)
 
 
 def measure(hero: str, specs, talents: dict, fight) -> dict:
@@ -122,18 +130,19 @@ def measure(hero: str, specs, talents: dict, fight) -> dict:
 
 
 def main() -> None:
-    from sunken_sim.paladin import TALENTS as PALADIN_TALENTS
-
     out = Path(__file__).with_name("one-slot-classes.json")
-    if sys.argv[1:] == ["mage"]:
+    if sys.argv[1:] in (["mage"], ["paladin"]):
         payload = json.loads(out.read_text(encoding="utf-8"))
-        payload["Mage"] = measure_mage()
+        if sys.argv[1] == "mage":
+            payload["Mage"] = measure_mage()
+        else:
+            payload["Paladin"] = measure_paladin()
         out.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        print("wrote", out, "(Mage block)", flush=True)
+        print("wrote", out, f"({sys.argv[1]} block)", flush=True)
         return
     payload = {
         "Priest": measure("Priest", PRIEST_SPECS, PRIEST_TALENTS, fight_priest),
-        "Paladin": measure("Paladin", PALADIN_SPECS, PALADIN_TALENTS, fight_paladin),
+        "Paladin": measure_paladin(),
         "Mage": measure_mage(),
     }
     out.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")

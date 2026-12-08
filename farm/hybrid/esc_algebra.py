@@ -48,7 +48,7 @@ ALGEBRA_HEROES = frozenset({
 # stats_of heroes whose simulate() returns plain-dict sources (no Ledger events);
 # traced through their per-source totals (FLAT events, see trace_current).
 FLAT_SOURCE_HEROES = frozenset({
-    "paladin", "rogue", "warlock", "warrior",
+    "rogue", "warlock", "warrior",
     "shaman",
     "shadow",
 })
@@ -440,7 +440,7 @@ def trace_current(module, build, targets: int, spec: str, keys: set[str]) -> Tra
         return stats
 
     prev_fields = _FIELDS
-    # Timeline memo (warrior/hunter/paladin/rogue/warlock): its key reads every
+    # Timeline memo (warrior/hunter/rogue/warlock): its key reads every
     # ESC *_points field and a hit would replay concrete events without guards,
     # while a miss would store Sym events. Trace with an always-miss key and a
     # throwaway memo, restored afterwards.
@@ -477,7 +477,7 @@ def trace_current(module, build, targets: int, spec: str, keys: set[str]) -> Tra
         return Trace(False, bad[0])
     events = getattr(report, "events", None)
     if events is None and hero_flat_sources(module) and isinstance(getattr(report, "sources", None), dict):
-        # stats_of heroes without a Ledger (warrior/hunter/paladin/rogue/warlock):
+        # stats_of heroes without a Ledger (warrior/hunter/rogue/warlock):
         # dps == sum(sources.values()) / FIGHT, every per-source total already a
         # tape value -> one FLAT event per source, in dict order (same sum).
         from sunken_sim.ledger import KIND_FLAT

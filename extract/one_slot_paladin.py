@@ -1,4 +1,8 @@
-"""One-slot Paladin screen: each talent alone, each allowed item in one slot, 5 targets."""
+"""One-slot Paladin screen: each talent alone, each allowed item in one slot, 5 targets.
+
+Exact OpenCL kernel (farm/hybrid/paladin_cl.py; the Python model was removed 2026-12-08): same rows, rounding and
+order as the Python screen it replaces.
+"""
 
 import json
 import sys
@@ -8,14 +12,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.stdout.reconfigure(encoding="utf-8")
 
 from sunken_sim.library import load_items
-from sunken_sim.paladin import TALENTS, simulate
 from sunken_sim.search import LEGENDARIES, pools_for
-from sunken_sim.shadow import ORB_MODE, Build
+from sunken_sim.shadow import ORB_MODE
 
 SPECS = (("Retribution", "retribution"), ("Protection", "protection"), ("Holy", "holy"))
 
 
 def main() -> None:
+    from farm import runner as R
+    from farm.hybrid import class_cl as C, paladin_cl as M
+    from sunken_sim.esc import ESC_ATTRS
+
+    TALENTS = M.TALENT_NAMES
     shop, drop, legs = pools_for(load_items(), "Paladin")
     shop_ids = {item.rawcode for item in shop}
     items = []
@@ -35,29 +43,36 @@ def main() -> None:
             source = "Drop"
         items.append((label, item.rawcode, source, item))
 
-    bare = {
-        title: round(simulate(Build(frozenset(), frozenset(), (), 0, 0, 0, 0), 5, spec).dps, 1)
-        for title, spec in SPECS
-    }
+    space, by_code = C.full_space("paladin", "Paladin", TALENTS)
+    engines = {spec: M.PaladinCL(space, by_code, R.source_map(by_code), 5, None, spec) for _t, spec in SPECS}
+    zero = [0] * len(ESC_ATTRS)
+
+    def run(builds):
+        """[(codes, talents)] -> per spec title the DPS of every build"""
+        out = {}
+        for title, spec in SPECS:
+            e = engines[spec]
+            dps, _g, status = e.pick([e.picks_of(c) for c, _ in builds], [e.talent_mask(t) for _, t in builds],
+                                     [0] * len(builds), [zero] * len(builds))
+            if status.any():
+                raise SystemExit(f"paladin {spec}: kernel declined {int((status != 0).sum())} one-slot rows")
+            out[title] = [float(d) for d in dps]
+        return out
+
+    talents = sorted(TALENTS.items(), key=lambda pair: pair[1])
+    builds = [((), ())] + [((), (code,)) for code, _n in talents] + [((code,), ()) for _l, code, _s, _i in items]
+    dps = run(builds)
+    bare = {title: round(dps[title][0], 1) for title, _spec in SPECS}
     talent_rows = [["Талант", "Retribution DPS", "Protection DPS", "Holy DPS"]]
     talent_rows.append(["Без таланта", bare["Retribution"], bare["Protection"], bare["Holy"]])
-    for code, name in sorted(TALENTS.items(), key=lambda pair: pair[1]):
-        row = [name]
-        for _title, spec in SPECS:
-            dps = simulate(Build(frozenset({code}), frozenset(), (), 0, 0, 0, 0), 5, spec).dps
-            row.append(round(dps, 1))
+    for k, (code, name) in enumerate(talents):
+        row = [name] + [round(dps[title][1 + k], 1) for title, _spec in SPECS]
         talent_rows.append(row)
-        print("talent", name, row[1:], flush=True)
-
     item_rows = [["Предмет", "Код", "Источник", "Retribution DPS", "Protection DPS", "Holy DPS"]]
     item_rows.append(["Без предмета", "", "", bare["Retribution"], bare["Protection"], bare["Holy"]])
-    for label, rawcode, source, item in items:
-        row = [label, rawcode, source]
-        for _title, spec in SPECS:
-            dps = simulate(Build(frozenset(), frozenset(), (item,), 0, 0, 0, 0), 5, spec).dps
-            row.append(round(dps, 1))
-        item_rows.append(row)
-        print("item", label, row[3:], flush=True)
+    for k, (label, rawcode, source, _item) in enumerate(items):
+        j = 1 + len(talents) + k
+        item_rows.append([label, rawcode, source] + [round(dps[title][j], 1) for title, _spec in SPECS])
     item_rows[2:] = sorted(item_rows[2:], key=lambda row: (-row[3], row[0]))
     out = Path(__file__).with_name("paladin-one-slot.json")
     out.write_text(json.dumps({"talents": talent_rows, "items": item_rows}, ensure_ascii=False), encoding="utf-8")

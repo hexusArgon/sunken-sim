@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "paladin": "paladin",
     "priest": "shadow",
     "rogue": "rogue",
     "shaman": "shaman",
@@ -46,7 +45,6 @@ MODULES = {
 PRIEST_SPECS = ("shadow", "discipline", "holy")
 
 TIMELINE_SPECS = frozenset()  # mage fire/frost moved to GPU_TIMELINE_SPECS
-PALADIN_SPECS = ("retribution", "protection", "holy")
 SHAMAN_SPECS = ("restoration", "enhancement", "elemental")
 WARRIOR_SPECS = ("protection", "arms", "fury")
 ROGUE_SPECS = ("subtlety", "combat")
@@ -59,7 +57,6 @@ WINDMASTER_SPECS = ("upheaval", "storm", "combat")
 WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
     {("warrior", spec) for spec in WARRIOR_SPECS}
-    | {("paladin", spec) for spec in PALADIN_SPECS}
     | {("shaman", spec) for spec in SHAMAN_SPECS}
     | {("priest", spec) for spec in PRIEST_SPECS}
     | {("rogue", spec) for spec in ROGUE_SPECS}
@@ -123,10 +120,6 @@ def make_engine(device, hero: str, spec: str, targets: int):
     if kind == TIMELINE:
         raise ValueError(f"{hero}/{spec}: the CPU-timeline engine was the Mage's (removed 2026-12-04)")
     if kind in (COMPILE, GPU_TIMELINE):
-        if hero == "paladin":
-            from farm.hybrid.paladin import PaladinFights
-
-            return PaladinFights(device, hero, spec, targets)
         if hero == "shaman":
             from farm.hybrid.shaman import ShamanFights
 

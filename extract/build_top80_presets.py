@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
-from sunken_sim.paladin import TALENTS as PALADIN_TALENTS
+from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
 from sunken_sim.search import TALENTS as PRIEST_TALENTS
 from sunken_sim.shadow import MIND_AMPLIFIER
 from sunken_sim.shaman import TALENTS as SHAMAN_TALENTS

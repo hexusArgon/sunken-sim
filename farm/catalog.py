@@ -150,7 +150,7 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
         talent_names = MAGE_TALENTS
         picks_with = 3
     elif hero == "paladin":
-        from sunken_sim.paladin import TALENTS as PALADIN_TALENTS
+        from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
 
         talent_names = PALADIN_TALENTS
         talents = sorted(PALADIN_TALENTS)
@@ -209,7 +209,7 @@ def _preset_parts(hero: str, spec: str, preset: str, by_code: dict):
     from pathlib import Path
 
     from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
-    from sunken_sim.paladin import TALENTS as PALADIN_TALENTS
+    from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
     from sunken_sim.search import GLYPHS, TALENTS, _item_kind
     from sunken_sim.shaman import TALENTS as SHAMAN_TALENTS
     from sunken_sim.shadow import MIND_AMPLIFIER

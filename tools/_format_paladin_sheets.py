@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sunken_sim.library import load_items
-from sunken_sim.paladin import TALENTS
+from farm.hybrid.paladin_cl import TALENT_NAMES as TALENTS
 
 SPREADSHEET = "1Cnn9KJfwdI9pKEZMR_6T-xKCO674TsqYP5Bb4bsCj6w"
 ROOT = Path(__file__).resolve().parents[1]
