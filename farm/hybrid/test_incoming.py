@@ -959,5 +959,77 @@ class PaladinIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class PriestIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, priest_cl as PR
+
+        space, items = C.full_space("priest", "Priest", PR.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.PR, cls.space, cls.items, cls.src = PR, space, items, src
+        cls.engines = {spec: PR.PriestCL(space, items, src, 5, None, spec) for spec in ("shadow", "holy")}
+
+        class Off(PR.PriestCL):
+            KERNEL = "#define INC_OFF 1\n" + PR.KERNEL
+
+        cls.off = {"shadow": Off(space, items, src, 5, None, "shadow")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_score_events_without_triggers(self) -> None:
+        on = self.engines["shadow"].report(("I026",), ("I0HL",), points=self.zero)
+        off = self.off["shadow"].report(("I026",), ("I0HL",), points=self.zero)
+        self.assertEqual(on["dps"], off["dps"])
+
+    def test_penetration_only_on_attacks(self) -> None:
+        PR = self.PR
+
+        class NoPen(PR.PriestCL):
+            def tables(self, space, items, sources):
+                t = PR.tables(space, items, sources)
+                u = t["uniq"].reshape(len(space.pieces), -1).copy()
+                u[:, 3] = 0.0
+                t["uniq"] = np.ascontiguousarray(u.reshape(-1))
+                return t
+
+        nopen = NoPen(self.space, self.items, self.src, 5, None, "shadow")
+        pen = self.engines["shadow"].report(("I0NT",), points=self.zero)
+        flat = nopen.report(("I0NT",), points=self.zero)
+        self.assertGreater(pen["stats"]["armor_pen"], 0.0)
+        self.assertEqual(pen["sources"]["Mind Spike"], flat["sources"]["Mind Spike"])
+        self.assertGreater(pen["sources"]["Автоатака"], flat["sources"]["Автоатака"])
+
+    def test_insanity_doubles_below_40_percent(self) -> None:
+        # the old model: x 1.15 always; the direct path: x 1.30 while the self-damage keeps health below 40%
+        on = self.engines["shadow"].report((), ("I0PU",), points=self.zero)
+        off = self.off["shadow"].report((), ("I0PU",), points=self.zero)
+        self.assertEqual(len(on["actions"]), len(off["actions"]))
+        ratio = on["sources"]["Mind Spike"] / off["sources"]["Mind Spike"]
+        self.assertGreater(ratio, 1.0 + 1e-6)
+        self.assertLessEqual(ratio, 1.30 / 1.15 + 1e-12)
+
+    def test_radiance_heals_the_priest(self) -> None:
+        # Bloodlord's Regalia stores the priest's own healing: Holy casts Radiance only with Empyreal Blaze
+        e = self.engines["holy"]
+        base = e.report(("I05V",), points=self.zero)["sources"]["Bloodlord's Regalia"]
+        blaze = e.report(("I05V",), ("I0MJ",), points=self.zero)["sources"]["Bloodlord's Regalia"]
+        self.assertGreater(blaze, base)
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "priest.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "shadow" and c["targets"] == 5]
+        e = self.off["shadow"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

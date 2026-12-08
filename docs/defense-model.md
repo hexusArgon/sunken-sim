@@ -555,6 +555,22 @@ item penetration), the auto attack takes it; Fire Orb 20 + 0.35 STR + Potency pe
 with spell crit and the pool, the echo ENHANCED; Divine Toll's weighted hammer gets Potency per instance. Hourglass Q:
 Crusader Strike A0GE. INC_OFF replays all Part-A fixtures.
 
+## Priest: Part B (2026-12-08)
+
+Intelligence hero (own model heal), O009 health 230 + 15 STR + item Health, armour 0.1 AGI + items. Health reader:
+Insanity I0PU (PreDamage_Increase Func020Func008: Magical Type x 1.15, x 1.30 while life% < 40; OnDamage_Heroes
+stores 15% of the priest's Magical Type damage, the 1.00 s periodic deals it, at most 75% max HP, from negm_0344 to the
+priest: a damage instance taken). Own heals (user decisions 2026-12-08): Renew on the priest (Renew_Instant on a
+refresh 100 + 50 x rank + 0.6 INT + 5% max HP; Renew_Periodic ticks 20 + 10 x rank + 0.25 INT + 1.5% max HP every 1 s,
+Holy 1 / (1.10 + 0.007 x Mastery), from one period after the first Renew; I0SF x (1 + 0.35 missing)), Radiance (allies
+within 250 of the point: the priest by the dummies), the Discipline Naaru's Resonate heal (the lowest ally hero in 600:
+the priest). The Naaru (o01O / o01P, 100 HP) is in Summons_Group: Dinokeeper / Swimsuit through it. Direct path
+(same triggers as the other classes plus Insanity; no ESC timeline cache there, mode 1 = the fight): spells are
+ATTACK_TYPE_NORMAL (no item penetration), Fire Orb 20 + 0.35 INT + Potency per dummy, Sulfuras INT + Potency Magical
+with spell crit and the pool, the echo ENHANCED, Hellfire without penetration, Empyreal Blaze B007 an additive
+DamageIncrease entry. Hourglass Q: Renew A0NC. INC_OFF replays all 2780 Part-A fixtures; 1727 changed (664 incoming,
+1063 model_fix), 143 direct-path cases kept their DPS bit for bit (sources re-frozen for the summation order).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor

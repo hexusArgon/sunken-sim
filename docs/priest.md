@@ -4,13 +4,48 @@
 
 Все тройки талантов и глифов симятся на надетых вещах, каждое значение крита строит свою очередь кастов. Как набираются предметы — в общем гайде. Таблицы ниже — прошлый прогон, до стака кулдауна ядер, посоха, Touch of the Naaru, казни на весь урон, Potency в Psychic Link и регена маны.
 
-Входящий урон и хил — по общему гайду. Пока здоровье героя 40% или ниже, бонус урона Insanity удваивается. Touch of the Naaru снимает с Mind Spike 0,4 с на каждом ударе Naaru, в Discipline 0,2 с, и сокращает базу Divine Image на 1 с. Answered Prayers сокращает её ещё на 1 с. Без этих талантов база 16 с.
+Входящий урон и хил — по общему гайду и разделу «Входящий урон и прямой путь» ниже. Пока здоровье героя ниже 40%, бонус урона Insanity удваивается (×1,30 вместо ×1,15). Touch of the Naaru снимает с Mind Spike 0,4 с на каждом ударе Naaru, в Discipline 0,2 с, и сокращает базу Divine Image на 1 с. Answered Prayers сокращает её ещё на 1 с. Без этих талантов база 16 с.
 
 Жрец кастер: топ урона всегда от способностей. Эти вещи в пул не входят: Serathil, Ardite Impaler, Stormforged Axe, Cinderblade, Killmaim, Zandalari Kris, Butterfly, Tuskarr Shank, Windcutter, Band of Flame, General's Warhelm, Warlord's Battlemask, Edge of the Red Court, Blackrock Hammer.
 
 Эти таланты не симить: Prayer of Mending, Divine Empowerment, Echo of Light, Tears of the Gods, Power Word: Shield, Holy Waters.
 
 Dark Evangelism даёт стаки. Жрец лечит сам себя Renew, это лечение союзного героя. Каждый такой тик лечения имеет 8% шанс дать Mind Spike стак, до 10. Каст Mind Spike съедает стаки и бьёт на 10% сильнее за каждый. Smite работает так же от своего Renew: мгновенное лечение при обновлении Renew на себе бьёт врагов в 350 от жреца. В симе все цели боя стоят внутри этого радиуса.
+
+## Входящий урон и прямой путь (Part B, 2026-12-08)
+
+Манекены бьют жреца (5% max HP раз в 1 с каждый); здоровье O009: 230 + 15 STR + строки «+N Health» предметов, броня
+0,1 AGI + предметы; модельное лечение 75% каждые 3 с — своё (герой на Intelligence, Bloodlord's Regalia копит его целиком).
+От здоровья зависит Insanity I0PU (решения пользователя 2026-12-08):
+- бонус магического типа ×1,15, при здоровье ниже 40% — ×1,30 (PreDamage_Increase);
+- 15% магического урона жреца копится и раз в 1 с (с 1-й секунды) бьёт по самому жрецу, не больше 75% max HP
+  (negm_0344, урон проходит как входящий удар: Battlemask, Seal, Idrassil).
+
+Лечение себя (Healing Type, ранг 1):
+- Renew (с Smite, Discipline / Holy): обновление — 150 + 0,6 INT + 5% max HP; тики 30 + 0,25 INT + 1,5% max HP раз в
+  1 с (Holy: 1 / (1,10 + 0,7% Mastery)), первый тик через период после первого Renew, пока Renew висит;
+  Unsealed Maiden's Spaulders I0SF — тик × (1 + 0,35 × недостающее здоровье);
+- Radiance лечит союзников в 250 от точки — жрец стоит у манекенов и лечит себя: Discipline 0,6 × (120 + 1,2 INT +
+  0,1 маны) × (1,10 + 0,8% Mastery), Holy (с Empyreal Blaze) 120 + 1,2 INT + 0,1 маны;
+- Naaru Discipline (o01O) на каждом ударе лечит раненого союзного героя в 600 — жреца: (15 + 25 + 0,5 INT) × 0,75.
+
+Naaru (100 HP) входит в Summons_Group: Dinokeeper's Warmace бьёт им (1,6 × DCS, атака призванного), Shugi's Swimsuit
+добавляет 75. Chromatic Hourglass режет Renew (Q = A0NC).
+
+Прямой путь (урон по каждому манекену со своей бронёй, пулом и процами, урон наносится сразу) — у сборок с вещью слоя,
+пулом / Voodoo, пробиванием, Fire Orb, Sulfuras, Voidseeker I07Y, Iron Cleaver I055, глифом Blood Violence I0H6 или
+Insanity; остальные считаются прежним score_events (с `INC_OFF` все 2780 боёв фикстур бит в бит). На прямом пути
+кэш таймлайна ESC не используется (бой идёт на своих очках), а ESC-режим равен обычному бою. Правки по карте:
+- пробивание предметов (Shadow Orb I0NT, I0QN) — только автоатака; заклинания жреца — ATTACK_TYPE_NORMAL без пробивания;
+  Voidseeker на магические, Iron Cleaver на физические и атаки;
+- Fire Orb: 20 + 0,35 INT + Potency на каждую цель, Glass Cannon, пул; Sulfuras: INT + Potency магическим с критом
+  заклинаний и пулом; эхо — ENHANCED (без Potency, пробивания, пула, Mallet); Hellfire без пробивания;
+- Empyreal Blaze — запись в DamageIncrease (0,05 + 0,08% STR), складывается с пулом, а не умножает;
+- Blood Violence — общий слой (3% × Luck на каждый экземпляр урона) вместо прежнего взрыва на каждом событии;
+- Progenitor Mallet ×0,5 (весь урон жреца типизирован или атака).
+Ancient Voodoo Doll видит на манекене SW:P, Empyreal Blaze и Chill (Frost Orb I0NS, Coldspine, Ice Cleaver); стан Mind
+Spike не моделируется (поток ударов манекенов не знает классовых станов). Очки ESC «здоровье» и «лечение» в HP / силу
+лечения не идут — как у остальных классов (вопрос пользователю открыт).
 
 ## Кнопки
 

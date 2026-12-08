@@ -24,7 +24,11 @@ import itertools
 import math
 import os
 
+import re
+
 import numpy as np
+
+from farm.hybrid import incoming_cl as INC
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -56,12 +60,20 @@ KERNEL = r"""
 #define MAXW 80
 #define MAXE 6
 #define NF 15
-#define NU 48
+#define NU 49
 #define NP 11
 #define NS 6
-#define NSRC 16
+#define NSRC 32
 #define NMB 7
-#define EB 24
+#define EB 48
+#define LEVEL 15
+#define CLS_INT_HERO 1
+#define CLS_SUMMONS 1  /* the Naaru (100 HP) joins Summons_Group: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
+/* INC_OFF 1 (tests only): the kernel before the incoming layer (score_events for every build), as before 2026-12-08 */
+#ifndef INC_OFF
+#define INC_OFF 0
+#endif
+@INC_HEAD@
 
 /* item specials (piece mask) */
 #define S_RING (1UL<<0)
@@ -78,6 +90,9 @@ KERNEL = r"""
 #define S_SOUL (1UL<<11)
 #define S_TLUM (1UL<<12)
 #define S_CORE (1UL<<13)
+#define S_VOID (1UL<<14)  /* Voidseeker Hood I07Y: Magical Type damage, second armour correction 2 */
+#define S_ICLV (1UL<<15)  /* Iron Cleaver I055: Physical Type damage, second armour correction 3 */
+#define S_SPAU (1UL<<16)  /* Unsealed Maiden's Spaulders I0SF: Renew ticks heal x (1 + 0.35 x missing health) */
 
 /* talents */
 #define T_TORM (1u<<0)
@@ -156,6 +171,24 @@ KERNEL = r"""
 #define SRC_ECHO 13
 #define SRC_HELL 14
 #define SRC_BLOOD 15
+/* the incoming layer and the direct path's item procs (direct path only) */
+#define N_BV 15     /* Glyph of Blood Violence: the old explosion model's source, the layer's procs on the direct path */
+#define N_REFL 16
+#define N_SUNS 17
+#define N_SOD 18
+#define N_EVADE 19
+#define N_BLOOD 20  /* Bloodlord's Regalia */
+#define N_ICE 21
+#define N_LBOW 22
+#define N_SABER 23
+#define N_SIGIL 24
+#define N_RAVEN 25
+#define N_SWARM 26
+#define N_SWARMD 27
+#define N_SCOURGE 28
+#define N_DBLADE 29
+#define N_DINO 30   /* Dinokeeper's Warmace I0P2 */
+#define N_SWIM 31   /* Shugi's Swimsuit I0FF */
 
 /* compile_events magic_base kinds */
 #define MB_MIND 0
@@ -174,6 +207,8 @@ KERNEL = r"""
 #define E_NAARU 9
 #define E_HELL 10
 #define E_BLAZE 11
+#define E_INSA 12   /* Insanity's 1 s periodic (direct path) */
+#define E_RENEW 13  /* Renew_Timer: Renew heal ticks on the priest (direct path with health) */
 
 typedef struct {
   double intel, str, potency, mastery, ad, mana_max, crit, rating, haste, aspd;
@@ -188,6 +223,8 @@ typedef struct {
   ulong mask;
   __global const double* negt;
   double agi, healing_power, pet_damage;  /* report only */
+  double hp, flat_health; int direct;  /* direct: the per-hit path with the incoming layer and the map fixes (2026-12-08) */
+@INC_ROW_FIELDS@
 } Row;
 
 /* score_events constants of the scored sheet, plus the per-source sums */
@@ -214,10 +251,16 @@ typedef struct {
   double swp_e[MAXT][SWK + 1], swp_m[MAXT][SWK + 1]; int swp_n[MAXT];
   double ws[MAXW], we[MAXW];
   double mana, mana_time, naaru_until, blaze_until, renew_until, hero_ready, busy_until, duration;
-  double eb_w[EB], eb_h[EB]; int eb_k[EB];
+  double eb_w[EB], eb_h[EB], eb_x[EB]; int eb_k[EB], eb_t[EB];
   uint seq;
   int hn, nw, armed, status, nb;
   int has[NS];
+  /* the direct path */
+  int direct, renew_tick;
+  double lm, ins_acc;
+  double dsrc[NSRC]; int dord[NSRC]; int dnord; ulong dseen;
+  double chill_exp[MAXT], cold_acc[MAXT];
+@INC_ST_FIELDS@
 #if REPORT
   double act_t[MAXA]; int act_id[MAXA]; int nact;
 #endif
@@ -250,6 +293,12 @@ inline double exec_factor(const Row* r, double t) {
     if (hp <= r->ex_thr[i]) f *= 1.0 + r->ex_pct[i];
   return f;
 }
+
+inline double chance01(double v) { return (1.0 <= v) ? 1.0 : ((0.0 >= v) ? 0.0 : v); }
+void recover_mana(St* s, const Row* tl, double now);
+#define recover(r, s, now) recover_mana((s), (r), (now))
+
+@INC_C1@
 
 void push(St* s, double when, int kind) {
   if (!(when < FIGHT)) return;
@@ -435,14 +484,24 @@ NI void score_ev(const St* s, const Row* sc, Sco* q, Comp* c, int comp, double w
 /* _fight_events.record: the event is kept for scoring at the end of this step (every event of a
    step has the step's time, and a Radiance window opened in the step starts at that time, so it
    cannot cover them); the Belt of Ulduar mana is applied at once on the timeline sheet. */
-void record(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp,
-            double when, int kind, double hits) {
-  if (s->nb >= EB) { s->status = 8; return; }
-  s->eb_w[s->nb] = when; s->eb_k[s->nb] = kind; s->eb_h[s->nb] = hits; s->nb++;
+void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, double aux);
+/* tsp: the dummy (>= 0), -1 every dummy evenly, -9 the kind's default (the auto attack, Mind Spike and the Sulfuras
+ * echo hit the main dummy); aux: the Psychic Link factor of a per-dummy SW:P tick. The direct path deals at once. */
+void record_t(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp,
+              double when, int kind, double hits, int tsp, double aux) {
+  if (s->direct) {
+    pdeal(s, sc, when, kind, hits, tsp, aux);
+  } else {
+    if (s->nb >= EB) { s->status = 8; return; }
+    s->eb_w[s->nb] = when; s->eb_k[s->nb] = kind; s->eb_h[s->nb] = hits; s->eb_t[s->nb] = tsp; s->eb_x[s->nb] = aux; s->nb++;
+  }
   if (tl->damage_mana_pct != 0.0) {
     double v = s->mana + tl->damage_mana_pct * tl->mana_max;
     s->mana = (v < tl->mana_max) ? v : tl->mana_max;
   }
+}
+void record(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, double when, int kind, double hits) {
+  record_t(s, tl, sc, q, c, comp, when, kind, hits, -9, 1.0);
 }
 
 void flush(St* s, const Row* sc, Sco* q, Comp* c, int comp) {
@@ -577,9 +636,233 @@ void swp_maybe(St* s, int i, double now, double p) {
   s->swp_n[i] = c;
 }
 
+/* ---- the direct path (2026-12-08, docs/priest.md): every damage event is dealt when it happens, per dummy, with the
+ * incoming layer (hero health, the DamageIncrease pool per dummy, Apocalypse, per-damage procs) and the map fixes:
+ * penetration only on the auto attack (+ Iron Cleaver), Voidseeker on Magical Type, Fire Orb / Sulfuras splash with
+ * Potency and the pool, the Sulfuras echo ENHANCED, Hellfire without penetration, Empyreal Blaze as a DamageIncrease
+ * entry; Insanity x 1.30 below 40% health and its self-damage; the priest's heals on himself (Renew, Radiance,
+ * the Discipline Naaru). Builds without any of it keep score_events: the Part A fights, bit for bit. ---- */
+
+/* the dummy's armour factor: kind 0 plain, 1 the auto attack (item penetration + Iron Cleaver), 2 Magical Type
+ * (Voidseeker), 3 Physical Type (Iron Cleaver); Apocalypse's faerie fires mix -2 / -4 in */
+double p_pen(const Row* r, double a, int kind) {
+  double p1 = (kind == 1) ? r->armor_pen : 0.0;
+  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double m0 = armor_taken(r, a);
+  double v = armor_taken(r, a - p1);
+  if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
+  return v;
+}
+double p_armor(const Row* r, St* s, int t, double now, int kind) {
+  if (!(r->imask & I_APOC)) return p_pen(r, 15.0, kind);
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * p_pen(r, 15.0, kind) + w2 * p_pen(r, 13.0, kind) + w4 * p_pen(r, 11.0, kind);
+}
+
+/* Empyreal Blaze (B007 on the dummies: the Radiance windows): DamageIncrease + 0.05 + 0.08% STR */
+int p_blaze_on(const Row* r, const St* s, double when) {
+  if (!TM(r, T_RADI)) return 0;
+  for (int i = 0; i < s->nw; i++) if (s->ws[i] < when && when <= s->we[i]) return 1;
+  return 0;
+}
+double p_pool(const Row* r, St* s, int t, double when) {
+  double d = pool_of(r, s, t, when, 15.0);
+  if (p_blaze_on(r, s, when)) d += 0.05 + (0.08 * r->str) / 100.0;
+  return d;
+}
+
+/* Magical / Physical Type bonus now: Insanity x 1.15, x 1.30 below 40% health (PreDamage_Increase Func020Func008) */
+void p_types(const Row* r, St* s, double when, double* mag, double* phy) {
+  double hp = target_hp(when);
+  double ta = r->mag_sum;
+  if (r->mask & S_SULG) ta += 0.13 + 0.25 * hp;
+  double bonus = 1.0 + ta;
+  double slope = 0.0;
+  if (r->mask & S_TLUM) { bonus += 0.05; slope = 0.005; }
+  if (TM(r, T_INSA)) { double k = (100.0 * hero_ratio(s, when) < 40.0) ? 1.30 : 1.15; bonus *= k; slope *= k; }
+  if (TM(r, T_CATH)) bonus += 0.30 * hp;
+  if (GM(r, G_GLASS)) { bonus *= 1.15; slope *= 1.15; }
+  *mag = bonus + slope * MAST(r, s);
+  double pa = r->phys_sum;
+  if (r->mask & S_SULG) pa += 0.13 + 0.25 * hp;
+  double pbonus = 1.0 + pa;
+  if (GM(r, G_GLASS)) pbonus *= 1.15;
+  *phy = pbonus;
+}
+
+void dadd(St* s, int id, double amount) {
+  ulong bit = 1UL << id;
+  if (s->dseen & bit) s->dsrc[id] = s->dsrc[id] + amount;
+  else { s->dseen |= bit; s->dord[s->dnord++] = id; s->dsrc[id] = 0.0 + amount; }
+}
+
+/* Insanity (OnDamage_Heroes): 15% of the priest's Magical Type damage dealt is stored for the 1 s self-damage */
+inline void p_insanity(const Row* r, St* s, double amount) {
+  if (TM(r, T_INSA) && amount > 0.0) s->ins_acc += 0.15 * amount;
+}
+
+/* item_dmg of the incoming layer: a damage instance of the priest per count on dummy t (Potency per instance;
+ * magical 1: the Magical Type bonus, spell crit, Voidseeker; 2: Physical Type, Iron Cleaver; else untyped: Glass
+ * Cannon), the pool, Progenitor Mallet */
+void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
+  if (count <= 0.0 || when >= FIGHT) return;
+  double amount = raw / count + r->potency;
+  double mag, phy;
+  p_types(r, s, when, &mag, &phy);
+  if (magical == 1) amount *= mag;
+  else if (magical == 2) amount *= phy;
+  else if (GM(r, G_GLASS)) amount *= 1.15;
+  if (magical && r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
+  amount *= p_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0) * p_pool(r, s, t, when)
+            * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name)) * count;
+  if (amount != 0.0) dadd(s, name, amount);
+  if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
+  if (magical == 1) p_insanity(r, s, amount);
+  if (s->hp_on) inc_dealt(r, s, when, amount / count, count);
+}
+
+void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
+double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
+double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
+void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
+void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; heal_plain(s, amount); }
+void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
+void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+double cls_primary(const Row* r) { return r->intel; }
+double swp_on(const St* s, int i, double now);
+/* Ancient Voodoo Doll: the priest's debuffs on dummy t (SW:P, Empyreal Blaze B007, Chill); the Mind Spike stun is not
+ * modelled (the dummies' attack stream ignores class stuns) */
+double cls_buffs(const Row* r, St* s, int t, double now) {
+  double w = swp_on(s, t, now);
+  w = (w < 1.0) ? w : 1.0;
+  return w + (p_blaze_on(r, s, now) ? 1.0 : 0.0) + ((s->chill_exp[t] > now) ? 1.0 : 0.0);
+}
+/* Chill 4 s (Frost Orb, Coldspine, Ice Cleaver's Ice Nova): the expected applications are carried over and a whole one
+ * chills; Ice Cleaver deals its damage per expected chill */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  s->cold_acc[t] += p;
+  if (s->cold_acc[t] >= 1.0 - 1e-9) {
+    s->cold_acc[t] -= 1.0;
+    double v = when + 4.0;
+    s->chill_exp[t] = (s->chill_exp[t] >= v) ? s->chill_exp[t] : v;
+  }
+}
+/* Summon items through the Naaru (o01O / o01P, 100 HP: in Summons_Group while it lives): Glass Cannon, untyped armour,
+ * no Potency, no pool, the Mallet's x 0.5. Dinokeeper's Warmace: the Naaru attacks for 1.6 x the priest's DCS (a summon
+ * attack: it can proc the Swimsuit); Shugi's Swimsuit: it deals 75 more (not an attack). */
+void p_summon_hit(const Row* r, St* s, int id, double raw, int t, double when, double w, int attack) {
+  double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  double amt = raw * glass * p_armor(r, s, t, when, 0) * INC_MALLET(r, 0);
+  if (amt * w != 0.0) dadd(s, id, amt * w);
+  inc_bv_summon(s, t, when, w);
+  if (s->hp_on) inc_dealt(r, s, when, amt, w);
+  if (attack) inc_swim(r, s, t, when, w);
+}
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  if (s->naaru_until > when) p_summon_hit(r, s, N_DINO, 1.6 * r->ad, t, when, w, 1);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) {
+  p_summon_hit(r, s, N_SWIM, 75.0, t, when, w, 0);
+}
+
+@INC_C2@
+
+/* One damage event of the direct path: the score_events amount evaluated now, per dummy (tsp, see record_t). */
+void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, double aux) {
+  if (when >= FIGHT || hits <= 0.0) return;
+  int tg = r->targets;
+  if (tsp == -9) tsp = (kind == K_AUTO || kind == K_MIND || kind == K_ECHO) ? 0 : -1;
+  int t0 = (tsp >= 0) ? tsp : 0, t1 = (tsp >= 0) ? tsp + 1 : tg;
+  double f = (tsp >= 0) ? hits : hits / (double)tg;
+  double M = MAST(r, s), intel = r->intel, pot = r->potency;
+  double execute = exec_factor(r, when);
+  double mag, phy;
+  p_types(r, s, when, &mag, &phy);
+  double spell_c = r->spell_crit ? crit_factor(r->crit, r->spell_mult + r->rating) : 1.0;
+  double attack_c = crit_factor(r->crit, 2.0 + r->rating);
+  double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  double sm = SP_SHADOW ? (1.10 + 0.006 * M) : 1.0;
+  double rbase = 120.0 + 1.20 * intel + 0.10 * r->mana_max;
+  double scaled = rbase * (1.10 + 0.008 * M);
+  double stored = SP_DISC ? scaled * 0.60 : rbase;
+  double raw = 0.0, base;
+  int id, ak = 2, typedk = 1, pooled = 1, mallet = 1, plain = 0, magic = 1;
+  switch (kind) {
+    case K_MIND: raw = (80.0 + 1.50 * intel) * (1.0 + 0.01 * r->ad); id = SRC_MIND; break;
+    case K_VOID: raw = (85.0 + 0.15 * r->mana_max) * (1.0 + 0.007 * intel); id = SRC_VOID; break;
+    case K_NAARU: raw = (25.0 + 0.40 * intel) * (SP_DISC ? 0.75 : 1.0); id = SRC_NAARU; break;
+    case K_SWP: raw = (15.0 + 0.30 * intel) * sm; id = SRC_SWP; break;
+    case K_SWPI: raw = (75.0 + 1.50 * intel) * sm; id = SRC_SWPI; break;
+    case K_THUNDER: raw = 35.0 + 2.0 * intel; id = SRC_THUNDER; break;
+    case K_RAD: raw = (scaled * 0.80) / (double)tg; id = SRC_RAD; break;  /* Radiance_Damage / the dummies hit */
+    case K_BLAZE: raw = (SP_HOLY ? 0.04 : 0.08) * stored; id = SRC_BLAZE; break;
+    case K_SMITE: raw = 50.0 + 0.80 * intel + 0.80 * r->str; id = SRC_SMITE; break;
+    case K_SULF: raw = intel; id = SRC_SULF; break;  /* Sulfuras splash (map fix): INT + Potency, Magical Type */
+    default: id = SRC_AUTO; magic = 0; break;
+  }
+  if (magic) {
+    base = (raw + pot) * mag * spell_c * execute;
+    if (kind == K_SWP) base *= aux;  /* Psychic Link */
+  } else if (kind == K_AUTO) {
+    base = (r->ad + pot * r->attack_potency + r->soul_rate * 5300.0 * target_hp(when)) * phy * execute * r->auto_pct * attack_c;
+    id = SRC_AUTO; ak = 1; typedk = 0;
+  } else if (kind == K_SPLASH) {
+    /* Fire Orb splash (map fix): 20 + 0.35 INT + Potency per dummy, Glass Cannon, the pool, no penetration */
+    base = (20.0 + 0.35 * intel + pot) * glass * execute;
+    id = SRC_SPLASH; ak = 0; typedk = -1; plain = 1;
+  } else if (kind == K_ECHO) {
+    /* the Sulfuras echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no pool, no Mallet */
+    base = r->ad * (0.10 * (1.0 + r->luck)) * execute;
+    id = SRC_ECHO; ak = 0; typedk = -1; pooled = 0; mallet = 0;
+  } else {  /* K_HELL: no penetration */
+    double hraw = (tg == 1) ? 96.0 : ((tg >= 4) ? 24.0 : 48.0);
+    base = (hraw + pot) * glass * execute;
+    id = SRC_HELL; ak = 0; typedk = -1; plain = 1;
+  }
+  double dealt = 0.0;
+  for (int t = t0; t < t1; t++) {
+    double amt = base * f * p_armor(r, s, t, when, ak);
+    if (pooled) amt *= p_pool(r, s, t, when);
+    if (mallet) amt *= INC_MALLET(r, plain);
+    if (amt != 0.0) dadd(s, id, amt);
+    dealt += amt;
+    if (typedk >= 0) inc_apoc(r, s, t, when, typedk, f);
+    inc_bv(s, t, when, f);
+    if (magic) p_insanity(r, s, amt);
+    if (s->hp_on && f > 0.0) inc_dealt(r, s, when, amt / f, f);
+  }
+  if (kind == K_AUTO) {
+    if (s->naaru_until > when) inc_dino(r, s, 0, when, hits);  /* Summons_Group not empty: the Naaru */
+    inc_on_attack(r, s, 0, when, 1.0, r->crit, 2.0 + r->rating, intel, r->ad);
+    if (s->hp_on) attack_heal(r, s, when, dealt);
+  }
+}
+
+/* the priest's own heals (Healing Type, healer = target = the priest), rank 1 */
+void p_heal(const Row* r, St* s, double now, double amount) {
+  if (!s->hp_on) return;
+  s->tnow = now;
+  heal_ht(r, s, amount, 1);
+  dinc_update(r, s);
+}
+
+/* the auto attack's swing now: Bloodhowl and Warlord's Battlemask through the layer */
+double p_swing(const Row* r, St* s, double now) {
+  double base = r->attack_base;
+  if (r->imask & I_BHOWL) base *= 1.0 - 0.30 * (1.0 - hero_ratio(s, now));
+  double v = r->aspd;
+  if (r->imask & I_BMASK) v += 0.28 * bm_active(s, now);
+  v = (4.0 <= v) ? 4.0 : v;
+  v = (-0.8 >= v) ? -0.8 : v;
+  return base / (1.0 + v);
+}
+
 void swp_apply(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, double now, int index) {
   double on = swp_on(s, index, now);
-  if (on > 0.0) record(s, tl, sc, q, c, comp, now, K_SWPI, on);
+  if (on > 0.0) record_t(s, tl, sc, q, c, comp, now, K_SWPI, on, index, 1.0);
   if (!swp_any(s, tl->targets, now)) push(s, now + tl->swp_period, E_SWP);
   s->swp_e[index][0] = now + s->duration;
   s->swp_m[index][0] = 1.0;
@@ -588,11 +871,16 @@ void swp_apply(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, d
 
 void naaru_hit(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, double now) {
   record(s, tl, sc, q, c, comp, now, K_NAARU, 1.0);
+  /* the Discipline Naaru (o01O) heals the lowest ally hero within 600: the priest, (15 + 25 x rank + 0.5 INT) x 0.75 */
+  if (s->direct && SP_DISC) p_heal(sc, s, now, (15.0 + 25.0 + 0.50 * sc->intel) * 0.75);
   if (TM(tl, T_NAAR)) {
     double v = s->ready[SW_MS] - (SP_DISC ? 0.20 : 0.40);
     s->ready[SW_MS] = (v > now) ? v : now;
   }
 }
+
+/* Renew_Timer: Holy 1 / (1.10 + 0.7% mastery), otherwise 1 s */
+double p_renew_period(const Row* r, St* s) { return SP_HOLY ? 1.0 / (1.10 + (0.07 / 10.0) * MAST(r, s)) : 1.0; }
 
 NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, int name, double now) {
   double thunder = 0.18 * (double)tl->targets;
@@ -612,6 +900,11 @@ NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, 
     push(s, now + 1.0, E_NAARU);
   } else if (name == SW_RAD) {
     if (SP_DISC) record(s, tl, sc, q, c, comp, now, K_RAD, (double)tl->targets);
+    if (s->direct) {
+      /* Radiance heals every ally within 250 of the point: the priest stands by the dummies */
+      double rbase = 120.0 + 1.20 * sc->intel + 0.10 * sc->mana_max;
+      p_heal(sc, s, now, SP_DISC ? rbase * (1.10 + 0.008 * MAST(sc, s)) * 0.60 : rbase);
+    }
     if (TM(tl, T_RADI)) {
       double span = TM(tl, T_SPAN) ? 6.0 : 4.0;
       if (s->blaze_until <= now) push(s, now + 1.0, E_BLAZE);
@@ -621,8 +914,14 @@ NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, 
     }
     if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   } else if (name == SW_REN) {
-    if (s->renew_until > now) record(s, tl, sc, q, c, comp, now, K_SMITE, (double)tl->targets);
+    if (s->renew_until > now) {
+      record(s, tl, sc, q, c, comp, now, K_SMITE, (double)tl->targets);
+      /* Renew_Instant on the priest: 100 + 50 x rank + 0.6 INT + 5% max HP */
+      if (s->direct && s->hp_on) p_heal(sc, s, now, 150.0 + 0.60 * sc->intel + 0.05 * s->hp_max);
+    }
     s->renew_until = now + 9.0;
+    /* Renew_Timer (direct path with health): the first tick one period after the first Renew */
+    if (s->direct && s->hp_on && !s->renew_tick) { s->renew_tick = 1; push(s, now + p_renew_period(sc, s), E_RENEW); }
     if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   }
   if (name != SW_DI && TM(tl, T_PRAY) && now < s->naaru_until) naaru_hit(s, tl, sc, q, c, comp, now);
@@ -671,6 +970,7 @@ void begin_cast(St* s, const Row* tl, int name, double now) {
   s->busy_until = now + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
   s->hero_ready = s->busy_until;
   push(s, now + CAST_POINT, E_FIN0 + name);
+  if (s->direct && s->hp_on) { s->tnow = now; cast_heal(tl, s, now, spent); dinc_update(tl, s); }
 }
 
 /* shadow._fight_events on the timeline sheet; returns score_events total / FIGHT on the scored sheet */
@@ -712,24 +1012,48 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
   s.hero_ready = 0.0; s.busy_until = 0.0;
   s.duration = TM(tl, T_LINK) ? 12.0 : 10.0;
   s.seq = 0u; s.hn = 0; s.nw = 0; s.armed = 0; s.status = 0; s.nb = 0;
+  /* the direct path: tl == sc (value_of) */
+  s.direct = sc->direct; s.lm = 1.0 + sc->luck; s.tnow = 0.0; s.dnord = 0; s.dseen = 0UL; s.ins_acc = 0.0; s.renew_tick = 0;
+  for (int t = 0; t < MAXT; t++) { s.chill_exp[t] = 0.0; s.cold_acc[t] = 0.0; }
+  if (s.direct) {
+    inc_init(sc, &s, sc->targets, TM(sc, T_INSA) ? 1 : 0, 0);
+    s.bv_g = GM(sc, G_BLOOD) ? 1 : 0;
+    s.bv_on = INC_BV_ON(sc, s.bv_g);
+    if (TM(sc, T_INSA)) push(&s, 1.0, E_INSA);
+  }
   push(&s, 0.0, E_SWING);
   if (GM(tl, G_HELL)) push(&s, 0.0, E_HELL);
   int targets = tl->targets;
 
   int guard = 0;
+  int hit_j = -1, hit_k = -1;
   while (s.hn > 0) {
     if (s.status) break;
     if (++guard > 200000) { s.status = 6; break; }
     double event_time = s.hq_w[0];
+    double next_inc = 1.0e9;
+    if (s.direct) {
+      inc_bv_flush(sc, &s, sc->intel, 0);
+      s.ready[SW_REN] = inc_hourglass(sc, &s, s.last_w, s.ready[SW_REN], s.spell_cd[SW_REN]);  /* Q: Renew A0NC */
+      if (s.hits_on || s.hp_on) next_inc = inc_next(&s, targets, &hit_j, &hit_k);
+      if (next_inc < event_time && next_inc < FIGHT) event_time = next_inc;
+    }
     while (s.hero_ready <= event_time && s.hero_ready < FIGHT) {
       recover_mana(&s, tl, s.hero_ready);
       int name = choose(&s, tl, s.hero_ready);
       if (name < 0) break;
       begin_cast(&s, tl, name, s.hero_ready);
     }
+    if (s.direct && next_inc == event_time && next_inc < s.hq_w[0]) {
+      s.tnow = next_inc;
+      if (s.hp_on) regen_adv(sc, &s, next_inc);
+      inc_event(sc, &s, next_inc, hit_j, hit_k, targets);
+      continue;
+    }
     double when; int kind;
     pop(&s, &when, &kind);
     if (when >= FIGHT) break;
+    if (s.direct) { s.tnow = when; if (s.hp_on) regen_adv(sc, &s, when); }
     if (kind == E_SWING) {
       if (when < s.busy_until) {
         push(&s, s.busy_until, E_SWING);
@@ -750,9 +1074,20 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
           record(&s, tl, sc, &q, c, comp, when, K_ECHO, 1.0);
         }
         if (tl->mask & S_ORB) record(&s, tl, sc, &q, c, comp, when, K_SPLASH, (double)targets);
+        if (s.direct) {
+          /* Frost Orb I0NS chills the attacked dummy 4 s; Ice Cleaver's Ice Nova 18% x Luck every dummy; Blade of the
+           * Fallen Seraph: the attack costs 1% max HP */
+          if (sc->imask & I_FORB) cls_chill(sc, &s, 0, when, 1.0);
+          if (sc->imask & I_ICLE) for (int t = 0; t < targets; t++) cls_chill(sc, &s, t, when, chance01(0.18 * s.lm));
+          if (sc->imask & I_SERA) {
+            if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
+            taken_event(sc, &s, when, 1.0, 0.0);
+            if (s.hp_on) dinc_update(sc, &s);
+          }
+        }
         double st = when + tl->stun_ps;
         if (st > s.hero_ready) s.hero_ready = st;
-        push(&s, when + tl->swing + tl->stun_ps, E_SWING);
+        push(&s, when + (s.direct ? p_swing(sc, &s, when) : tl->swing) + tl->stun_ps, E_SWING);
       }
     } else if (kind >= E_FIN0 && kind < E_FIN0 + NS) {
       resolve(&s, tl, sc, &q, c, comp, kind - E_FIN0, when);
@@ -760,7 +1095,13 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
       double active = 0.0;
       for (int i = 0; i < targets; i++) active = active + swp_on(&s, i, when);
       if (active > 1e-9) {
-        record(&s, tl, sc, &q, c, comp, when, K_SWP, active);
+        if (s.direct) {
+          double lf = TM(sc, T_LINK) ? (1.15 + 0.10 * active) : 1.0;
+          for (int i = 0; i < targets; i++) {
+            double on = swp_on(&s, i, when);
+            if (on > 0.0) record_t(&s, tl, sc, &q, c, comp, when, K_SWP, on, i, lf);
+          }
+        } else record(&s, tl, sc, &q, c, comp, when, K_SWP, active);
         push(&s, when + tl->swp_period, E_SWP);
       }
     } else if (kind == E_VOID) {
@@ -770,7 +1111,7 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
         double p = (pv < 1.0) ? pv : 1.0;
         for (int i = 0; i < targets; i++) {
           double on = swp_on(&s, i, when);
-          if (on > 0.0) record(&s, tl, sc, &q, c, comp, when, K_SWPI, p * on);
+          if (on > 0.0) record_t(&s, tl, sc, &q, c, comp, when, K_SWPI, p * on, i, 1.0);
           if (!swp_any(&s, targets, when) && p > 0.0) push(&s, when + tl->swp_period, E_SWP);
           swp_maybe(&s, i, when, p);
         }
@@ -788,10 +1129,43 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
         record(&s, tl, sc, &q, c, comp, when, K_BLAZE, (double)targets);
         if (when + 1.0 <= s.blaze_until) push(&s, when + 1.0, E_BLAZE);
       }
+    } else if (kind == E_INSA) {
+      /* Insanity (every 1 s while Insanity_Amount > 0): the priest takes it, at most 75% max HP (negm_0344, magic) */
+      if (s.ins_acc > 0.0) {
+        double d = s.ins_acc;
+        if (d > 0.75 * s.hp_max) d = 0.75 * s.hp_max;
+        s.ins_acc = 0.0;
+        if (s.hp_on) hp_add(&s, -d);
+        taken_event(sc, &s, when, 1.0, 0.0);
+        if (s.hp_on) dinc_update(sc, &s);
+      }
+      push(&s, when + 1.0, E_INSA);
+    } else if (kind == E_RENEW) {
+      /* Renew_Periodic on the priest while B004 lasts: 20 + 10 x rank + 0.25 INT + 1.5% max HP (I0SF: x (1 + 0.35 x
+       * missing health)) */
+      if (s.renew_until > when) {
+        double h = 30.0 + 0.25 * sc->intel + (0.03 / 2.0) * s.hp_max;
+        if (sc->mask & S_SPAU) h *= 1.0 + 0.35 * (1.0 - hero_ratio(&s, when));
+        p_heal(sc, &s, when, h);
+      }
+      push(&s, when + p_renew_period(sc, &s), E_RENEW);
     }
     if (s.nb) flush(&s, sc, &q, c, comp);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  if (s.direct) {
+    inc_bv_flush(sc, &s, sc->intel, 1);
+    if (s.status) { *status_out = s.status; return 0.0; }
+    double dt = 0.0;
+    for (int i = 0; i < s.dnord; i++) dt += s.dsrc[s.dord[i]];
+#if REPORT
+    recover_mana(&s, tl, FIGHT);
+    for (int i = 0; i < s.dnord; i++) { q.src[s.dord[i]] = s.dsrc[s.dord[i]]; q.ord[i] = s.dord[i]; }
+    q.nord = s.dnord;
+    *ks = s; *kq = q;
+#endif
+    return dt / FIGHT;
+  }
   double taken = armor_taken(sc, 15.0 - sc->armor_pen);
   double taken_stab = armor_taken(sc, 15.0);
   double total = 0.0;
@@ -817,6 +1191,7 @@ typedef struct {
   int nphy; __global const int* phy_kind; __global const int* phy_id; __global const double* phy_amt;
   __global const double* base; __global const ulong* ek; __global const double* ev; int ne;
   __global const double* negt;
+  __global const ulong* pimask; __global const double* pinc;
 } Tab;
 
 /* farm chunk -> six piece ids; 0 on success */
@@ -881,6 +1256,7 @@ double exp_lookup(Tab* T, double x, int* status, ulong* miss) {
 /* shadow.character(build) with bake_timed_buffs=True; 0 or a status */
 NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group, ulong* miss) {
   int first[6];
+  inc_sheet_init(r);
   double intel = T->base[0], strength = T->base[1], agility = T->base[2];
   /* ESC: health, mana, healing, haste, attack_speed, damage, crit, potency, mastery, luck, pet */
   double potency = 0.5 * (double)pts[7];
@@ -917,6 +1293,8 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
+    r->imask |= T->pimask[p];
+    if (f1) INC_FOLD(r, T->pinc + (long)p * NINC);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     __global const double* u = T->uniq + (long)p * NU;
@@ -968,7 +1346,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   cd_temp *= cd_inc;
 
   double stun_ps = 0.0, cast_lock = 0.0, armor_pen = 0.0, crit_as = 0.0, crit_as_dur = 0.0;
-  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0;
+  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0, flat_h = 0.0;
   double keep = 1.0, rflat = 0.0, rmast = 0.0, persec = 0.0, aflat = 0.0, apct = 0.0, dpct = 0.0;
   int dap = 0, acrit = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
@@ -994,6 +1372,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
     for (int j = 0; j < 4; j++) apct += u[39 + j];
     if (u[43] != 0.0) acrit = 1;
     for (int j = 0; j < 4; j++) dpct += u[44 + j];
+    flat_h += u[48];
   }
   if (crit_as > 0.0 && crit > 0.0 && crit_as_dur > 0.0) {
     double base_speed = aspd;
@@ -1035,6 +1414,15 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   r->attack_mana = aflat; r->attack_mana_pct = apct; r->attack_mana_crit = acrit ? 1.0 : 0.0; r->damage_mana_pct = dpct;
   r->mag_sum = mag_sum; r->phys_sum = phys_sum;
   r->spell_crit = sc; r->nexec = nexec; r->targets = targets;
+  /* incoming layer: health 230 + 15 STR + item health lines (O009), armour 0.1 AGI + items */
+  r->flat_health = flat_h;
+  r->hp = (230.0 + 15.0 * strength) + flat_h;
+  r->armor_hero = 0.1 * agility + r->item_armor;
+  (void)inc_sheet_finish(r, r->hp);
+  /* the direct path: anything of the incoming layer, a map fix or Insanity in the build (docs/priest.md) */
+  r->direct = !INC_OFF && (r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
+              || r->armor_pen != 0.0 || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) != 0UL || GM(r, G_BLOOD)
+              || TM(r, T_INSA));
   return 0;
 }
 
@@ -1056,7 +1444,7 @@ double value_of(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pt
   int same = 1;
   for (int j = 0; j < NP; j++) if (pts[j] != tlpts[j]) { same = 0; break; }
   Row tl;
-  if (same) {
+  if (same || sc.direct) {  /* the direct path runs its own points (no timeline cache) */
     tl = sc;
   } else {
     int g2 = 0;
@@ -1064,7 +1452,7 @@ double value_of(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pt
     if (st) { *status = st; return 0.0; }
   }
 #if TALENTS
-  int comp = mode == 1;
+  int comp = mode == 1 && !sc.direct;  /* the direct path: mode 1 is the fight itself */
 #else
   int comp = 0;
 #endif
@@ -1111,15 +1499,15 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, con
     __global const double* fold, __global const double* uniq, __global const ulong* pmask, __global const int* psrc, \
     const int nmag, __global const int* mag_kind, __global const int* mag_id, __global const double* mag_amt, \
     const int nphy, __global const int* phy_kind, __global const int* phy_id, __global const double* phy_amt, \
-    __global const double* base, __global const double* negt, __global const ulong* ek, __global const double* ev, \
-    const int ne
+    __global const double* base, __global const double* negt, __global const ulong* pimask, __global const double* pinc, \
+    __global const ulong* ek, __global const double* ev, const int ne
 
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
   T.nmag = nmag; T.mag_kind = mag_kind; T.mag_id = mag_id; T.mag_amt = mag_amt; \
   T.nphy = nphy; T.phy_kind = phy_kind; T.phy_id = phy_id; T.phy_amt = phy_amt; \
-  T.base = base; T.ek = ek; T.ev = ev; T.ne = ne; T.negt = negt;
+  T.base = base; T.ek = ek; T.ev = ev; T.ne = ne; T.negt = negt; T.pimask = pimask; T.pinc = pinc;
 
 #if !REPORT
 __kernel void priest_bare(const long start, const int n, const int targets, TAB_ARGS,
@@ -1234,9 +1622,13 @@ __kernel void priest_report(const int n, const int targets, __global const int* 
 #endif
 """
 
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+          .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
+          .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
+
 SPECIAL_BITS = {
     "I00D": 0, "I0BR": 1, "I07O": 2, "I0JO": 3, "I0QT": 4, "I096": 5, "I03C": 6, "I00L": 7,
-    "I00Y": 8, "I07P": 9, "I048": 10, "I03L": 11, "tlum": 12, "I0FW": 13,
+    "I00Y": 8, "I07P": 9, "I048": 10, "I03L": 11, "tlum": 12, "I0FW": 13, "I07Y": 14, "I055": 15, "I0SF": 16,
 }
 TALENT_BITS = {
     "I0KF": 0, "I0HL": 1, "I0PU": 2, "I0PS": 3, "I0HP": 4, "I0SA": 5, "I0SB": 6, "I0SC": 7,
@@ -1247,19 +1639,32 @@ GLYPH_BITS = {
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
 }
 # Codes the priest oracle never reads: picking them changes nothing in the fight.
+# Part B (2026-12-08): the incoming layer runs on the direct (per event, per dummy) path, which every build with an
+# incoming-layer item, a pool / Voodoo item, armour penetration, Fire Orb, Sulfuras, Voidseeker, Iron Cleaver, the Blood
+# Violence glyph or Insanity takes (no timeline cache there: the fight runs its own points); every other build keeps
+# score_events (bit-exact). Insanity depends on the hero's health (x 1.30 below 40%, its self-damage).
+INCOMING_TALENTS = frozenset({"I0PU"})
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+# Map fixes of the direct path and item effects the old model lacked (fixtures re-frozen as model_fix):
+# penetration only on attacks (I0NT, I0QN), Sulfuras I0BR, Fire Orb I07O, Voidseeker I07Y, Iron Cleaver I055 and the
+# item / glyph effects of the layer.
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR",
+                             "I06K", "I07U", "I0BR", "I07O", "I07Y", "I055", "I0NT", "I0QN", "lgdh", "I08J"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
+_FLAT_HEALTH = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
 NO_EFFECT = {"I0EN", "I0PT"}  # Arc Striking, Dark Evangelism: read nowhere in the fight
 SPECS = {"shadow": 0, "discipline": 1, "holy": 2}
 TALENT_NAMES = {"I0KF": "Dark Torment", "I0HL": "Psychic Link", "I0PU": "Insanity", "I0PS": "Catharsis",
                 "I0HP": "Cosmic Horrors", "I0SA": "Clairvoyance", "I0SB": "Answered Prayers", "I0SC": "Touch of the Naaru",
                 "I0KG": "Smite", "I0MJ": "Empyreal Blaze", "I0KH": "Blinding Light", "I0PT": "Dark Evangelism"}
 NF = 15
-NU = 48
+NU = 49
 NP = 11
 MULTI = 4
 EXP_MISS = 7
 # ESC points that never reach shadow._timeline_key (the replayed fight of an ESC trial may come from other values)
 KEY_FREE = ("health", "healing_power", "damage", "mastery", "pet_damage")
-NSRC_HOST = 16  # #define NSRC
+NSRC_HOST = 32  # #define NSRC
 MAX_EXP_ROUNDS = 8
 
 
@@ -1374,6 +1779,7 @@ def tables(space, items: dict, sources: dict) -> dict:
         row += _pad(attack_pct, 0.0, "attack mana pct", code)
         row += [1.0 if ("doubled for Critical Strikes" in tip and shadow._ATTACK_MANA.search(tip)) else 0.0]
         row += _pad([tn(raw) / 100.0 for raw in shadow._DAMAGE_MANA.findall(tip)], 0.0, "damage mana", code)
+        row += [sum(float(match) for match in _FLAT_HEALTH.findall(tip))]
         if len(row) != NU:
             raise AssertionError(len(row))
         uniq[i] = row
@@ -1418,11 +1824,13 @@ def tables(space, items: dict, sources: dict) -> dict:
         "base": np.asarray([shadow.BASE_INT, shadow.BASE_STR, shadow.BASE_AGI], dtype=np.float64),
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, 33)], dtype=np.float64),
+        **INC.inc_tables(space, items),
     }
 
 
 TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "base", "negt")
+              "nmag", "mag_kind", "mag_id", "mag_amt", "nphy", "phy_kind", "phy_id", "phy_amt", "base", "negt",
+              "pimask", "pinc")
 SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32, "nphy": np.int32}
 
 
@@ -1449,6 +1857,7 @@ class PriestCL:
     """Compiled kernels plus device-resident catalog tables for one Priest spec and chunk space."""
 
     hero = "priest"
+    KERNEL = KERNEL
 
     def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "shadow") -> None:
         from farm.hybrid.mage_cl import _import_cl, pick_device
@@ -1467,15 +1876,15 @@ class PriestCL:
         # Same arithmetic either way; real calls only shorten compile times.
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
-        self.p_bare = cl.Program(self.ctx, KERNEL).build(options=opts + ["-DTALENTS=0"])
-        self.p_full = cl.Program(self.ctx, KERNEL).build(options=opts + ["-DTALENTS=1"])
+        self.p_bare = cl.Program(self.ctx, self.KERNEL).build(options=opts + ["-DTALENTS=0"])
+        self.p_full = cl.Program(self.ctx, self.KERNEL).build(options=opts + ["-DTALENTS=1"])
         self.k_bare = cl.Kernel(self.p_bare, "priest_bare")
         self.k_bare_rows = cl.Kernel(self.p_bare, "priest_rows")
         self.k_rows = cl.Kernel(self.p_full, "priest_rows")
         self.targets = int(targets)
         if not 1 <= self.targets <= 8:
             raise ValueError("kernel supports 1..8 targets")
-        self.t = tables(space, items, sources)
+        self.t = self.tables(space, items, sources)
         mf = cl.mem_flags
         self.tab_args = []
         for key in TABLE_KEYS:
@@ -1490,6 +1899,9 @@ class PriestCL:
         self._cap = 0
         self.name = f"{self.device.name.strip()} ({self.device.platform.name.strip()})"
         self.counts = {"bare_rows": 0, "rows": 0, "oracle_rows": 0, "refined": 0, "exp_values": 0, "exp_reruns": 0}
+
+    def tables(self, space, items, sources):
+        return tables(space, items, sources)
 
     # -- math.exp table -------------------------------------------------
     def _exp_upload(self) -> None:
@@ -1623,7 +2035,11 @@ class PriestCL:
     # -- explicit pieces and the report (kernels priest_pick / priest_report) --
     SOURCE_NAMES = ("Автоатака", "Удар тьмы", "Mind Spike", "Void Rift", "Naaru", "Shadow Word: Pain",
                     "Shadow Word: Pain (удар при обновлении)", "Thunder", "Radiance", "Empyreal Blaze", "Smite",
-                    "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Hellfire", "Blood Violence")
+                    "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Hellfire", "Blood Violence",
+                    "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Sigil of Al'ar",
+                    "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord",
+                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
     ACTION_NAMES = ("Shadow Word: Pain", "Mind Spike", "Void Rift", "Divine Image", "Radiance", "Renew")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "healing_power", "pet_damage", "mana_max", "mana_regen", "swing", "swp_period", "cd_temp", "flat_cdr",
@@ -1691,7 +2107,7 @@ class PriestCL:
         mf = cl.mem_flags
         if not hasattr(self, "k_report"):
             opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"]
-            self._p_report = cl.Program(self.ctx, KERNEL).build(options=opts)
+            self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self.k_report = cl.Kernel(self._p_report, "priest_report")
         pts = [int((points or {}).get(a, 0)) for a in ESC_ATTRS]
         for _ in range(MAX_EXP_ROUNDS + 1):
