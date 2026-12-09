@@ -49,7 +49,6 @@ ALGEBRA_HEROES = frozenset({
 # traced through their per-source totals (FLAT events, see trace_current).
 FLAT_SOURCE_HEROES = frozenset({
     "rogue", "warlock", "warrior",
-    "shaman",
 })
 # Farm id for sunken_sim.shadow is priest. Mage/priest traces must call
 # simulate(..., use_history=False); the history cache otherwise disagrees

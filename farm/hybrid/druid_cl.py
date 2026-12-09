@@ -30,8 +30,8 @@ def _cut(text: str, start: str, end: str, inclusive: bool = False) -> str:
     return text[i: j + (len(end) if inclusive else 0)]
 
 
-_ROW = _cut(_S.KERNEL, "typedef struct {\n  double intel, str, agi", "} Row;", inclusive=True)
-_SHEET = _cut(_S.KERNEL, "#define IDX(item", "double row_value(")
+_ROW = _cut(_S._BASE, "typedef struct {\n  double intel, str, agi", "} Row;", inclusive=True)
+_SHEET = _cut(_S._BASE, "#define IDX(item", "double row_value(")
 _SHEET = (_SHEET.replace("damage = 13.0 + 0.75 * intel + damage;", "damage = 11.0 + 0.75 * intel + damage;")
           .replace("r->attack_base = 1.85 * ((mask & S_GALA) ? 1.20 : 1.0);",
                    "r->attack_base = 2.0 * ((mask & S_GALA) ? 1.20 : 1.0);")
@@ -62,7 +62,7 @@ _SHEET = (_SHEET
                    "  r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0"
                    " || r->voodoo != 0.0) ? 1 : 0;\n}", 1))
 assert "INC_FOLD(r, T->pinc" in _SHEET and "r->imask |= T->pimask[p]" in _SHEET and "r->pool_on" in _SHEET and "phealth;" in _SHEET
-_KERNELS = _cut(_S.KERNEL, "#define TAB_ARGS", "SENTINEL") if "SENTINEL" in _S.KERNEL else _S.KERNEL[_S.KERNEL.index("#define TAB_ARGS"):]
+_KERNELS = _cut(_S._BASE, "#define TAB_ARGS", "SENTINEL") if "SENTINEL" in _S._BASE else _S._BASE[_S._BASE.index("#define TAB_ARGS"):]
 _KERNELS = (_KERNELS.replace("    __global const double* base\n", "    __global const double* base, __global const ulong* pimask, __global const double* pinc, \\\n"
                              "    __global const double* phealth\n", 1)
             .replace("T.base = base;", "T.base = base; T.pimask = pimask; T.pinc = pinc; T.phealth = phealth;", 1))
@@ -1167,7 +1167,8 @@ class DruidCL(C.ExactCL):
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
     KEY_FREE = ("health", "healing_power")  # ESC points left out of the timeline key
-    TABLE_KEYS = _S.ShamanCL.TABLE_KEYS + ("pimask", "pinc", "phealth")
+    TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
+                  "nmag", "mag_kind", "mag_id", "mag_amt", "base", "pimask", "pinc", "phealth")
     SCALARS = _S.ShamanCL.SCALARS
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",

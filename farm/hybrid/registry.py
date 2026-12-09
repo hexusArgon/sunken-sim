@@ -6,7 +6,7 @@ Statuses (same words as the docs status matrix):
   hybrid-compile   - CPU timeline (module's own cache), GPU compile sums, CPU score
                      (Priest Shadow / Discipline / Holy).
   gpu-timeline     - batched next-event timeline generation (float64 clocks on CPU
-                     when DirectML lacks f64) + GPU kind-score (Warrior/Paladin/Shaman/Priest x3, Mage fire/frost, Rogue x2).
+                     when DirectML lacks f64) + GPU kind-score (Warrior, Rogue, Warlock and the Ledger classes).
   cpu-only         - runs under local-hybrid (device detect, v1 stat-kernel parity,
                      same payload), but fights are the module's own simulate. The
                      module sums damage inside simulate, so there is nothing to hand
@@ -32,7 +32,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 # hero name in jobs -> sunken_sim module
 MODULES = {
     "rogue": "rogue",
-    "shaman": "shaman",
     "siren": "siren",
     "tidewarrior": "tidewarrior",
     "tinker": "tinker",
@@ -56,7 +55,6 @@ WINDMASTER_SPECS = ("upheaval", "storm", "combat")
 WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
     {("warrior", spec) for spec in WARRIOR_SPECS}
-    | {("shaman", spec) for spec in SHAMAN_SPECS}
     | {("rogue", spec) for spec in ROGUE_SPECS}
     | {("warlock", spec) for spec in WARLOCK_SPECS}
     | {("siren", spec) for spec in SIREN_SPECS}
@@ -118,10 +116,6 @@ def make_engine(device, hero: str, spec: str, targets: int):
     if kind == TIMELINE:
         raise ValueError(f"{hero}/{spec}: the CPU-timeline engine was the Mage's (removed 2026-12-04)")
     if kind in (COMPILE, GPU_TIMELINE):
-        if hero == "shaman":
-            from farm.hybrid.shaman import ShamanFights
-
-            return ShamanFights(device, hero, spec, targets)
         if hero == "warrior":
             from farm.hybrid.warrior import WarriorFights
 

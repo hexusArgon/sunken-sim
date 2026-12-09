@@ -158,9 +158,8 @@ Parity 2026-11-05: 16 builds × 3 specs = 48/48 GPU timeline+kind vs CPU simulat
 (RX 6800 XT DirectML; abs/rel ≤ 1e-4).
 
 ## Shaman Restoration / Enhancement / Elemental
-Код: `farm/hybrid/shaman.py` + `shaman_gpu_timeline.py` + `sunken_sim/shaman.py`.
-Status: **gpu-timeline** for all specs (pending+choose + MAX_SPIRITS=32).
-Opt out: `FARM_HYBRID_GPU_TIMELINE=0`.
+Removed 2026-12-08 together with the Python Shaman model (`sunken_sim/shaman.py`). Every Shaman fight runs on the exact
+OpenCL kernel `farm/hybrid/shaman_cl.py`; references are frozen in `farm/hybrid/fixtures/shaman.json`.
 
 
 ## Warrior Protection / Arms / Fury

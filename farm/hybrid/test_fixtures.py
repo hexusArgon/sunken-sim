@@ -26,7 +26,8 @@ ENGINES = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL")
            "mage": ("Mage", "farm.hybrid.mage_cl", "MageCL"),
            "necromancer": ("Necromancer", "farm.hybrid.necromancer_cl", "NecromancerCL"),
            "paladin": ("Paladin", "farm.hybrid.paladin_cl", "PaladinCL"),
-           "priest": ("Priest", "farm.hybrid.priest_cl", "PriestCL")}
+           "priest": ("Priest", "farm.hybrid.priest_cl", "PriestCL"),
+           "shaman": ("Shaman", "farm.hybrid.shaman_cl", "ShamanCL")}
 
 
 def replay(hero: str) -> list[str]:
@@ -182,6 +183,14 @@ class FixtureTest(unittest.TestCase):
 
     def test_paladin(self) -> None:
         errors = replay("paladin")
+        self.assertFalse(errors, errors[:3])
+
+    def test_shaman(self) -> None:
+        errors = replay("shaman")
+        self.assertFalse(errors, errors[:3])
+
+    def test_shaman_refine(self) -> None:
+        errors = replay_refine("shaman")
         self.assertFalse(errors, errors[:3])
 
     def test_priest_refine(self) -> None:

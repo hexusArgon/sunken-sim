@@ -1,10 +1,12 @@
-"""Exact float64 OpenCL kernel for Shaman fights (Restoration, Enhancement, Elemental).
+"""Exact float64 OpenCL kernel for Shaman fights (Restoration, Enhancement, Elemental). GPU only.
 
-One work-item scores one fight: unrank the six items, fold the sheet like
-``sunken_sim.shaman.sheet`` (``shadow.character`` with the shaman bases, white
-13, no baked buffs; 1.85 s swing), run the event loop of
-``sunken_sim.shaman.simulate`` (every Diamond Ring binding) and score the events
-as ``shaman.score_events`` while they happen.  Host side: farm.hybrid.class_cl.
+One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like the removed
+``sunken_sim.shaman.sheet`` (``shadow.character`` with the shaman bases, white 13, no baked buffs; 1.85 s swing), run
+its event loop (every Diamond Ring binding) and score the events as its ``score_events`` while they happen. Report
+mode (-DREPORT=1) keeps the best binding's sources in Ledger order, casts, mana left and the stat sheet; negative armour
+comes from the host's shadow.armor_taken table. The Python model was removed 2026-12-08 after bit-exact parity
+(report == simulate on 216 builds): farm/hybrid/fixtures/shaman.json holds the frozen fights. Host side:
+farm.hybrid.class_cl; farm.hybrid.druid_cl cuts its Row, sheet and launch kernels from ``_BASE``.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import numpy as np
 from farm.hybrid import attack_procs_cl as AP
 from farm.hybrid import class_cl as C
 
-KERNEL = r"""
+_BASE = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
 #pragma OPENCL FP_CONTRACT OFF
 
@@ -882,6 +884,216 @@ __kernel void cls_rows(const int n, const int targets, __global const long* chun
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 """
+
+# The kernel before 2026-12-08 (farm.hybrid.druid_cl cuts its Row, sheet and launch kernels from it).
+# Part A (2026-12-08, the Python model removed): explicit pieces, report mode, negative armour by the table.
+def _rep(text: str, old: str, new: str) -> str:
+    if text.count(old) != 1:
+        raise AssertionError(old[:80])
+    return text.replace(old, new)
+
+
+KERNEL = _BASE
+KERNEL = _rep(KERNEL, "#ifndef TALENTS\n#define TALENTS 1\n#endif\n", """#ifndef TALENTS
+#define TALENTS 1
+#endif
+/* REPORT 1: the report kernel also keeps the best binding's final state (sources in Ledger order, casts, mana) */
+#ifndef REPORT
+#define REPORT 0
+#endif
+#define MAXA 160
+#define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
+""")
+KERNEL = _rep(KERNEL, "  ulong mask;\n} Row;", "  ulong mask;\n  __global const double* negt;\n} Row;")
+KERNEL = _rep(KERNEL, """inline double armor_taken(double armor, int* status) {
+  if (armor > 0.0) return 1.0 - (armor * 0.04) / (1.0 + 0.04 * armor);
+  if (armor < 0.0) { *status = 4; return 1.0; }
+  return 1.0;
+}""", """/* shadow.armor_taken: the host's table for whole negative armour, the formula otherwise */
+inline double armor_taken(const Row* r, double a) {
+  if (a > 0.0) return 1.0 - (a * 0.04) / (1.0 + 0.04 * a);
+  if (a == 0.0) return 1.0;
+  if (a == (double)(long)a && -a <= (double)NNEG) return r->negt[(int)(-a) - 1];
+  return 2.0 - pow(1.0 - 0.04, -a);
+}""")
+KERNEL = _rep(KERNEL, "  AP ap;\n} St;\n", """  AP ap;
+#if REPORT
+  double act_t[MAXA]; int act_id[MAXA]; int nact;
+#endif
+} St;
+
+/* actions: the buttons B_CHAIN .. B_TOTEM (host ACTION_NAMES) */
+void act(St* s, double now, int id) {
+#if REPORT
+  if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = id; }
+  s->nact++;
+#else
+  (void)s; (void)now; (void)id;
+#endif
+}
+""")
+KERNEL = _rep(KERNEL, """    return;
+  }
+  if (name == B_CHAIN) s->next_chain = now + cooldown(s, tl, 7.0, B_CHAIN);""", """    return;
+  }
+  act(s, now, name);
+  if (name == B_CHAIN) s->next_chain = now + cooldown(s, tl, 7.0, B_CHAIN);""")
+KERNEL = _rep(KERNEL, """double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
+  St s; Sco q;
+  int st = 0;
+  q.taken = armor_taken(15.0 - sc->armor_pen, &st);
+  if (st) { *status_out = st; return 0.0; }""", """#if REPORT
+double fight(const Row* tl, const Row* sc, int bound, int* status_out, St* ks, Sco* kq) {
+#else
+double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
+#endif
+  St s; Sco q;
+#if REPORT
+  s.nact = 0;
+#endif
+  q.taken = armor_taken(sc, 15.0 - sc->armor_pen);""")
+KERNEL = _rep(KERNEL, """  double total = 0.0;
+  for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
+  return total / FIGHT;
+}""", """  double total = 0.0;
+  for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
+#if REPORT
+  recover(&s, tl, FIGHT);
+  *ks = s; *kq = q;
+#endif
+  return total / FIGHT;
+}""")
+KERNEL = _rep(KERNEL, "  __global const double* base;\n} Tab;", "  __global const double* base; __global const double* negt;\n} Tab;")
+KERNEL = _rep(KERNEL, """    int p = chosen[si];
+    int f1 = 1;""", """    int p = chosen[si];
+    if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
+    int f1 = 1;""")
+KERNEL = _rep(KERNEL, "  r->tmask = tmask; r->gmask = gmask; r->mask = mask;\n  *group",
+              "  r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;\n  *group")
+KERNEL = _rep(KERNEL, "double row_value(Tab* T, long index,", "#if !REPORT\ndouble row_value(Tab* T, long index,")
+KERNEL = _rep(KERNEL, """    if (i == 0 || d > best) best = d;
+  }
+  return best;
+}
+""", """    if (i == 0 || d > best) best = d;
+  }
+  return best;
+}
+#endif
+""")
+KERNEL = _rep(KERNEL, "    __global const double* base\n\n#define TAB_INIT", "    __global const double* base, __global const double* negt\n\n#define TAB_INIT")
+KERNEL = _rep(KERNEL, "T.mag_amt = mag_amt; T.base = base;\n", "T.mag_amt = mag_amt; T.base = base; T.negt = negt;\n")
+KERNEL = _rep(KERNEL, "__kernel void cls_bare(", "#if !REPORT\n__kernel void cls_bare(")
+KERNEL = KERNEL.rstrip()
+if not KERNEL.endswith("out_status[gid] = (uchar)status;\n}"):
+    raise AssertionError("shaman kernel tail")
+KERNEL += r"""
+#endif
+
+/* Explicit pieces (-1 = empty slot): the one-slot screen, fixtures and any build outside the pool's 6-item ranks.
+ * The fight and the score use the same points (no timeline cache replay). */
+int picks_ok(Tab* T, __global const int* picks, long gid, int* chosen) {
+  for (int j = 0; j < 6; j++) {
+    int p = picks[gid * 6 + j];
+    if (p >= T->npieces) return 0;
+    chosen[j] = (p < 0) ? -1 : p;
+  }
+  return 1;
+}
+
+/* every Diamond Ring binding, the best one (the first on ties) */
+#if REPORT
+double pick_value(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group,
+                  Row* out, St* keep_s, Sco* keep_q, int* bound_out) {
+#else
+double pick_value(Tab* T, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group) {
+#endif
+  Row sc;
+  sheet(T, &sc, chosen, tmask, gmask, pts, targets, group);
+  int buttons[4];
+  if (SP_ELEM) { buttons[0] = B_CHAIN; buttons[1] = B_SHIELD; buttons[2] = B_LAVA; buttons[3] = B_TOTEM; }
+  else { buttons[0] = B_CHAIN; buttons[1] = B_SHIELD; buttons[2] = B_SPIRIT; buttons[3] = B_TOTEM; }
+  int ring = (sc.mask & S_RING) != 0;
+  int nv = ring ? 4 : 1;
+  double best = 0.0;
+#if REPORT
+  *out = sc;
+  St ts; Sco tq;
+#endif
+  for (int i = 0; i < nv; i++) {
+#if REPORT
+    double d = fight(&sc, &sc, ring ? buttons[i] : -1, status, &ts, &tq);
+#else
+    double d = fight(&sc, &sc, ring ? buttons[i] : -1, status);
+#endif
+    if (*status) return 0.0;
+    if (i == 0 || d > best) {
+      best = d;
+#if REPORT
+      *keep_s = ts; *keep_q = tq; *bound_out = ring ? buttons[i] : -1;
+#endif
+    }
+  }
+  return best;
+}
+
+#if !REPORT
+__kernel void cls_pick(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6];
+  double d = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else d = pick_value(&T, chosen, tmasks[gid], gmasks[gid], pts, targets, &status, &group);
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+}
+#else
+#define NSTAT 19
+__kernel void cls_report(const int n, const int targets, __global const int* picks, __global const uint* tmasks,
+    __global const uint* gmasks, __global const int* points, TAB_ARGS,
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status,
+    __global double* out_src, __global int* out_ord, __global int* out_nord, __global double* out_mana,
+    __global double* out_act_t, __global int* out_act_id, __global int* out_nact, __global double* out_stats)
+{
+  int gid = get_global_id(0);
+  if (gid >= n) return;
+  TAB_INIT
+  int pts[NP];
+  for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
+  int status = 0, group = 0, chosen[6], bound = -1;
+  double d = 0.0;
+  St ks; Sco kq; Row r;
+  ks.nact = 0; ks.mana = 0.0; kq.nord = 0; r.mana_max = 0.0;
+  if (!picks_ok(&T, picks, gid, chosen)) status = 1;
+  else d = pick_value(&T, chosen, tmasks[gid], gmasks[gid], pts, targets, &status, &group, &r, &ks, &kq, &bound);
+  out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
+  out_nord[gid] = kq.nord;
+  for (int i = 0; i < NSRC; i++) {
+    out_ord[(long)gid * NSRC + i] = (i < kq.nord) ? kq.ord[i] : -1;
+    out_src[(long)gid * NSRC + i] = (i < kq.nord) ? kq.src[kq.ord[i]] : 0.0;
+  }
+  out_mana[gid] = (status == 0 && r.mana_max > 0.0) ? 100.0 * ks.mana / r.mana_max : 0.0;
+  out_nact[gid] = ks.nact;
+  for (int i = 0; i < MAXA; i++) {
+    out_act_t[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_t[i] : 0.0;
+    out_act_id[(long)gid * MAXA + i] = (i < ks.nact) ? ks.act_id[i] : -1;
+  }
+  __global double* o = out_stats + (long)gid * NSTAT;
+  if (status == 0) {
+    o[0] = r.intel; o[1] = r.str; o[2] = r.agi; o[3] = r.ad; o[4] = r.potency; o[5] = r.mastery; o[6] = r.crit;
+    o[7] = r.rating; o[8] = r.haste; o[9] = r.aspd; o[10] = r.luck; o[11] = r.mana_max; o[12] = r.mana_regen;
+    o[13] = r.attack_base / (1.0 + r.aspd); o[14] = r.cd_temp; o[15] = r.flat_cdr; o[16] = r.armor_pen;
+    o[17] = (double)bound; o[18] = r.spell_crit ? 1.0 : 0.0;
+  }
+}
+#endif
+"""
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
 SPECIAL_BITS = {
@@ -903,43 +1115,81 @@ GLYPH_BITS = {
 NO_EFFECT = {"I0EN"}
 SPECS = {"restoration": 0, "enhancement": 1, "elemental": 2}
 BOUNDS = ("chain", "shield", "spirit", "lava", "totem")
+BUTTON_NAMES = ("Chain Lightning", "Lightning Shield", "Feral Spirit", "Lava Burst", "Totemic Call")
+NNEG = 32
+# Level-15 Shaman O000 (map 2.5.2c), moved from the removed sunken_sim.shaman model: 11/14/25 + 1.1/1.4/2.5 per level,
+# white hit 13, attack cooldown 1.85
+LEVEL = 15
+BASE_STR = int(11 + (LEVEL - 1) * 1.1)
+BASE_AGI = int(14 + (LEVEL - 1) * 1.4)
+BASE_INT = int(25 + (LEVEL - 1) * 2.5)
+WHITE_BASE = 13.0
+SWING = 1.85
+HERO_CLASS = "Shaman"
+TALENT_NAMES = {
+    "I0FA": "Landslide", "I0F4": "Storm Infusion", "I0MA": "Molten Blast", "I0F1": "Overcharge", "I0EY": "Tidal Waves",
+    "I0EU": "Totem Mastery", "I0OA": "Elemental Fusion", "I0FB": "Bloodlust", "I0NN": "Flash of Lightning",
+    "I0AG": "Stormstrike", "I0ER": "Spiritual Guidance", "I0MB": "Elemental Fury", "I0ME": "Spirit Call",
+    "I0EX": "Totemic Wrath", "I0EB": "Ancestral Touch", "I03T": "Storm Ward", "I03U": "Chain Reaction",
+    "I03V": "Thunderstorm",
+}
 
 
 class ShamanCL(C.ExactCL):
     hero = "shaman"
+    PYTHON = False  # sunken_sim.shaman fight model removed 2026-12-08: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
-    KEY_FREE = ("health", "healing_power")  # ESC points left out of the timeline key
+    KEY_FREE = ()  # no timeline cache: the health / healing points the removed key skipped never reach the fight
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-                  "nmag", "mag_kind", "mag_id", "mag_amt", "base")
+                  "nmag", "mag_kind", "mag_id", "mag_amt", "base", "negt")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32}
+    TALENT_NAMES = TALENT_NAMES
+    SOURCE_NAMES = ("Автоатака", "Chain Lightning", "Lesser Chain Lightning", "Stormfury", "Lightning Shield",
+                    "Lava Burst", "Liquid Magma", "Feral Spirit", "Thunderstorm", "Всплеск огня", "Sulfuras",
+                    "Sulfuras (удар)")
+    ACTION_NAMES = BUTTON_NAMES
+    STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
+                 "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
+    BOOL_STATS = ("spell_crit",)
+    NSRC, MAXA = 12, 160
+
+    def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
+        """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
+        from sunken_sim.shadow import ORB_MODE
+
+        rep = super().report(codes, talents, glyphs, points)
+        bound = int(rep["stats"].pop("bound"))
+        rep["bound_spell"] = BUTTON_NAMES[bound] if bound >= 0 else None
+        rep["orb_mode"] = next((name for code, name in ORB_MODE.items() if code in set(codes)), None)
+        rep["stats"]["healing_power"] = float(int((points or {}).get("healing_power", 0)))
+        rep["stats"]["pet_damage"] = 0.015 * int((points or {}).get("pet_damage", 0))
+        return rep
 
     @staticmethod
     def module():
-        from sunken_sim import shaman
-
-        return shaman
+        raise RuntimeError("shaman: the Python fight model was removed (2026-12-08)")
 
     def tables(self, space, items, sources):
-        from sunken_sim import shaman
+        from sunken_sim import shadow
 
         AP.check()
-        if shaman.SWING != 1.85 or shaman.WHITE_BASE != 13.0 or shaman.TOTEM_LIFE != 12.0:
-            raise ValueError("kernel constants assume the 2026-11-10 shaman")
-        return C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                                  [shaman.BASE_INT, shaman.BASE_STR, shaman.BASE_AGI], "Shaman")
+        if shadow.LEVEL != LEVEL or (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
+            raise ValueError("kernel constants assume the level-15 shaman and cast 0.15 + 0.30")
+        t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
+                               [BASE_INT, BASE_STR, BASE_AGI], "Shaman")
+        # negative armour (armour penetration above the dummy's 15): the Python value itself
+        t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
+        return t
 
     def timeline_key(self, build):
-        from sunken_sim import shaman
+        # no timeline cache left: every ESC trial is its own fight (with the Diamond Ring the same key for every binding)
+        from dataclasses import fields
 
-        stats = shaman.sheet(build)
-        if shaman._wears(build, shaman.DIAMOND):
-            return tuple(shaman._timeline_key(build, stats, self.spec, self.targets, b) for b in shaman.buttons(self.spec))
-        return shaman._timeline_key(build, stats, self.spec, self.targets, None)
-
+        return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))
 
 oracle = C.oracle
 parity = C.parity

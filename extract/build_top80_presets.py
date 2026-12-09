@@ -9,7 +9,7 @@ from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
 from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
 from sunken_sim.search import TALENTS as PRIEST_TALENTS
 from sunken_sim.shadow import MIND_AMPLIFIER
-from sunken_sim.shaman import TALENTS as SHAMAN_TALENTS
+from farm.hybrid.shaman_cl import TALENT_NAMES as SHAMAN_TALENTS
 
 ROOT = Path(__file__).resolve().parent
 RUNEMASTERY = "I0Q8"
