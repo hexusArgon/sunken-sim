@@ -1031,5 +1031,65 @@ class PriestIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class ShamanIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, shaman_cl as SH
+
+        space, items = C.full_space("shaman", "Shaman", SH.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.SH, cls.space, cls.items, cls.src = SH, space, items, src
+        cls.engines = {(spec, tg): SH.ShamanCL(space, items, src, tg, None, spec)
+                       for spec in ("enhancement",) for tg in (1, 5)}
+
+        class Off(SH.ShamanCL):
+            KERNEL = "#define INC_OFF 1\n" + SH.KERNEL
+
+        cls.off = {tg: Off(space, items, src, tg, None, "enhancement") for tg in (1, 5)}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_shield_answers_dummy_attacks(self) -> None:
+        # one dummy attacks once a second (the old stream: every 0.2 s with the 0.75 s timer): fewer charges land
+        on = self.engines[("enhancement", 1)].report((), points=self.zero)
+        off = self.off[1].report((), points=self.zero)
+        self.assertLess(on["sources"]["Lightning Shield"], off["sources"]["Lightning Shield"])
+        self.assertEqual(on["sources"]["Автоатака"], off["sources"]["Автоатака"])
+
+    def test_penetration_only_on_the_auto_attack(self) -> None:
+        on = self.engines[("enhancement", 5)].report(("I0NT",), points=self.zero)
+        off = self.off[5].report(("I0NT",), points=self.zero)
+        self.assertEqual(on["sources"]["Автоатака"], off["sources"]["Автоатака"])
+        for name in ("Chain Lightning", "Lightning Shield", "Feral Spirit"):
+            self.assertLess(on["sources"][name], off["sources"][name])
+
+    def test_summon_items_need_spirits(self) -> None:
+        rep = self.engines[("enhancement", 5)].report(("I0P2", "I0FF"), points=self.zero)
+        self.assertGreater(rep["sources"]["Dinokeeper's Warmace"], 0.0)
+        self.assertGreater(rep["sources"]["Shugi's Swimsuit"], 0.0)
+
+    def test_ancestral_touch_heals_more(self) -> None:
+        # Bloodlord's Regalia stores the shaman's own healing: Ancestral Touch raises it
+        e = self.engines[("enhancement", 5)]
+        base = e.report(("I05V",), points=self.zero)["sources"]["Bloodlord's Regalia"]
+        touch = e.report(("I05V",), ("I0EB",), points=self.zero)["sources"]["Bloodlord's Regalia"]
+        self.assertGreater(touch, base)
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "shaman.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "enhancement" and c["targets"] == 5]
+        e = self.off[5]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

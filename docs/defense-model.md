@@ -571,6 +571,21 @@ with spell crit and the pool, the echo ENHANCED, Hellfire without penetration, E
 DamageIncrease entry. Hourglass Q: Renew A0NC. INC_OFF replays all 2780 Part-A fixtures; 1727 changed (664 incoming,
 1063 model_fix), 143 direct-path cases kept their DPS bit for bit (sources re-frozen for the summation order).
 
+## Shaman: Part B (2026-12-14)
+
+Intelligence hero (own model heal), O000 health 230 + 15 STR + item Health, armour 0.1 AGI + items (O000 udef unset: 0).
+Class reader of the incoming hits: Lightning Shield (PreDamage_Enemies Func018: an attack against the shaman with B00O
+and LightningShield_Timer done starts the 0.75 s timer, a charge hits the attacker, Magical, before evasion; user
+decision 2026-12-14), so every build runs the direct path; INC_OFF replays all 2760 Part-A fixtures. Health reader:
+Ancestral Touch I0EB (the shaman's heals + ((100 - life%) / 5)%). Feral Spirits and the totem are in Summons_Group
+(user decision 2026-12-14): Dinokeeper while one is up, Swimsuit on spirit attacks and the Dinokeeper hit; summon damage
+without Potency, penetration or pool entries except Elemental Fusion, Mallet x 0.5. Direct path: chains start at dummy 0;
+item penetration and Iron Cleaver on the auto attack only, Voidseeker on Magical Type; Fire Orb 20 + 0.35 INT + Potency
+per dummy with Glass Cannon and the pool, Sulfuras INT + Potency Magical with spell crit and the pool, the echo ENHANCED;
+Elemental Fusion B08O is the DamageIncrease entry + 0.25 (PreDamage_Increase Func029Func020; was x 1.25); Thunderstorm
+procs on every non-DISEASE damage of the player (hero, spirits, totem), itself DISEASE. Hourglass Q: Chain Lightning
+A037. Fixtures: 929 incoming, 1368 model_fix, 463 bit-equal (234 with sources re-frozen).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor

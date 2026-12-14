@@ -11,10 +11,13 @@ farm.hybrid.class_cl; farm.hybrid.druid_cl cuts its Row, sheet and launch kernel
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from farm.hybrid import attack_procs_cl as AP
 from farm.hybrid import class_cl as C
+from farm.hybrid import incoming_cl as INC
 
 _BASE = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -1094,25 +1097,560 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
+# ---- Part B (2026-12-14): the incoming layer and the direct path (docs/shaman.md, docs/defense-model.md) ----
+# Every build runs the direct path (Lightning Shield answers the dummies' attacks); -DINC_OFF=1 is the Part-A kernel.
+KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
+#define MAXT 8
+#define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the shaman's own */
+#define LEVEL 15
+#define CLS_SUMMONS 1   /* Feral Spirits and the totem: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define BS 8
+@INC_HEAD@
+/* INC_OFF 1 (tests only): the Part-A kernel (no incoming hits, no direct path) */
+#ifndef INC_OFF
+#define INC_OFF 0
+#endif
+#define NNEG 32""")
+KERNEL = _rep(KERNEL, "#define NSRC 12\n", "#define NSRC 29\n")
+KERNEL = _rep(KERNEL, "#define S_SILM (1UL<<20)\n", """#define S_SILM (1UL<<20)
+#define S_VOID (1UL<<21)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
+#define S_ICLV (1UL<<22)   /* Iron Cleaver I055: Physical Type damage and attacks ignore 3 armour */
+""")
+KERNEL = _rep(KERNEL, "#define T_STRIKE (1u<<12)\n", """#define T_STRIKE (1u<<12)
+#define T_ANCEST (1u<<23)  /* Ancestral Touch I0EB: the shaman's heals + (missing health %) / 5 % */
+""")
+KERNEL = _rep(KERNEL, "#define N_ECHO 11\n", """#define N_ECHO 11
+/* incoming layer and item sources (farm/hybrid/incoming_cl.py), direct path only */
+#define N_REFL 12
+#define N_SUNS 13
+#define N_SOD 14
+#define N_EVADE 15
+#define N_BLOOD 16
+#define N_ICE 17
+#define N_LBOW 18
+#define N_SABER 19
+#define N_BV 20
+#define N_SIGIL 21
+#define N_RAVEN 22
+#define N_DINO 23
+#define N_SWIM 24
+#define N_SWARM 25
+#define N_SWARMD 26
+#define N_SCOURGE 27
+#define N_DBLADE 28
+/* armour kinds of the direct path (ArmorDamage_Increase): item penetration on the auto attack only */
+#define P_PLAIN 0   /* untyped, ENHANCED, summons, DISEASE */
+#define P_MAG 1     /* Magical Type spells: Voidseeker Hood */
+#define P_ATK 2     /* the auto attack: item penetration + Iron Cleaver */
+#define P_PHYS 3    /* Physical Type, not an attack: Iron Cleaver */
+""")
+KERNEL = _rep(KERNEL, "  ulong mask;\n  __global const double* negt;\n} Row;",
+              "  ulong mask;\n  __global const double* negt;\n  double hp; int pool_on;\n@INC_ROW_FIELDS@\n} Row;")
+KERNEL = _rep(KERNEL, "  double src[NSRC]; int ord[NSRC]; int nord; uint seen;\n  double taken, attack_c0, echo_ch;",
+              "  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;\n  double taken, attack_c0, echo_ch;\n"
+              "  double tk[4][3];  /* direct path: armour factor by kind at armour 15 / 13 / 11 (Apocalypse) */")
+KERNEL = _rep(KERNEL, "  uint bit = 1u << id;", "  ulong bit = 1UL << id;")
+KERNEL = _rep(KERNEL, "  AP ap;\n#if REPORT\n  double act_t[MAXA];", """  AP ap;
+  /* Part B: the direct path */
+  const Row* sc; Sco* q;
+  int direct, targets;
+  double lm, ls_ready;  /* Luck multiplier; LightningShield_Timer (0.75 s) on attacks against the shaman */
+  double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];  /* Chill */
+@INC_ST_FIELDS@
+#if REPORT
+  double act_t[MAXA];""")
+# recover(St, Row) -> srecover; the layer's recover(Row, St) and the layer itself right after add_src
+KERNEL = _rep(KERNEL, """inline void recover(St* s, const Row* tl, double now) {
+  if (now > s->mana_time && s->mana < tl->mana_max) {
+    double v = s->mana + tl->mana_regen * (now - s->mana_time);
+    s->mana = (v < tl->mana_max) ? v : tl->mana_max;
+  }
+  s->mana_time = now;
+}
+
+""", "")
+KERNEL = _rep(KERNEL, "  recover(s, tl, now);\n  if (s->mana < cost) return 0;", "  srecover(s, tl, now);\n  if (s->mana < cost) return 0;")
+KERNEL = _rep(KERNEL, "void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {\n  recover(s, tl, now);",
+              "void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {\n  srecover(s, tl, now);")
+KERNEL = _rep(KERNEL, "  recover(&s, tl, FIGHT);", "  srecover(&s, tl, FIGHT);")
+KERNEL = _rep(KERNEL, """  else { s->seen |= bit; s->ord[s->nord++] = id; s->src[id] = 0.0 + amount; }
+}
+""".replace("s->", "q->"), """  else { q->seen |= bit; q->ord[q->nord++] = id; q->src[id] = 0.0 + amount; }
+}
+
+inline void srecover(St* s, const Row* tl, double now) {
+  if (now > s->mana_time && s->mana < tl->mana_max) {
+    double v = s->mana + tl->mana_regen * (now - s->mana_time);
+    s->mana = (v < tl->mana_max) ? v : tl->mana_max;
+  }
+  s->mana_time = now;
+}
+/* the layer's recover(r, s, now): the mana clock never runs backwards */
+void recover(const Row* r, St* s, double now) { if (now >= s->mana_time) srecover(s, r, now); }
+double chance01(double v) {
+  double m = (1.0 <= v) ? 1.0 : v;
+  return (0.0 >= m) ? 0.0 : m;
+}
+
+@INC_C1@
+/* defined after the class hooks (INC_C2) */
+void attack_heal(const Row* r, St* s, double now, double dealt);
+void taken_event(const Row* r, St* s, double now, double m, double axe);
+void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
+
+/* ---- expiry_buff._Buff (Chill) ---- */
+double bmass(const double* e, const double* m, int n, double tot, double lo, double now) {
+  if (now <= lo) return tot;
+  double total = 0.0;
+  for (int k = 0; k < n; k++)
+    if (now <= e[k]) total += m[k];
+  return total;
+}
+void bcache(const double* e, const double* m, int n, double* tot, double* lo) {
+  double t = 0.0, l = INFINITY;
+  for (int k = 0; k < n; k++) { t += m[k]; if (e[k] < l) l = e[k]; }
+  *tot = t; *lo = l;
+}
+void bsure(double* e, double* m, int* n, double* tot, double* lo, double now, double dur) {
+  e[0] = now + dur; m[0] = 1.0; *n = 1;
+  *tot = 0.0 + 1.0; *lo = e[0];
+}
+void bmaybe(double* e, double* m, int* n, double* tot, double* lo, double now, double dur, double p_on, double p_off) {
+  double active = bmass(e, m, *n, *tot, *lo, now);
+  int c = 0;
+  for (int k = 0; k < *n; k++) {
+    if (now <= e[k]) { e[c] = e[k]; m[c] = m[k] * (1.0 - p_on); c++; }
+  }
+  double added = p_on * active + p_off * (1.0 - active);
+  double until = now + dur;
+  if (c > 0 && e[c - 1] == until) m[c - 1] = m[c - 1] + added;
+  else { e[c] = until; m[c] = added; c++; }
+  while (c > BS) {
+    int k = 0;
+    for (int j = 1; j < c - 1; j++) if (m[j] < m[k]) k = j;
+    m[k + 1] = m[k + 1] + m[k];
+    for (int j = k; j < c - 1; j++) { e[j] = e[j + 1]; m[j] = m[j + 1]; }
+    c--;
+  }
+  *n = c;
+  bcache(e, m, c, tot, lo);
+}
+#define CH_ARGS(s, t) (s)->ch_e[t], (s)->ch_m[t], &(s)->ch_n[t], &(s)->ch_t[t], &(s)->ch_lo[t]
+#define CH_MASS(s, t, now) bmass((s)->ch_e[t], (s)->ch_m[t], (s)->ch_n[t], (s)->ch_t[t], (s)->ch_lo[t], now)
+
+/* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Chill from items) */
+double cls_buffs(const Row* r, St* s, int t, double now) {
+  return ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
+}
+/* the armour factor of kind k on dummy t: Apocalypse's faerie fires mix armour 13 / 11 in */
+double tkt(const Row* r, const St* s, int k, int t, double now) {
+  if (!(r->imask & I_APOC)) return s->q->tk[k][0];
+  double w2, w4;
+  inc_apoc_w(r, s, t, now, &w2, &w4);
+  return (1.0 - w2 - w4) * s->q->tk[k][0] + w2 * s->q->tk[k][1] + w4 * s->q->tk[k][2];
+}
+""")
+KERNEL = _rep(KERNEL, """  double bonus = (TM(tl, T_WRATH) && totem_up(s, now)) ? 6.0 : 0.0;
+  return tl->mastery + bonus;""", """  double bonus = (TM(tl, T_WRATH) && totem_up(s, now)) ? 6.0 : 0.0;
+  return (s->direct ? MAST(tl, s) : tl->mastery) + bonus;  /* direct: Seal of the Black Empire */""")
+KERNEL = _rep(KERNEL, "  double back = cost * tl->cast_refund + tl->cast_refund_flat + tl->cast_refund_mastery * tl->mastery;\n  double v = s->mana + back;\n  s->mana = (v < tl->mana_max) ? v : tl->mana_max;\n  return 1;\n}\n\n/* pending",
+              "  double back = cost * tl->cast_refund + tl->cast_refund_flat\n"
+              "                + tl->cast_refund_mastery * (s->direct ? MAST(tl, s) : tl->mastery);\n"
+              "  double v = s->mana + back;\n  s->mana = (v < tl->mana_max) ? v : tl->mana_max;\n  return 1;\n}\n\n/* pending")
+
+# the direct deal: per dummy armour kind, Potency per instance, the DamageIncrease pool (+ Elemental Fusion B08O 0.25),
+# Progenitor Mallet, per-damage procs, Thunderstorm on every non-DISEASE damage of the player
+KERNEL = _rep(KERNEL, """void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, double now, double count,
+          int attack, int mag, int from_thunder, int auto_scale) {
+  if (count <= 0.0 || now >= FIGHT) return;""", """/* DamageIncrease_Amount of the shaman's damage on dummy t: the layer's pool + Elemental Fusion (B08O: +0.25 for any
+ * damage of the shaman's player, PreDamage_Increase Func029Func020) */
+double spool(const Row* r, St* s, int t, double now) {
+  double p = r->pool_on ? pool_of(r, s, t, now, 15.0) : 1.0;
+  return fusion_up(s, now) ? p + 0.25 : p;
+}
+inline void damage_mana(St* s, const Row* r, double count) {
+  if (r->damage_mana_pct != 0.0) {
+    double v = s->mana + r->damage_mana_pct * r->mana_max * count;
+    s->mana = (v < r->mana_max) ? v : r->mana_max;
+  }
+}
+/* one damage event of the shaman on dummy t, w instances (direct path); procs 0: DISEASE (Thunderstorm) */
+double sdeal1(St* s, const Row* sc, int name, double raw, int t, double now, double w, int attack, int mag,
+              int auto_scale, int pk, int procs) {
+  if (w <= 0.0 || now >= FIGHT) return 0.0;
+  double cs = sc->crit + crit_bonus_of(s, sc, now);
+  double crit = (cs < 100.0) ? cs : 100.0;
+  double amount = raw + sc->potency;
+  if (mag) amount *= magical(sc, now, mastery_of(s, sc, now));
+  if (attack) amount *= crit_factor(crit, 2.0 + sc->rating);
+  else if (sc->spell_crit) amount *= crit_factor(crit, sc->spell_mult + sc->rating);
+  if (auto_scale) amount *= sc->auto_pct;
+  amount *= INC_MALLET(sc, 0) * tkt(sc, s, pk, t, now) * spool(sc, s, t, now) * exec_factor(sc, now);
+  add_src(s->q, name, amount * w);
+  if (procs) inc_bv(s, t, now, w);
+  if (mag) inc_apoc(sc, s, t, now, 1, w);
+  damage_mana(s, sc, w);
+  if (s->hp_on) inc_dealt(sc, s, now, amount, w);
+  return amount;
+}
+/* Thunderstorm I03V (PreDamage_Heroes Func008Func012Func020): any non-DISEASE damage (>= 1) of the shaman's player
+ * (the hero, the spirits, the totems), 2% x Luck: 30 + 1.8 INT Magical DISEASE to every dummy */
+void sthunder(St* s, const Row* sc, double now, double n) {
+  if (!TM(sc, T_THUNDER) || n <= 0.0 || now >= FIGHT) return;
+  double c = n * proc(sc, 2.0);
+  if (c <= 0.0) return;
+  for (int t = 0; t < s->targets; t++) sdeal1(s, sc, N_THUNDER, 30.0 + 1.80 * sc->intel, t, now, c, 0, 1, 0, P_MAG, 0);
+}
+
+double deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, double now, double count,
+            int attack, int mag, int from_thunder, int auto_scale, int tsel) {
+  if (s->direct) {
+    if (count <= 0.0 || now >= FIGHT) return 0.0;
+    double d = sdeal1(s, sc, name, raw, tsel, now, count, attack, mag, auto_scale, attack ? P_ATK : mag ? P_MAG : P_PLAIN, 1);
+    if (!from_thunder) sthunder(s, sc, now, count);
+    return d;
+  }
+  if (count <= 0.0 || now >= FIGHT) return 0.0;""")
+KERNEL = _rep(KERNEL, """          damage_mana_pct * tl->mana_max * c2;
+          s->mana = (v < tl->mana_max) ? v : tl->mana_max;
+        }
+      }
+    }
+  }
+}""".replace("          damage_mana_pct", "          double v = s->mana + tl->damage_mana_pct"), """          damage_mana_pct * tl->mana_max * c2;
+          s->mana = (v < tl->mana_max) ? v : tl->mana_max;
+        }
+      }
+    }
+  }
+  return 0.0;
+}""".replace("          damage_mana_pct", "          double v = s->mana + tl->damage_mana_pct"))
+KERNEL = _rep(KERNEL, """inline void arm_incoming(St* s, double now) {
+  double hit""", """inline void arm_incoming(St* s, double now) {
+  if (s->direct) return;  /* the direct path: Lightning Shield answers the layer's dummy attacks (cls_attacked) */
+  double hit""")
+KERNEL = _rep(KERNEL, """  double primary = raw * (TM(tl, T_OVER) ? 1.40 : 1.0) * scale;
+  deal(s, tl, sc, q, name, primary, now, weight, 0, 1, 0, 0);
+  if (count > 1) deal(s, tl, sc, q, name, raw * scale, now, weight * (double)(count - 1), 0, 1, 0, 0);""",
+              """  double primary = raw * (TM(tl, T_OVER) ? 1.40 : 1.0) * scale;
+  deal(s, tl, sc, q, name, primary, now, weight, 0, 1, 0, 0, 0);
+  if (s->direct) {
+    /* the chain starts at the attacked dummy 0 and jumps to dummies 1 .. count - 1 */
+    for (int u = 1; u < count; u++) deal(s, tl, sc, q, name, raw * scale, now, weight, 0, 1, 0, 0, u);
+  } else if (count > 1) deal(s, tl, sc, q, name, raw * scale, now, weight * (double)(count - 1), 0, 1, 0, 0, 0);""")
+KERNEL = _rep(KERNEL, "      deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0);\n      s->charges = 0.0;",
+              "      deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0, 0);\n      s->charges = 0.0;")
+KERNEL = _rep(KERNEL, "    deal(s, tl, sc, q, N_LAVA, raw, now, 1.0, 0, 1, 0, 0);", "    deal(s, tl, sc, q, N_LAVA, raw, now, 1.0, 0, 1, 0, 0, 0);")
+KERNEL = _rep(KERNEL, "  deal(s, tl, sc, q, N_MAGMA, raw, now, 1.0, 0, 1, 0, 0);", "  deal(s, tl, sc, q, N_MAGMA, raw, now, 1.0, 0, 1, 0, 0, 0);")
+KERNEL = _rep(KERNEL, """  s->charges -= spent;
+  deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0);
+  if (s->charges <= 1e-9) {
+    s->charges = 0.0; s->shield_until = -1.0; s->next_incoming = FIGHT;""", """  s->charges -= spent;
+  deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0, 0);
+  if (s->charges <= 1e-9) {
+    s->charges = 0.0; s->shield_until = -1.0; s->next_incoming = FIGHT;""")
+KERNEL = _rep(KERNEL, "    if (chance > 0.0) deal(s, tl, sc, q, N_THUNDER, 30.0 + 1.80 * tl->intel, now, chance * (double)tl->targets, 0, 1, 1, 0);",
+              "    if (chance > 0.0) deal(s, tl, sc, q, N_THUNDER, 30.0 + 1.80 * tl->intel, now, chance * (double)tl->targets, 0, 1, 1, 0, 0);")
+
+# class hooks and the layer's second half, before the cast logic
+KERNEL = _rep(KERNEL, "/* pending.sort() order of (time, name)", """inline int summon_up(const St* s, double now) {
+  if (totem_up(s, now)) return 1;
+  for (int i = 0; i < s->nsp; i++) if (now < s->sp_exp[i]) return 1;
+  return 0;
+}
+/* a summon's damage on dummy t (Feral Spirit, totem): no Potency, no item penetration, the DamageIncrease pool only
+ * through Elemental Fusion (owner-based), Progenitor Mallet x 0.5, Thunderstorm; attack: Shugi's Swimsuit */
+void summon_hit(const Row* r, St* s, int name, double raw, int t, double when, double w, int attack) {
+  if (w <= 0.0 || when >= FIGHT) return;
+  double amount = raw * tkt(r, s, P_PLAIN, t, when) * (fusion_up(s, when) ? 1.25 : 1.0) * exec_factor(r, when)
+                  * INC_MALLET(r, 0) * w;
+  if (amount != 0.0) add_src(s->q, name, amount);
+  inc_bv_summon(s, t, when, w);
+  if (attack) inc_swim(r, s, t, when, w);
+  sthunder(s, r, when, w);
+}
+/* Dinokeeper's Warmace: a spirit or the totem attacks for 1.6 x the shaman's DCS; Shugi's Swimsuit: the summon deals 75 */
+void cls_dino(const Row* r, St* s, int t, double when, double w) {
+  if (summon_up(s, when)) summon_hit(r, s, N_DINO, 1.6 * r->ad, t, when, w, 1);
+}
+void cls_swim(const Row* r, St* s, int t, double when, double w) { summon_hit(r, s, N_SWIM, 75.0, t, when, w, 0); }
+
+/* item_dmg of the incoming layer: a damage instance of the shaman per count on dummy t (Potency per instance;
+ * magical 1: the Magical Type multiplier, spell crit; 2: Physical Type; else untyped; Glass Cannon on the last two) */
+void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  if (count <= 0.0 || when >= FIGHT) return;
+  double amount = raw / count + r->potency;
+  if (magical_type == 1) {
+    amount *= magical(r, when, mastery_of(s, r, when));
+    if (r->spell_crit) {
+      double cs = r->crit + crit_bonus_of(s, r, when);
+      amount *= crit_factor((cs < 100.0) ? cs : 100.0, r->spell_mult + r->rating);
+    }
+  } else if (GM(r, G_GLASS)) amount *= 1.15;
+  double dealt = amount * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+                 * spool(r, s, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
+                 * exec_factor(r, when) * count;
+  if (dealt != 0.0) add_src(s->q, name, dealt);
+  if (INC_PROC_DMG(name)) { inc_bv(s, t, when, count); sthunder(s, r, when, count); }
+  damage_mana(s, r, count);
+  if (s->hp_on) inc_dealt(r, s, when, dealt / count, count);
+}
+/* Coldspine Rod: Chill 4 s with probability p on dummy t */
+void cls_chill(const Row* r, St* s, int t, double when, double p) {
+  inc_ice(r, s, t, when, p, 0);
+  bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
+}
+void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
+/* Lightning Shield (PreDamage_Enemies Func018): an attack against the shaman with B00O and LightningShield_Timer done
+ * starts the 0.75 s timer and spends a charge on the attacker (Magical, 20 + 0.30 INT); before evasion */
+void cls_attacked(const Row* r, St* s, int j, double now, double m) {
+  if (!s->direct || m <= 0.0 || now < s->ls_ready || now >= s->shield_until || s->charges <= 0.0) return;
+  s->ls_ready = now + 0.75;
+  double spent = (m < s->charges) ? m : s->charges;
+  s->charges -= spent;
+  deal(s, r, r, s->q, N_SHIELD, shield_raw(s, r, now), now, spent, 0, 1, 0, 0, j);
+  if (s->charges <= 1e-9) { s->charges = 0.0; s->shield_until = -1.0; }
+}
+void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+double cls_primary(const Row* r) { return r->intel; }
+void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
+double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
+/* Ancestral Touch I0EB (Healing Func005Func004Func022): the shaman's heals + ((100 - life %) / 5) % */
+double cls_heal_mod(const Row* r, St* s) {
+  if (!TM(r, T_ANCEST)) return 0.0;
+  return ((100.0 - 100.0 * hero_ratio(s, 0.0)) / 5.0) / 100.0;
+}
+void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
+
+@INC_C2@
+
+/* pending.sort() order of (time, name)""")
+# cast: Spellcast heals (direct path)
+KERNEL = _rep(KERNEL, "  act(s, now, name);\n  if (name == B_CHAIN) s->next_chain",
+              "  act(s, now, name);\n  if (s->direct && s->hp_on) { s->tnow = now; cast_heal(tl, s, now, costs[name]); dinc_update(tl, s); }\n"
+              "  if (name == B_CHAIN) s->next_chain")
+# on_attack: shield charge and the auto attack on dummy 0, the attack effects, Orb / Sulfuras / echo per dummy, swing
+KERNEL = _rep(KERNEL, """    s->charges -= spent;
+    deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0);
+    if (s->charges <= 1e-9) { s->charges = 0.0; s->shield_until = -1.0; }
+  }
+  deal(s, tl, sc, q, N_AUTO, tl->ad, now, 1.0, 1, 1, 0, 1);""", """    s->charges -= spent;
+    deal(s, tl, sc, q, N_SHIELD, shield_raw(s, tl, now), now, spent, 0, 1, 0, 0, 0);
+    if (s->charges <= 1e-9) { s->charges = 0.0; s->shield_until = -1.0; }
+  }
+  /* Blade of the Fallen Seraph: +1% max HP attack damage (direct path) */
+  double ad = (s->direct && (tl->imask & I_SERA)) ? tl->ad + 0.01 * s->hp_max : tl->ad;
+  double adealt = deal(s, tl, sc, q, N_AUTO, ad, now, 1.0, 1, 1, 0, 1, 0);
+  if (s->direct) {
+    s->tnow = now;
+    if (s->hp_on) attack_heal(tl, s, now, adealt);
+    double cs = tl->crit + crit_bonus_of(s, tl, now);
+    inc_on_attack(tl, s, 0, now, 1.0, cs, 2.0 + tl->rating, tl->intel, ad);
+    /* the ranged auto attack: Dark Ranger's Longbow Curse, arrows on critical strikes */
+    if (tl->imask & I_LBOW) inc_longbow(tl, s, now, 0, 1.0, chance01(((cs < 100.0) ? cs : 100.0) / 100.0), ad, s->targets);
+    if ((tl->imask & I_DINO) && summon_up(s, now)) inc_dino(tl, s, 0, now, 1.0);
+    if (tl->imask & I_SERA) {
+      if (s->hp_on) hp_add(s, -0.01 * s->hp_max);
+      taken_event(tl, s, now, 1.0, 0.0);
+      if (s->hp_on) dinc_update(tl, s);
+    }
+    /* Frost Orb chills the attacked dummy (4 s), Ice Cleaver's Ice Nova (18% x Luck) every dummy */
+    if (tl->imask & I_FORB) { bsure(CH_ARGS(s, 0), now, 4.0); inc_ice(tl, s, 0, now, 1.0, 0); }
+    if (tl->imask & I_ICLE) {
+      double c = chance01(0.18 * s->lm);
+      for (int t = 0; t < s->targets; t++) {
+        if (c > 0.0) bmaybe(CH_ARGS(s, t), now, 4.0, c, c);
+        inc_ice(tl, s, t, now, c, 0);
+      }
+    }
+  }""")
+KERNEL = _rep(KERNEL, """  if (tl->mask & S_ORB) {
+    double raw = 20.0 + 0.35 * tl->intel;
+    add_src(q, N_SPLASH, raw * (double)tl->targets * q->taken * exec_factor(sc, now));
+  }
+  if (tl->mask & S_SULF) {
+    if (s->armed) {
+      s->armed = 0;
+      score_deal(sc, q, N_SULF, tl->intel, now, (double)tl->targets, 0, 1, mastery_of(s, tl, now),
+                 crit_bonus_of(s, tl, now), fusion_up(s, now), 0);
+    }
+    add_src(q, N_ECHO, tl->ad * q->taken * exec_factor(sc, now) * q->echo_ch);
+  }""", """  if ((tl->mask & S_ORB) && s->direct) {
+    /* Fire Orb splash (DAMAGE_TYPE_NORMAL, Spells, untyped): 20 + 0.35 INT + Potency per dummy, Glass Cannon, the pool,
+     * Progenitor Mallet x 1.5, damage procs, Thunderstorm; no type bonus, no crit, no penetration */
+    for (int t = 0; t < s->targets; t++) {
+      double amount = (20.0 + 0.35 * tl->intel + sc->potency) * (GM(sc, G_GLASS) ? 1.15 : 1.0);
+      amount *= INC_MALLET(sc, 1) * tkt(sc, s, P_PLAIN, t, now) * spool(sc, s, t, now) * exec_factor(sc, now);
+      add_src(q, N_SPLASH, amount);
+      inc_bv(s, t, now, 1.0);
+      damage_mana(s, sc, 1.0);
+      if (s->hp_on) inc_dealt(sc, s, now, amount, 1.0);
+    }
+    sthunder(s, sc, now, (double)s->targets);
+  } else if (tl->mask & S_ORB) {
+    double raw = 20.0 + 0.35 * tl->intel;
+    add_src(q, N_SPLASH, raw * (double)tl->targets * q->taken * exec_factor(sc, now));
+  }
+  if ((tl->mask & S_SULF) && s->direct) {
+    if (s->armed) {
+      s->armed = 0;
+      /* Sulfuras splash: INT + Potency Magical Type per dummy (PreDamage_Increase), spell crit, the pool, Thunderstorm */
+      for (int t = 0; t < s->targets; t++) sdeal1(s, sc, N_SULF, tl->intel, t, now, 1.0, 0, 1, 0, P_MAG, 1);
+      sthunder(s, sc, now, (double)s->targets);
+    }
+    /* the echo: DAMAGE_TYPE_ENHANCED code attack, no Potency, no penetration, no pool, no Mallet */
+    double amount = ad * tkt(sc, s, P_PLAIN, 0, now) * exec_factor(sc, now) * q->echo_ch;
+    if (amount != 0.0) add_src(q, N_ECHO, amount);
+    inc_bv(s, 0, now, q->echo_ch);
+    inc_echo_curse(sc, s, now);
+    sthunder(s, sc, now, q->echo_ch);
+  } else if (tl->mask & S_SULF) {
+    if (s->armed) {
+      s->armed = 0;
+      score_deal(sc, q, N_SULF, tl->intel, now, (double)tl->targets, 0, 1, mastery_of(s, tl, now),
+                 crit_bonus_of(s, tl, now), fusion_up(s, now), 0);
+    }
+    add_src(q, N_ECHO, tl->ad * q->taken * exec_factor(sc, now) * q->echo_ch);
+  }""")
+KERNEL = _rep(KERNEL, """  double sp = ap_speed(tl->aspd + sa + ap_bonus(&s->ap, now));
+  s->next_attack = now + tl->attack_base * blood_factor(s, now) / (1.0 + sp);""", """  if (s->direct) {
+    /* Bloodhowl: base cooldown x (1 - 0.30 x missing health); Warlord's Battlemask +28% 6 s */
+    double base = tl->attack_base;
+    if (tl->imask & I_BHOWL) base *= 1.0 - (1.0 - hero_ratio(s, now)) * 0.30;
+    double bm = (tl->imask & I_BMASK) ? 0.28 * bm_active(s, now) : 0.0;
+    double sp = ap_speed(tl->aspd + sa + ap_bonus(&s->ap, now) + bm);
+    s->next_attack = now + base * blood_factor(s, now) / (1.0 + sp);
+    return;
+  }
+  double sp = ap_speed(tl->aspd + sa + ap_bonus(&s->ap, now));
+  s->next_attack = now + tl->attack_base * blood_factor(s, now) / (1.0 + sp);""")
+# on_spirit: the spirit's attack on dummy 0
+KERNEL = _rep(KERNEL, """  double crit = 10.0 + ((TM(tl, T_WRATH) && totem_up(s, now)) ? 8.0 : 0.0);
+  /* score_events "spirit" */
+  double amount""", """  double crit = 10.0 + ((TM(tl, T_WRATH) && totem_up(s, now)) ? 8.0 : 0.0);
+  if (s->direct) summon_hit(sc, s, N_SPIRIT, hit * crit_factor(crit, 2.0), 0, now, 1.0, 1);
+  /* score_events "spirit" */
+  double amount""")
+KERNEL = _rep(KERNEL, """  amount *= q->taken * exec_factor(sc, now);
+  add_src(q, N_SPIRIT, amount);
+  if (TM(tl, T_THUNDER)) {""", """  amount *= q->taken * exec_factor(sc, now);
+  if (!s->direct) add_src(q, N_SPIRIT, amount);
+  if (TM(tl, T_THUNDER) && !s->direct) {""")
+# fight: init, Hourglass, the layer's events, the final flush
+KERNEL = _rep(KERNEL, """  q.echo_ch = 0.10 * (1.0 + sc->luck);
+  q.nord = 0; q.seen = 0u;
+  s.bound = bound; s.status = 0;""", """  q.echo_ch = 0.10 * (1.0 + sc->luck);
+  q.nord = 0; q.seen = 0UL;
+  s.bound = bound; s.status = 0;
+  /* Part B: the direct path (tl == sc there) and the incoming layer */
+  s.direct = !INC_OFF; s.sc = sc; s.q = &q; s.targets = sc->targets; s.lm = 1.0 + sc->luck; s.tnow = 0.0;
+  s.ls_ready = 0.0;
+  for (int d = 0; d < 3; d++) {
+    double a = 15.0 - 2.0 * (double)d;
+    double m0 = armor_taken(sc, a), ma = armor_taken(sc, a - sc->armor_pen);
+    q.tk[P_PLAIN][d] = m0;
+    q.tk[P_MAG][d] = (sc->mask & S_VOID) ? m0 / m0 * armor_taken(sc, a - 2.0) : m0;
+    q.tk[P_ATK][d] = (sc->mask & S_ICLV) ? ma / m0 * armor_taken(sc, a - 3.0) : ma;
+    q.tk[P_PHYS][d] = (sc->mask & S_ICLV) ? m0 / m0 * armor_taken(sc, a - 3.0) : m0;
+  }
+  for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
+  inc_init(sc, &s, sc->targets, 0, 1);  /* the hits always matter: Lightning Shield */
+  s.bv_g = GM(sc, G_BLOOD) ? 1 : 0;
+  s.bv_on = INC_BV_ON(sc, s.bv_g);
+#if INC_OFF
+  s.hits_on = 0; s.hp_on = 0;
+#endif
+  int hit_j = -1, hit_k = -1;""")
+KERNEL = _rep(KERNEL, """    if (s.status) break;
+    int k = 0;""", """    if (s.status) break;
+    if (s.direct) {
+      inc_bv_flush(sc, &s, sc->intel, 0);
+      /* Chromatic Hourglass: Q = Chain Lightning A037 */
+      s.next_chain = inc_hourglass(sc, &s, s.last_w, s.next_chain, cooldown(&s, tl, 7.0, B_CHAIN));
+    }
+    int k = 0;""")
+KERNEL = _rep(KERNEL, """    if (next_effect < moment) moment = next_effect;
+    if (s.npd && next_effect <= moment && next_effect < FIGHT) {""", """    if (next_effect < moment) moment = next_effect;
+    double next_inc = FIGHT;
+    if (s.direct && (s.hits_on || s.hp_on)) next_inc = inc_next(&s, s.targets, &hit_j, &hit_k);
+    if (next_inc < moment) moment = next_inc;
+    if (s.npd && next_effect <= moment && next_effect < FIGHT) {
+      if (s.direct) { s.tnow = next_effect; if (s.hp_on) regen_adv(sc, &s, next_effect); }""")
+KERNEL = _rep(KERNEL, """    if (moment >= FIGHT) break;
+    if (moment == s.next_attack) { on_attack(&s, tl, sc, &q, moment); continue; }""", """    if (moment >= FIGHT) break;
+    if (s.direct) {
+      s.tnow = moment;
+      if (s.hp_on) regen_adv(sc, &s, moment);
+      if (moment == next_inc) { inc_event(sc, &s, moment, hit_j, hit_k, s.targets); continue; }
+    }
+    if (moment == s.next_attack) { on_attack(&s, tl, sc, &q, moment); continue; }""")
+KERNEL = _rep(KERNEL, """  if (s.status) { *status_out = s.status; return 0.0; }
+  double total = 0.0;
+  for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
+#if REPORT
+  srecover(&s, tl, FIGHT);""", """  if (s.status) { *status_out = s.status; return 0.0; }
+  if (s.direct) inc_bv_flush(sc, &s, sc->intel, 1);
+  double total = 0.0;
+  for (int i = 0; i < q.nord; i++) total += q.src[q.ord[i]];
+#if REPORT
+  srecover(&s, tl, FIGHT);""")
+# the sheet: the item tables of the layer, hero health 230 + 15 STR + items, armour 0.1 AGI + items (O000 udef 0)
+KERNEL = _rep(KERNEL, "  __global const double* base; __global const double* negt;\n} Tab;",
+              "  __global const double* base; __global const double* negt;\n"
+              "  __global const ulong* pimask; __global const double* pinc; __global const double* phealth;\n} Tab;")
+KERNEL = _rep(KERNEL, "  ulong mask = 0;\n", "  ulong mask = 0;\n  inc_sheet_init(r);\n  double health_flat = 0.0;\n")
+KERNEL = _rep(KERNEL, "    ulong m = T->pmask[p];\n    mask |= m;\n", "    ulong m = T->pmask[p];\n    mask |= m;\n    r->imask |= T->pimask[p];\n")
+KERNEL = _rep(KERNEL, "    cast_lock += u[1];\n", "    cast_lock += u[1];\n    health_flat += T->phealth[chosen[si]];\n"
+              "    INC_FOLD(r, T->pinc + (long)chosen[si] * NINC);\n")
+KERNEL = _rep(KERNEL, "  r->spell_crit = sc; r->nexec = nexec; r->targets = targets;\n}",
+              "  r->spell_crit = sc; r->nexec = nexec; r->targets = targets;\n"
+              "  /* incoming layer: O000 230 HP + 15 STR + items, armour 0.1 AGI + items (udef 0) */\n"
+              "  double hp = (230.0 + 15.0 * strength) + health_flat;\n"
+              "  r->hp = hp;\n"
+              "  r->armor_hero = 0.1 * agility + r->item_armor;\n"
+              "  (void)inc_sheet_finish(r, hp);\n"
+              "  r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0"
+              " || r->voodoo != 0.0) ? 1 : 0;\n}")
+KERNEL = _rep(KERNEL, "  if (same) tl = sc;", "  if (same || !INC_OFF) tl = sc;  /* the direct path runs its own points */")
+KERNEL = _rep(KERNEL, "    __global const double* base, __global const double* negt\n\n#define TAB_INIT",
+              "    __global const double* base, __global const double* negt, __global const ulong* pimask, \\\n"
+              "    __global const double* pinc, __global const double* phealth\n\n#define TAB_INIT")
+KERNEL = _rep(KERNEL, "T.base = base; T.negt = negt;\n", "T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc; T.phealth = phealth;\n")
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+          .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
+          .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
 
 SPECIAL_BITS = {
     "I00D": 0, "I0BR": 1, "I07O": 2, "I0JO": 3, "I0QT": 4, "I096": 5, "I03C": 6, "I00L": 7,
     "I00Y": 8, "I07P": 9, "I048": 10, "I03L": 11, "tlum": 12, "I0FW": 13,
     "I0O9": 14, "I0S7": 15, "I0O8": 16, "I0S8": 17, "I0O6": 18, "I0S9": 19,
-    "I0QN": 20,
+    "I0QN": 20, "I07Y": 21, "I055": 22,
 }
 TALENT_BITS = {
     "I0F1": 0, "I03T": 1, "I0NN": 2, "I0MB": 3, "I0OA": 4, "I0EX": 5, "I03V": 6, "I0ME": 7,
     "I0F4": 8, "I0FB": 9, "I0MA": 10, "I0EU": 11, "I0AG": 12,
     # read nowhere in sunken_sim.shaman: no effect on the fight
-    "I0FA": 20, "I0EY": 21, "I0ER": 22, "I0EB": 23, "I03U": 24,
+    "I0FA": 20, "I0EY": 21, "I0ER": 22, "I03U": 24,
+    # Ancestral Touch: the shaman's own heals (Part B: the model heal is the shaman's)
+    "I0EB": 23,
 }
 GLYPH_BITS = {
     "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
 }
 NO_EFFECT = {"I0EN"}
+# Part B (2026-12-14): every build runs the direct path (Lightning Shield answers the layer's dummy attacks); -DINC_OFF=1
+# replays the Part-A fixtures. Map fixes of the direct path (fixtures re-frozen as model_fix): item penetration only on
+# the auto attack, Fire Orb / Sulfuras with Potency and the pool, Elemental Fusion as DamageIncrease + 0.25,
+# Thunderstorm on every non-DISEASE damage of the player, Voidseeker / Iron Cleaver and the layer's item effects.
+INCOMING_TALENTS = frozenset({"I0EB"})
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0P2", "I0FF", "I0HH", "I09E", "I0HR",
+                             "I06K", "I07U", "I0BR", "I07O", "I07Y", "I055", "I0NT", "I0QN", "lgdh", "I08J"})
+MODEL_FIX_TALENTS = frozenset({"I03V", "I0OA"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 SPECS = {"restoration": 0, "enhancement": 1, "elemental": 2}
 BOUNDS = ("chain", "shield", "spirit", "lava", "totem")
 BUTTON_NAMES = ("Chain Lightning", "Lightning Shield", "Feral Spirit", "Lava Burst", "Totemic Call")
@@ -1145,17 +1683,21 @@ class ShamanCL(C.ExactCL):
     NO_EFFECT = NO_EFFECT
     KEY_FREE = ()  # no timeline cache: the health / healing points the removed key skipped never reach the fight
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
-                  "nmag", "mag_kind", "mag_id", "mag_amt", "base", "negt")
+                  "nmag", "mag_kind", "mag_id", "mag_amt", "base", "negt", "pimask", "pinc", "phealth")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32, "nmag": np.int32}
     TALENT_NAMES = TALENT_NAMES
     SOURCE_NAMES = ("Автоатака", "Chain Lightning", "Lesser Chain Lightning", "Stormfury", "Lightning Shield",
                     "Lava Burst", "Liquid Magma", "Feral Spirit", "Thunderstorm", "Всплеск огня", "Sulfuras",
-                    "Sulfuras (удар)")
+                    "Sulfuras (удар)",
+                    "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence",
+                    "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm",
+                    "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 12, 160
+    NSRC, MAXA = 29, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""
@@ -1183,6 +1725,10 @@ class ShamanCL(C.ExactCL):
                                [BASE_INT, BASE_STR, BASE_AGI], "Shaman")
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
+        # Part B: the incoming layer's item tables and flat item Health
+        t.update(INC.inc_tables(space, items))
+        t["phealth"] = np.array([float(sum(int(v) for v in re.findall(r"\+(\d+) Health\b", items[p.code].tip)))
+                                 for p in space.pieces], dtype=np.float64)
         return t
 
     def timeline_key(self, build):
