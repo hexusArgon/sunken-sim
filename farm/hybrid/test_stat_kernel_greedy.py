@@ -87,8 +87,14 @@ class StructuralGuardTests(unittest.TestCase):
                 K._attr_read_in_sources.cache_clear()
 
     def test_box_sources_keep_known_skips(self):
-        for hero in ("windmaster", "warrior", "priest"):
+        for hero in ("windmaster", "warrior", "rogue"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset({"healing_power", "pet_damage"}), hero)
+
+    def test_gpu_only_heroes_fail_closed(self):
+        # no sunken_sim module left (the Priest since 2026-12-08, the Shaman too): nothing to scan, every attr fought;
+        # these classes run their own exact greedy in farm/hybrid/<hero>_cl.py, not this skip path
+        for hero in ("priest", "shaman"):
+            self.assertEqual(K.structural_skip_attrs(hero), frozenset(), hero)
 
 
 def _catalog_build(hero, spec, index=0, seed=7):
