@@ -38,6 +38,8 @@ HEROES = {
                  specs=(("Windwalker", "windwalker"), ("Brewmaster", "brewmaster"), ("Mistweaver", "mistweaver"))),
     "necromancer": dict(class_name="Necromancer", module="farm.hybrid.necromancer_cl", engine="NecromancerCL",
                         specs=(("Bone", "bone"), ("Blood", "blood"), ("Essence", "essence"))),
+    "warrior": dict(class_name="Warrior", module="farm.hybrid.warrior_cl", engine="WarriorCL",
+                    specs=(("Protection", "protection"), ("Arms", "arms"), ("Fury", "fury"))),
     "death_knight": dict(class_name="DeathKnight", module="farm.hybrid.death_knight_cl", engine="DeathKnightCL",
                          specs=(("Frost", "frost"), ("Blood", "blood"), ("Unholy", "unholy")),
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)

@@ -31,7 +31,8 @@ CLASS = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL"),
          "necromancer": ("Necromancer", "farm.hybrid.necromancer_cl", "NecromancerCL"),
          "paladin": ("Paladin", "farm.hybrid.paladin_cl", "PaladinCL"),
          "priest": ("Priest", "farm.hybrid.priest_cl", "PriestCL"),
-         "shaman": ("Shaman", "farm.hybrid.shaman_cl", "ShamanCL")}
+         "shaman": ("Shaman", "farm.hybrid.shaman_cl", "ShamanCL"),
+         "warrior": ("Warrior", "farm.hybrid.warrior_cl", "WarriorCL")}
 REFINE = 6  # HTML top builds per spec: Python finish_sextuple == GPU refine (talents, glyphs, ESC points)
 RANDOM = 400
 

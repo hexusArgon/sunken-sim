@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import re
 
+from sunken_sim.attack_procs import from_stats as attack_procs
+from sunken_sim.ledger import Ledger, attach
 from sunken_sim.pressure import max_hp
 from sunken_sim.shadow import (
+    item_luck,
+    sulfuras_echo_chance,
     CAST_BACKSWING,
     CAST_POINT,
     DUMMY_ARMOR,
@@ -113,8 +117,6 @@ SHOUT_MANA = 10.0
 SHOUT_DUR = 4.0
 DEMO_CD = 10.0
 DEMO_MANA = 10.0
-ENRAGE_DUR = 4.0
-ENRAGE_ATTACK_CHANCE = 0.10
 
 GLYPH_UNSEALED = "I0AV"
 GLYPH_GLASS = "I0JA"
@@ -132,6 +134,12 @@ SULFURON_GLOVES = "I0QT"
 SPELLBINDER = "tlum"
 ITEM_WW_BONUS = "I0NX"
 ITEM_BT_BONUS = "I0NY"
+
+
+ITEM_SUNDER = "I0NQ"  # class item: Sunder Armor's penetration without the talent (ArmorDamage_Increase)
+ENRAGE_BS = 8  # expiry points kept for the Enrage buff (expiry_buff, as the GPU kernels)
+
+_HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
 
 
 def _has(build: Build, code: str) -> bool:
@@ -159,18 +167,13 @@ def stats_of(build: Build) -> dict[str, float]:
     magic_add = 0.0
     phys_add = 0.0
     mana_flat = 0.0
+    health_flat = 0.0
     luck = 0.01 * build.luck_points
     # ESC menu (beyond crit/potency/luck/mastery)
-    _esc_haste = 0.01 * getattr(build, "haste_points", 0)
-    _esc_as = 0.02 * getattr(build, "attack_speed_points", 0)
-    _esc_dmg = 2.0 * getattr(build, "damage_points", 0)
-    _esc_mana = 20.0 * getattr(build, "mana_points", 0)
-    _esc_pet = 0.015 * getattr(build, "pet_damage_points", 0)
-
-    haste += _esc_haste
-    attack_speed += _esc_as
-    damage += _esc_dmg
-    mana_flat += _esc_mana
+    haste += 0.01 * getattr(build, "haste_points", 0)
+    attack_speed += 0.02 * getattr(build, "attack_speed_points", 0)
+    damage += 2.0 * getattr(build, "damage_points", 0)
+    mana_flat += 20.0 * getattr(build, "mana_points", 0)
     seen: set[str] = set()
     for item in build.items:
         first = item.rawcode not in seen
@@ -214,19 +217,16 @@ def stats_of(build: Build) -> dict[str, float]:
                 attack_potency = 2.0
             damage_pct += item.damage_pct / 100.0
             mana_flat += item.mana
-            for raw in re.findall(r"\+(\d+)% Luck\b", item.tip):
-                luck += int(raw) / 100.0
+            luck += item_luck(item)  # stat-line luck only (shadow.item_luck)
+            for raw in _HEALTH_LINE.findall(item.tip):
+                health_flat += int(raw)
     if _has(build, TALENT_TITANS_GRIP):
-        strength += 4 + LEVEL
+        strength += 4 + LEVEL  # A0R9: udg_TitansGrip_Stats = 4 + hero level, STR and AGI
         agility += 4 + LEVEL
     if _has(build, TALENT_WEAPONS_MASTER):
         mastery += 10.0
     if _has(build, TALENT_DEMOLISH):
         crit += 5.0
-    if _has(build, TALENT_SUNDER):
-        armor_pen += 2.0
-    if _has(build, TALENT_BRUTALITY):
-        executes.append((0.40, 0.25))
     if _has(build, GLYPH_FORTITUDE):
         strength += 4 + 2 * LEVEL
     if _has(build, GLYPH_SUPREMACY):
@@ -236,8 +236,7 @@ def stats_of(build: Build) -> dict[str, float]:
         rating += 0.15
     if _has(build, GLYPH_MINDHASTE):
         haste += 0.07
-    if _has(build, GLYPH_BATTLE_FRENZY):
-        attack_speed += 0.10
+    # Battle Frenzy: fight-time proc in attack_procs (was a flat +0.10 until 2026-12-18)
     if _has(build, GLYPH_UNSEALED) and not any(item.rawcode == GLYPH_UNSEALED for item in build.items):
         magic_add += 0.18
         phys_add += 0.18
@@ -271,7 +270,8 @@ def stats_of(build: Build) -> dict[str, float]:
         seen_stun.add(item.rawcode)
         if item.cast_stun_chance and item.cast_stun_duration > 0:
             cast_stun_lock += item.cast_stun_chance * item.cast_stun_duration
-    hp = max_hp(BASE_HP, strength)
+    hp = max_hp(BASE_HP, strength) + health_flat
+    sunder = _has(build, TALENT_SUNDER) or ITEM_SUNDER in codes
     return {
         "str": strength,
         "agi": agility,
@@ -301,6 +301,7 @@ def stats_of(build: Build) -> dict[str, float]:
         "fire_orb": 1.0 if FIRE_ORB in codes else 0.0,
         "ww_item": 1.0 if ITEM_WW_BONUS in codes else 0.0,
         "bt_item": 1.0 if ITEM_BT_BONUS in codes else 0.0,
+        "sunder": 1.0 if sunder else 0.0,
         "luck": luck,
         "mana_max": mana_max,
         "mana_regen": regen,
@@ -311,7 +312,9 @@ def stats_of(build: Build) -> dict[str, float]:
         "demolish": 1.0 if _has(build, TALENT_DEMOLISH) else 0.0,
         "slaughterhouse": 1.0 if _has(build, TALENT_SLAUGHTERHOUSE) else 0.0,
         "relentless": 1.0 if _has(build, TALENT_RELENTLESS) else 0.0,
-        "sunder_fury_extra": 1.0 if _has(build, TALENT_SUNDER) else 0.0,
+        "brutality": 1.0 if _has(build, TALENT_BRUTALITY) else 0.0,
+        "berserker_rage": 1.0 if _has(build, TALENT_BERSERKER_RAGE) else 0.0,
+        "double_time": 1.0 if _has(build, TALENT_DOUBLE_TIME) else 0.0,
         **passive,
     }
 
@@ -320,124 +323,97 @@ def _cooldown(base: float, haste: float, stats: dict) -> float:
     return max(0.5, (base * stats["cd_temp"] - stats["flat_cdr"]) / (1.0 + haste))
 
 
-
-def _timeline_key(build: Build, stats: dict, spec: str, targets: int) -> tuple:
-    items = tuple(sorted(item.rawcode for item in build.items))
-    talents = tuple(sorted(build.talents))
-    glyphs = tuple(sorted(build.glyphs))
-    # crit/potency/luck are applied in score_events; Whirlwind cleave and
-    # Sulfuras echo keep luck out of the raw, so the tape can be reused
-    # when only those points change.
-    esc = (
-        build.mastery_points,
-        getattr(build, "haste_points", 0),
-        getattr(build, "attack_speed_points", 0),
-        getattr(build, "damage_points", 0),
-        getattr(build, "mana_points", 0),
-        getattr(build, "pet_damage_points", 0),
-    )
-    return (items, talents, glyphs, esc, spec, targets, round(stats["str"], 6), round(stats.get("agi", 0), 6))
+def _chance(value: float) -> float:
+    return max(0.0, min(1.0, value))
 
 
-_TIMELINE: dict[tuple, tuple] = {}
+class _Buff:
+    """expiry_buff._Buff of the GPU kernels: a probability split over expiry times (Enrage)."""
 
+    __slots__ = ("e", "m")
 
-def score_events(
-    events: list[tuple],
-    stats: dict,
-    *,
-    taken: float,
-    taken_auto: float,
-    spec: str,
-) -> dict[str, float]:
-    """Event tuple:
-    (when, name, raw, magical, count, pot_scale, auto, mastery_now, enraged,
-     auto_pct_scale, special)
-    special: None | "splash" | "echo" | "flat" | "cleave"
-    """
-    from sunken_sim.shadow import _crit_factor, _execute_factor, target_hp
+    def __init__(self) -> None:
+        self.e: list[float] = []
+        self.m: list[float] = []
 
-    sources: dict[str, float] = {}
-    for ev in events:
-        when, name, raw, magical, count, pot_scale, auto, mastery_now, enraged, auto_pct_scale, special = ev
-        if special == "splash":
-            sources[name] = sources.get(name, 0.0) + raw * count * taken * _execute_factor(stats, when)
-            continue
-        if special == "echo":
-            from sunken_sim.shadow import sulfuras_echo_chance
+    def mass(self, now: float) -> float:
+        total = 0.0
+        for e, m in zip(self.e, self.m):
+            if now <= e:
+                total += m
+        return total
 
-            amount = raw * taken_auto * _execute_factor(stats, when)
-            amount *= sulfuras_echo_chance(stats["luck"])
-            sources[name] = sources.get(name, 0.0) + amount
-            continue
-        if special == "flat":
-            sources[name] = sources.get(name, 0.0) + raw * count
-            continue
-        amount = raw + stats["potency"] * pot_scale
-        if stats.get("relentless") and auto:
-            amount *= 1.0 + 0.25 * 0.80
-        bonus = 1.0 + (stats["magic_add"] if magical else stats["phys_add"])
-        if stats["sulfuron"]:
-            bonus += 0.13 + 0.25 * target_hp(when)
-        if magical and stats["spellbinder"]:
-            bonus += 0.05 + 0.005 * mastery_now
-        if stats["glass"]:
-            bonus *= 1.15
-        if enraged:
-            bonus *= 1.10
-        amount *= bonus
-        crit = stats["crit"]
-        rating = stats["rating"]
-        if enraged and spec == "fury":
-            crit += 10.0
-        physical = not magical
-        if physical and stats["demolish"]:
-            amount *= _crit_factor(crit, 1.40 + rating)
-        elif stats["slaughterhouse"] and physical:
-            extra = (15.0 + 2.0 * stats["agi"]) / 100.0
-            amount *= _crit_factor(crit, 2.0 + rating + extra)
+    def maybe(self, now: float, duration: float, p: float) -> None:
+        """The buff is (re)applied with probability p at now for duration."""
+        active = self.mass(now)
+        e2: list[float] = []
+        m2: list[float] = []
+        for e, m in zip(self.e, self.m):
+            if now <= e:
+                e2.append(e)
+                m2.append(m * (1.0 - p))
+        added = p * active + p * (1.0 - active)
+        until = now + duration
+        if e2 and e2[-1] == until:
+            m2[-1] = m2[-1] + added
         else:
-            amount *= _crit_factor(crit, 2.0 + rating)
-        use_taken = taken_auto if auto else taken
-        amount *= use_taken * _execute_factor(stats, when)
-        if auto_pct_scale:
-            amount *= stats["auto_pct"]
-        if special == "cleave":
-            amount *= 1.0 + stats["luck"]
-        sources[name] = sources.get(name, 0.0) + amount * count
-    return sources
+            e2.append(until)
+            m2.append(added)
+        while len(e2) > ENRAGE_BS:
+            k = 0
+            for j in range(1, len(m2) - 1):
+                if m2[j] < m2[k]:
+                    k = j
+            m2[k + 1] = m2[k + 1] + m2[k]
+            del e2[k]
+            del m2[k]
+        self.e, self.m = e2, m2
+
+
+# damage kinds (PreDamage_Increase / ArmorDamage_Increase of the map)
+_ATTACK = 0  # IsDamageAttack, no type: auto attack, Bloodthirst's strike (ATTACK_TYPE_MELEE)
+_PHYS = 1    # Physical Type spell (Spells): Whirlwind, Bloodthirst, Demoralizing Shout, Shockwave
+_MAGIC = 2   # Magical Type spell: the Sulfuras splash
+_PLAIN = 3   # untyped spell: the Fire Orb splash
 
 
 def simulate(build: Build, targets: int = 5, spec: str = "arms") -> Report:
+    """Warrior fight on the map's triggers (2026-12-18 rework, docs/warrior.md)."""
     if spec not in SPECS:
         raise ValueError(spec)
     if targets < 1:
         raise ValueError(targets)
     stats = stats_of(build)
-    sunder_extra = 0.0
-    if _has(build, TALENT_SUNDER):
-        if spec == "fury":
-            sunder_extra = 2.0  # attacks
-        elif spec == "arms":
-            sunder_extra = 2.0  # physical damage — applied to pen for phys below
-    armor_pen = stats["armor_pen"] + (sunder_extra if spec == "arms" else 0.0)
-    taken = armor_taken(DUMMY_ARMOR - armor_pen)
-    taken_auto = armor_taken(DUMMY_ARMOR - armor_pen - (sunder_extra if spec == "fury" else 0.0))
-    cache_key = _timeline_key(build, stats, spec, targets)
-    cached = _TIMELINE.get(cache_key)
-    if cached is not None:
-        events, actions, mana_left = cached
-        sources = score_events(events, stats, taken=taken, taken_auto=taken_auto, spec=spec)
-        total = sum(sources.values())
-        return Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left)
-
+    has = lambda code: _has(build, code)  # noqa: E731
+    luck_mult = 1.0 + stats["luck"]
+    fury = spec == "fury"
+    arms = spec == "arms"
+    mastery = stats["mastery"]
     mastery_mult = 1.40 if stats["weapons_master"] else 1.00
-    arms_mastery = lambda m: (1.0 + (0.10 + 0.006 * m) * mastery_mult) if spec == "arms" else 1.0
+    arms_mult = (1.0 + (0.10 + 0.006 * mastery) * mastery_mult) if arms else 1.0
+    # ArmorDamage_Increase: items and Sunder (+4 Fury / +2) on attacks; Sunder on Physical Type (+4 Arms / +2)
+    sunder_attack = (4.0 if fury else 2.0) if stats["sunder"] else 0.0
+    sunder_phys = (4.0 if arms else 2.0) if stats["sunder"] else 0.0
+    taken = (
+        armor_taken(DUMMY_ARMOR - (stats["armor_pen"] + sunder_attack)),
+        armor_taken(DUMMY_ARMOR - sunder_phys),
+        armor_taken(DUMMY_ARMOR),
+        armor_taken(DUMMY_ARMOR),
+    )
+    plain_taken = armor_taken(DUMMY_ARMOR)
+    # Enrage (A0LQ -> B07F): 10% (Titan's Grip 30%) x Luck on the warrior's attacks; 4 s, Berserker Rage level 2: 6 s
+    enrage_p = _chance((0.30 if stats["titans_grip"] else 0.10) * luck_mult)
+    enrage_dur = 6.0 if stats["berserker_rage"] else 4.0
+    enrage_amp = 0.10 * (1.50 if stats["berserker_rage"] else 1.0)
+    relentless = _chance(0.25 * luck_mult) * 0.80 if stats["relentless"] else 0.0
+    cleave_p = _chance((30.0 + 5.0 * RANK) / 100.0 * luck_mult)
+    double_p = _chance(0.20 * luck_mult) if stats["double_time"] else 0.0
+    slaughter = 15.0 + 2.0 * stats["agi"] if stats["slaughterhouse"] else 0.0
 
     shout_cd = SHOUT_CD - (2.0 if spec == "protection" else 0.0)
     demo_cd = DEMO_CD - (2.0 if spec == "protection" else 0.0)
 
-    sources = {
+    sources = Ledger({
         "Автоатака": 0.0,
         "Bloodthirst": 0.0,
         "Bloodthirst (удар)": 0.0,
@@ -446,88 +422,92 @@ def simulate(build: Build, targets: int = 5, spec: str = "arms") -> Report:
         "Demoralizing Shout": 0.0,
         "Shockwave": 0.0,
         "Всплеск огня": 0.0,
-    }
+    })
     haste = stats["haste"]
-    next_attack = 0.0
-    next_bt = 0.0
-    next_ww = 0.0
-    next_shout = 0.0
-    next_demo = 0.0 if spec == "arms" else FIGHT
-    busy = 0.0
-    shout_until = -1.0
-    enrage_until = -1.0
-    bt_extra = False
-    ww_on_cd_until = -1.0
+    enrage = _Buff()
+    procs = attack_procs(build, stats, stats["luck"])
     actions: list[tuple[float, str]] = []
-    events: list[tuple] = []
     mana = stats["mana_max"]
     mana_time = 0.0
     sulfuras = Sulfuras() if _wears(build, "I0BR") else None
     cast_time = CAST_POINT + CAST_BACKSWING
+    ready = {"shout": 0.0, "ww": 0.0, "bt": 0.0, "demo": 0.0 if arms else FIGHT}
+    last_cast = None
+    shout_until = -1.0
+    bt_flag = False
 
-    def mastery() -> float:
-        return stats["mastery"]
+    def pool(when: float) -> float:
+        """DamageIncrease_Amount: Brutality +0.25 below 40% target health"""
+        if stats["brutality"] and target_hp(when) < 0.40:
+            return 1.0 + 0.25
+        return 1.0
 
-    def enraged(now: float) -> bool:
-        return now < enrage_until
+    def speed_of(now: float, e: float) -> float:
+        """AttackSpeed_Stat with Enrage on (e = 1) or off: Fury +0.15 (Attack_Speed_Tooltip), Battle Frenzy, crit AS"""
+        speed = stats["attack_speed"] + procs.bonus(now)
+        if fury:
+            speed += 0.15 * e
+        return min(4.0, max(-0.8, speed))
 
-    def typed(magical: bool, when: float) -> float:
-        bonus = 1.0 + (stats["magic_add"] if magical else stats["phys_add"])
-        if stats["sulfuron"]:
-            bonus += 0.13 + 0.25 * target_hp(when)
-        if magical and stats["spellbinder"]:
-            bonus += 0.05 + 0.005 * mastery()
+    def state_amount(kind: int, raw: float, pot_scale: float, when: float, e: float) -> float:
+        amount = raw + stats["potency"] * pot_scale
+        amount *= pool(when)
+        if kind == _PHYS:
+            bonus = 1.0 + stats["phys_add"]
+            if stats["sulfuron"]:
+                bonus += 0.13 + 0.25 * target_hp(when)
+            amount *= bonus
+        elif kind == _MAGIC:
+            bonus = 1.0 + stats["magic_add"]
+            if stats["sulfuron"]:
+                bonus += 0.13 + 0.25 * target_hp(when)
+            if stats["spellbinder"]:
+                bonus += 0.05 + 0.005 * mastery
+            amount *= bonus
+        elif kind == _ATTACK:
+            increase = 1.0 + relentless
+            if stats["titans_grip"]:
+                increase += speed_of(when, e)
+            amount *= increase
+        amount *= 1.0 + enrage_amp * e
         if stats["glass"]:
-            bonus *= 1.15
-        if enraged(when):
-            bonus *= 1.10
-        return bonus
+            amount *= 1.15
+        chance = stats["crit"] + (10.0 * e if fury else 0.0)
+        if kind == _ATTACK:
+            mult = 2.0 + stats["rating"]
+        elif kind == _PHYS and stats["demolish"]:
+            mult = 1.40 + stats["rating"]
+        elif kind == _MAGIC and stats["spell_crit"]:
+            mult = stats["spell_mult"] + stats["rating"]
+        else:
+            return amount
+        c = max(0.0, min(100.0, chance)) / 100.0
+        # Slaughterhouse: + 15 + 2 AGI to a critical strike before the multiplier
+        return amount * (1.0 + c * (mult - 1.0)) + c * slaughter * mult
 
-    def crit_factor(when: float, physical: bool) -> float:
-        crit = stats["crit"]
-        rating = stats["rating"]
-        if enraged(when) and spec == "fury":
-            crit += 10.0
-        if physical and stats["demolish"]:
-            # Demolish: phys can crit for 140% (mult 1.40 instead of 2.0 base path via rating add)
-            return _crit_factor(crit, 1.40 + rating)
-        if stats["slaughterhouse"] and physical:
-            # Slaughterhouse adds flat after auto modifiers; approximate via rating bump
-            extra = (15.0 + 2.0 * stats["agi"]) / 100.0
-            return _crit_factor(crit, 2.0 + rating + extra)
-        return _crit_factor(crit, 2.0 + rating)
+    def hit(name: str, kind: int, raw: float, pot_scale: float, when: float, count: float) -> float:
+        """Expected damage of one instance on one target (Enrage on with its mass), added count times."""
+        m = enrage.mass(when)
+        amount = state_amount(kind, raw, pot_scale, when, 0.0)
+        if m > 0.0:
+            amount = (1.0 - m) * amount + m * state_amount(kind, raw, pot_scale, when, 1.0)
+        execute = _execute_factor(stats, when)
+        dealt = amount * taken[kind] * execute
+        sources.add_exec(name, dealt * count, when, execute)
+        return dealt
 
-    def deal(name: str, raw: float, magical: bool, count: int, when: float, potency_scale: float = 1.0, auto: bool = False, auto_pct_scale: bool = False, special=None) -> float:
-        amount = raw + stats["potency"] * potency_scale
-        if stats["relentless"] and auto:
-            amount *= 1.0 + 0.25 * 0.80
-        amount *= typed(magical, when)
-        amount *= crit_factor(when, not magical)
-        use_taken = taken_auto if auto else taken
-        amount *= use_taken * _execute_factor(stats, when)
-        if auto_pct_scale:
-            amount *= stats["auto_pct"]
-        events.append(
-            (
-                when,
-                name,
-                raw,
-                magical,
-                count,
-                potency_scale,
-                auto,
-                mastery(),
-                bool(enraged(when)),
-                auto_pct_scale,
-                special,
-            )
-        )
-        return amount * count
+    def attack_after(dealt: float, when: float) -> None:
+        """Every warrior attack: the Whirlwind cleave (ENHANCED share of the dealt damage, other targets)."""
+        if targets > 1 and cleave_p > 0.0:
+            ratio = 0.40 + (0.10 if ready["ww"] > when else 0.0)
+            amount = cleave_p * ratio * dealt * plain_taken
+            sources.add_exec("Whirlwind (cleave)", amount * (targets - 1), when, 1.0)
+            note_damage_mana(cleave_p * (targets - 1))
 
     def dcs(now: float) -> float:
         value = WHITE_BASE + 0.75 * stats["str"] + stats["damage"]
         if now < shout_until:
-            if _has(build, TALENT_WARCRY):
+            if has(TALENT_WARCRY):
                 value += 15.0 + 20.0 * RANK
             else:
                 value += 10.0 + 15.0 * RANK
@@ -548,235 +528,159 @@ def simulate(build: Build, targets: int = 5, spec: str = "arms") -> Report:
         mana = min(stats["mana_max"], mana + cast_mana_back(cost, stats))
         return True
 
-    def note_damage_mana(count: int) -> None:
+    def note_damage_mana(count: float) -> None:
         nonlocal mana
         if stats["damage_mana_pct"]:
             mana = min(stats["mana_max"], mana + stats["damage_mana_pct"] * stats["mana_max"] * count)
 
-    def cast(now: float) -> float:
+    def cast(name: str, now: float, base_cd: float) -> float:
+        """Cooldown from the press; Double Time at the effect: 20% x Luck, the previous ability's cooldown ends."""
+        nonlocal last_cast
         if sulfuras is not None:
             sulfuras.cast()
+        cd = _cooldown(base_cd, haste, stats)
+        ready[name] = now + cd
+        if double_p > 0.0:
+            effect = now + CAST_POINT
+            if last_cast is not None and ready[last_cast] > effect:
+                ready[last_cast] = ready[last_cast] - double_p * (ready[last_cast] - effect)
+            last_cast = name
         return now + cast_time + stats["cast_stun_lock"]
-
-    def try_enrage_on_attack(now: float) -> None:
-        nonlocal enrage_until
-        # Expected value: each attack has 10% chance to refresh 4s Enrage.
-        # Model as probabilistic refresh contribution without RNG: extend by chance*duration capped.
-        # Discrete expected uptime via soft refresh: enrage_until = max(enrage_until, now) + chance*dur
-        # Better: keep a duty-cycle — if not up, chance to gain; if up, refresh.
-        # Use expected: always add chance * duration onto a decaying buff clock is messy.
-        # Simple EV: maintain enrage_until = max(enrage_until, now + ENRAGE_DUR) with probability;
-        # replace with: if now >= enrage_until: enrage_until = now + chance*ENRAGE_DUR/(1?);
-        # Practical: fractional uptime accumulator — set enrage_until = now + ENRAGE_DUR whenever
-        # we "proc" in expectation every 1/chance attacks. Track attacks.
-        pass
-
-    enrage_attacks = 0
-
-    def on_attack_enrage(now: float) -> None:
-        nonlocal enrage_until, enrage_attacks
-        enrage_attacks += 1
-        # Expected procs: every 1/0.10 = 10 attacks refresh. Spread as continuous:
-        # Each attack contributes ENRAGE_ATTACK_CHANCE chance to set buff to now+4.
-        # EV remaining: use enrage_until = max(enrage_until, now) + p * (ENRAGE_DUR) clipped is wrong.
-        # Use: with probability p refresh; expected time extension.
-        # Implement as: enrage_until = max(enrage_until, now + ENRAGE_ATTACK_CHANCE * ENRAGE_DUR / max(p,1)? 
-        # Clearest EV for expected damage: uptime U = 1 - exp(-lambda*D) approx for rare...
-        # For sim determinism matching other classes: refresh every 10th attack fully.
-        if enrage_attacks % 10 == 0:
-            enrage_until = now + ENRAGE_DUR
 
     def attack_interval(now: float) -> float:
         swing = SWING * (1.20 if stats["galactic"] else 1.0)
-        speed = stats["attack_speed"]
-        if enraged(now) and spec == "fury":
-            speed = min(4.0, speed + 0.15)
         if stats["titans_grip"]:
-            # Titan's Grip: AS increases Normal attack damage instead of reducing cooldown.
-            # Swing stays at base; damage bonus applied in auto deal path.
-            return swing
+            return swing  # Attack_Speed_Tooltip: the cooldown stays at the base, the speed goes into Attack_Increase
+        m = enrage.mass(now) if fury else 0.0
+        speed = speed_of(now, 0.0)
+        if m > 0.0:
+            speed = min(4.0, max(-0.8, speed + 0.15 * m))
         return swing / (1.0 + speed)
 
-    def titans_auto_mult(now: float) -> float:
-        if not stats["titans_grip"]:
-            return 1.0
-        speed = stats["attack_speed"]
-        if enraged(now) and spec == "fury":
-            speed = min(4.0, speed + 0.15)
-        return 1.0 + speed
-
+    next_attack = 0.0
+    busy = 0.0
     guard = 0
-    while next_attack < FIGHT or next_bt < FIGHT or next_ww < FIGHT or next_shout < FIGHT or next_demo < FIGHT:
+    while True:
         guard += 1
         if guard > 200000:
             break
-        moment = min(next_attack, next_bt, next_ww, next_shout, next_demo)
+        moment = min(next_attack, ready["bt"], ready["ww"], ready["shout"], ready["demo"])
         if moment >= FIGHT:
             break
         if moment < busy:
             if moment == next_attack:
                 next_attack = busy
-            elif moment == next_bt:
-                next_bt = busy
-            elif moment == next_ww:
-                next_ww = busy
-            elif moment == next_shout:
-                next_shout = busy
-            elif moment == next_demo:
-                next_demo = busy
             else:
-                break
+                for key in ("bt", "ww", "shout", "demo"):
+                    if moment == ready[key]:
+                        ready[key] = busy
+                        break
             continue
-        # Priority: Battle Shout (keep up) > Whirlwind > Bloodthirst > Demo (Arms)
-        if moment == next_shout:
+        # Priority: Battle Shout (keep up) > Whirlwind > Bloodthirst > Demoralizing Shout (Arms)
+        if moment == ready["shout"]:
             if not pay(SHOUT_MANA, moment):
-                next_shout = moment + 0.25
+                ready["shout"] = moment + 0.25
                 continue
             actions.append((moment, "Battle Shout"))
             shout_until = moment + CAST_POINT + SHOUT_DUR
-            busy = cast(moment)
-            cd = _cooldown(shout_cd, haste, stats)
-            if _has(build, TALENT_DOUBLE_TIME):
-                cd *= 0.80  # 20% chance reset ≈ 20% less average CD
-            next_shout = moment + cd
+            busy = cast("shout", moment, shout_cd)
             next_attack = max(next_attack, busy)
             continue
-
-        if moment == next_ww:
+        if moment == ready["ww"]:
             if not pay(WW_MANA, moment):
-                next_ww = moment + 0.25
+                ready["ww"] = moment + 0.25
                 continue
             actions.append((moment, "Whirlwind"))
-            power = dcs(moment + CAST_POINT)
-            raw = (65.0 * RANK - 10.0) + 0.75 * power
-            if _has(build, TALENT_PAIN_TRAIN):
+            hit_t = moment + CAST_POINT
+            raw = (65.0 * RANK - 10.0) + 0.75 * dcs(hit_t)
+            if has(TALENT_PAIN_TRAIN):
                 raw += 0.50 * stats["str"]
-            raw *= arms_mastery(mastery())
+            raw *= arms_mult
             if stats["ww_item"]:
                 raw *= 1.25
-            deal("Whirlwind", raw, False, targets, moment + CAST_POINT)
+            busy = cast("ww", moment, WW_CD)
+            hit("Whirlwind", _PHYS, raw, 1.0, hit_t, targets)
             note_damage_mana(targets)
-            busy = cast(moment)
-            cd = _cooldown(WW_CD, haste, stats)
-            if _has(build, TALENT_DOUBLE_TIME):
-                cd *= 0.80
-            next_ww = moment + cd
-            ww_on_cd_until = next_ww
             next_attack = max(next_attack, busy)
             continue
-
-        if moment == next_bt:
+        if moment == ready["bt"]:
             if not pay(BT_MANA, moment):
-                next_bt = moment + 0.25
+                ready["bt"] = moment + 0.25
                 continue
             actions.append((moment, "Bloodthirst"))
-            power = dcs(moment + CAST_POINT)
-            raw = 75.0 * RANK + 0.50 * power + 0.05 * stats["hp"]
-            if _has(build, TALENT_PAIN_TRAIN):
+            hit_t = moment + CAST_POINT
+            raw = 75.0 * RANK + 0.50 * dcs(hit_t) + 0.05 * stats["hp"]
+            if has(TALENT_PAIN_TRAIN):
                 raw += 0.75 * stats["str"]
-            raw *= arms_mastery(mastery())
-            dealt = deal("Bloodthirst", raw, False, 1, moment + CAST_POINT)
+            raw *= arms_mult
+            busy = cast("bt", moment, BT_CD)
+            hit("Bloodthirst", _PHYS, raw, 1.0, hit_t, 1.0)
             note_damage_mana(1)
-            if _has(build, TALENT_SHOCKWAVE):
-                wave = 0.15 * (dealt)  # already fully modified chunk; approximate from raw path
-                # Recompute from raw for cleanliness:
-                wave_raw = 0.15 * raw
-                deal("Shockwave", wave_raw, False, max(1, targets - 1), moment + CAST_POINT)
-                note_damage_mana(max(1, targets - 1))
-            bt_extra = True
-            busy = cast(moment)
-            cd = _cooldown(BT_CD, haste, stats)
-            if _has(build, TALENT_DOUBLE_TIME):
-                cd *= 0.80
-            next_bt = moment + cd
+            if has(TALENT_SHOCKWAVE):
+                # Shockwave: 0.15 x Bloodthirst_Damage, a line through the target: every dummy (they stand together)
+                hit("Shockwave", _PHYS, 0.15 * raw, 1.0, hit_t, targets)
+                note_damage_mana(targets)
+            bt_flag = True
             next_attack = max(next_attack, busy)
             continue
-
-        if moment == next_demo and spec == "arms":
+        if moment == ready["demo"]:
             if not pay(DEMO_MANA, moment):
-                next_demo = moment + 0.25
+                ready["demo"] = moment + 0.25
                 continue
             actions.append((moment, "Demoralizing Shout"))
-            power = dcs(moment + CAST_POINT)
-            raw = 20.0 + 0.25 * power + 0.05 * stats["hp"]
-            deal("Demoralizing Shout", raw, False, targets, moment + CAST_POINT)
+            hit_t = moment + CAST_POINT
+            raw = 20.0 + 0.25 * dcs(hit_t) + 0.05 * stats["hp"]
+            busy = cast("demo", moment, demo_cd)
+            hit("Demoralizing Shout", _PHYS, raw, 1.0, hit_t, targets)
             note_damage_mana(targets)
-            busy = cast(moment)
-            cd = _cooldown(demo_cd, haste, stats)
-            if _has(build, TALENT_DOUBLE_TIME):
-                cd *= 0.80
-            next_demo = moment + cd
             next_attack = max(next_attack, busy)
             continue
-
-
         if moment == next_attack:
             recover(moment)
             power = dcs(moment)
-            auto_raw = power * titans_auto_mult(moment)
-            deal("Автоатака", auto_raw, False, 1, moment, stats["attack_potency"], auto=True, auto_pct_scale=True)
-            mana = min(stats["mana_max"], mana + attack_mana_gain(stats))
-            note_damage_mana(1)
-
-            # Whirlwind cleave: same scoring path as the auto (crit/potency/enrage
-            # at score time). scale multiplies both raw and pot_scale so
-            # (raw + potency * pot_scale) stays linear in the auto.
-            # Luck (1+luck) is applied in score_events via special="cleave".
-            # Emit before on_attack_enrage so the enraged flag matches the auto.
-            cleave_chance = (30.0 + 5.0 * RANK) / 100.0
-            cleave_ratio = 0.40 + (0.10 if moment < ww_on_cd_until else 0.0)
-            if targets > 1 and cleave_chance > 0:
-                scale = cleave_chance * cleave_ratio
-                deal(
-                    "Whirlwind (cleave)",
-                    auto_raw * scale,
-                    False,
-                    targets - 1,
-                    moment,
-                    stats["attack_potency"] * scale,
-                    auto=True,
-                    auto_pct_scale=True,
-                    special="cleave",
-                )
-                note_damage_mana(targets - 1)
-
-            on_attack_enrage(moment)
-
-            if bt_extra:
-                bt_extra = False
+            crit_now = stats["crit"] + (10.0 * enrage.mass(moment) if fury else 0.0)
+            attacks = 1
+            if bt_flag:
+                # PreDamage_Heroes: the next warrior attack deals Bloodthirst's strike first (ATTACK_TYPE_MELEE attack)
+                bt_flag = False
                 extra = 20.0 + 20.0 * RANK + 0.75 * power
-                if spec == "fury":
-                    extra += 15.0 + 2.0 * mastery()
+                if fury:
+                    extra += 15.0 + 2.0 * mastery
                 if stats["bt_item"]:
                     extra *= 1.50
-                deal("Bloodthirst (удар)", extra, False, 1, moment, stats["attack_potency"], auto=True)
+                dealt = hit("Bloodthirst (удар)", _ATTACK, extra, stats["attack_potency"], moment, 1.0)
                 note_damage_mana(1)
-
+                attack_after(dealt, moment)
+                procs.on_attack(moment, crit_now)
+                attacks = 2
+            dealt = hit("Автоатака", _ATTACK, power, stats["attack_potency"], moment, stats["auto_pct"])
+            mana = min(stats["mana_max"], mana + attack_mana_gain(stats))
+            note_damage_mana(1)
+            attack_after(dealt, moment)
             if stats["fire_orb"]:
-                events.append((moment, "Всплеск огня", 20.0 + 0.35 * stats["str"], False, targets, 0.0, False, mastery(), False, False, "splash"))
+                hit("Всплеск огня", _PLAIN, 20.0 + 0.35 * stats["str"], 1.0, moment, targets)
                 note_damage_mana(targets)
             if sulfuras is not None:
                 if sulfuras.attack():
-                    deal("Sulfuras", stats["str"], True, targets, moment, 0.0, auto=False)
+                    hit("Sulfuras", _MAGIC, stats["str"], 1.0, moment, targets)
                     note_damage_mana(targets)
-                events.append((moment, "Sulfuras", power, False, 1, 0.0, False, mastery(), False, False, "echo"))
-
-            if _has(build, TALENT_BLADESTORM) and next_ww > moment:
-                next_ww = max(moment, next_ww - 0.20)
-
+                # the echo: DAMAGE_TYPE_ENHANCED, no Potency, no pool, no type, no crit
+                execute = _execute_factor(stats, moment)
+                echo = power * plain_taken * execute * sulfuras_echo_chance(stats["luck"])
+                sources.add_exec("Sulfuras (удар)", echo, moment, execute)
+            procs.on_attack(moment, crit_now)
+            # Enrage: the dummy's bloodlust lands after the attacks of this moment (one try per attack instance)
+            if enrage_p > 0.0:
+                for _ in range(attacks):
+                    enrage.maybe(moment, enrage_dur, enrage_p)
             next_attack = moment + attack_interval(moment)
             continue
         break
 
-
+    total = sum(sources.values())
     recover(FIGHT)
     mana_left = 0.0 if stats["mana_max"] <= 0 else 100.0 * mana / stats["mana_max"]
-    while len(_TIMELINE) >= 8000:
-        _TIMELINE.pop(next(iter(_TIMELINE)))
-    _TIMELINE[cache_key] = (list(events), actions, mana_left)
-    sources = score_events(events, stats, taken=taken, taken_auto=taken_auto, spec=spec)
-    total = sum(sources.values())
-    return Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left)
+    return attach(Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left))
 
 
 def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str, int]]:
@@ -789,5 +693,3 @@ def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str,
 
     dps, pts = greedy_points(score)
     return dps, points_payload(pts)
-
-

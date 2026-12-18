@@ -1,6 +1,7 @@
 # Warrior anomalies / gaps
 
-- Berserker Rage (I08M): в симе пока не моделируется (self-DoT / Enraged Regen amplify) — DPS = bare.
-- Slaughterhouse (I0O1): крит-бонус смоделирован грубо через rating; почти не двигает bare.
-- Ignore Pain / Tenacity / Living Shield / Battle Scars / Hellscream / Thirst: defensive/heal, в DPS-таблице как IGNORED.
-- Brutality: execute 25% ниже 40% HP (после фикса 0.25, не 25.0).
+- 2026-12-18: модель переписана по карте (docs/warrior.md, «Модель по карте»); прежние пункты (Berserker Rage не
+  моделируется, Slaughterhouse через рейтинг, Brutality как казнь) закрыты.
+- Скорость атаки Enrage вне Fury и на уровне 2 (Berserker Rage): в карте поле Blo1 у A0LQ уровня 1 = 0, уровень 2 не
+  задан; как в Attack_Speed_Tooltip — только Fury +15%.
+- Ignore Pain / Tenacity / Living Shield / Battle Scars / Hellscream: защита, в DPS не входят.

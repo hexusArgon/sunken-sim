@@ -71,7 +71,7 @@ class FallbackTest(unittest.TestCase):
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
              mock.patch.object(hybrid_runner, "fight_check", side_effect=RuntimeError("no fights here")):
             ticks = []
-            out = hybrid_runner.run_job(_job("warrior", "arms"), {}, ticks.append)
+            out = hybrid_runner.run_job(_job("rogue", "combat"), {}, ticks.append)
         self.assertEqual(out, {"done": 1})
         old.assert_called_once()
         self.assertEqual(ticks[0]["hybrid"]["device"], "cpu")
@@ -156,13 +156,13 @@ class RegistryTest(unittest.TestCase):
         for spec in registry.PRIEST_SPECS:
             self.assertEqual(registry.status("priest", spec), registry.CPU)
         # every real spec is ported; cpu-only is what an unknown spec falls back to
-        self.assertEqual(registry.status("warrior", "no_such_spec"), registry.CPU)
+        self.assertEqual(registry.status("rogue", "no_such_spec"), registry.CPU)
         for hero, (specs, _cls) in registry.KIND_HEROES.items():
             for spec in specs:
                 self.assertEqual(registry.status(hero, spec), registry.GPU_TIMELINE)
         self.assertFalse(registry.gpu_engine_for("mage", "fire"))
         self.assertFalse(registry.gpu_engine_for("priest", "holy"))
-        self.assertTrue(registry.gpu_engine_for("warrior", "arms"))
+        self.assertTrue(registry.gpu_engine_for("rogue", "combat"))
 
     def test_matrix_covers_every_class(self):
         from farm.hybrid import registry
@@ -181,7 +181,7 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.make_engine(DeviceInfo("cpu", "cpu"), "mage", "fire", 5)
         with self.assertRaises(ValueError):
-            registry.make_engine(DeviceInfo("cpu", "cpu"), "warrior", "no_such_spec", 5)
+            registry.make_engine(DeviceInfo("cpu", "cpu"), "rogue", "no_such_spec", 5)
 
     def test_cpu_only_spec_runs_old_fights(self):
         with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "cpu"}), \
@@ -190,7 +190,7 @@ class RegistryTest(unittest.TestCase):
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
              mock.patch.object(hybrid_runner, "fight_check") as check:
             ticks = []
-            hybrid_runner.run_job(_job("warrior", "no_such_spec"), {}, ticks.append)
+            hybrid_runner.run_job(_job("rogue", "no_such_spec"), {}, ticks.append)
         check.assert_not_called()
         self.assertNotIn("eval_fn", old.call_args.kwargs)
         self.assertEqual(ticks[0]["hybrid"]["status"], "cpu-only")
@@ -215,7 +215,7 @@ class EngineFallbackTest(unittest.TestCase):
         engine.reset()
         sub = {"start": 0, "done": 1, "fights": 1, "hits": [], "errors": 0, "error": ""}
         with mock.patch.multiple(
-            cpu_runner, _HERO="warrior", _SPEC="arms", _TARGETS=5, _SPACE=FakeSpace([("A", "B", "C")]),
+            cpu_runner, _HERO="rogue", _SPEC="combat", _TARGETS=5, _SPACE=FakeSpace([("A", "B", "C")]),
             _ITEMS=_items(), _SOURCES={}, _STOP=None, create=True,
         ), mock.patch.object(cpu_runner, "eval_span", return_value=sub) as old, \
              mock.patch.object(cpu_runner, "claim_item_bars", return_value=False), \

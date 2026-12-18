@@ -2131,7 +2131,8 @@ OPENCL_SPECS = ({("mage", spec) for spec in SPECS} | {("priest", spec) for spec 
                 | {("feral_druid", spec) for spec in ("primal", "guardian", "savage")}
                 | {("hunter", spec) for spec in ("marksmanship", "beast_mastery", "survival")}
                 | {("monk", spec) for spec in ("windwalker", "brewmaster", "mistweaver")}
-                | {("necromancer", spec) for spec in ("bone", "blood", "essence")})
+                | {("necromancer", spec) for spec in ("bone", "blood", "essence")}
+                | {("warrior", spec) for spec in ("protection", "arms", "fury")})
 
 
 def make_engine(hero: str, space, items: dict, sources: dict, targets: int, spec: str, device=None):
@@ -2186,6 +2187,10 @@ def make_engine(hero: str, space, items: dict, sources: dict, targets: int, spec
         from farm.hybrid.necromancer_cl import NecromancerCL
 
         return NecromancerCL(space, items, sources, targets, device=device, spec=spec)
+    if hero == "warrior":
+        from farm.hybrid.warrior_cl import WarriorCL
+
+        return WarriorCL(space, items, sources, targets, device=device, spec=spec)
     raise ValueError(f"no OpenCL engine for {hero}/{spec}")
 
 
@@ -2239,6 +2244,10 @@ def engine_module(engine):
         from farm.hybrid import necromancer_cl
 
         return necromancer_cl
+    if hero == "warrior":
+        from farm.hybrid import warrior_cl
+
+        return warrior_cl
     return sys.modules[__name__]
 
 
