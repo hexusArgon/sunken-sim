@@ -163,12 +163,9 @@ OpenCL kernel `farm/hybrid/shaman_cl.py`; references are frozen in `farm/hybrid/
 
 
 ## Warrior Protection / Arms / Fury
-Код: `farm/hybrid/warrior.py` + `warrior_gpu_timeline.py` + `timeline_gpu.py` +
-`sunken_sim/warrior.py` event/score split.
-Status: **gpu-timeline**. Batched priority clocks (shout>ww>bt>demo>attack),
-Sulfuras pot_scale=0, exact equality for pick_priority (no 1e-7 epsilon).
-Enrage (*1.10) в weight; fury enrage +10 crit — отдельные kind; auto → taken_auto; cleave flat.
-Parity 2026-11-05: 32 builds × 3 specs = 96/96 GPU timeline+kind vs CPU simulate.
+Removed 2026-12-18 together with the Python Warrior model (`sunken_sim/warrior.py`, rebuilt on the map that day). Every
+Warrior fight runs on the exact OpenCL kernel `farm/hybrid/warrior_cl.py`; references are frozen in
+`farm/hybrid/fixtures/warrior.json`.
 
 ## Warlock Demonology / Destruction / Affliction
 Код: `farm/hybrid/warlock.py` + `sunken_sim/warlock.py` kind-score timeline.

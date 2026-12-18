@@ -1,7 +1,7 @@
 """Exact float64 OpenCL kernel for Warrior fights (Protection, Arms, Fury).
 
 One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like
-``sunken_sim.warrior.stats_of`` (strength primary, Titan's Grip stats, typed adds, luck and health from
+the removed ``sunken_sim.warrior.stats_of`` (strength primary, Titan's Grip stats, typed adds, luck and health from
 tooltips) and run ``warrior.simulate`` (the 2026-12-18 rework on the map's triggers) with its Ledger sums in
 insertion order: Enrage as an expiry buff (expected mass), Double Time on the previous ability's cooldown,
 Slaughterhouse on critical strikes, Demolish on Physical Type spells, the Whirlwind cleave as an ENHANCED share of
@@ -40,7 +40,7 @@ KERNEL = r"""
 #ifndef REPORT
 #define REPORT 0
 #endif
-/* INC_OFF 1: sunken_sim.warrior (no incoming hits, no hero health, no direct path) */
+/* INC_OFF 1: the removed sunken_sim.warrior (no incoming hits, no hero health, no direct path) */
 #ifndef INC_OFF
 #define INC_OFF 1
 #endif
@@ -229,7 +229,7 @@ void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 void cast_heal(const Row* r, St* s, double now, double cost);
 #define WMAST(r, s) (INC_OFF ? (r)->mastery : MAST(r, s))
 
-/* ---- expiry_buff._Buff (Enrage, Chill): sunken_sim.warrior._Buff ---- */
+/* ---- expiry_buff._Buff (Enrage, Chill): the removed sunken_sim.warrior._Buff ---- */
 double bmass(const double* e, const double* m, int n, double tot, double lo, double now) {
   if (now <= lo) return tot;
   double total = 0.0;
@@ -1137,7 +1137,7 @@ def warrior_tables(space, items, sources) -> dict:
 
 class WarriorCL(C.ExactCL):
     hero = "warrior"
-    PYTHON = True
+    PYTHON = False  # sunken_sim.warrior fight model removed 2026-12-18 (Part A): fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
@@ -1161,9 +1161,7 @@ class WarriorCL(C.ExactCL):
 
     @staticmethod
     def module():
-        from sunken_sim import warrior
-
-        return warrior
+        raise RuntimeError("warrior: the Python fight model was removed (2026-12-18)")
 
     def tables(self, space, items, sources):
         return warrior_tables(space, items, sources)
