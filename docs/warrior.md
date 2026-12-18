@@ -81,3 +81,11 @@ ArmorDamage_Increase, OnDamage_Heroes, Double_Time, Leap_A для Bloodthirst):
 - **Fire Orb**: `20 + 0,35 × STR + Potency` по каждому манекену с Glass Cannon, Enrage и пулом; эхо Sulfuras — ENHANCED.
 - Battle Frenzy — проки скорости атаки (attack_procs), а не +10%; здоровье — с «+N Health» предметов (строкой);
   удача — со строк предметов.
+
+## Входящий урон (Part B, 2026-12-18)
+
+Все сборки идут прямым путём (манекены бьют воина). Enrage срабатывает 6% × Luck на любой полученный урон (не только
+атаки), его урон ×1.5 ниже 40% здоровья, пока Enrage активен — реген 0.75% max HP/с. Bladestorm: −0.20 с с КД Whirlwind
+за каждую атаку по воину. Berserker Rage: каждую секунду 80 магического урона по себе (пока ≥ 10% HP). Thirst for Battle:
++8% лайфстил и 5 + 2% max HP за атаку. Demoralizing Shout вешает B07G (5 с) для Voodoo. `-DINC_OFF=1` воспроизводит
+модель Part A бит в бит.

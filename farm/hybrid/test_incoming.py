@@ -1091,5 +1091,56 @@ class ShamanIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class WarriorIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, warrior_cl as WR
+
+        space, items = C.full_space("warrior", "Warrior", WR.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.engines = {spec: WR.WarriorCL(space, items, src, 5, None, spec) for spec in ("arms", "fury")}
+
+        class Off(WR.WarriorCL):
+            KERNEL = "#define INC_OFF 1\n" + WR.KERNEL
+
+        cls.off = {spec: Off(space, items, src, 5, None, spec) for spec in ("arms", "fury")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_enrage_from_damage_taken(self) -> None:
+        # Enraged Regeneration: 6% x Luck on every damage the warrior takes raises every source
+        on = self.engines["arms"].report((), points=self.zero)
+        off = self.off["arms"].report((), points=self.zero)
+        self.assertEqual(on["actions"][:3], off["actions"][:3])
+        self.assertGreater(on["sources"]["Bloodthirst"], off["sources"]["Bloodthirst"])
+
+    def test_bladestorm_needs_attacks_on_the_warrior(self) -> None:
+        on = self.engines["arms"].report((), ("I07G",), points=self.zero)
+        off = self.off["arms"].report((), ("I07G",), points=self.zero)
+        ww = lambda rep: sum(1 for _t, name in rep["actions"] if name == "Whirlwind")  # noqa: E731
+        self.assertGreater(ww(on), ww(off))
+
+    def test_penetration_only_on_attacks(self) -> None:
+        on = self.engines["fury"].report(("I0NT",), points=self.zero)
+        base = self.engines["fury"].report((), points=self.zero)
+        self.assertGreater(on["sources"]["Автоатака"], base["sources"]["Автоатака"])
+        self.assertEqual(on["stats"]["armor_pen"], 6.0)
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "warrior.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "arms" and c["targets"] == 5]
+        e = self.off["arms"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

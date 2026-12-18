@@ -586,6 +586,18 @@ Elemental Fusion B08O is the DamageIncrease entry + 0.25 (PreDamage_Increase Fun
 procs on every non-DISEASE damage of the player (hero, spirits, totem), itself DISEASE. Hourglass Q: Chain Lightning
 A037. Fixtures: 929 incoming, 1368 model_fix, 463 bit-equal (234 with sources re-frozen).
 
+## Warrior: Part B (2026-12-18)
+
+Every build runs the direct path; INC_OFF replays all 2400 Part-A fixtures. Health readers (`inc_init(cls_hp=1)`):
+Enraged Regeneration's damage (0.10, x 1.5 below 40% health, x 1.5 with Berserker Rage) and its regeneration while
+Enraged (0.75% max HP/s, same amps; Titan's Breastplate disables it, Cursed Skull turns it into damage), Bloodthirst's
+heal (60 - 20 + 0.5 DCS + 8% missing HP). Hit readers: Enraged Regeneration procs 6% x Luck on every damage instance the
+warrior takes (PreDamage_Enemies, the `1==1` block, not attack-only), Bladestorm I07G takes 0.20 s off Whirlwind's
+remaining cooldown per attack against the warrior. Berserker Rage I08M: every 1 s while at >= 10% health the warrior
+takes 5 + 5 x level magic damage (a damage event: it can proc Enrage). Thirst for Battle I0HI: lifesteal + 0.08 and
++ (5 + 2% max HP) per attack (AfterDamage_Global). Demoralizing Shout's cripple B07G (5 s) counts for Voodoo.
+Fixtures: 1748 incoming, 652 model_fix, 0 bit-equal.
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor

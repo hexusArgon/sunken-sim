@@ -42,7 +42,7 @@ KERNEL = r"""
 #endif
 /* INC_OFF 1: the removed sunken_sim.warrior (no incoming hits, no hero health, no direct path) */
 #ifndef INC_OFF
-#define INC_OFF 1
+#define INC_OFF 0
 #endif
 #define MAXA 160
 #define SP_PROT (SPEC == 0)
@@ -172,7 +172,7 @@ typedef struct {
   double en_e[BS + 1], en_m[BS + 1]; int en_n; double en_t, en_lo;  /* Enrage B07F */
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];  /* Chill */
   double ready[4];
-  double mana, mana_time, lm, shout_until;
+  double mana, mana_time, lm, shout_until, demo_until, rage_next, er_t;
   double taken[4], plain, tk2[4], tk4[4], plain2, plain4;
   double enrage_p, enrage_dur, enrage_amp, relentless, cleave_p, double_p, slaughter, arms_mult;
   int last_cast, bt_flag, armed, status, direct, targets;
@@ -273,7 +273,9 @@ void bmaybe(double* e, double* m, int* n, double* tot, double* lo, double now, d
 
 /* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Chill from items) */
 double cls_buffs(const Row* r, St* s, int t, double now) {
-  return ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
+  double n = ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
+  if (now < s->demo_until) n += 1.0;  /* Demoralizing Shout: cripple A0M2 -> B07G 5 s */
+  return n;
 }
 
 /* DamageIncrease_Amount: Brutality +0.25 below 40% target health (+ the layer's entries on the direct path) */
@@ -296,6 +298,12 @@ double plain_of(const Row* r, const St* s, int t, double now) {
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->plain + w2 * s->plain2 + w4 * s->plain4;
+}
+
+/* EnragedRegen_Damage: 0.10, x 1.5 below 40% health (direct path), x 1.5 with Berserker Rage (enrage_amp) */
+double enr_amp(St* s) {
+  if (s->direct && s->hp_on && hero_ratio(s, 0.0) < 0.40) return s->enrage_amp * 1.50;
+  return s->enrage_amp;
 }
 
 /* AttackSpeed_Stat with Enrage on (e = 1) or off: Fury +0.15 (Attack_Speed_Tooltip), Battle Frenzy, crit AS */
@@ -323,7 +331,7 @@ double state_amount(const Row* r, St* s, int kind, double raw, double pot_scale,
     if (TM(r, T_TITAN)) increase += speed_of(r, s, when, e);
     amount *= increase;
   }
-  amount *= 1.0 + s->enrage_amp * e;
+  amount *= 1.0 + enr_amp(s) * e;
   if (r->glass) amount *= 1.15;
   double chance = r->crit + (SP_FURY ? 10.0 * e : 0.0);
   double mult;
@@ -450,6 +458,20 @@ double attack_interval(const Row* r, St* s, double now) {
   return swing / (1.0 + speed);
 }
 
+/* Enraged Regeneration's regeneration while Enrage is up: 0.75% max HP per second (x 1.5 below 40% health, x 1.5 with
+ * Berserker Rage) in the hero's HealthRegen_Sum: Titan's Breastplate disables it, Cursed Skull turns it into damage */
+void enrage_regen(const Row* r, St* s, double t) {
+  double dt = t - s->er_t;
+  s->er_t = t;
+  if (!s->hp_on || dt <= 0.0 || (r->imask & I_TITAN)) return;
+  double m = EN_MASS(s, t);
+  if (m <= 0.0) return;
+  double rate = 0.0075 * s->hp_max;
+  if (hero_ratio(s, t) < 0.40) rate *= 1.50;
+  if (TM(r, T_RAGE)) rate *= 1.50;
+  hp_add(s, ((r->imask & I_CSKULL) ? -rate : rate) * m * dt);
+}
+
 /* ---- incoming-layer hooks ---- */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
   if (count <= 0.0 || when >= FIGHT) return;
@@ -466,7 +488,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= bonus;
   }
   double m = EN_MASS(s, when);
-  amount *= 1.0 + s->enrage_amp * m;
+  amount *= 1.0 + enr_amp(s) * m;
   if (r->glass) amount *= 1.15;
   if (magical_type == 1 && r->spell_crit) {
     double chance = r->crit + (SP_FURY ? 10.0 * m : 0.0);
@@ -487,18 +509,22 @@ void cls_chill(const Row* r, St* s, int t, double when, double p) {
   inc_ice(r, s, t, when, p, 0);
   bmaybe(CH_ARGS(s, t), when, 4.0, p, p);
 }
-/* Enraged Regeneration: an attack against the warrior 6% x Luck (PreDamage_Enemies); Bladestorm: Whirlwind -0.2 s */
+/* Bladestorm I07G (PreDamage_Enemies, attacks against the warrior): Whirlwind's remaining cooldown - 0.20 s */
 void cls_attacked(const Row* r, St* s, int j, double now, double m) {
   (void)j;
   if (!s->direct || m <= 0.0) return;
-  double p = chance01(0.06 * s->lm) * ((m < 1.0) ? m : 1.0);
-  if (p > 0.0) bmaybe(EN_ARGS(s), now, s->enrage_dur, p, p);
   if (TM(r, T_STORM) && s->ready[B_WW] > now) {
     double v = s->ready[B_WW] - 0.20 * m;
     s->ready[B_WW] = (v > now) ? v : now;
   }
 }
-void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
+/* Enraged Regeneration: any damage the warrior takes, 6% x Luck (PreDamage_Enemies Func012... 1==1 block) */
+void cls_taken(const Row* r, St* s, double now, double m, double axe) {
+  (void)r; (void)axe;
+  if (!s->direct || m <= 0.0) return;
+  double p = chance01(0.06 * s->lm) * ((m < 1.0) ? m : 1.0);
+  if (p > 0.0) bmaybe(EN_ARGS(s), now, s->enrage_dur, p, p);
+}
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 double cls_primary(const Row* r) { return r->str; }
@@ -508,6 +534,11 @@ double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
 void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
 
 @INC_C2@
+
+/* Thirst for Battle I0HI: Lifesteal_Flat + 5 + 2% max HP on every attack (a lifesteal heal, below full health) */
+void thirst_flat(const Row* r, St* s, double now) {
+  if (TM(r, T_THIRST) && s->hp_on && hero_ratio(s, now) < 1.0) heal_plain(s, 5.0 + 0.02 * s->hp_max);
+}
 
 #if REPORT
 double fight(const Row* r, int* status, St* keep) {
@@ -557,11 +588,13 @@ double fight(const Row* r, int* status) {
   s.en_n = 0; s.en_t = 0.0; s.en_lo = INFINITY;
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
   s.ready[B_SHOUT] = 0.0; s.ready[B_WW] = 0.0; s.ready[B_BT] = 0.0; s.ready[B_DEMO] = SP_ARMS ? 0.0 : FIGHT;
-  s.last_cast = -1; s.bt_flag = 0; s.armed = 0; s.shout_until = -1.0;
+  s.last_cast = -1; s.bt_flag = 0; s.armed = 0; s.shout_until = -1.0; s.demo_until = -1.0;
+  s.rage_next = (!INC_OFF && TM(r, T_RAGE)) ? 1.0 : FIGHT; s.er_t = 0.0;
   s.mana = r->mana_max; s.mana_time = 0.0;
   ap_init(&s.ap, GM(r, G_FREN) ? frenzy_chance(r->luck) : 0.0, (r->mask & S_SILM) ? SILENT_AS : 0.0,
           (r->mask & S_SILM) ? SILENT_DUR : 0.0);
-  inc_init(r, &s, targets, 0, 1);  /* the hits always matter: Enraged Regeneration (6% x Luck per attack taken) */
+  /* the hits always matter: Enraged Regeneration (6% x Luck per damage taken), its damage below 40% health */
+  inc_init(r, &s, targets, 1, 1);
   s.bv_g = GM(r, G_BV) ? 1 : 0;
   s.bv_on = INC_BV_ON(r, s.bv_g);
 #if INC_OFF
@@ -589,15 +622,26 @@ double fight(const Row* r, int* status) {
     if (s.ready[B_DEMO] < moment) moment = s.ready[B_DEMO];
     double next_inc = FIGHT;
     if (s.direct && (s.hits_on || s.hp_on)) next_inc = inc_next(&s, targets, &hit_j, &hit_k);
+    if (s.rage_next < next_inc) next_inc = s.rage_next;
     if (next_inc < moment) {
       if (next_inc >= FIGHT) break;
       s.tnow = next_inc;
-      if (s.hp_on) regen_adv(r, &s, next_inc);
+      if (s.hp_on) { enrage_regen(r, &s, next_inc); regen_adv(r, &s, next_inc); }
+      if (next_inc == s.rage_next) {
+        /* Berserker Rage I08M: every 1 s in combat while at >= 10% health the warrior takes 5 + 5 x level (magic) */
+        s.rage_next += 1.0;
+        if (!s.hp_on || hero_ratio(&s, next_inc) >= 0.10) {
+          if (s.hp_on) hp_add(&s, -(5.0 + 5.0 * LEVEL));
+          taken_event(r, &s, next_inc, 1.0, 0.0);
+          if (s.hp_on) dinc_update(r, &s);
+        }
+        continue;
+      }
       inc_event(r, &s, next_inc, hit_j, hit_k, targets);
       continue;
     }
     if (moment >= FIGHT) break;
-    if (s.direct) { s.tnow = moment; if (s.hp_on) regen_adv(r, &s, moment); }
+    if (s.direct) { s.tnow = moment; if (s.hp_on) { enrage_regen(r, &s, moment); regen_adv(r, &s, moment); } }
     if (moment < busy) {
       if (moment == next_attack) next_attack = busy;
       else if (moment == s.ready[B_BT]) s.ready[B_BT] = busy;
@@ -656,6 +700,7 @@ double fight(const Row* r, int* status) {
       double hit_t = moment + CAST_POINT;
       double raw = 20.0 + 0.25 * dcs(r, &s, hit_t) + 0.05 * r->hp;
       busy = cast(r, &s, B_DEMO, moment, demo_cd, 10.0);
+      s.demo_until = hit_t + 5.0;
       hit(r, &s, N_DEMO, K_PHYS, raw, 1.0, hit_t, 1, (double)targets);
       damage_mana(r, &s, (double)targets);
       next_attack = (next_attack >= busy) ? next_attack : busy;
@@ -677,7 +722,7 @@ double fight(const Row* r, int* status) {
         damage_mana(r, &s, 1.0);
         attack_after(r, &s, dealt, moment);
         if (s.direct) {
-          if (s.hp_on) attack_heal(r, &s, moment, dealt);
+          if (s.hp_on) { attack_heal(r, &s, moment, dealt); thirst_flat(r, &s, moment); }
           inc_on_attack(r, &s, 0, moment, 1.0, crit_now, 2.0 + r->rating, r->str, power);
         }
         ap_attack(&s.ap, moment, crit_now);
@@ -696,7 +741,7 @@ double fight(const Row* r, int* status) {
       damage_mana(r, &s, 1.0);
       attack_after(r, &s, dealt, moment);
       if (s.direct) {
-        if (s.hp_on) attack_heal(r, &s, moment, dealt * r->auto_pct);
+        if (s.hp_on) { attack_heal(r, &s, moment, dealt * r->auto_pct); thirst_flat(r, &s, moment); }
         inc_on_attack(r, &s, 0, moment, r->auto_pct, crit_now, 2.0 + r->rating, r->str, power);
         if (r->imask & I_SERA) {
           if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
@@ -924,6 +969,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double regen_stat = inc_sheet_finish(r, hp);
   r->armor_hero = (4.0 + 0.1 * agility) + r->item_armor;
   if (!INC_OFF && (r->imask & I_PRIM)) r->phys_add += 0.004 * regen_stat;
+  if (!INC_OFF && TM(r, T_THIRST)) r->lifesteal += 0.08;  /* Thirst for Battle (AfterDamage_Global) */
   r->cast_refund = 1.0 - keep; r->cast_refund_flat = rflat; r->cast_refund_mastery = rmast;
   r->attack_mana = aflat; r->attack_mana_pct = apct; r->attack_mana_crit = acrit ? 1.0 : 0.0; r->damage_mana_pct = dpct;
   r->nexec = nexec; r->targets = targets;
@@ -1075,6 +1121,15 @@ TALENT_BITS = {
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
 NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"protection": 0, "arms": 1, "fury": 2}
+# Part B (2026-12-18): every build runs the direct path (Enraged Regeneration: 6% x Luck on every damage the warrior
+# takes, x 1.5 below 40% health); -DINC_OFF=1 replays the Part-A fixtures. Class readers of the layer: Bladestorm
+# (attacks against the warrior), Berserker Rage (self-damage every second), Thirst for Battle (lifesteal), Bloodthirst's
+# heal, the Enrage regeneration.
+INCOMING_TALENTS = frozenset({"I07G", "I08M", "I0HI"})
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U",
+                             "I07Y", "I055", "lgdh", "I08J"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 
 # Level-15 Warrior O00F (map 2.5.2c)
 LEVEL = 15
