@@ -1,12 +1,12 @@
 """Exact float64 OpenCL kernel for Siren fights (Sharpshooter, Watershaper, Seagrace).
 
 One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like
-``sunken_sim.siren.stats_of`` (agility primary, typed adds, luck / health / Pet Damage stat lines) and run
+the removed ``sunken_sim.siren.stats_of`` (agility primary, typed adds, luck / health / Pet Damage stat lines) and run
 ``siren._simulate`` (the 2026-12-23 rework on the map's triggers) for the four policies (Liquid Arrows on / off, Song on /
 off), keeping the best: Tidal Shot missiles, Liquid Arrows, Sea Elementals with their mana, the Mirror Image and the
 Siren's pierce hit behind it, Snake Bite's armour as an expected debuff, Ledger sums in insertion order.
 
--DINC_OFF=1 is the Python model; the default adds the incoming-hit layer (farm/hybrid/incoming_cl.py) and the item
+The Python model was removed on 2026-12-23 after bit-exact parity. -DINC_OFF=1 replays it; the default adds the incoming-hit layer (farm/hybrid/incoming_cl.py) and the item
 effects of the direct path (Part B). Host side: farm.hybrid.class_cl.
 """
 
@@ -37,7 +37,7 @@ KERNEL = r"""
 #ifndef REPORT
 #define REPORT 0
 #endif
-/* INC_OFF 1: sunken_sim.siren (no incoming hits, no hero health, no direct path) */
+/* INC_OFF 1: the removed sunken_sim.siren (no incoming hits, no hero health, no direct path) */
 #ifndef INC_OFF
 #define INC_OFF 1
 #endif
@@ -1332,7 +1332,7 @@ def siren_tables(space, items, sources) -> dict:
 
 class SirenCL(C.ExactCL):
     hero = "siren"
-    PYTHON = True
+    PYTHON = False  # sunken_sim.siren fight model removed 2026-12-23 (Part A): fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
@@ -1355,9 +1355,7 @@ class SirenCL(C.ExactCL):
 
     @staticmethod
     def module():
-        from sunken_sim import siren
-
-        return siren
+        raise RuntimeError("siren: the Python fight model was removed (2026-12-23)")
 
     def tables(self, space, items, sources):
         return siren_tables(space, items, sources)
