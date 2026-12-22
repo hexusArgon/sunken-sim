@@ -9,7 +9,8 @@ Storm, Vanish on the evasion accumulator. ``rogue.simulate`` has no timeline cac
 The Python model was removed on 2026-12-23 after bit-exact parity (bare scan, talents / glyphs / ESC points, every
 item, reports, top-150 refine): farm/hybrid/fixtures/rogue.json holds the frozen fights.
 
--DINC_OFF=1 is the Python model. Host side: farm.hybrid.class_cl.
+-DINC_OFF=1 is the Python model; the default adds the incoming-hit layer (farm/hybrid/incoming_cl.py) and the direct
+per-dummy path (Part B). Host side: farm.hybrid.class_cl.
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ KERNEL = r"""
 #endif
 /* INC_OFF 1: the removed sunken_sim.rogue (no incoming hits, no hero health, no direct path) */
 #ifndef INC_OFF
-#define INC_OFF 1
+#define INC_OFF 0
 #endif
 #define MAXA 160
 #define SP_SUB (SPEC == 0)
@@ -278,11 +279,13 @@ void bmaybe(double* e, double* m, int* n, double* tot, double* lo, double now, d
 #define CH_MASS(s, t, now) bmass((s)->ch_e[t], (s)->ch_m[t], (s)->ch_n[t], (s)->ch_t[t], (s)->ch_lo[t], now)
 
 /* Ancient Voodoo Doll: the debuffs on dummy t the kernel tracks (Chill from items) */
-double cls_buffs(const Row* r, St* s, int t, double now) {
-  return ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
-}
-
 int vend_on(const St* s, double now) { return s->vend_start <= now && now < s->vend_until; }
+
+double cls_buffs(const Row* r, St* s, int t, double now) {
+  double n = ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
+  if (t == 0 && vend_on(s, now)) n += 1.0;  /* Vendetta's faerie fire B04N on the Rogue's target */
+  return n;
+}
 
 /* DamageIncrease_Amount: Subterfuge (+0.08 + 0.01 per 50 current mana), Elaborate Planning B030 +0.15
  * (+ the layer's entries on the direct path) */
@@ -367,8 +370,8 @@ void coup(const Row* r, St* s, double now, int attack, double count) {
   double p = (attack ? s->coup_attack : s->coup_phys) * count;
   double dealt = s->vend_acc * s->taken_m[K_ENH] * p;
   add_src(s, N_COUP, dealt);
+  if (s->direct) inc_bv(s, 0, now, p);
   s->vend_acc += s->feed * dealt;
-  (void)now;
 }
 
 /* one instance on target t (0: the Rogue's target, 1: any other on the Python path), added count times;
@@ -378,8 +381,15 @@ double hit_pre(const Row* r, St* s, int name, int kind, double raw, double pot_s
                double inc, double chance, double tries, int* vend_out) {
   int vend = (t == 0) && vend_on(s, when);
   double amount = amount_of(r, s, kind, raw, pot_scale, t, when, inc, chance, vend);
-  double dealt = amount * (vend ? s->taken_m[kind] : s->taken[kind]);
+  double dealt = amount * (vend ? s->taken_m[kind] : taken_of(r, s, kind, t, when));
+  if (s->direct && kind != K_ENH) dealt *= INC_MALLET(r, kind == K_PLAIN);
   add_src(s, name, dealt * count);
+  if (s->direct && kind != K_ENH) {
+    inc_bv(s, t, when, count);
+    if (kind == K_PHYS) inc_apoc(r, s, t, when, 0, count);
+    if (kind == K_MAGIC) inc_apoc(r, s, t, when, 1, count);
+    if (s->hp_on) inc_dealt(r, s, when, dealt, count);
+  }
   if (vend) {
     double n = (tries < 0.0) ? count : tries;
     if (kind == K_ATTACK) coup(r, s, when, 1, n);
@@ -410,10 +420,19 @@ void gain_mana(const Row* r, St* s, double amount) {
   s->mana = (v < r->mana_max) ? v : r->mana_max;
 }
 
-/* one instance on every target (Fan of Knives, splashes) */
+/* one instance on every target (Fan of Knives, splashes); the direct path hits every dummy on its own */
 void spread(const Row* r, St* s, int name, int kind, double raw, double pot_scale, double when, double count) {
   hit(r, s, name, kind, raw, pot_scale, when, 0, count);
-  if (s->targets > 1) hit(r, s, name, kind, raw, pot_scale, when, 1, count * (double)(s->targets - 1));
+  if (s->targets <= 1) return;
+  if (!s->direct) { hit(r, s, name, kind, raw, pot_scale, when, 1, count * (double)(s->targets - 1)); return; }
+  for (int t = 1; t < s->targets; t++) hit(r, s, name, kind, raw, pot_scale, when, t, count);
+}
+
+/* the direct path: an attack's on-hit item effects and lifesteal */
+void attack_direct(const Row* r, St* s, double now, double n, double dealt, double chance, double power) {
+  if (!s->direct || n <= 0.0) return;
+  if (s->hp_on) attack_heal(r, s, now, dealt * n);
+  inc_on_attack(r, s, 0, now, n, chance, 2.0 + r->rating, r->agi, power);
 }
 
 /* Attack_Increase: Phantom Assassin + 0.25 from behind, Dispatch B01Z + 0.40 + 0.01 x crit, Aruzal */
@@ -448,6 +467,7 @@ void rupture_leaf(const Row* r, St* s, double now, double count, int behind) {
   double dealt = hit_pre(r, s, N_RUPT, K_ATTACK, raw, 1.0, now, 0, count, inc, chance, -1.0, &vend);
   feed_if(s, vend, dealt * count);
   damage_mana(r, s, count);
+  attack_direct(r, s, now, count, dealt, chance, dcs(r, s, now));
   if (count == 1.0) ap_attack(&s->ap, now, chance);
 }
 
@@ -473,6 +493,7 @@ void rupture(const Row* r, St* s, double now, double count, int behind) {
   }
   feed_if(s, vend, dealt * count);
   damage_mana(r, s, count);
+  attack_direct(r, s, now, count, dealt, chance, dcs(r, s, now));
   if (count == 1.0) ap_attack(&s->ap, now, chance);
 }
 
@@ -537,6 +558,7 @@ double attack_interval(const Row* r, St* s, double now) {
 void release(const Row* r, St* s, double now) {
   /* ENHANCED: B04N (and the Marked armour) is removed before the damage */
   add_src(s, N_VEND, s->vend_acc * s->taken[K_ENH]);
+  if (s->direct && s->vend_acc > 0.0) inc_bv(s, 0, now, 1.0);
   s->vend_acc = 0.0;
   s->vend_start = -1.0; s->vend_until = -1.0;
   if (TM(r, T_HAT)) {
@@ -583,8 +605,22 @@ void cls_chill(const Row* r, St* s, int t, double when, double p) {
 }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
-void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
-double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* Vanish I0QG (PreDamage_Reduce, an evaded attack): Stealth's cooldown ends and 10% max mana, once per 4 s
+ * (Vanish_ResetTimer); the expected evasions are gathered until one whole evade */
+void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
+  (void)j;
+  if (!s->direct || !TM(r, T_VANISH) || now < s->vanish_ready) return;
+  s->vanish_acc += evaded;
+  if (s->vanish_acc >= 1.0) {
+    s->vanish_acc = 0.0;
+    s->vanish_ready = now + 4.0;
+    s->nxt[B_STEALTH] = (s->nxt[B_STEALTH] <= now) ? s->nxt[B_STEALTH] : now;
+    recover(r, s, now);
+    gain_mana(r, s, 0.10 * r->mana_max);
+  }
+}
+/* PreDamage_Reduce: Stealth A007 learned, the Rogue's hit chance x 0.70 */
+double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 0.70; }
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -667,12 +703,18 @@ double fight(const Row* r, int* status) {
   const double vendetta_flat = TM(r, T_MARKED) ? 6.0 : 0.0;
   const int sulf = (r->mask & S_SULF) != 0;
   double next_attack = 0.0, busy = 0.0;
-  double next_pressure = TM(r, T_VANISH) ? 0.2 : FIGHT * 10.0;
+  double next_pressure = (TM(r, T_VANISH) && !s.direct) ? 0.2 : FIGHT * 10.0;
+  int hit_j = -1, hit_k = -1;
   int guard = 0;
   while (1) {
     guard += 1;
     if (guard > 400000) break;
     if (s.status) break;
+    if (s.direct) {
+      inc_bv_flush(r, &s, r->agi, 0);
+      /* Chromatic Hourglass: Q = Shadowstep A04G */
+      s.nxt[B_SSTEP] = inc_hourglass(r, &s, s.last_w, s.nxt[B_SSTEP], cooldown_of(9.0, r, 0.0));
+    }
     double attack_at = (next_attack >= busy) ? next_attack : busy;
     double cast_at = FIGHT * 10.0;
     int choice = -1;
@@ -689,7 +731,17 @@ double fight(const Row* r, int* status) {
     if (cast_at < moment) moment = cast_at;
     if (release_at < moment) moment = release_at;
     if (next_pressure < moment) moment = next_pressure;
+    double next_inc = FIGHT;
+    if (s.direct && (s.hits_on || s.hp_on)) next_inc = inc_next(&s, targets, &hit_j, &hit_k);
+    if (next_inc < moment) {
+      if (next_inc >= FIGHT) break;
+      s.tnow = next_inc;
+      if (s.hp_on) regen_adv(r, &s, next_inc);
+      inc_event(r, &s, next_inc, hit_j, hit_k, targets);
+      continue;
+    }
     if (moment >= FIGHT) break;
+    if (s.direct) { s.tnow = moment; if (s.hp_on) regen_adv(r, &s, moment); }
     if (moment == release_at) { release(r, &s, moment); continue; }
     if (moment == next_pressure) {
       /* Vanish (PreDamage_Reduce): an evaded attack resets Stealth and restores 10% max mana, once per 4 s */
@@ -771,6 +823,7 @@ double fight(const Row* r, int* status) {
     moment = attack_at;
     recover(r, &s, moment);
     double power = dcs(r, &s, moment);
+    if (s.direct && (r->imask & I_SERA)) power += 0.01 * s.hp_max;  /* Blade of the Fallen Seraph */
     double raw = power + (s.stealth_pending ? 80.0 * 1.0 : 0.0);
     int behind = s.behind_pending;
     int dispatch = SP_COMBAT && moment < s.strike_until;
@@ -795,6 +848,23 @@ double fight(const Row* r, int* status) {
     if (first_rupture) rupture(r, &s, moment, 1.0, behind);
     else if (TM(r, T_POT)) rupture_leaf(r, &s, moment, chance01(s.combat_p * (1.0 + 0.5 * share)), behind);
     feed_if(&s, vend, dealt * r->auto_pct);
+    if (s.direct) {
+      attack_direct(r, &s, moment, r->auto_pct, dealt, chance, power);
+      if (r->imask & I_SERA) {
+        if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
+        taken_event(r, &s, moment, 1.0, 0.0);
+        if (s.hp_on) dinc_update(r, &s);
+      }
+      /* Frost Orb chills the attacked dummy (4 s), Ice Cleaver's Ice Nova (18% x Luck) every dummy */
+      if (r->imask & I_FORB) { bsure(CH_ARGS(&s, 0), moment, 4.0); inc_ice(r, &s, 0, moment, 1.0, 0); }
+      if (r->imask & I_ICLE) {
+        double c = chance01(0.18 * s.lm);
+        for (int t = 0; t < targets; t++) {
+          if (c > 0.0) bmaybe(CH_ARGS(&s, t), moment, 4.0, c, c);
+          inc_ice(r, &s, t, moment, c, 0);
+        }
+      }
+    }
     s.stealth_pending = 0;
     s.behind_pending = 0;
     {
@@ -818,11 +888,13 @@ double fight(const Row* r, int* status) {
       }
       /* the echo: a copy of the white hit, DAMAGE_TYPE_ENHANCED (no Potency, pool, type or crit) */
       hit(r, &s, N_ECHO, K_ENH, power * (0.10 * (1.0 + r->luck)), 0.0, moment, 0, 1.0);
+      if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo_curse(r, &s, moment); }
     }
     ap_attack(&s.ap, moment, chance);
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status = s.status; return 0.0; }
+  if (s.direct) inc_bv_flush(r, &s, r->agi, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
 #if REPORT
@@ -1154,6 +1226,13 @@ TALENT_BITS = {
 GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
 NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"subtlety": 0, "combat": 1}
+# Part B (2026-12-23): every build runs the direct path (Stealth's 30% evasion and the items' hit factors decide the
+# landed dummy hits); -DINC_OFF=1 replays the Part-A fixtures. Class reader of the layer: Vanish (evaded attacks).
+INCOMING_TALENTS = frozenset({"I0QG"})
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U",
+                             "I07Y", "I055", "lgdh", "I08J"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 
 # Level-15 Rogue E005 (map 2.5.2c)
 LEVEL = 15

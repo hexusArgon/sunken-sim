@@ -598,6 +598,18 @@ takes 5 + 5 x level magic damage (a damage event: it can proc Enrage). Thirst fo
 + (5 + 2% max HP) per attack (AfterDamage_Global). Demoralizing Shout's cripple B07G (5 s) counts for Voodoo.
 Fixtures: 1748 incoming, 652 model_fix, 0 bit-equal.
 
+## Rogue: Part B (2026-12-23)
+
+Every build runs the direct path; INC_OFF replays all 1600 Part-A fixtures. Evasion: Stealth A007 is always learned,
+PreDamage_Reduce multiplies the Rogue's hit chance by 0.70 (`cls_hit`), on top of the items. Hit reader: Vanish I0QG
+(PreDamage_Reduce, an evaded attack): Stealth's cooldown ends and 10% max mana, Vanish_ResetTimer 4 s; the expected
+evasions of the dummy attacks are gathered until one whole evade (Part A: a 30% accumulator every 0.2 s). No health
+reader (the Vanish and Hidden Blades heals do not change damage). Voodoo Doll counts Vendetta's B04N on the Rogue's
+target. Direct path: Fan of Knives, Hidden Blades and the splashes hit every dummy on its own; item penetration and
+Iron Cleaver on attacks only, Voidseeker on Magical Type; Coup de Grace, the Vendetta release and the Sulfuras echo
+are damage instances for the item procs. Hourglass Q: Shadowstep A04G. Fixtures: 428 incoming, 401 model_fix, 771
+bit-equal (54 with sources re-frozen).
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor

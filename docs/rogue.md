@@ -126,3 +126,12 @@ ArmorDamage_Increase, OnDamage_Heroes, OnSpellcast_Heroes, PreDamage_Dummies, DC
 Допущения: Shadowstep бьёт одну цель (дамми n029 с Fan of Knives на 1 цель вызывает урон Shadowstep по цели
 способности); Rupture от Shadowstep считается до баффа Killing Spree; Dispatch берёт постоянный шанс крита; Vanish
 до слоя входящего урона — накопитель 30% уворота каждые 0,2 с.
+
+## Входящий урон (Part B, 2026-12-23)
+
+Все сборки идут прямым путём (манекены бьют Rogue). Stealth A007 всегда выучен: шанс попасть по Rogue × 0,70 (30%
+уклонения) вместе с предметами. Vanish: каждая увернутая атака манекена (ожидаемая доля) копится до целого уклонения;
+тогда кулдаун Stealth заканчивается и Rogue получает 10% max маны, не чаще раза в 4 с. Fan of Knives и всплески бьют
+каждый манекен отдельно. Ancient Voodoo Doll считает метку Vendetta B04N. Chromatic Hourglass сокращает Shadowstep
+(Q). `-DINC_OFF=1` воспроизводит модель Part A бит в бит.
+

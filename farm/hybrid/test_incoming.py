@@ -1142,5 +1142,50 @@ class WarriorIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class RogueIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, rogue_cl as RG
+
+        space, items = C.full_space("rogue", "Rogue", RG.TALENT_NAMES)
+        src = R.source_map(items)
+        cls.engines = {spec: RG.RogueCL(space, items, src, 5, None, spec) for spec in ("subtlety", "combat")}
+
+        class Off(RG.RogueCL):
+            KERNEL = "#define INC_OFF 1\n" + RG.KERNEL
+
+        cls.off = {spec: Off(space, items, src, 5, None, spec) for spec in ("subtlety", "combat")}
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def test_vanish_resets_stealth_on_evaded_dummy_attacks(self) -> None:
+        stealth = lambda rep: sum(1 for _t, name in rep["actions"] if name == "Stealth")  # noqa: E731
+        with_vanish = self.engines["subtlety"].report((), ("I0QG",), points=self.zero)
+        without = self.engines["subtlety"].report((), points=self.zero)
+        self.assertGreater(stealth(with_vanish), stealth(without))
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        on = self.engines["combat"].report((), points=self.zero)
+        off = self.off["combat"].report((), points=self.zero)
+        self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+        self.assertEqual(on["actions"], off["actions"])
+
+    def test_cases_without_layer_readers_replay(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "rogue.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["spec"] == "subtlety" and c["targets"] == 5
+                 and not c.get("incoming") and not c.get("model_fix")]
+        e = self.engines["subtlety"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 50)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+
 if __name__ == "__main__":
     unittest.main()
