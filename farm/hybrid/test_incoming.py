@@ -1212,6 +1212,12 @@ class SirenIncoming(unittest.TestCase):
         self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
         self.assertEqual(on["actions"], off["actions"])
 
+    def test_big_batch_equals_small_batches(self) -> None:
+        # a big batch once overflowed the stack of the CPU driver (one huge work-group); class_cl._launch bounds it
+        big = [float(v) for v in self.on.bare(10**9, 4000)[0]]
+        small = [float(v) for i in range(0, 4000, 500) for v in self.on.bare(10**9 + i, 500)[0]]
+        self.assertEqual(big, small)
+
     def test_image_hit_runs_attack_items(self) -> None:
         # the Siren's pierce hit behind the image is an attack: the Fire Orb splashes on it too, so it splashes more
         # often than she swings

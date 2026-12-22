@@ -45,7 +45,7 @@ KERNEL = r"""
 #define SP_SHARP (SPEC == 0)
 #define SP_SHAPER (SPEC == 1)
 #define SP_GRACE (SPEC == 2)
-#define MAXU 32   /* live Sea Elementals */
+#define MAXU 24   /* live Sea Elementals */
 #define MAXM 16   /* Tidal Shot missiles in flight */
 #define CLS_SUMMONS 1  /* Sea Elementals and the image: Dinokeeper's Warmace, Shugi's Swimsuit */
 

@@ -296,11 +296,20 @@ class ExactCL:
         self.queue.finish()
         return dps, group, status
 
+    def _launch(self, kernel, n: int) -> None:
+        """A CPU driver (pocl) keeps the private memory of a whole work-group on one thread's stack: left to itself it
+        makes groups of up to 4096 fights and a big fight state overflows the stack. Groups of 16 there; a GPU chooses."""
+        if self.device.type & self.cl.device_type.CPU:
+            local = 16
+            self.cl.enqueue_nd_range_kernel(self.queue, kernel, ((n + local - 1) // local * local,), (local,))
+        else:
+            self.cl.enqueue_nd_range_kernel(self.queue, kernel, (n,), None)
+
     def bare(self, start: int, n: int):
         self._ensure(n)
         self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args,
                              self.out_dps, self.out_group, self.out_status)
-        self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, (n,), None)
+        self._launch(self.k_bare, n)
         self.counts["bare_rows"] += n
         return self._read(n)
 
@@ -322,7 +331,7 @@ class ExactCL:
                 buf(np.asarray(gmasks, dtype=np.uint32)), buf(points), buf(tlpoints)]
         self.k_rows.set_args(np.int32(n), np.int32(self.targets), *args, *self.tab_args,
                              self.out_dps, self.out_group, self.out_status)
-        cl.enqueue_nd_range_kernel(self.queue, self.k_rows, (n,), None)
+        self._launch(self.k_rows, n)
         out = self._read(n)
         del args
         self.counts["rows"] += n
@@ -351,7 +360,7 @@ class ExactCL:
                 buf(np.asarray(gmasks, dtype=np.uint32)), buf(np.asarray(points, dtype=np.int32).reshape(n, NP))]
         kernel.set_args(np.int32(n), np.int32(self.targets), *args, *self.tab_args,
                         self.out_dps, self.out_group, self.out_status, *extra_out)
-        cl.enqueue_nd_range_kernel(self.queue, kernel, (n,), None)
+        self._launch(kernel, n)
         out = self._read(n)
         del args
         return out
