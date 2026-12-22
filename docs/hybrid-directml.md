@@ -174,10 +174,9 @@ Execute baked at pack; GPU moments sum(w)/sum(w*thp)/sum(w*M). CPU score_events 
 Parity smoke 2026-11-05: GPU vs CPU abs/rel ≤ 1e-4 (RX 6800 XT DirectML).
 
 ## Rogue Subtlety / Combat
-File: farm/hybrid/rogue.py + farm/hybrid/rogue_gpu_timeline.py.
-
-Status: **gpu-timeline** (pending+choose; Vendetta release, Vanish pressure, Subterfuge mana rewind).
-Parity 2026-11-05: 16 builds × 2 specs = 32/32 GPU timeline+kind vs CPU simulate (abs≤1e-3 or rel≤1e-4).
+Removed 2026-12-23 together with the Python Rogue model (`sunken_sim/rogue.py`, rebuilt on the map that day). Every
+Rogue fight runs on the exact OpenCL kernel `farm/hybrid/rogue_cl.py`; references are frozen in
+`farm/hybrid/fixtures/rogue.json`.
 
 
 ## Hunter Marksmanship / Beast Mastery / Survival

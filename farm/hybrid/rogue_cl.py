@@ -1,11 +1,13 @@
 """Exact float64 OpenCL kernel for Rogue fights (Subtlety, Combat).
 
 One work-item scores one fight: unrank the six items (or take explicit pieces), fold the sheet like
-``sunken_sim.rogue.stats_of`` (agility primary, typed adds, luck and health from tooltips) and run
+the removed ``sunken_sim.rogue.stats_of`` (agility primary, typed adds, luck and health from tooltips) and run
 ``rogue.simulate`` (the 2026-12-23 rework on the map's triggers) with its Ledger sums in insertion order: Vendetta
 feeding on every Rogue damage on its target, Coup de Grace, Rupture (Subtlety Physical Type, Combat a Pierce attack with
 Combat Potency), Sinister Strike / Dispatch, Shadowstep with Ambush, Fan of Knives with Hidden Blades and Shuriken
 Storm, Vanish on the evasion accumulator. ``rogue.simulate`` has no timeline cache, so every row is its own fight.
+The Python model was removed on 2026-12-23 after bit-exact parity (bare scan, talents / glyphs / ESC points, every
+item, reports, top-150 refine): farm/hybrid/fixtures/rogue.json holds the frozen fights.
 
 -DINC_OFF=1 is the Python model. Host side: farm.hybrid.class_cl.
 """
@@ -1220,7 +1222,7 @@ def rogue_tables(space, items, sources) -> dict:
 
 class RogueCL(C.ExactCL):
     hero = "rogue"
-    PYTHON = True
+    PYTHON = False  # sunken_sim.rogue fight model removed 2026-12-23 (Part A): fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
@@ -1246,9 +1248,7 @@ class RogueCL(C.ExactCL):
 
     @staticmethod
     def module():
-        from sunken_sim import rogue
-
-        return rogue
+        raise RuntimeError("rogue: the Python fight model was removed (2026-12-23)")
 
     def tables(self, space, items, sources):
         return rogue_tables(space, items, sources)

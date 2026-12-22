@@ -93,7 +93,7 @@ class StructuralGuardTests(unittest.TestCase):
     def test_gpu_only_heroes_fail_closed(self):
         # no sunken_sim module left (the Priest since 2026-12-08, the Shaman too): nothing to scan, every attr fought;
         # these classes run their own exact greedy in farm/hybrid/<hero>_cl.py, not this skip path
-        for hero in ("priest", "shaman", "warrior"):
+        for hero in ("priest", "shaman", "warrior", "rogue"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset(), hero)
 
 
