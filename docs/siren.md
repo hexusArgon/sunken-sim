@@ -65,3 +65,10 @@ Python-модель переписана по триггерам `war3map.j` и 
 
 Не моделируются: Dinokeeper's Rod I0SV, The Hive Ring flag, Frostwolf Insignia I09F, Witchcraft Relic / Trinket (лечение),
 рост Pet Damage от маны у Skyfeather, повторный запуск способностей эхом Sulfuras.
+
+## Входящий урон (Part B, 2026-12-23)
+
+Способности Сирены не читают ни её здоровье, ни удары манекенов: слой нужен только предметам. Song лечит Сирену раз в
+секунду, Liquid Arrows в Seagrace — на 60% урона, Healing Waters повышает эти лечения. Stone Gaze замораживает
+манекены (их атаки ждут 1,5 / 2,5 с). Icy Quiver работает от любого Chill, включая Frost Orb и Ice Cleaver. Chromatic
+Hourglass сокращает Tidal Shot (Q). `-DINC_OFF=1` воспроизводит модель Part A бит в бит.

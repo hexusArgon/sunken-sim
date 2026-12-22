@@ -355,7 +355,7 @@ double amount_of(const Row* r, St* s, int kind, double raw, double pot_scale, in
   else return amount;
   double c = (100.0 <= chance) ? 100.0 : chance;
   c = ((0.0 >= c) ? 0.0 : c) / 100.0;
-  if (kind == K_ATTACK && (r->mask & S_BOUNTY)) {
+  if (r->mask & S_BOUNTY) {
     /* Bounty Hunter's Blades: + 15 (+ 40 on a Vendetta target) to a critical strike before the multiplier */
     double flat = vend ? 40.0 : 15.0;
     return amount * (1.0 + c * (mult - 1.0)) + c * flat * mult;
@@ -403,7 +403,9 @@ void feed_if(St* s, int vend, double dealt) {
 }
 double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale, double when, int t, double count) {
   int vend;
-  double dealt = hit_pre(r, s, name, kind, raw, pot_scale, when, t, count, 1.0, 0.0, -1.0, &vend);
+  /* a Magical Type hit (the Sulfuras splash) crits with a spell-crit item at the hero's chance */
+  double chance = (kind == K_MAGIC) ? crit_of(r, s, when) : 0.0;
+  double dealt = hit_pre(r, s, name, kind, raw, pot_scale, when, t, count, 1.0, chance, -1.0, &vend);
   feed_if(s, vend, dealt * count);
   return dealt;
 }
@@ -1231,7 +1233,7 @@ SPECS = {"subtlety": 0, "combat": 1}
 INCOMING_TALENTS = frozenset({"I0QG"})
 INCOMING_ITEMS = INC.INCOMING_ITEMS
 MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U",
-                             "I07Y", "I055", "lgdh", "I08J"})
+                             "I07Y", "I055", "lgdh", "I08J", "I04F", "I0TM"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 
 # Level-15 Rogue E005 (map 2.5.2c)

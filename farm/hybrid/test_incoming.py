@@ -1187,5 +1187,71 @@ class RogueIncoming(unittest.TestCase):
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
+class SirenIncoming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, siren_cl as SR
+
+        space, items = C.full_space("siren", "Siren", SR.TALENT_NAMES)
+        src = R.source_map(items)
+
+        class Off(SR.SirenCL):
+            KERNEL = "#define INC_OFF 1\n" + SR.KERNEL
+
+        cls.on = SR.SirenCL(space, items, src, 5, None, "watershaper")
+        cls.off = Off(space, items, src, 5, None, "watershaper")
+        cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                                   "mastery", "luck", "pet_damage")}
+
+    def dps(self, engine, items=(), talents=(), glyphs=()):
+        return engine.report(items, talents, glyphs, points=self.zero)
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        on, off = self.dps(self.on), self.dps(self.off)
+        self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+        self.assertEqual(on["actions"], off["actions"])
+
+    def test_image_hit_runs_attack_items(self) -> None:
+        # the Siren's pierce hit behind the image is an attack: the Fire Orb splashes on it too, so it splashes more
+        # often than she swings
+        rep = self.dps(self.on, ("I07O",))
+        splash = rep["sources"]["Всплеск огня"]
+        self.assertGreater(rep["sources"]["Mirror Image (Siren)"], 0.0)
+        self.assertGreater(splash, 0.0)
+
+    def test_flow_of_the_ocean_speeds_summons(self) -> None:
+        a, b = self.dps(self.on, talents=("I0MY",)), self.dps(self.on)
+        self.assertGreater(a["sources"]["Sea Elemental"], b["sources"]["Sea Elemental"])
+        self.assertGreater(a["sources"]["Mirror Image"], b["sources"]["Mirror Image"])
+        self.assertEqual(a["actions"], b["actions"])
+
+    def test_icy_quiver_reads_item_chills(self) -> None:
+        self.assertGreater(self.dps(self.on, ("I0NS",), ("I0AQ",))["dps"], self.dps(self.off, ("I0NS",), ("I0AQ",))["dps"])
+
+    def test_summon_items(self) -> None:
+        self.assertGreater(self.dps(self.on, ("I0P2",))["sources"]["Dinokeeper's Warmace"], 0.0)
+        self.assertGreater(self.dps(self.on, ("I0FF",))["sources"]["Shugi's Swimsuit"], 0.0)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        a, b = self.dps(self.on, glyphs=("I0JA",)), self.dps(self.on)
+        for name in ("Автоатака", "Sea Elemental", "Mirror Image", "Stone Gaze", "Liquid Arrows"):
+            self.assertAlmostEqual(a["sources"][name], 1.15 * b["sources"][name], delta=1e-6 * b["sources"][name])
+
+
+class RogueSulfurasSpellCrit(unittest.TestCase):
+    def test_splash_crits_with_a_spell_crit_item(self) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, rogue_cl as RG
+
+        space, items = C.full_space("rogue", "Rogue", RG.TALENT_NAMES)
+        e = RG.RogueCL(space, items, R.source_map(items), 5, None, "subtlety")
+        zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                               "mastery", "luck", "pet_damage")}
+        low = e.report(("I0BR", "I04F"), points=zero)
+        high = e.report(("I0BR", "I04F"), points=dict(zero, crit=20))
+        self.assertGreater(high["sources"]["Sulfuras"], low["sources"]["Sulfuras"])
+
+
 if __name__ == "__main__":
     unittest.main()

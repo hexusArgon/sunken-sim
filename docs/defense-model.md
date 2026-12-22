@@ -610,6 +610,22 @@ Iron Cleaver on attacks only, Voidseeker on Magical Type; Coup de Grace, the Ven
 are damage instances for the item procs. Hourglass Q: Shadowstep A04G. Fixtures: 428 incoming, 401 model_fix, 771
 bit-equal (54 with sources re-frozen).
 
+## Siren: Part B (2026-12-23)
+
+Every build runs the direct path; INC_OFF replays all 2400 Part-A fixtures. Agility hero (model heal from an ally), N03T
+health 230 + 15 STR + item Health, armour 0.1 AGI + items (udef unset). No class effect reads the hero's health or the
+incoming hits; health matters for the layer's items only. Own heals: Song of the Siren every second 20 + 0.3 INT + 0.2
+AGI (the image's copy x 0.5 x Reflection_Bonus), Seagrace Liquid Arrows 60% of the damage (the Siren taken as the
+lowest unit); Healing Waters I0OY + 5% + 2% of the current mana Healing Power. Stone Gaze freezes the dummies 1.5 s
+(Gorgon 2.5 s): their attacks wait, Ice Cleaver's 6% per freeze. Icy Quiver reads any Chill (Frost Orb, Ice Nova,
+Coldspine) and its own Chills run Ice Cleaver. Voodoo Doll counts Chill, Snake Bite B06F and the freeze B011. Summons
+(elementals, the image) are in Summons_Group: Dinokeeper through the one with the most max life (an image attack
+brings the Siren's pierce hit), Swimsuit on their attacks; Mallet x 0.5; DamageIncrease entries that the map reads from
+the OWNER count for them: Giantsbane, Crimson Fury / Immortal Gladiator's Mask at <= 40% health. The image's Siren hit
+is an attack: every on-attack item effect runs on it. Longbow: both her attacks (ranged / code). Hourglass Q: Tidal
+Shot A0ER. Scepter of Azshara's - 10% damage taken is not modelled (the hits have no reduction). Fixtures: 276 incoming,
+644 model_fix, 1480 bit-equal.
+
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor

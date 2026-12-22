@@ -39,7 +39,7 @@ KERNEL = r"""
 #endif
 /* INC_OFF 1: the removed sunken_sim.siren (no incoming hits, no hero health, no direct path) */
 #ifndef INC_OFF
-#define INC_OFF 1
+#define INC_OFF 0
 #endif
 #define MAXA 160
 #define SP_SHARP (SPEC == 0)
@@ -1263,6 +1263,13 @@ GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, 
               "I0OH": 10}
 NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"sharpshooter": 0, "watershaper": 1, "seagrace": 2}
+# Part B (2026-12-23): every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures. No class effect reads
+# the hero's health or the incoming hits; the layer's items and Icy Quiver on the items' Chills do.
+INCOMING_TALENTS = frozenset()
+INCOMING_ITEMS = INC.INCOMING_ITEMS
+MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0HH", "I09E", "I0HR", "I06K", "I07U",
+                             "I07Y", "I055", "lgdh", "I08J", "I0P2", "I0FF", "I0NS", "I0CZ"})
+MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 
 # Level-15 Siren N03T (map 2.5.2c)
 LEVEL = 15
