@@ -6,7 +6,7 @@ Statuses (same words as the docs status matrix):
   hybrid-compile   - CPU timeline (module's own cache), GPU compile sums, CPU score
                      (Priest Shadow / Discipline / Holy).
   gpu-timeline     - batched next-event timeline generation (float64 clocks on CPU
-                     when DirectML lacks f64) + GPU kind-score (Rogue, Warlock and the Ledger classes).
+                     when DirectML lacks f64) + GPU kind-score (Warlock and the Ledger classes).
   cpu-only         - runs under local-hybrid (device detect, v1 stat-kernel parity,
                      same payload), but fights are the module's own simulate. The
                      module sums damage inside simulate, so there is nothing to hand
@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "rogue": "rogue",
     "siren": "siren",
     "tidewarrior": "tidewarrior",
     "tinker": "tinker",
@@ -53,8 +52,7 @@ TINKER_SPECS = ("engineering", "demolitions", "nanotech")
 WINDMASTER_SPECS = ("upheaval", "storm", "combat")
 WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
-    {("rogue", spec) for spec in ROGUE_SPECS}
-    | {("warlock", spec) for spec in WARLOCK_SPECS}
+    {("warlock", spec) for spec in WARLOCK_SPECS}
     | {("siren", spec) for spec in SIREN_SPECS}
     | {("tidewarrior", spec) for spec in TIDEWARRIOR_SPECS}
     | {("tinker", spec) for spec in TINKER_SPECS}
@@ -118,10 +116,6 @@ def make_engine(device, hero: str, spec: str, targets: int):
             from farm.hybrid.warlock import WarlockFights
 
             return WarlockFights(device, hero, spec, targets)
-        if hero == "rogue":
-            from farm.hybrid.rogue import RogueFights
-
-            return RogueFights(device, hero, spec, targets)
         if hero in KIND_HEROES:
             import importlib
 
@@ -151,7 +145,7 @@ def specs_of(hero: str) -> tuple[str, ...]:
 _NOTES = {
     LOCKED: "CPU sim, GpuLocked, torch never imported",
     TIMELINE: "CPU timeline + exact timeline cache, GPU compile sums, CPU score",
-    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Rogue x2, Warlock x3, Siren x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
+    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warlock x3, Siren x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
     COMPILE: "CPU timeline (module _TIMELINE), GPU compile sums, CPU score (none — kind-heroes done)",
     CPU: "local-hybrid runner + v1 stat parity; fights = module simulate (no compile split yet)",
 }

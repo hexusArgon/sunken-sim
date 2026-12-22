@@ -62,15 +62,15 @@ class FlatAlgebraTest(unittest.TestCase):
                 self.assertGreater(got[2].rescored, 0)
 
     def test_trace_leaves_memo_clean(self):
-        from sunken_sim import rogue
+        from sunken_sim import warlock
 
-        build = _catalog_build("rogue", "combat", 0)
-        rogue.simulate(build, 5, "combat")
-        before = dict(rogue._TIMELINE)
-        keys = {k for k, v in rogue.stats_of(build).items() if type(v) is float}
-        tr = A.trace_current(rogue, build, 5, "combat", keys)
+        build = _catalog_build("warlock", "destruction", 0)
+        warlock.simulate(build, 5, "destruction")
+        before = dict(warlock._TIMELINE)
+        keys = {k for k, v in warlock.stats_of(build).items() if type(v) is float}
+        tr = A.trace_current(warlock, build, 5, "destruction", keys)
         self.assertTrue(tr.ok, tr.note)
-        self.assertEqual(rogue._TIMELINE, before)
+        self.assertEqual(warlock._TIMELINE, before)
         self.assertNotIn("crit_points", tr.fields)
 
 

@@ -2,7 +2,7 @@
 
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Rogue карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u/w3t`.
 
-Сим `sunken_sim/rogue.py` считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python3 extract/one_slot_rogue.py` (пишет `extract/rogue-one-slot.json`), быстрая проверка: `python3 extract/one_slot_rogue.py --smoke`.
+Ядро `farm/hybrid/rogue_cl.py` считает ожидаемый урон за 30 секунд на ранге 1, 15 уровень, броня манекенов 15. Python-модель `sunken_sim/rogue.py` переписана по триггерам карты 2026-12-23 (раздел «Модель по карте») и служит эталоном ядра до бита; эталоны — `farm/hybrid/fixtures/rogue.json`. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py rogue`.
 
 ## Лист
 
@@ -99,3 +99,30 @@ Vendetta: накопление берёт уже нанесённый урон (
 - Таблица типов атаки (Pierce против брони цели) не применяется.
 - Fire Orb и Sulfuras в накопление Vendetta не идут. Лечение (Vanish, Hidden Blades) и уворот в DPS не входят.
 - Крит берёт шанс крита героя без Luck; Dispatch берёт текущий шанс крита сборки.
+
+## Модель по карте (2026-12-23)
+
+Прежняя Python-модель Rogue была приближённой; переписана по триггерам `war3map.j` (PreDamage_Heroes, PreDamage_Increase,
+ArmorDamage_Increase, OnDamage_Heroes, OnSpellcast_Heroes, PreDamage_Dummies, DCS_Other_Damage_Sources):
+
+- **Типы урона.** Атаки (автоатака, Rupture в Combat — Pierce-атака) получают Attack_Increase, крит и пробивание
+  брони. Заклинания Rogue (Sinister Strike, Shadowstep, Fan of Knives, Rupture в Subtlety, Paranoia, Hidden Blades)
+  наносятся с `ATTACK_TYPE_NORMAL` (тип «Spells») и Physical Type: получают PhysicalType_Bonus (предметы, +15% за
+  выученный Sinister Strike, Sulfuron), но не пробивание. Раньше бонусы физического типа шли и на атаки, а
+  пробивание предметов и Find Weakness — на заклинания.
+- **Find Weakness**: +5 к шансу крита как постоянный стат (CriticalStrike_ChanceFlat) и −5 брони только для атак
+  (ArmorDamage_Increase проверяет тип атаки).
+- **Bounty Hunter's Blades**: +15 (+40 по цели Vendetta) добавляются до умножения на крит, а броня применяется ко всему
+  удару вместе с этой прибавкой (раньше прибавка шла мимо брони).
+- **Vendetta** копит (50% + 1% × Mastery) всего урона Rogue по цели с меткой (OnDamage_Heroes), включая Fire Orb,
+  Sulfuras и его эхо (раньше они не копились). Coup de Grace срабатывает в PreDamage_Heroes — до того, как удар,
+  который его вызвал, добавился к накоплению; удар Sinister Strike и Rupture от атаки ложатся до добавления самой атаки.
+- **Aruzal I052**: +0,18 к Attack_Increase атак при цели ниже 25% (раньше — множитель казни на весь урон).
+- **Dispatch** забирает и Rupture-атака в Combat (Rupture от Shadowstep под баффом B01Z — гарантированный крит).
+- **Phantom Assassin** действует и на Rupture, вызванный атакой сзади.
+- **Battle Frenzy**: проки на атаках (attack_procs), а не постоянные +10% скорости атаки.
+- Здоровье с предметов — только строки статов `+N Health`; удача — только строки статов.
+
+Допущения: Shadowstep бьёт одну цель (дамми n029 с Fan of Knives на 1 цель вызывает урон Shadowstep по цели
+способности); Rupture от Shadowstep считается до баффа Killing Spree; Dispatch берёт постоянный шанс крита; Vanish
+до слоя входящего урона — накопитель 30% уворота каждые 0,2 с.
