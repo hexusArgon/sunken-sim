@@ -42,6 +42,8 @@ HEROES = {
                     specs=(("Protection", "protection"), ("Arms", "arms"), ("Fury", "fury"))),
     "rogue": dict(class_name="Rogue", module="farm.hybrid.rogue_cl", engine="RogueCL",
                   specs=(("Subtlety", "subtlety"), ("Combat", "combat"))),
+    "siren": dict(class_name="Siren", module="farm.hybrid.siren_cl", engine="SirenCL",
+                  specs=(("Sharpshooter", "sharpshooter"), ("Watershaper", "watershaper"), ("Seagrace", "seagrace"))),
     "death_knight": dict(class_name="DeathKnight", module="farm.hybrid.death_knight_cl", engine="DeathKnightCL",
                          specs=(("Frost", "frost"), ("Blood", "blood"), ("Unholy", "unholy")),
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)

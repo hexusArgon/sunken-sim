@@ -1,4 +1,4 @@
-"""Siren/Witch Doctor fixed-policy affine tapes, per-build winner selection and eligibility guards."""
+"""Witch Doctor fixed-policy affine tapes, per-build winner selection and eligibility guards."""
 from __future__ import annotations
 
 from dataclasses import fields, replace
@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-from sunken_sim import siren, witch_doctor
+from sunken_sim import witch_doctor
 from sunken_sim.ledger import Ledger, KIND_EXEC, KIND_FLAT, score_events
 from sunken_sim.library import Item
 from sunken_sim.shadow import Build, Report, FIGHT
@@ -280,7 +280,7 @@ class HeroMixin:
                 # Zero damage still carries a nonzero coefficient: don't lose it.
                 bare=Build(frozenset(),frozenset(),(),0,0)
                 stats=mod.stats_of(bare)
-                attr='agi' if self.hero=='siren' else 'int'
+                attr='int'
                 damage=-mod.WHITE_BASE-0.75*int(stats[attr])
                 b=replace(bare,items=(Item('TEST','zero raw','',damage=damage),))
                 r0=mod._simulate(b,5,spec,policy)
@@ -290,14 +290,8 @@ class HeroMixin:
                 self.assertTrue(any(e[1]=='Автоатака' and len(e)==5 and e[2]==0 and e[4]!=0 for e in r0.events))
 
 
-from farm.hybrid.siren import SirenFights
 from farm.hybrid.witch_doctor import WitchDoctorFights
-from farm.hybrid import siren_gpu_timeline, witch_doctor_gpu_timeline
-
-class SirenTests(HeroMixin,unittest.TestCase):
-    hero='siren'; mod=siren; engine_type=SirenFights; gpu=siren_gpu_timeline
-    generate=staticmethod(siren_gpu_timeline.generate_siren_timelines)
-    generator_path='farm.hybrid.siren_gpu_timeline.generate_siren_timelines'
+from farm.hybrid import witch_doctor_gpu_timeline
 
 class WitchDoctorTests(HeroMixin,unittest.TestCase):
     hero='witch_doctor'; mod=witch_doctor; engine_type=WitchDoctorFights; gpu=witch_doctor_gpu_timeline

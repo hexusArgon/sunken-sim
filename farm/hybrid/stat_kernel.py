@@ -45,7 +45,7 @@ Only potency_points is omitted; never reuse the representative's winning policy.
 Dragon Sentinel remains unsafe under Gift of Life: potency changes Lifebinder
 cadence. Monk's capped Fists of Fury and Windmaster tornado duration also need
 more than blind affine tape reuse; Necromancer Call of the Grave changes cadence.
-Siren and Witch Doctor likewise split fixed-policy hero/owner hits and cluster
+Witch Doctor likewise splits fixed-policy hero/owner hits and cluster
 all four policy tapes, reselecting each original build with CPU float64 scoring.
 Only potency_points is omitted; crit/luck, resource and timing stats stay keyed.
 Tidewarrior is not globally affine on custom negative-damage builds: Coastal
@@ -84,7 +84,6 @@ from sunken_sim.shadow import SKILL_POINTS
 
 # Heroes whose sim multiplies pet/summon damage by stats["pet_damage"].
 PET_DAMAGE_HEROES = frozenset({
-    "siren",
     "tidewarrior",
     "tinker",
     "warlock",

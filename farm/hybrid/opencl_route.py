@@ -34,6 +34,7 @@ SPECS = frozenset({
     ("necromancer", "bone"), ("necromancer", "blood"), ("necromancer", "essence"),
     ("warrior", "protection"), ("warrior", "arms"), ("warrior", "fury"),
     ("rogue", "subtlety"), ("rogue", "combat"),
+    ("siren", "sharpshooter"), ("siren", "watershaper"), ("siren", "seagrace"),
 })
 _OFF = ("", "0", "off", "no", "false", "none")
 _ALL = ("1", "all", "on", "yes", "true")

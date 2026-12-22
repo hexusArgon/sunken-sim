@@ -81,7 +81,7 @@ class GreedyManyTests(unittest.TestCase):
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
 
     def test_lockstep_equals_sequential(self):
-        for hero, spec in (("windmaster", "combat"), ("siren", "sharpshooter"), ("witch_doctor", "poison")):
+        for hero, spec in (("windmaster", "combat"), ("tinker", "engineering"), ("witch_doctor", "poison")):
             many = cpu_dps_many(hero, spec)
             builds = [_catalog_build(hero, spec, i) for i in range(3)]
             rec = Recorder(many)
@@ -108,7 +108,7 @@ class FinishManyTests(unittest.TestCase):
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
 
     def test_equals_sequential_chunks_and_isolation(self):
-        for hero, spec in (("siren", "sharpshooter"), ("windmaster", "combat")):
+        for hero, spec in (("tinker", "engineering"), ("windmaster", "combat")):
             many = cpu_dps_many(hero, spec)
             calls = _calls(hero, spec, 4)
             eng = _fake(hero, spec, many)

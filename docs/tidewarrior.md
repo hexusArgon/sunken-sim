@@ -54,7 +54,7 @@ potency_points 0/10/20. Guardian's Coastal Swing totals are
 Their second differences are 47.6 and 45.22, not zero. These resource-unconstrained
 witnesses have equal mana_left; the damage gate alone disproves universal affine
 reuse. Regression: `TidewarriorEligibilityTests` in
-`farm.hybrid.test_siren_witch_doctor_event_reuse`.
+`farm.hybrid.test_witch_doctor_event_reuse`.
 
 Normal positive-damage catalog samples were affine for each fixed policy in
 this investigation; this is not a claim of a normal-catalog cadence failure.

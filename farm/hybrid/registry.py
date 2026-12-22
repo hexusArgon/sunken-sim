@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "siren": "siren",
     "tidewarrior": "tidewarrior",
     "tinker": "tinker",
     "warlock": "warlock",
@@ -46,14 +45,12 @@ WARRIOR_SPECS = ("protection", "arms", "fury")
 ROGUE_SPECS = ("subtlety", "combat")
 WARLOCK_SPECS = ("demonology", "destruction", "affliction")
 BERSERKER_SPECS = ("headhunter", "poison", "fury")
-SIREN_SPECS = ("sharpshooter", "watershaper", "seagrace")
 TIDEWARRIOR_SPECS = ("myrmidon", "guardian")
 TINKER_SPECS = ("engineering", "demolitions", "nanotech")
 WINDMASTER_SPECS = ("upheaval", "storm", "combat")
 WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
     {("warlock", spec) for spec in WARLOCK_SPECS}
-    | {("siren", spec) for spec in SIREN_SPECS}
     | {("tidewarrior", spec) for spec in TIDEWARRIOR_SPECS}
     | {("tinker", spec) for spec in TINKER_SPECS}
     | {("windmaster", spec) for spec in WINDMASTER_SPECS}
@@ -66,7 +63,6 @@ COMPILE_SPECS = frozenset(
 # Ledger kind-score heroes (sunken_sim/ledger.py + farm/hybrid/kindscore.py):
 # hero -> (specs, engine class in farm/hybrid/<hero>.py)
 KIND_HEROES = {
-    "siren": (('sharpshooter', 'watershaper', 'seagrace'), "SirenFights"),
     "tidewarrior": (('myrmidon', 'guardian'), "TidewarriorFights"),
     "tinker": (('engineering', 'demolitions', 'nanotech'), "TinkerFights"),
     "windmaster": (('upheaval', 'storm', 'combat'), "WindmasterFights"),
@@ -145,7 +141,7 @@ def specs_of(hero: str) -> tuple[str, ...]:
 _NOTES = {
     LOCKED: "CPU sim, GpuLocked, torch never imported",
     TIMELINE: "CPU timeline + exact timeline cache, GPU compile sums, CPU score",
-    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warlock x3, Siren x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
+    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warlock x3, Tidewarrior x2, Tinker x3, Windmaster x3, Witch Doctor x2",
     COMPILE: "CPU timeline (module _TIMELINE), GPU compile sums, CPU score (none — kind-heroes done)",
     CPU: "local-hybrid runner + v1 stat parity; fights = module simulate (no compile split yet)",
 }

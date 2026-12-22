@@ -1,29 +1,23 @@
-"""Siren fight for Sunken City v2.5.2a, level 6.
+"""Siren fight for Sunken City (map 2.5.2c triggers, 2026-12-23 rework; docs/siren.md).
 
-Unit N03T (base Nngs). Level 6 stats (base + 5 x gain, floored): STR 13, AGI 39, INT 22.
-White hit 27 + 1d1 = 28, plus 0.75 x AGI (DCS formula) + item damage. Attack cooldown 1.7,
-pierce (physical). Primary AGI. Ability rank is 1. Base HP 230, base mana 120 (umpr 0).
-Spec level on A0JW (udg_Glyphs_Unit[1]): 1 Sharpshooter (Tidal Shot x(1.10 + 0.01 Mastery),
-25% x luck Crushing Wave = 0.40 x shot to every enemy on the line), 2 Watershaper (Sea Elemental
-summons two, +5 + Mastery elemental max mana), 3 Seagrace (healing: Liquid Arrows heal instead of
-damaging, Icy Quiver bonus halved). Talents sit on udg_Talents_Unit[1].
+Unit N03T: strength 9 + 0.9, agility 26 + 2.6, intellect 15 + 1.5 per level; white hit 27 + 1d1 = 28 plus 0.75 x AGI
+(DCS); attack cooldown 1.7, pierce, ranged. Primary AGI. Ability rank 1. Spec level on A0JW: 1 Sharpshooter,
+2 Watershaper, 3 Seagrace.
 
-Spells (rank 1): Tidal Shot A0ER (5 s, 15 mana, arms B05F; the next Siren attack fires a
-thunderbolt: 80 + 2.0 x AGI magical, then Tidal Fletcher B058 3.5 s on the Siren), Liquid Arrows
-A0D2 toggle (B05M; 2 mana per Siren attack: 20 + 0.40 AGI + 0.40 INT magical, x1.15 while B058),
-Song of the Siren A0OS (10 s, 10 mana, B04R 6 s: +15% attack speed, 1 + 0.5% max mana / s),
-Sea Elemental A051 (10 s, 25 mana, n03U 10 s: 11 + 1d1 + R2I(0.15 DCS), cd 1.3, bounce to
-2 targets with 35% loss, Water Core +0.5% damage per mana, +3 mana per hit, every 3rd elemental
-hit fires Liquid Arrows at 40%), Stone Gaze A0JQ (15 s, 30 mana, 90 + 1.45 AGI + 2.40 INT magical
-in a cone), Mirror Image A0N7 (25 s, 0 mana, e00M 15 s: own hit R2I(0.5 DCS) + 1 every 2.25 s and
-the Siren deals 0.5 x DCS as a pierce attack with every image hit).
-Healing, crowd control and ally-only effects are not scored.
+Damage kinds: attacks (the auto attack and the Siren's pierce hit behind every Mirror Image attack, NextDamageIsAttack)
+take crit and the item penetration and run every on-attack effect; the spells (Tidal Shot, Crushing Wave, Liquid Arrows,
+Stone Gaze) are ATTACK_TYPE_NORMAL (Spells) Magical Type: MagicalType_Bonus, no penetration, crit only with a spell-crit
+item. Summons (Sea Elementals, the image, the Snake Bite dummy): Potency, Pet Damage, the DamageIncrease entries read by
+the owner, Glass Cannon, the summon crit on attacks. Healing, crowd control and ally-only effects are not scored.
 """
 
 from __future__ import annotations
 
 import re
 
+from sunken_sim.attack_procs import from_stats as attack_procs
+from sunken_sim.expiry_buff import _Buff
+from sunken_sim.ledger import Ledger, attach
 from sunken_sim.pressure import max_hp
 from sunken_sim.shadow import (
     CAST_BACKSWING,
@@ -37,26 +31,24 @@ from sunken_sim.shadow import (
     Report,
     Sulfuras,
     _copy_value,
-    _crit_factor,
-    _execute_factor,
     _mana_regen,
     _passive_mana,
     _wears,
     armor_taken,
     attack_mana_gain,
     cast_mana_back,
+    item_luck,
     sulfuras_echo_chance,
     target_hp,
 )
 from sunken_sim.stacking import stack_fields
-from sunken_sim.ledger import Ledger, attach, score_events  # noqa: F401
 
-BASE_STR = int(9 + (LEVEL - 1) * 0.9)  # N03T ustr/ustp
-BASE_AGI = int(26 + (LEVEL - 1) * 2.6)  # uagi/uagp
-BASE_INT = int(15 + (LEVEL - 1) * 1.5)  # uint/uinp
-WHITE_BASE = 28.0  # N03T ua1b 27 + 1d1
-SWING = 1.7  # N03T ua1c
-BASE_MANA = 120.0  # N03T umpm / umpi
+BASE_STR = int(9 + (LEVEL - 1) * 0.9)
+BASE_AGI = int(26 + (LEVEL - 1) * 2.6)
+BASE_INT = int(15 + (LEVEL - 1) * 1.5)
+WHITE_BASE = 28.0
+SWING = 1.70
+BASE_MANA = 120.0
 BASE_HP = 230.0
 
 SPECS = ("sharpshooter", "watershaper", "seagrace")
@@ -112,21 +104,16 @@ IGNORED_TALENTS = frozenset({
 })
 
 TIDAL_CD, TIDAL_MANA = 5.0, 15.0  # A0ER
-TIDAL_DELAY = 525.0 / 1300.0  # ASSUMPTION: thunderbolt A0O5 missile 1300 over the 525 attack range
-FLETCHER_DUR = 3.5  # A0JI L1 (L2 6.0 with Enchanted String)
+TIDAL_DELAY = 525.0 / 1300.0  # thunderbolt A0O5: missile speed 1300 over the 525 attack range
 SONG_CD, SONG_MANA = 10.0, 10.0  # A0OS
-SONG_DUR = 6.0  # A0JY L1 (L2 8.0 with Soothing Melody)
 ELEMENTAL_CD, ELEMENTAL_MANA = 10.0, 25.0  # A051
 ELEMENTAL_LIFE = 10.0
-ELEMENTAL_SWING = 1.3  # n03U ua1c (n03H 1.0)
-ELEMENTAL_MANA_MAX = 100.0  # n03U umpm
-ELEMENTAL_START_MANA = 0.0  # ASSUMPTION: no umpi in data
 GAZE_CD, GAZE_MANA = 15.0, 30.0  # A0JQ
-MIRROR_CD, MIRROR_MANA = 25.0, 0.0  # A0N7 L1 (amcs unset on L1, AIrl base costs 0)
+MIRROR_CD = 25.0  # A0N7 L1, no mana
 MIRROR_LIFE = 15.0
 MIRROR_SWING = 2.25  # e00M ua1c
-BOUNCE_KEEP = 0.65  # n03U udl1 0.35
-CHILL_DUR = 4.0
+BOUNCE = (1.0, 0.65, 0.65 * 0.65)  # n03U / n03H udl1 0.35
+GOLDEN = 0.6180339887498949  # low-discrepancy pick of Elemental Shot's random victim
 
 GLYPH_UNSEALED = "I0AV"
 GLYPH_GLASS = "I0JA"
@@ -142,14 +129,19 @@ FROST_ORB = "I0NS"
 GALACTIC_FURY = "I0JO"
 SULFURON_GLOVES = "I0QT"
 SPELLBINDER = "tlum"
-ITEM_MARK_OF_THE_WILD = "I06B"
-ITEM_PREDAPLANT_THORN = "I05W"
-ITEM_SCEPTER = "I0RF"  # class item: stats; Song damage reduction is defensive
-ITEM_VEST = "I0RE"  # class item: elementals +15 mana / +25 max mana
-ITEM_BOW = "I0RD"  # class item: 10% x luck Tidal Shot on Siren attacks
-ITEM_BAND = "I0RG"  # class item: Reflection_Bonus 1.25 (no +3 s, no 0.75 Song AS)
+ARUZAL = "I052"
+ITEM_MARK_OF_THE_WILD = "I06B"  # summons + 0.18 DamageIncrease; with mana + 40 max mana, else + 7 crit
+ITEM_PREDAPLANT_THORN = "I05W"  # attacks of the hero and of the summons: Potency x 2; summon crit + 0.20
+ITEM_REXXAR = "I04A"  # A0PP -> B049: summon attacks + 0.50 DamageIncrease
+ITEM_PACKLEADER = "I0GQ"  # A0OW: summons + 25% attack speed
+ITEM_HUNTMASTER = "I0NL"  # summons + 15% attack speed
+ITEM_SKYFEATHER = "I0T2"  # summon damage restores the hero's mana and the summon's mana
+ITEM_VEST = "I0RE"
+ITEM_BOW = "I0RD"
+ITEM_BAND = "I0RG"
 
-ATTACK_DAMAGE_RE = re.compile(r"(?m)^\+(\d+) Attack Damage\b")
+_HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
+_PET_LINE = re.compile(r"^\+\s*(\d+)%\s+Pet Damage\s*$", re.I | re.M)
 
 
 def _has(build: Build, code: str) -> bool:
@@ -171,7 +163,6 @@ def stats_of(build: Build) -> dict[str, float]:
     armor_pen = 0.0
     spell_crit = False
     spell_mult = 1.50
-    executes: list[tuple[float, float]] = []
     auto_pct = 1.0
     attack_potency = 1.0
     magic_add = 0.0
@@ -181,17 +172,11 @@ def stats_of(build: Build) -> dict[str, float]:
     pet_damage = 0.0
     luck = 0.01 * build.luck_points
     # ESC menu (beyond crit/potency/luck/mastery)
-    _esc_haste = 0.01 * getattr(build, "haste_points", 0)
-    _esc_as = 0.02 * getattr(build, "attack_speed_points", 0)
-    _esc_dmg = 2.0 * getattr(build, "damage_points", 0)
-    _esc_mana = 20.0 * getattr(build, "mana_points", 0)
-    _esc_pet = 0.015 * getattr(build, "pet_damage_points", 0)
-
-    haste += _esc_haste
-    attack_speed += _esc_as
-    damage += _esc_dmg
-    mana_flat += _esc_mana
-    pet_damage += _esc_pet
+    haste += 0.01 * getattr(build, "haste_points", 0)
+    attack_speed += 0.02 * getattr(build, "attack_speed_points", 0)
+    damage += 2.0 * getattr(build, "damage_points", 0)
+    mana_flat += 20.0 * getattr(build, "mana_points", 0)
+    pet_damage += 0.015 * getattr(build, "pet_damage_points", 0)
     seen: set[str] = set()
     for item in build.items:
         first = item.rawcode not in seen
@@ -210,9 +195,6 @@ def stats_of(build: Build) -> dict[str, float]:
         potency += _copy_value(item.rawcode, "potency", item.potency, first)
         mastery += _copy_value(item.rawcode, "mastery", item.mastery, first)
         damage += _copy_value(item.rawcode, "damage", item.damage, first)
-        # library only parses "+N Damage"; class weapons say "+N Attack Damage" (DCS item damage).
-        attack_damage = float(sum(int(v) for v in ATTACK_DAMAGE_RE.findall(item.tip)))
-        damage += _copy_value(item.rawcode, "damage", attack_damage, first)
         crit += _copy_value(item.rawcode, "crit", item.crit, first)
         rating += _copy_value(item.rawcode, "crit_rating", item.crit_rating, first)
         haste += _copy_value(item.rawcode, "haste", item.haste, first) / 100
@@ -231,18 +213,15 @@ def stats_of(build: Build) -> dict[str, float]:
             spell_crit = spell_crit or item.spell_crit
             if item.spell_crit and "65%" in item.tip:
                 spell_mult = 1.65
-            if item.execute_pct > 0:
-                executes.append((item.execute_below, item.execute_pct))
             auto_pct += item.auto_pct
             if item.double_attack_potency:
                 attack_potency = 2.0
             damage_pct += item.damage_pct / 100.0
             mana_flat += item.mana
-            for raw in re.findall(r"\+(\d+)% Luck\b", item.tip):
-                luck += int(raw) / 100.0
-            for raw in re.findall(r"\+(\d+) Health\b", item.tip):
+            luck += item_luck(item)  # stat-line luck only (shadow.item_luck)
+            for raw in _HEALTH_LINE.findall(item.tip):
                 health_flat += int(raw)
-            for raw in re.findall(r"\+(\d+)% Pet Damage\b", item.tip):
+            for raw in _PET_LINE.findall(item.tip):
                 pet_damage += int(raw) / 100.0
     if _has(build, GLYPH_FORTITUDE):
         agility += 4 + 2 * LEVEL
@@ -253,14 +232,12 @@ def stats_of(build: Build) -> dict[str, float]:
         rating += 0.15
     if _has(build, GLYPH_MINDHASTE):
         haste += 0.07
-    if _has(build, GLYPH_BATTLE_FRENZY):
-        attack_speed += 0.10
+    # Battle Frenzy: fight-time proc in attack_procs
     if _has(build, GLYPH_UNSEALED) and not any(item.rawcode == GLYPH_UNSEALED for item in build.items):
         magic_add += 0.18
         phys_add += 0.18
-    if _has(build, GLYPH_FORTUNE):
-        luck += 0.15
-    attack_speed += min(1.0, 0.004 * agility)
+    agility_speed = min(1.0, 0.004 * agility)
+    attack_speed = attack_speed + agility_speed
     flat_cdr = 0.20 if _has(build, GLYPH_MINDHASTE) else 0.0
     codes = {item.rawcode for item in build.items}
     for code, seconds in (("I096", 0.50), ("I03C", 0.50), ("I00L", 1.50)):
@@ -276,6 +253,8 @@ def stats_of(build: Build) -> dict[str, float]:
     cd_temp *= 1.0 + 0.12 * sum(item.rawcode == "I0FW" for item in build.items) + 0.10 * sum(
         item.rawcode == SULFURON_GLOVES for item in build.items
     )
+    if _has(build, GLYPH_FORTUNE):
+        luck += 0.15
     mana_max = BASE_MANA + 7.0 * intel + mana_flat
     passive = _passive_mana(build.items)
     regen = _mana_regen(build, intel, mana_max, build.items)
@@ -288,14 +267,6 @@ def stats_of(build: Build) -> dict[str, float]:
         if item.cast_stun_chance and item.cast_stun_duration > 0:
             cast_stun_lock += item.cast_stun_chance * item.cast_stun_duration
     hp = max_hp(BASE_HP, strength) + health_flat
-    summon_crit = 0.0
-    summon_rating = 0.0
-    if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes:
-        summon_crit += 25.0
-    if ITEM_MARK_OF_THE_WILD in codes:
-        summon_crit += 7.0
-    if ITEM_PREDAPLANT_THORN in codes:
-        summon_rating += 0.20
     return {
         "str": strength,
         "agi": agility,
@@ -313,7 +284,7 @@ def stats_of(build: Build) -> dict[str, float]:
         "armor_pen": armor_pen,
         "spell_crit": 1.0 if spell_crit else 0.0,
         "spell_mult": spell_mult,
-        "executes": executes,
+        "executes": [],
         "auto_pct": auto_pct,
         "attack_potency": attack_potency,
         "cd_temp": cd_temp,
@@ -323,12 +294,17 @@ def stats_of(build: Build) -> dict[str, float]:
         "sulfuron": 1.0 if SULFURON_GLOVES in codes else 0.0,
         "galactic": 1.0 if GALACTIC_FURY in codes else 0.0,
         "fire_orb": 1.0 if FIRE_ORB in codes else 0.0,
+        "aruzal": 1.0 if ARUZAL in codes else 0.0,
         "pet_damage": pet_damage,
         "vest": 1.0 if ITEM_VEST in codes else 0.0,
         "bow": 1.0 if ITEM_BOW in codes else 0.0,
         "band": 1.0 if ITEM_BAND in codes else 0.0,
-        "summon_crit": summon_crit,
-        "summon_rating": summon_rating,
+        "motw": 1.0 if ITEM_MARK_OF_THE_WILD in codes else 0.0,
+        "summon_fury": 0.50 if ITEM_REXXAR in codes else 0.0,
+        "summon_speed": (0.25 if ITEM_PACKLEADER in codes else 0.0) + (0.15 if ITEM_HUNTMASTER in codes else 0.0),
+        "skyfeather": 1.0 if ITEM_SKYFEATHER in codes else 0.0,
+        "summon_crit": 25.0 if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes else 0.0,
+        "summon_rating": 0.20 if ITEM_PREDAPLANT_THORN in codes else 0.0,
         "luck": luck,
         "mana_max": mana_max,
         "mana_regen": regen,
@@ -346,50 +322,14 @@ def _chance(value: float) -> float:
     return max(0.0, min(1.0, value))
 
 
-class _Dither:
-    """Deterministic chance: fires once the accumulated probability reaches 1."""
-
-    def __init__(self) -> None:
-        self.acc = 0.0
-
-    def roll(self, chance: float) -> bool:
-        self.acc += max(0.0, chance)
-        if self.acc >= 1.0 - 1e-9:
-            self.acc -= 1.0
-            return True
-        return False
-
+# damage kinds
+_ATTACK = 0  # IsDamageAttack: the auto attack, the Siren's pierce hit behind an image attack
+_MAGIC = 2   # Magical Type spell
+_PLAIN = 3   # untyped spell: the Fire Orb splash
+_ENH = 4     # DAMAGE_TYPE_ENHANCED: armor only (the Sulfuras echo)
 
 # (Liquid Arrows toggle on / off, Song of the Siren cast / skipped)
 POLICIES = tuple((la, song) for la in (False, True) for song in (True, False))
-
-
-def _timeline_key(build: Build, stats: dict, spec: str, targets: int, policy: tuple) -> tuple:
-    """Safe GPU tape cluster key; only potency_points is unbaked.
-
-    This is a fixed-policy key, never a key for the representative's winner.
-    Crit/luck, mastery, pets, timing and resources stay baked.
-    All policy tapes must be rescored before choosing a winner for each build.
-
-    Item order is retained (duplicate-item stacking can depend on it). Full
-    computed stats protect custom items sharing rawcodes. No CPU tape cache.
-    """
-    from dataclasses import fields
-
-    def freeze(value):
-        if isinstance(value, dict):
-            return tuple(sorted((k, freeze(v)) for k, v in value.items()))
-        if isinstance(value, (tuple, list)):
-            return tuple(freeze(v) for v in value)
-        if isinstance(value, (set, frozenset)):
-            return tuple(sorted(value))
-        return value
-
-    esc = tuple((f.name, getattr(build, f.name)) for f in fields(build)
-                if f.name.endswith("_points") and f.name != "potency_points")
-    return (tuple(item.rawcode for item in build.items), tuple(sorted(build.talents)),
-            tuple(sorted(build.glyphs)), esc, spec, targets, policy,
-            freeze({k: v for k, v in stats.items() if k != "potency"}))
 
 
 def simulate(build: Build, targets: int = 5, spec: str = "sharpshooter") -> Report:
@@ -409,56 +349,66 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) 
     if targets < 1:
         raise ValueError(targets)
     stats = stats_of(build)
-    luck_mult = 1.0 + stats["luck"]
     has = lambda code: _has(build, code)  # noqa: E731
+    luck_mult = 1.0 + stats["luck"]
     sharp = spec == "sharpshooter"
     shaper = spec == "watershaper"
     grace = spec == "seagrace"
-    intel = int(stats["int"])
-    agi = int(stats["agi"])
-    mastery = int(stats["mastery"])
+    intel, agi, mastery = stats["int"], stats["agi"], stats["mastery"]
     mana_max = stats["mana_max"]
-    crit_stat = stats["crit"]
-    pen = stats["armor_pen"]
-    reflection = 1.25 if (has(TALENT_REFLECTION) or stats["band"]) else 1.0
-    mirror_song_as = 0.75 if has(TALENT_REFLECTION) else 0.50  # AS / mana hooks only check I0N1
-    fletcher_dur = 6.0 if has(TALENT_STRING) else FLETCHER_DUR
-    song_dur = 8.0 if has(TALENT_SOOTHING) else SONG_DUR
+    potency = stats["potency"]
+    reflection = 1.25 if (has(TALENT_REFLECTION) or stats["band"]) else 1.0  # Siren_Periodic
+    mirror_part = 0.75 if has(TALENT_REFLECTION) else 0.50  # B08S on the Siren: attack speed, mana
+    fletcher_dur = 6.0 if has(TALENT_STRING) else 3.5
+    song_dur = 8.0 if has(TALENT_SOOTHING) else 6.0
     song_as = 0.10 + 0.05 * RANK
     song_mana = (1.0 * RANK + 0.005 * mana_max) * (1.5 if has(TALENT_SOOTHING) else 1.0)
     icy_flat = (0.005 if grace else 0.01) * mana_max if has(TALENT_ICY_QUIVER) else 0.0
-    neptulon_crit = (10.0 + 0.20 * intel) if has(TALENT_NEPTULON) else 0.0
+    neptulon = (10.0 + 0.20 * intel) if has(TALENT_NEPTULON) else 0.0
     core_gain = 3.0 + (1.0 if has(TALENT_LIQUID_FUEL) else 0.0)
-    la_cost = 0.0 if has(TALENT_VIPER) else 1.0 + 1.0 * RANK  # Viper Sting drains the target instead
+    core_share = _chance((stats["summon_crit"] + neptulon) / 100.0) if has(TALENT_NEPTULON) else 0.0
+    la_cost = 0.0 if has(TALENT_VIPER) else 1.0 + 1.0 * RANK  # Viper Sting: the target pays (dummies have no mana)
+    wave_p = _chance(0.25 * luck_mult)
+    snake_p = _chance(0.25 * luck_mult)
+    bow_p = _chance(0.10 * luck_mult)
+    pen = stats["armor_pen"]
+    # attacks take the item penetration; Snake Bite's faerie fire B06F - 2 armor on the Siren's target
+    taken = (armor_taken(DUMMY_ARMOR - pen), 0.0, armor_taken(DUMMY_ARMOR), armor_taken(DUMMY_ARMOR), armor_taken(DUMMY_ARMOR))
+    taken2 = (armor_taken(DUMMY_ARMOR - 2.0 - pen), 0.0, armor_taken(DUMMY_ARMOR - 2.0), armor_taken(DUMMY_ARMOR - 2.0),
+              armor_taken(DUMMY_ARMOR - 2.0))
+    power = WHITE_BASE + 0.75 * agi + stats["damage"]  # DCS
 
-    sources: dict[str, float] = Ledger({"Автоатака": 0.0})
+    sources = Ledger({
+        "Автоатака": 0.0,
+        "Tidal Shot": 0.0,
+        "Crushing Wave": 0.0,
+        "Liquid Arrows": 0.0,
+        "Stone Gaze": 0.0,
+        "Sea Elemental": 0.0,
+        "Mirror Image": 0.0,
+        "Mirror Image (Siren)": 0.0,
+        "Snake Bite": 0.0,
+        "Всплеск огня": 0.0,
+    })
+    procs = attack_procs(build, stats, stats["luck"])
     actions: list[tuple[float, str]] = []
-    counters = {"tidal": 0, "la": 0, "wave": 0, "elementals": 0, "snake": 0}
     mana = mana_max
     mana_time = 0.0
     sulfuras = Sulfuras() if _wears(build, "I0BR") else None
     cast_time = CAST_POINT + CAST_BACKSWING
 
     chill_until = [-1.0] * targets
-    snake_until = [-1.0] * targets
+    snake = _Buff()
     armed = False  # B05F
     fletcher_until = -1.0  # B058
     song_until = -1.0  # B04R on the Siren
     mirror_song_until = -1.0  # B08S on the Siren
     elementals: list[dict] = []
     mirror: dict | None = None
-    pending: list[tuple[float, int, str, float]] = []
-    seq = 0
+    pending: list[tuple[float, bool]] = []  # Tidal Shot missiles in flight (landing order)
     la_count = 0
-    wave_roll = _Dither()
-    bow_roll = _Dither()
-    snake_roll = _Dither()
-    tick_next = 1.0  # ASSUMPTION: 1 s periodic (Siren_Periodic / Mana_Regen) ticks at whole seconds
-
-    def push(when: float, kind: str, arg: float = 0.0) -> None:
-        nonlocal seq
-        seq += 1
-        pending.append((when, seq, kind, arg))
+    bow_acc = 0.5  # unbiased dither
+    victims = 0
 
     def recover(now: float) -> None:
         nonlocal mana, mana_time
@@ -470,140 +420,164 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) 
         nonlocal mana
         mana = min(mana_max, mana + amount)
 
-    def pay(cost: float, now: float, refund: bool = True) -> bool:
+    def pay(cost: float, now: float) -> bool:
         nonlocal mana
         recover(now)
         if mana < cost:
             return False
         mana -= cost
-        if refund and cost > 0:
-            gain_mana(cast_mana_back(cost, stats))
+        gain_mana(cast_mana_back(cost, stats))
         return True
 
     def note_damage_mana(count: float) -> None:
         if stats["damage_mana_pct"]:
             gain_mana(stats["damage_mana_pct"] * mana_max * count)
 
-    def typed(magical: bool, now: float) -> float:
-        bonus = 1.0 + (stats["magic_add"] if magical else stats["phys_add"])
-        if stats["sulfuron"]:
-            bonus += 0.13 + 0.25 * target_hp(now)
-        if magical and stats["spellbinder"]:
-            bonus += 0.05 + 0.005 * mastery
-        if stats["glass"]:
-            bonus *= 1.15
-        return bonus
-
-    def dcs() -> float:
-        return WHITE_BASE + 0.75 * agi + stats["damage"]
-
-    def taken(hero: bool, t: int, now: float) -> float:
-        armor = DUMMY_ARMOR
-        if snake_until[t] > now:
-            armor -= 2.0  # A0GU faerie fire from Snake Bite
-        if hero:
-            armor -= pen
-        return armor_taken(armor)
+    def armor_of(kind: int, t: int, now: float) -> float:
+        if t == 0:
+            w = snake.mass(now)
+            if w > 0.0:
+                return (1.0 - w) * taken[kind] + w * taken2[kind]
+        return taken[kind]
 
     def icy(t: int, now: float) -> float:
-        return icy_flat if chill_until[t] > now else 0.0
+        return icy_flat if now <= chill_until[t] else 0.0
 
-    def hero_hit(name: str, raw: float, now: float, tgts: list[int], *, magical: bool, attack: bool,
-                 weight: float = 1.0, potency_scale: float = 1.0, source_scale: float = 1.0) -> float:
-        if weight <= 0 or not tgts:
-            return 0.0
-        chance = crit_stat
-        rating = stats["rating"]
-        if attack and has(TALENT_CORAL) and fletcher_until > now:
-            chance += 10.0
-            rating += 0.18
-        execute = _execute_factor(stats, now)
-        factor = typed(magical, now)
-        if attack:
-            factor *= _crit_factor(chance, 2.0 + rating)
-        elif stats["spell_crit"]:
-            factor *= _crit_factor(chance, stats["spell_mult"] + rating)
-        raw_weight, pot_coeff = 0.0, 0.0
-        for t in tgts:
-            scale = factor * taken(True, t, now)
-            raw_weight += (raw + icy(t, now)) * scale
-            pot_coeff += potency_scale * scale
-        total = (raw_weight + stats["potency"] * pot_coeff) * execute
-        # auto_pct changes only this named source, never LA/procs/mana counts.
-        scale = weight * source_scale
-        sources.add_exec(name, total * scale, now, execute,
-                         raw_weight=raw_weight * scale, pot_coeff=pot_coeff * scale)
-        note_damage_mana(len(tgts) * weight)
-        return total
-
-    def summon_hit(name: str, raw: float, now: float, t: int, *, attack: bool, extra_crit: float = 0.0,
-                   increase: float = 0.0, weight: float = 1.0) -> float:
-        """Owner hit; Icy Quiver is raw, elemental mana and crit multiply both channels."""
-        factor = (1.0 + stats["pet_damage"]) * (1.0 + increase)
-        if attack:
-            factor *= _crit_factor(stats["summon_crit"] + extra_crit, 2.0 + stats["summon_rating"])
-        factor *= taken(False, t, now) * weight
-        raw_weight, pot_coeff = (raw + icy(t, now)) * factor, factor
-        execute = _execute_factor(stats, now)
-        dealt = (raw_weight + stats["potency"] * pot_coeff) * execute
-        sources.add_exec(name, dealt, now, execute, raw_weight=raw_weight, pot_coeff=pot_coeff)
+    def hit(name: str, kind: int, raw: float, pot_scale: float, now: float, t: int, count: float) -> float:
+        """Expected damage of one instance of the Siren on target t, added count times."""
+        if now >= FIGHT:
+            return 0.0  # a cast in the last 0.15 s lands after the fight
+        if kind == _ENH:
+            dealt = raw * armor_of(kind, t, now)
+            sources.add_exec(name, dealt * count, now, 1.0)
+            return dealt
+        amount = raw + potency * pot_scale + icy(t, now)
+        if kind == _MAGIC:
+            bonus = 1.0 + stats["magic_add"]
+            if stats["sulfuron"]:
+                bonus += 0.13 + 0.25 * target_hp(now)
+            if stats["spellbinder"]:
+                bonus += 0.05 + 0.005 * mastery
+            amount *= bonus
+        elif kind == _ATTACK and stats["aruzal"] and target_hp(now) <= 0.25:
+            amount *= 1.18
+        if stats["glass"]:
+            amount *= 1.15
+        mult = 0.0
+        if kind == _ATTACK:
+            mult = 2.0 + stats["rating"]
+        elif kind == _MAGIC and stats["spell_crit"]:
+            mult = stats["spell_mult"] + stats["rating"]
+        if mult > 0.0:
+            chance = stats["crit"]
+            if has(TALENT_CORAL) and now < fletcher_until:
+                chance += 10.0
+                mult += 0.18
+            c = max(0.0, min(100.0, chance)) / 100.0
+            amount *= 1.0 + c * (mult - 1.0)
+        dealt = amount * armor_of(kind, t, now)
+        sources.add_exec(name, dealt * count, now, 1.0)
+        note_damage_mana(count)
         return dealt
 
-    def liquid_arrows(now: float, t: int, from_elemental: bool) -> None:
+    def summon_hit(name: str, raw: float, now: float, t: int, *, attack: bool, chance: float, inc: float,
+                   count: float, unit: dict | None) -> float:
+        """A summon's damage: Potency (Predaplant Thorn x 2 on attacks), Pet Damage, the owner's DamageIncrease entries."""
+        amount = raw + potency * (stats["attack_potency"] if attack else 1.0) + icy(t, now)
+        amount *= 1.0 + stats["pet_damage"]
+        pool = 1.0 + inc
+        if stats["motw"]:
+            pool += 0.18
+        if attack:
+            pool += stats["summon_fury"]
+        amount *= pool
+        if stats["glass"]:
+            amount *= 1.15
+        if attack:
+            c = max(0.0, min(100.0, chance)) / 100.0
+            amount *= 1.0 + c * (1.0 + stats["summon_rating"])
+        dealt = amount * armor_of(_PLAIN, t, now)
+        sources.add_exec(name, dealt * count, now, 1.0)
+        if stats["skyfeather"] and unit is not None:
+            recover(now)
+            gain_mana(0.01 * dealt * (1.0 + 0.01 * (mana_max / 25.0)) * count)
+            if "mana" in unit:
+                unit["mana"] = min(unit["cap"], unit["mana"] + 0.0015 * mana_max * count)
+        return dealt
+
+    def liquid_arrows(now: float, t: int, elemental: bool) -> None:
         nonlocal mana
-        cost = la_cost * (0.40 if from_elemental else 1.0)
-        if cost > 0:
+        cost = la_cost * (0.40 if elemental else 1.0)
+        if cost > 0.0:
             recover(now)
             if mana < cost:
                 return
             mana -= cost
-        if has(TALENT_ICY_QUIVER) and fletcher_until > now:
-            chill_until[t] = max(chill_until[t], now + CHILL_DUR)  # Chill -> frostnova A00H (Bfro)
-        counters["la"] += 1
+        if has(TALENT_ICY_QUIVER) and now < fletcher_until:
+            chill_until[t] = max(chill_until[t], now + 4.0)
         if grace:
-            return  # Seagrace: Liquid Arrows heal instead of dealing damage
-        raw = (10.0 + 10.0 * RANK) + 0.40 * agi + 0.40 * intel
-        if fletcher_until > now:
+            return  # Seagrace: 60% of the damage as healing
+        raw = 10.0 + 10.0 * RANK + 0.40 * agi + 0.40 * intel
+        if now < fletcher_until:
             raw *= 1.0 + ((0.40 if has(TALENT_SEAFLURRY) else 0.10) + 0.05 * RANK)
-        if from_elemental:
+        if elemental:
             raw *= 0.40
-        hero_hit("Liquid Arrows", raw, now, [t], magical=True, attack=False)
+        hit("Liquid Arrows", _MAGIC, raw, 1.0, now, t, 1.0)
 
-    def siren_attack(now: float, raw: float, name: str, potency_scale: float = 1.0, source_scale: float = 1.0) -> None:
-        """A Siren attack (her own swing or the Mirror Image pierce hit): PreDamage_Heroes procs."""
-        nonlocal armed
-        t = 0
-        if use_la:
-            liquid_arrows(now, t, False)
-        hero_hit(name, raw, now, [t], magical=False, attack=True, potency_scale=potency_scale,
-                 source_scale=source_scale)
+    def siren_attack(now: float, raw: float, name: str, scale: float) -> None:
+        """An attack of the Siren on target 0 (auto attack or image pierce hit) with every on-attack effect."""
+        nonlocal armed, bow_acc
+        # PreDamage_Heroes: Tidal Shot, Liquid Arrows, Snake Bite
         if armed:
             armed = False
-            push(now + TIDAL_DELAY, "tidal", 0.0)
-            if sharp and mirror is not None and mirror["end"] > now:
-                push(now + TIDAL_DELAY, "tidal", 1.0)  # image copy x0.30 x Reflection_Bonus
-        elif stats["bow"] and bow_roll.roll(_chance(0.10 * luck_mult)):
-            push(now + TIDAL_DELAY, "tidal", 0.0)
-        if has(TALENT_SNAKE_BITE) and snake_roll.roll(_chance(0.25 * luck_mult)):
-            counters["snake"] += 1
-            snake_until[t] = now + 4.0
-            # Dummy n03G deals it: Pet Damage applies, no crit / procs.
-            summon_hit("Snake Bite", 30.0 + 0.50 * agi + 1.50 * dcs(), now, t, attack=False)
+            pending.append((now + TIDAL_DELAY, False))
+            if sharp and mirror is not None and now < mirror["end"]:
+                pending.append((now + TIDAL_DELAY, True))
+        elif stats["bow"]:
+            bow_acc += bow_p
+            if bow_acc >= 1.0 - 1e-9:
+                bow_acc -= 1.0
+                pending.append((now + TIDAL_DELAY, False))
+        if use_la:
+            liquid_arrows(now, 0, False)
+        if has(TALENT_SNAKE_BITE):
+            summon_hit("Snake Bite", 30.0 + 0.50 * agi + 1.50 * power, now, 0, attack=False, chance=0.0, inc=0.0,
+                       count=snake_p, unit=None)
+            snake.maybe(now, 4.0, snake_p, snake_p)
+        chance = stats["crit"] + (10.0 if has(TALENT_CORAL) and now < fletcher_until else 0.0)
+        hit(name, _ATTACK, raw, stats["attack_potency"], now, 0, scale)
+        # item effects of an attack (IsDamageAttack, code attacks too)
+        recover(now)
+        gain_mana(attack_mana_gain(stats))
+        if stats["fire_orb"]:
+            for t in range(targets):
+                hit("Всплеск огня", _PLAIN, 20.0 + 0.35 * agi, 1.0, now, t, 1.0)
+        if sulfuras is not None:
+            if sulfuras.attack():
+                for t in range(targets):
+                    hit("Sulfuras", _MAGIC, agi, 1.0, now, t, 1.0)
+            hit("Sulfuras (удар)", _ENH, power * sulfuras_echo_chance(stats["luck"]), 0.0, now, 0, 1.0)
+        procs.on_attack(now, chance)
 
     def spawn_elemental(now: float, life: float, waterlord: bool) -> None:
-        counters["elementals"] += 1
-        raw = 11.0 + 1.0 + int(0.15 * dcs())  # ua1b 11 + 1d1 + R2I(0.15 DCS)
-        cap = ELEMENTAL_MANA_MAX + (5.0 + mastery if shaper else 0.0) + (25.0 if stats["vest"] else 0.0)
-        start = ELEMENTAL_START_MANA + (15.0 if stats["vest"] else 0.0)
+        cap = 100.0 + (40.0 if stats["motw"] else 0.0) + (5.0 + mastery if shaper else 0.0) + (25.0 if stats["vest"] else 0.0)
         elementals.append({
-            "next": now, "end": now + life, "raw": raw, "mana": min(cap, start), "cap": cap,
-            "swing": 1.0 if waterlord else ELEMENTAL_SWING, "hits": 3 if waterlord else 2,
-            "song": -1.0, "msong": -1.0,
+            "next": now, "end": now + life, "mana": 15.0 if stats["vest"] else 0.0, "cap": cap,
+            "swing": 1.0 if waterlord else 1.3, "hits": 3 if waterlord else 2, "song": -1.0, "msong": -1.0,
         })
 
+    def summon_interval(now: float, swing: float, unit: dict) -> float:
+        """Attack_Speed_Tooltip of a summon: item entries; the songs only with Flow of the Ocean."""
+        speed = stats["summon_speed"]
+        if has(TALENT_FLOW):
+            if now < unit["song"]:
+                speed += song_as
+            if now < unit["msong"]:
+                speed += mirror_part * song_as
+        return swing / (1.0 + speed)
+
     def tidal_shot(now: float, copy: bool) -> None:
-        nonlocal fletcher_until
-        counters["tidal"] += 1
+        nonlocal fletcher_until, victims
         recover(now)
         raw = 80.0 * RANK + 2.0 * agi
         if has(TALENT_EMPOWERED):
@@ -612,194 +586,155 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) 
             raw *= 1.0 + (0.10 + 0.01 * mastery)
         if copy:
             raw *= 0.30 * reflection
-        live = [e for e in elementals if e["end"] > now]
-        if has(TALENT_CONJURE) and len(live) < 3:
+        if has(TALENT_CONJURE) and sum(1 for e in elementals if e["end"] > now) < 3:
             spawn_elemental(now, (ELEMENTAL_LIFE + (4.0 if has(TALENT_LIQUID_FUEL) else 0.0)) / 2.0, False)
+        if has(TALENT_ELEMENTAL_SHOT):
             live = [e for e in elementals if e["end"] > now]
-        if has(TALENT_ELEMENTAL_SHOT) and live:
-            # Kills a random elemental. ASSUMPTION: the one with the least time left.
-            victim = min(live, key=lambda e: e["end"])
-            victim["end"] = now
-            raw *= 1.35
-        hero_hit("Tidal Shot", raw, now, [0], magical=True, attack=False)
+            if live:
+                # a random elemental dies: low-discrepancy pick instead of a die roll
+                x = 0.5 + victims * GOLDEN
+                victims += 1
+                live[int((x - int(x)) * len(live))]["end"] = now
+                raw *= 1.35
+        hit("Tidal Shot", _MAGIC, raw, 1.0, now, 0, 1.0)
         fletcher_until = now + fletcher_dur
-        if sharp and wave_roll.roll(_chance(0.25 * luck_mult)):
-            counters["wave"] += 1
-            # ASSUMPTION: the clustered pack is on the wave's line, every target is hit.
-            hero_hit("Crushing Wave", 0.40 * raw, now, list(range(targets)), magical=True, attack=False)
+        if sharp:
+            for t in range(targets):
+                hit("Crushing Wave", _MAGIC, 0.40 * raw, 1.0, now, t, wave_p)
 
-    def elemental_hit(now: float, e: dict) -> None:
+    def elemental_attack(now: float, e: dict) -> None:
         nonlocal la_count
-        crit_chance = stats["summon_crit"] + neptulon_crit
-        share = max(0.0, min(100.0, crit_chance)) / 100.0
-        n = min(e["hits"], targets)
-        for k in range(n):
-            # Water Core: +0.5% damage per current mana (before the +3 mana of this hit).
-            summon_hit("Sea Elemental", e["raw"] * BOUNCE_KEEP ** k, now, k, attack=True,
-                       extra_crit=neptulon_crit, increase=0.005 * e["mana"])
-            gain = core_gain * (1.0 + share if has(TALENT_NEPTULON) else 1.0)
-            e["mana"] = min(e["cap"], e["mana"] + gain)
-            # ASSUMPTION: bounce hits count as elemental attacks (Water Core and the LA counter).
+        raw = 11.0 + 1.0 + int(0.15 * power)  # ua1b 11 + 1d1 + R2I(0.15 DCS)
+        for k in range(min(e["hits"], targets)):
             if use_la:
                 la_count += 1
-                if la_count >= 3:
+                if la_count == 3:
                     la_count = 0
                     liquid_arrows(now, k, True)
+            summon_hit("Sea Elemental", raw * BOUNCE[k], now, k, attack=True, chance=stats["summon_crit"] + neptulon,
+                       inc=0.005 * e["mana"], count=1.0, unit=e)
+            e["mana"] = min(e["cap"], e["mana"] + core_gain * (1.0 + core_share))
 
     def attack_interval(now: float) -> float:
         swing = SWING * (1.20 if stats["galactic"] else 1.0)
-        if has(TALENT_STRING) and fletcher_until > now:
+        if has(TALENT_STRING) and now < fletcher_until:
             swing *= 0.88  # AS_Base_Reduction
-        speed = stats["attack_speed"]
-        if song_until > now:
+        speed = stats["attack_speed"] + procs.bonus(now)
+        if now < song_until:
             speed += song_as
-        if mirror_song_until > now:
-            speed += mirror_song_as * song_as
+        if now < mirror_song_until:
+            speed += mirror_part * song_as
         speed = min(4.0, max(-0.8, speed))
         return swing / (1.0 + speed)
 
-    fixed_cd = {"mirror": MIRROR_CD, "elemental": ELEMENTAL_CD, "tidal": TIDAL_CD, "song": SONG_CD,
-                "gaze": GAZE_CD}
-    cost = {"mirror": MIRROR_MANA, "elemental": ELEMENTAL_MANA, "tidal": TIDAL_MANA, "song": SONG_MANA,
-            "gaze": GAZE_MANA}
-    names = {"mirror": "Mirror Image", "elemental": "Sea Elemental", "tidal": "Tidal Shot",
-             "song": "Song of the Siren", "gaze": "Stone Gaze"}
-    order = ["mirror", "elemental", "tidal"] + (["song"] if use_song else []) + ["gaze"]
-    nxt = {key: 0.0 for key in order}
-
+    names = ("Mirror Image", "Sea Elemental", "Tidal Shot", "Song of the Siren", "Stone Gaze")
+    base_cd = (MIRROR_CD, ELEMENTAL_CD, TIDAL_CD, SONG_CD, GAZE_CD)
+    cost = (0.0, ELEMENTAL_MANA, TIDAL_MANA, SONG_MANA, GAZE_MANA)
+    nxt = [0.0] * 5
     next_attack = 0.0
+    tick_next = 1.0
     busy = 0.0
-    loops = 0
     clock = 0.0
+    guard = 0
+    far = FIGHT * 10.0
     while True:
-        loops += 1
-        if loops > 400000:
+        guard += 1
+        if guard > 400000:
             break
         attack_at = max(next_attack, busy, clock)
-        cast_at = FIGHT * 10
-        choice = None
-        for key in order:
-            if key == "tidal" and armed:
+        cast_at = far
+        choice = -1
+        for b in range(5):
+            if (b == 2 and armed) or (b == 3 and not use_song):
                 continue
-            ready = max(nxt[key], busy, clock)
+            ready = max(nxt[b], busy, clock)
             if ready < cast_at - 1e-9:
-                cast_at, choice = ready, key
-        pending_at = min((p[0] for p in pending), default=FIGHT * 10)
-        elementals[:] = [e for e in elementals if e["end"] > clock - 1e-9]
-        unit_at = min((e["next"] for e in elementals if e["next"] < e["end"]), default=FIGHT * 10)
-        mirror_at = mirror["next"] if mirror is not None and mirror["next"] < mirror["end"] else FIGHT * 10
+                cast_at, choice = ready, b
+        elementals[:] = [e for e in elementals if e["end"] > clock]
+        pending_at = pending[0][0] if pending else far
+        unit_at, unit = far, None
+        for e in elementals:
+            if e["next"] < e["end"] and e["next"] < unit_at:
+                unit_at, unit = e["next"], e
+        mirror_at = mirror["next"] if mirror is not None and mirror["next"] < mirror["end"] else far
         moment = min(attack_at, cast_at, pending_at, unit_at, mirror_at, tick_next)
         if moment >= FIGHT:
             break
         clock = moment
-
         if moment == pending_at:
-            event = min(pending)
-            pending.remove(event)
-            _, _, kind, arg = event
-            if kind == "tidal":
-                tidal_shot(moment, arg > 0)
+            _when, copy = pending.pop(0)
+            tidal_shot(moment, copy)
             continue
-
         if moment == tick_next:
-            # Song mana: Siren via Mana_Regen, elementals via Siren_Periodic (1 s).
-            if song_until > moment:
-                gain_mana(song_mana)
-            if mirror_song_until > moment:
-                gain_mana(mirror_song_as * song_mana)
+            # the Siren's Mana_Regen stat pays 80% per second (0.2 every 0.25 s), Siren_Periodic the elementals in full
+            recover(moment)
+            if moment < song_until:
+                gain_mana(0.80 * song_mana)
+            if moment < mirror_song_until:
+                gain_mana(0.80 * mirror_part * song_mana)
             for e in elementals:
-                add = (song_mana if e["song"] > moment else 0.0)
-                add += (0.50 * reflection * song_mana if e["msong"] > moment else 0.0)
+                add = song_mana if moment < e["song"] else 0.0
+                if moment < e["msong"]:
+                    add += 0.50 * reflection * song_mana
                 e["mana"] = min(e["cap"], e["mana"] + add)
             tick_next = moment + 1.0
             continue
-
-        if moment == unit_at and unit_at < attack_at and unit_at < cast_at:
-            e = min((u for u in elementals if u["next"] < u["end"]), key=lambda u: u["next"])
-            elemental_hit(moment, e)
-            e["next"] = moment + e["swing"]
+        if unit is not None and moment == unit_at:
+            elemental_attack(moment, unit)
+            unit["next"] = moment + summon_interval(moment, unit["swing"], unit)
             continue
-
-        if moment == mirror_at and mirror_at < attack_at and mirror_at < cast_at:
-            raw = int(0.5 * dcs()) + 1.0  # e00M base R2I(0.5 DCS) + 1d1 (ASSUMPTION: dice 1d1)
-            summon_hit("Mirror Image", raw, moment, 0, attack=True)
-            siren_attack(moment, 0.5 * dcs(), "Mirror Image (Siren)")
-            mirror["next"] = moment + MIRROR_SWING
+        if moment == mirror_at:
+            # PreDamage_Heroes: the Siren's pierce hit (0.5 DCS, NextDamageIsAttack) comes before the image's own damage
+            siren_attack(moment, 0.5 * power, "Mirror Image (Siren)", 1.0)
+            summon_hit("Mirror Image", int(0.5 * power) + 1.0, moment, 0, attack=True,
+                       chance=stats["summon_crit"] + (7.0 if stats["motw"] else 0.0), inc=0.0, count=1.0, unit=mirror)
+            mirror["next"] = moment + summon_interval(moment, MIRROR_SWING, mirror)
             continue
-
-        if cast_at <= attack_at and choice is not None and moment == cast_at:
-            key = choice
-            if not pay(cost[key], moment):
-                nxt[key] = moment + 0.25
+        if choice >= 0 and cast_at <= attack_at:
+            if not pay(cost[choice], moment):
+                nxt[choice] = moment + 0.25
                 continue
             hit_at = moment + CAST_POINT
-            actions.append((moment, names[key]))
+            actions.append((moment, names[choice]))
             busy = moment + cast_time + stats["cast_stun_lock"]
             if sulfuras is not None:
                 sulfuras.cast()
+            image = mirror is not None and hit_at < mirror["end"]
             flat = 0.0
-            image = mirror is not None and mirror["end"] > hit_at
-            if key == "mirror":
-                life = MIRROR_LIFE + (3.0 if has(TALENT_REFLECTION) else 0.0)
-                mirror = {"next": hit_at, "end": hit_at + life}
-            elif key == "elemental":
+            if choice == 0:
+                mirror = {"next": hit_at, "end": hit_at + MIRROR_LIFE + (3.0 if has(TALENT_REFLECTION) else 0.0),
+                          "song": -1.0, "msong": -1.0}
+            elif choice == 1:
                 life = ELEMENTAL_LIFE + (4.0 if has(TALENT_LIQUID_FUEL) else 0.0)
-                for i in range(2 if shaper else 1):
-                    spawn_elemental(hit_at, life, has(TALENT_WATERLORD) and i == 0)
-                if shaper and image:
-                    for _ in range(2):
-                        spawn_elemental(hit_at, life * 0.40 * reflection, False)
-            elif key == "tidal":
+                spawn_elemental(hit_at, life, has(TALENT_WATERLORD))
+                if shaper:
+                    spawn_elemental(hit_at, life, False)
+                    if image:
+                        for _ in range(2):
+                            spawn_elemental(hit_at, life * (0.40 * reflection), False)
+            elif choice == 2:
                 armed = True
-            elif key == "song":
+            elif choice == 3:
                 song_until = hit_at + song_dur
-                for e in elementals:
-                    if e["end"] > hit_at:
-                        e["song"] = hit_at + song_dur  # ASSUMPTION: elementals stand within 600
                 if grace and image:
                     mirror_song_until = hit_at + song_dur
-                    for e in elementals:
-                        if e["end"] > hit_at:
-                            e["msong"] = hit_at + song_dur
-            elif key == "gaze":
-                if has(TALENT_GORGON):
-                    flat = 3.0
-                raw = 90.0 + 1.45 * agi + 2.40 * intel
-                # ASSUMPTION: the pack stands in the 600-range cone, every target is hit.
-                hero_hit("Stone Gaze", raw, hit_at, list(range(targets)), magical=True, attack=False)
-            cd = _cooldown(fixed_cd[key], stats["haste"], stats, flat)
-            nxt[key] = moment + cd
+                for u in [*elementals, *([mirror] if image else [])]:
+                    u["song"] = song_until
+                    if grace and image:
+                        u["msong"] = song_until
+            else:
+                flat = 3.0 if has(TALENT_GORGON) else 0.0
+                for t in range(targets):
+                    hit("Stone Gaze", _MAGIC, 90.0 + 1.45 * agi + 2.40 * intel, 1.0, hit_at, t, 1.0)
+            nxt[choice] = moment + _cooldown(base_cd[choice], stats["haste"], stats, flat)
             next_attack = max(next_attack, busy)
             continue
-
-        # Siren auto-attack (pierce, physical).
-        moment = attack_at
-        recover(moment)
-        power = dcs()
-        siren_attack(moment, power, "Автоатака", stats["attack_potency"], stats["auto_pct"])
-        gain_mana(attack_mana_gain(stats))
-        if stats["fire_orb"]:
-            splash = (20.0 + 0.35 * agi) * targets * taken(True, 0, moment) * _execute_factor(stats, moment)
-            sources.add_exec("Всплеск огня", splash, moment, _execute_factor(stats, moment))
-            note_damage_mana(targets)
-        if sulfuras is not None:
-            execute = _execute_factor(stats, moment)
-            if sulfuras.attack():
-                splash = agi * typed(True, moment) * taken(True, 0, moment) * execute * targets
-                splash *= _crit_factor(crit_stat, 2.0 + stats["rating"])
-                sources.add_exec("Sulfuras", splash, moment, execute)
-                note_damage_mana(targets)
-            echo = power * taken(True, 0, moment) * execute * sulfuras_echo_chance(stats["luck"])
-            sources.add_exec("Sulfuras (удар)", echo, moment, execute)
+        siren_attack(moment, power, "Автоатака", stats["auto_pct"])
         next_attack = moment + attack_interval(moment)
 
     total = sum(sources.values())
     recover(FIGHT)
     mana_left = 0.0 if mana_max <= 0 else 100.0 * mana / mana_max
-    stats = dict(stats)
-    stats.update({f"n_{k}": float(v) for k, v in counters.items()})
-    stats["policy_la"] = 1.0 if use_la else 0.0
-    stats["policy_song"] = 1.0 if use_song else 0.0
     return attach(Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left))
 
 
@@ -813,5 +748,3 @@ def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str,
 
     dps, pts = greedy_points(score)
     return dps, points_payload(pts)
-
-

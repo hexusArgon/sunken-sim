@@ -83,7 +83,7 @@ ESC tracing normalizes five-tuples into its symbolic four-tuple IR and guards
 policy decisions; failed guards require a fresh fight. Tests cover old events,
 individual/all talents, fresh/reused potency, policy crossovers and near ties,
 strict keys, zero/negative auto multipliers, CPU/DirectML and fallback paths:
-`farm.hybrid.test_siren_witch_doctor_event_reuse`, plus the hero's official
+`farm.hybrid.test_witch_doctor_event_reuse`, plus the hero's official
 `tools/_parity_*_gpu_tl.py` for every specialization.
 
 Witch Doctor-specific invariants: Hex/Grasp and chaos multipliers apply to

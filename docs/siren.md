@@ -1,12 +1,12 @@
 # Siren (N03T)
 
 ## Лист
-`extract/siren-one-slot.json` — один слот: таланты (15), предметы (332: магазин 135, дроп 189, легендарки 8, классовые I0RD/I0RE/I0RF/I0RG в дропе), глифы (12). Бой 30 с, 5 целей, броня 15, герой 6 уровня, ранг способностей 1. Спеки: Sharpshooter, Watershaper, Seagrace (уровень A0JW на udg_Glyphs_Unit[1] = 1/2/3). Код: `sunken_sim/siren.py`, выгрузка: `extract/one_slot_siren.py` (`--smoke`). Лог: `/workspace/sunken-ref/siren-one-slot-run.log`. Аномалии: `docs/siren-anomalies.md`.
+`extract/siren-one-slot.json` — один слот: таланты (15), предметы (332: магазин 135, дроп 189, легендарки 8, классовые I0RD/I0RE/I0RF/I0RG в дропе), глифы (12). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Sharpshooter, Watershaper, Seagrace (уровень A0JW на udg_Glyphs_Unit[1] = 1/2/3). Код: ядро `farm/hybrid/siren_cl.py`, эталоны `farm/hybrid/fixtures/siren.json`, выгрузка: `python3.11 tools/one_slot_gpu.py siren`. Числа ниже, где расходятся с разделом «Модель по карте», заменены им. Аномалии: `docs/siren-anomalies.md`.
 
-Голый DPS: Sharpshooter 169.0, Watershaper 194.5, Seagrace 116.4.
+Голый DPS (2026-12-23): Sharpshooter 226.8, Watershaper 251.6, Seagrace 153.1.
 
 ## Базовые числа
-- STR 13, AGI 39, INT 22 (база 9/26/15 + 5 × 0.9/2.6/1.5, вниз). Основной атрибут AGI. A0PV не учитывается.
+- STR 21, AGI 62, INT 36 (база 9/26/15 + 14 × 0.9/2.6/1.5, вниз). Основной атрибут AGI. A0PV не учитывается.
 - HP 230, мана 120 + 7 × INT (umpr 0). Автоатака 27 + 1d1 = 28 + 0.75 × AGI + урон предметов («+N Attack Damage» парсится), своп 1.7, pierce (физика), дальность 525.
 - DCS = 28 + 0.75 × AGI + урон предметов.
 
@@ -27,7 +27,7 @@
 - Классовые предметы: Bow of the Sea Witch I0RD (10% × удача Tidal Shot на атаку без заряда), Vest of the Tides I0RE (+15 маны/+25 макс. маны элементалям, Pet Damage), Maelstrom Band I0RG (Reflection_Bonus 1.25), Scepter of Azshara I0RF (только статы; снижение урона Song — защита).
 
 ## Игнорируются
-Healing Waters I0OY (лечение), Flow of the Ocean I0MY (AS только союзным героям), Alluring Voice I08H (контроль), страницы I0MD/I0MC. Viper Sting I0OZ оценивается (Liquid Arrows без расхода маны), оглушение — нет.
+Healing Waters I0OY (лечение), Alluring Voice I08H (контроль), страницы I0MD/I0MC. Viper Sting I0OZ оценивается (Liquid Arrows без расхода маны), оглушение — нет.
 
 ## Ротация и политики
 Касты до автоатаки. Приоритет: Mirror Image → Sea Elemental → Tidal Shot (если нет заряда) → Song → Stone Gaze. Политики (лучшая): Liquid Arrows вкл/выкл × Song вкл/выкл.
@@ -37,47 +37,31 @@ Healing Waters I0OY (лечение), Flow of the Ocean I0MY (AS только с
 - Полёт Tidal Shot 525/1300 ≈ 0.40 с. Начальная мана элементаля 0 (umpi нет). Кубик отражения 1d1.
 - Удары отскока считаются атаками элементаля (Water Core, счётчик Liquid Arrows).
 - Song вешается на всех живых элементалей (в радиусе 600); тики маны на целых секундах.
-- Elemental Shot убивает элементаля с наименьшим остатком жизни (в игре — случайного).
+- Elemental Shot убивает случайного элементаля: равномерная детерминированная последовательность (золотое сечение).
 - Chill от Liquid Arrows = Bfro (frostnova A00H) только на цель; заморозка Stone Gaze не считается Bfro.
 - Мана цели 0 (Viper Sting ничего не крадёт, оглушение не оценивается).
-- Шансы — детерминированный dither.
+- Crushing Wave и Snake Bite — матожидание (−2 брони Snake Bite — ожидаемая доля времени); Bow of the Sea Witch — накопитель, начинается с 0,5.
 
+## Модель по карте (2026-12-23)
 
-## Fixed-policy potency tape reuse (2026-11-07)
+Python-модель переписана по триггерам `war3map.j` и удалена после побитовой сверки с ядром. Что изменилось:
 
-Hero and owner-unit hits emit optional five-tuples
-`(when, name, raw_weight, KIND_EXEC, pot_coeff)`. Scoring applies
-`(raw_weight + potency * pot_coeff) * execute(when)`; old four-tuples are
-unchanged. Fire Orb and Sulfuras remain potency-independent four-tuples.
-The source-only `auto_pct` multiplier scales both channels, not proc counts,
-resource gains or other sources. Zero raw damage retains a nonzero coefficient.
+- **Типы урона.** Автоатака и pierce-удар Сирены за каждый удар отражения (NextDamageIsAttack) — атаки без типа: крит и
+  пробивание предметов, без PhysicalType_Bonus. Заклинания (Tidal Shot, Crushing Wave, Liquid Arrows, Stone Gaze) —
+  ATTACK_TYPE_NORMAL, Magical Type, без пробивания.
+- **Удар отражения от имени Сирены** запускает все предметы «на атаку»: Fire Orb, Sulfuras (всплеск и эхо), возврат маны,
+  Battle Frenzy, Silent Messenger, двойную Potency от Predaplant Thorn.
+- **Призывы.** Скорость атаки: Packleader's Talisman +25%, Huntmaster's Sigil +15%, Song of the Siren с Flow of the Ocean
+  (Summons_AS выдаёт A0QG всем призывам, поэтому талант ускоряет элементалей и отражение). Урон: Mark of the Wild +18%
+  и +40 макс. маны элементалям (+7% крита только призыву без маны — отражению), Rexxar's Hunting Guise +50% на атаках,
+  Predaplant Thorn — двойная Potency и +0,20 крита, Glass Cannon ×1,15. Water Core — слагаемое того же пула
+  DamageIncrease. Skyfeather Gloves возвращают ману Сирене и элементалям.
+- **Song of the Siren**: мана Сирены идёт через Mana_Regen (0,2 стата раз в 0,25 с = 80% в секунду), элементалям — 100%.
+- **Coral Arrowheads** усиливает и криты заклинаний (с предметом спелл-крита).
+- **Aruzal I052** — +18% только к атакам при цели ниже 25% (не казнь на весь урон).
+- **Blackwater Cutlass I009**: +23 Attack Damage считались дважды.
+- Порядок: Liquid Arrows и Snake Bite срабатывают до самого удара (заморозка Icy Quiver и −2 брони действуют на него);
+  удар Сирены идёт до урона отражения. Здоровье, удача и Pet Damage — только со строк статов.
 
-The hybrid engine generates all four policies for each unique conservative key,
-then rescores and selects a winner separately for every original build in CPU
-float64, preserving policy order and the CPU `1e-9` DPS tie tolerance. Never
-reuse only the representative's winning policy. The key keeps spec, targets,
-policy, ordered item rawcodes, talents, glyphs, every ESC field except
-`potency_points` and all non-potency sheet stats (without rounding).
-Crit/luck, mastery, timing, mana and pet attributes remain baked/keyed.
-
-The timeline API's optional aligned `policies` list requests fixed-policy rows;
-omitting it preserves best-policy behavior. Sulfuras and explicit step overflow
-fall back to the corresponding CPU fixed policy, not a different winner.
-There is no CPU timeline cache. Scheduling remains CPU-side Python; DirectML
-reduces packed kind scores. No speedup is claimed without a benchmark.
-
-Shared Ledger/kindscore and ESC algebra/device already support this coefficient.
-ESC tracing normalizes five-tuples into its symbolic four-tuple IR and guards
-policy decisions; failed guards require a fresh fight. Tests cover old events,
-individual/all talents, fresh/reused potency, policy crossovers and near ties,
-strict keys, zero/negative auto multipliers, CPU/DirectML and fallback paths:
-`farm.hybrid.test_siren_witch_doctor_event_reuse`, plus the hero's official
-`tools/_parity_*_gpu_tl.py` for every specialization.
-
-Siren-specific invariants: Icy Quiver adds raw damage only; Water Core's
-current-elemental-mana bonus, Neptulon's summon crit, Reflection copies and
-weighted hits multiply both channels as in the CPU model. Liquid Arrows,
-Song, elemental mana, chill/armor debuffs and proc dithers do not read dealt
-damage. Mirror and elemental timing remain policy- and non-potency-stat-dependent.
-The existing pet multiplier semantics (including no hero typed multiplier in
-`summon_hit`) are preserved, not revised by this optimization.
+Не моделируются: Dinokeeper's Rod I0SV, The Hive Ring flag, Frostwolf Insignia I09F, Witchcraft Relic / Trinket (лечение),
+рост Pet Damage от маны у Skyfeather, повторный запуск способностей эхом Sulfuras.

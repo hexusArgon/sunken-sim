@@ -235,9 +235,9 @@ Parity 2026-11-05: 8 builds × 3 specs = 24/24 GPU timeline+kind vs CPU simulate
 
 
 ## Siren Sharpshooter / Watershaper / Seagrace
-Status: **gpu-timeline**. Best-of POLICIES (Liquid Arrows × Song); cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/siren_gpu_timeline.py` + wire `farm/hybrid/siren.py`.
-Parity 2026-11-05: 8 builds × 3 specs = 24/24 (abs≤1e-3 or rel≤1e-4).
+Removed 2026-12-23 together with the Python Siren model (`sunken_sim/siren.py`, rebuilt on the map that day). Every
+Siren fight runs on the exact OpenCL kernel `farm/hybrid/siren_cl.py`; references are frozen in
+`farm/hybrid/fixtures/siren.json`.
 
 ## Tidewarrior Myrmidon / Guardian
 Status: **gpu-timeline**. Best-of POLICIES (Serpentine Fury × Call of the Sea recall); cast_time pre-sum.
