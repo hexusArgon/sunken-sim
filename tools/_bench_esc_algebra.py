@@ -30,7 +30,7 @@ from farm.hybrid.stat_kernel import greedy_points_batched, structural_skip_attrs
 from farm.hybrid.test_stat_kernel_greedy import _catalog_build, cpu_dps_many  # noqa: E402
 
 HEROES = (
-          "tidewarrior", "tinker", "windmaster", "witch_doctor")
+          "tinker", "windmaster", "witch_doctor")
 TOL = 1e-4
 
 

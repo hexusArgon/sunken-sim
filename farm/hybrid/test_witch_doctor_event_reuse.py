@@ -298,18 +298,5 @@ class WitchDoctorTests(HeroMixin,unittest.TestCase):
     generate=staticmethod(witch_doctor_gpu_timeline.generate_witch_doctor_timelines)
     generator_path='farm.hybrid.witch_doctor_gpu_timeline.generate_witch_doctor_timelines'
 
-class TidewarriorEligibilityTests(unittest.TestCase):
-    def test_coastal_damage_sign_gate_is_not_globally_affine(self):
-        from sunken_sim import tidewarrior as mod
-        bare=Build(frozenset({mod.TALENT_COASTAL}),frozenset(),(),0,0)
-        damage=-mod.WHITE_BASE-0.75*int(mod.stats_of(bare)['str'])-5.0
-        b=replace(bare,items=(Item('TEST','synthetic negative damage','',damage=damage),))
-        self.assertEqual(damage,-78.25)
-        for spec in mod.SPECS:
-            rows=[mod._simulate(replace(b,potency_points=p),5,spec,mod.POLICIES[0]) for p in (0,10,20)]
-            v=[r.sources.get('Coastal Swing',0.) for r in rows]
-            self.assertGreater(abs(v[2]-2*v[1]+v[0]),40.)
-            self.assertNotEqual([(e[0],e[1]) for e in rows[0].events],[(e[0],e[1]) for e in rows[2].events])
-
 if __name__=='__main__':
     unittest.main()

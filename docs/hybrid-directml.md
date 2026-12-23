@@ -240,9 +240,10 @@ Siren fight runs on the exact OpenCL kernel `farm/hybrid/siren_cl.py`; reference
 `farm/hybrid/fixtures/siren.json`.
 
 ## Tidewarrior Myrmidon / Guardian
-Status: **gpu-timeline**. Best-of POLICIES (Serpentine Fury × Call of the Sea recall); cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/tidewarrior_gpu_timeline.py` + wire `farm/hybrid/tidewarrior.py`.
-Parity 2026-11-05: 8 builds × 2 specs = 16/16.
+
+Removed 2026-12-23 together with the Python Tidewarrior model (`sunken_sim/tidewarrior.py`, rebuilt on the map that day).
+Every Tidewarrior fight runs on the exact OpenCL kernel `farm/hybrid/tidewarrior_cl.py`; references are frozen in
+`farm/hybrid/fixtures/tidewarrior.json`.
 
 ## Tinker Engineering / Demolitions / Nanotech
 Status: **gpu-timeline**. Best-of POLICIES (Reinforce × Exosuit); cast_time pre-sum.

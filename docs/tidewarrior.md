@@ -1,64 +1,55 @@
 # Tidewarrior (H01H)
 
 ## Лист
-`extract/tidewarrior-one-slot.json` — один слот: таланты (11 оцениваемых из 15), предметы (328: магазин 135, дроп 185, легендарки 8; классовых предметов нет — в карте нет `udg_ClassItems_Tidewarrior`, предметы других классов исключены), глифы (12). Бой 30 с, 5 целей, броня 15, герой 6 уровня, ранг способностей 1. Спеки: Myrmidon, Guardian (уровень A0JA = 1/2, `udg_Mastery_Unit`). Код: `sunken_sim/tidewarrior.py`, выгрузка: `extract/one_slot_tidewarrior.py` (`--smoke`). Лог: `/workspace/sunken-ref/tidewarrior-one-slot-run.log`. Аномалии: `docs/tidewarrior-anomalies.md`.
+Код: ядро `farm/hybrid/tidewarrior_cl.py`, эталоны `farm/hybrid/fixtures/tidewarrior.json`, один слот: `python3.11 tools/one_slot_gpu.py tidewarrior` → `extract/tidewarrior-one-slot.json` (15 талантов, 331 предмет, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Myrmidon, Guardian (уровень A0JA = 1/2). Классовых предметов в карте нет. Аномалии: `docs/tidewarrior-anomalies.md`.
 
-Голый DPS: Myrmidon 154.3, Guardian 164.4.
+Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/tidewarrior.py` удалена после побитовой сверки с ядром (2000 случайных сборок, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Tidewarrior: Part B»).
+
+Голый DPS (2026-12-23): Myrmidon 207.3, Guardian 210.2.
 
 ## Базовые числа
-- Белые STR 39, AGI 19, INT 16 (6 уровень). Amplify Damage A0HI L1 даёт +5 STR и +5 AGI бонусом (зелёные) — учитываются. A0PW (Attribute Bonus) не учитывается (как у воина).
-- HP 300, мана 120 + 7 × INT, броня 4. Автоатака 22 + 1d1 = 23 + 0.75 × STR + урон предметов («+N Attack Damage» парсится), своп 1.85, siege (физика). Основной атрибут STR.
-- Myrmidon: AS_Base_Reduction × 0.95. Galactic Fury: своп × 1.20.
-- Крит героя: каждому удару +12 шанса от пассивки Serpentine Fury (A0MD).
+- STR 62, AGI 31, INT 26 (база 26 / 13 / 11 + 14 × 2.6 / 1.3 / 1.1, вниз); Amplify Damage A0HI даёт ещё +5 STR и +5 AGI. Основной атрибут STR.
+- HP 300 + 15 × STR, мана 120 + 7 × INT, броня 4 + 0.1 × AGI. DCS = 23 + 0.75 × STR + урон предметов, своп 1.85 (Myrmidon × 0.95), ближний бой.
+- Крит: +12 от пассивки Serpentine Fury на каждом ударе героя.
 
-## Пайплайны урона
-- Герой: (сырой + потенция) × типовые бонусы × (1 + Attack_Increase) × крит (атаки; заклинания — только со спелл-критом) × броня (15 − пробитие − 2 под Mur'gul) × execute × Ocean Pressure.
-- Мурлоки / The One From Below: (сырой + потенция) × (1 + Pet Damage) × типовые бонусы × крит призыва (только атаки) × броня (Guardian: −4 под Fear From Below) × execute × Ocean Pressure.
-- Coastal Swing: 0.17 × нанесённого по основной цели × (цели − 1), тип ENHANCED (без PreDamage_Increase, без второй брони) — как cleave воина.
+## Виды урона
+- **Атаки** (автоатака, доп. атака пассивки Tidal Strike): без типа урона, крит, пробивание предметов, Attack_Increase (Shipwrecker, Wrath of Azshara, предметы).
+- **Заклинания** (Tidal Strike при крите < 25, Tail Slam, Magic Trident): магический тип, без пробивания, крит только с предметом на крит заклинаний.
+- **Призванные** (мурлоки, их Amplify Damage и Octopus, The One From Below, щупальца): без типа, Potency, Pet Damage, предметы призванных, крит призванных только на атаках. Guardian: −4 брони по целям под Fear From Below, только на атаках (Amplify Damage и Octopus — заклинания, без этого).
+- **Coastal Swing**: 17% нанесённого урона по каждой другой цели, ENHANCED — броня режет ещё раз.
+- **Ocean Pressure** умножает весь урон игрока, кроме ENHANCED: × 1.30 по оглушённым, × 1.10 под Fear From Below или Chill.
+- То, что наносят обработчики атаки, выполняется после неё (очередь DamageEngine).
 
 ## Способности
-- Tidal Strike A0BT (6 с, 10 маны, B009 4 с): следующая атака. Сохранённый крит < 25: отдельный магический удар (20 + 70 × ранг + 2 × STR) × (1 + AGI/500). Крит ≥ 25: к атаке +0.70 × [(20 + 80 × ранг) + 2.25 × STR × (1 + AGI/500)] (критует вместе с атакой); с Rising Tides +2 стака Amplify.
-- Пассивка Tidal Strike (атаки): шанс 7 + ранг + 0.05 × AGI + 0.20 × бонусной AGI + 0.35 × Mastery (+5 под Fear From Below) на доп. siege-атаку 1.0 × DCS (полноценная атака: стак, Trident, Shipwrecker, cleave, B009; без цепочки).
-- Amplify Damage A0HI: атака героя +1 стак (макс. 8; Rising Tides — ещё 35%). Атака мурлока при ≥ 2 стаках тратит 2: (20 + 25 × ранг) + 0.25 × DCS + 0.20 × STR физикой (не атака).
-- Tail Slam A0D8 (9 с, 15 маны): 20 + 1.40 × DCS + 0.60 × STR магией по всем, оглушение 1.5 с (A0ED L5, BPSE). Myrmidon: следующая атака +25 + 10 × 6. Guardian: +4 стака (≥ 4 → 8).
-- Call of the Sea A0B7 (10 с, 20 маны, канал 0.75 с): 2 постоянных мурлока n03E: 5 + R2I(0.30 × DCS), своп 1.4. Sea Hunter A0K7 (30 маны, 5 с, B03A 10 с): +20 крита призыва; мана мурлока 60/60, реген 1/с. Advanced Evolution I0LI: первый — Mur'gul n042 (своп 1.1, −2 брони на 3 с). Spawn Gorloc I0LH: второй — Gorloc n04D (без Sea Hunter, Frost Armor защитный).
-- The One From Below A089 (18 с, 30 маны, канал 0.75 с): n041 на 8 с (Guardian 10 с), 4 × Phoenix Fire A0A4 по 1 удару/с: 3 + 0.15 × DCS атакой призыва. Аура A09Y — Fear From Below (B02R).
-- Serpentine Fury A0MD (12 с, 15 маны): B02P на 8 с на себя: +25% AS (+15% Myrmidon).
-- Таланты: Magic Trident I0LM — каждая атака героя 15 + 0.20 × STR + 0.05 × макс. маны магией; Shipwrecker I0MI — каждая 5-я атака героя: крит гарантирован, Attack_Increase += 0.01 × шанса крита; Ocean Pressure I0LJ — ×1.30 по оглушённым (BPSE/B011), иначе ×1.10 под Bfro/B02R; Aspect of the Angler I0LN — мурлоки +10 крита, каждый крит мурлока +1 стак (макс. 8) × 4% AS героя; Aspect of the Octopus I0LL — атака мурлока +4 + 0.3 × AGI + 0.3 × INT физикой; Rising Tides I0LK — Tidal Aura (+10% AS через B03G) и 35% на доп. стак; Storm Trident I05I — AS +(1 − HP цели)/5; Treasures of Atlantis I04N — Mastery +10 + 8 × реликвий; Coastal Swing I0MO — см. выше.
+- **Tidal Strike A0BT** (6 с, 10 маны): следующая атака. Крит < 25: отдельный удар (20 + 70 + 2 × STR) × (1 + AGI / 500). Крит ≥ 25: к атаке +0.70 × [100 + 2.25 × STR × (1 + AGI / 500)], с Rising Tides +2 стака.
+- **Пассивка Tidal Strike**: 7 + 1 + 0.05 × AGI + 0.20 × бонусная AGI + 0.35 × Mastery %, +5 под Fear From Below, без Luck: ещё одна атака 1.0 × DCS со всеми эффектами; сама себя не вызывает.
+- **Amplify Damage A0HI**: +1 стак за атаку героя (до 8; Rising Tides 35% на второй). Атака мурлока при ≥ 2 стаках тратит 2: 45 + 0.25 × DCS + 0.20 × STR.
+- **Tail Slam A0D8** (9 с, 15 маны): 20 + 1.40 × DCS + 0.60 × STR по всем, оглушение 1.5 с (манекены в это время не бьют). Myrmidon: следующая атака +25 + 10 × уровень. Guardian: +4 стака.
+- **Call of the Sea A0B7** (10 с, 20 маны, канал 0.75 с): 2 мурлока без таймера жизни, 5 + int(0.30 × DCS), своп 1.4. Sea Hunter A0K7: 30 маны мурлока, +20% крита на 10 с. Mark of the Wild даёт мурлокам +40 маны.
+- **The One From Below A089** (18 с, 30 маны, канал 0.75 с): 8 с (Guardian 10 с), 4 атаки в секунду по 3 + 0.15 × DCS, аура Fear From Below.
+- **Serpentine Fury A0MD** (12 с, 15 маны): +25% скорости атаки на 8 с (Myrmidon +40%).
 
-## Игнорируются
-Ocean Shield I05P (снижение урона), Coral Trident I05G (лечение), Kraken's Lair I05R (срабатывает, когда атакуют героя/мурлоков — пустышка не атакует), Wrath of Azshara I0LG (нужно ≤ 40% своего HP), страницы I0MD/I0MC. Spawn Gorloc I0LH оценивается (потеря DPS).
+## Таланты
+Coastal Swing, Magic Trident (15 + 0.20 × STR + 5% макс. маны на атаку), Shipwrecker (каждая 5-я атака: верный крит и Attack_Increase + шанс крита), Ocean Pressure, Aspect of the Angler (мурлоки +10% крита, каждый их крит +4% скорости атаки героя, до 8), Aspect of the Octopus (4 + 0.3 × AGI + 0.3 × INT на атаку мурлока), Rising Tides (стаки, аура +10% скорости атаки герою и мурлокам), Storm Trident (скорость атаки +1% за каждые 5% недостающего здоровья цели), Treasures of Atlantis (Mastery 10 + 8 × реликвия), Advanced Evolution (Mur'gul: своп 1.1, −2 брони цели), Spawn Gorloc (второй мурлок без Sea Hunter — DPS ниже).
 
-## Ротация и политики
-Касты до автоатаки. Приоритет: Call of the Sea (если нет мурлоков или политика «перепризыв») → The One From Below → Tail Slam → Tidal Strike (если нет заряда) → Serpentine Fury. Политики (лучшая): Serpentine Fury вкл/выкл × перепризыв Call of the Sea по откату вкл/выкл.
+От получаемого урона и здоровья: Kraken's Lair (щупальца, +30 DPS голому герою), Wrath of Azshara (+40% к атакам при здоровье ≤ 40%), Ocean Shield (тратит ману — DPS ниже), Coral Trident (лечение на атаке: нужно Bloodlord's Regalia и подобным).
+
+## Ротация
+Касты до автоатаки: Call of the Sea → The One From Below → Tail Slam → Tidal Strike → Serpentine Fury. Берётся лучшая из четырёх политик: Serpentine Fury да / нет × перепризыв мурлоков по откату / один раз.
 
 ## Допущения
-- Цели кучей: Tail Slam (250) и аура Fear From Below (300) накрывают все 5 целей; мурлоки и герой бьют цель 1; удары n041 распределяются по целям по кругу.
-- Четыре копии A0A4 на n041 бьют по удару в секунду каждая (по тултипу).
-- Sea Hunter игрок кастует вручную на самого мурлока, как только баф спал и есть 30 маны.
-- B009 всегда тратится следующей атакой (4 с хватает).
-- У пустышки нет маны (Aspect of the Octopus без ×1.5).
-- Крит для порога Tidal Strike и Shipwrecker — сохранённый CriticalStrike_Chance (крит + 12 от пассивки).
-- Шансы (проки Tidal, Rising Tides, стаки Angler) — детерминированный dither; урон крита — матожидание.
-- Тип атаки siege: таблицы типов атаки/брони у пустышки нет (×1.0, как у монаха).
+- Все цели стоят в радиусе Tail Slam и ауры; герой и мурлоки бьют цель 1; удары The One From Below идут по целям по кругу, первый — сразу при появлении.
+- Каждая из четырёх копий Phoenix Fire бьёт раз в секунду.
+- Игрок держит Sea Hunter на мурлоках.
+- У манекенов нет маны (Octopus без × 1.5).
+- Щупальце бьёт первый раз через 0.25 с после появления; его оглушение 0.5 с не задерживает удары манекена.
+- Шансы пассивки Tidal Strike и Rising Tides — накопители; урон доп. атак приведён к ожидаемому числу. Стаки Angler — ожидаемые.
 
-
-## Potency reuse eligibility caveat (2026-11-07)
-
-Not globally affine over accepted custom `Build` inputs: Coastal Swing's
-`dealt > 0` gate clips negative primary damage, and conditionally grants damage
-mana. A synthetic item (not a catalog item) with `damage=-78.25`, no glyphs,
-only Coastal Swing, targets=5 and policy `(True, False)` crosses that gate at
-potency_points 0/10/20. Guardian's Coastal Swing totals are
-`[0, 0, 47.600000000000016]`; Myrmidon's are `[242.76, 249.9, 302.26]`.
-Their second differences are 47.6 and 45.22, not zero. These resource-unconstrained
-witnesses have equal mana_left; the damage gate alone disproves universal affine
-reuse. Regression: `TidewarriorEligibilityTests` in
-`farm.hybrid.test_witch_doctor_event_reuse`.
-
-Normal positive-damage catalog samples were affine for each fixed policy in
-this investigation; this is not a claim of a normal-catalog cadence failure.
-A future optimization must carry raw/potency through primary and cleave channels,
-preserve the positivity/resource branch and guard eligibility (or refight at a
-zero crossing), plus reselect all policies per build. Tidewarrior is unchanged
-here rather than silently excluding potency from a globally unsafe key.
+## Что исправлено против прежней модели
+- автоатаки и урон мурлоков получали бонус физического типа (у них нет типа);
+- Coastal Swing не резался бронёй второй раз;
+- Amplify Damage и Octopus получали −4 брони Guardian;
+- «+N Attack Damage» с предметов считалось дважды;
+- базовая AGI 13, а не 12.5; тотальная Luck бралась и из текста эффектов;
+- Rising Tides и предметы на скорость призванных действуют на мурлоков (A0QG им выдаёт триггер Summons_AS);
+- Frenzy, Silent Messenger, Aruzal, предметы призванных, Potency Fire Orb и Sulfuras; Sulfuras критовал без предмета на крит заклинаний.

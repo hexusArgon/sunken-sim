@@ -19,7 +19,7 @@ from farm.hybrid.test_stat_kernel_greedy import _catalog_build, cpu_dps_many  # 
 from sunken_sim.esc import apply_points, greedy_points  # noqa: E402
 
 HEROES = (
-          "tidewarrior", "tinker", "windmaster", "witch_doctor")
+          "tinker", "windmaster", "witch_doctor")
 
 
 def main() -> int:

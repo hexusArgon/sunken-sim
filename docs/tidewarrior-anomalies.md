@@ -10,4 +10,6 @@
 8. В карте нет `udg_ClassItems_Tidewarrior` — классовых предметов у Tidewarrior нет. I01V Murloc Blade и rots Shugi Staff — общие предметы.
 9. Shipwrecker и порог Tidal Strike читают CriticalStrike_Chance, сохранённый с предыдущего удара (крит + 12 от пассивки Serpentine Fury), а не текущий.
 10. Call of the Sea: у мурлоков umpi 100 при umpm 60 — стартовая мана обрезается до 60. Мурлоки без таймера жизни (живут до перепризыва).
-11. Мурлоки (n03E/n042/n04D) не имеют A0QG — хуки скорости атаки (Tidal Aura, Serpentine) на них не действуют.
+11. Мурлоки (n03E/n042/n04D) в данных юнита без A0QG, но триггер Summons_AS добавляет его каждому призванному: аура Rising Tides и предметы призванных меняют их скорость атаки.
+12. A0A4 (Phoenix Fire) наносит 0.01 урона; настоящий урон 3 + 0.15 × DCS создаёт PreDamage_Dummies как атаку n041 (ATTACK_TYPE_MAGIC).
+13. Kraken's Lair: шанс 10 + 0.5 × броня без Luck; щупальце n02L берёт udg_DCS_Damage, посчитанный последним (обычно героя).

@@ -628,6 +628,16 @@ is an attack: every on-attack item effect runs on it. Longbow: both her attacks 
 Shot A0ER. Scepter of Azshara's - 10% damage taken is not modelled (the hits have no reduction). Fixtures: 276 incoming,
 644 model_fix, 1480 bit-equal.
 
+## Tidewarrior: Part B (2026-12-23)
+
+`farm/hybrid/tidewarrior_cl.py`. Kraken's Lair: every dummy attack on the hero (before evasion) rolls 10 + 0.5 x armour %
+for a tentacle n02L at the attacker: 6 s, 7 + 1d1 + R2I(0.15 DCS) every 1.25 s (first after 0.25 s, assumption), its bash
+stuns 0.5 s, which Ocean Pressure reads (x 1.30) as an expected share; the short stun does not delay the dummy's attacks.
+Tail Slam's 1.5 s stun does. Wrath of Azshara: Attack_Increase + 0.40 and 12% lifesteal at <= 40% health. Ocean Shield:
+each hit costs 1 + 1.5% of the damage in mana above 20% mana (it lowers DPS). Coral Trident heals on every attack. Ocean
+Pressure x 1.10 also from Chill. No class evasion. Hourglass Q: Tidal Strike A0BT. Dinokeeper: a murloc strikes, with
+Octopus, Angler and Coastal Swing. Fixtures: 415 incoming, 448 model_fix, 737 bit-equal.
+
 ## Map audit of every GPU class (2026-12-23)
 
 All 16 GPU classes; INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
@@ -654,15 +664,27 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
 - **Summons** (`inc_summon_dmg`; DK, Druid, Shaman, Mage, Hunter, Necromancer, Siren, Priest's Naaru): Potency,
   x (1 + Pet Damage), pool (Mark of the Wild + 0.18, Rexxar + 0.50 on attacks, Giantsbane, I024 / arsc at <= 40% hero
   health), Glass Cannon, crit 0 + Beastfury 25 + Mark of the Wild 7, x (2 + 0.20 Thorn), attack speed Packleader's
-  + 25%, Huntmaster's + 15%; no item penetration. Beastfury is a glyph of DK, Druid, Shaman and Mage kernels too, but
-  it is not in their glyph pools.
+  + 25%, Huntmaster's + 15%; no item penetration.
 - **Hydra cleave / Burning Fury**: 20% of the damage dealt, ENHANCED (armour applies again).
 - **Glass Cannon and Potency** on untyped damage (Marksmanship, Pyroblast, DH untyped, Plaguebearer, splashes).
 - **ESC points**: Health + 30 max health, Healing + 1% Healing Power, Pet Damage + 1% now reach the sheets.
 - **"+N Health per second"** is no longer read as max health (`class_cl.health_lines`).
 
-Not modelled yet: the class's own on-attack effects on code attacks and on the echo (Venomous Axes, Blood Fury and Snake
-on the Berserker's axes, class procs on the echo), Sinister Deathblade's lifesteal, I0SV, flag, I09F, I0H7 / I0TY.
+- **The class's own on-attack effects** (PreDamage_Heroes / OnDamage_Heroes run on every IsDamageAttack; hook
+  `cls_on_code`, called by `inc_code_flush` before the item effects). For the Sulfuras echo and the Sinister Deathblade's
+  stab in every class; for the class's own code attacks where the class code did not do it: Berserker axes (Venomous Axes,
+  Surge of Toxins, Way of the Snake, Blood Fury's self-damage), Feral Druid shares (Fresh Meat, Strength of the Wild,
+  Rake, Feral Frenzy), Hunter Split Shot / piercing Multi-Shot crits (Marksmanship, Lock and Load, the pet's speed).
+  Others: Death Knight Razorice, Demon Hunter Immolation Aura / Seething Power / fury, Dragon Sentinel Burnout and Drake
+  Sword, Monk Celestial attacks, Necromancer Grim Scythe, Paladin Zeal / Righteous Fury / Crusade, Rogue Combat Potency and
+  Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior,
+  Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
+  that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
+- **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.
+- **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage and Shaman (Restoration, Enhancement)
+  (`farm/top.py` GLYPH_INCLUDE, user decision 2026-12-23).
+
+Not modelled yet: I0SV, flag, I09F, I0H7 / I0TY.
 
 ## Open item gaps found 2026-12-04 (all classes)
 

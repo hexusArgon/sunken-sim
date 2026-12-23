@@ -1268,6 +1268,103 @@ class SirenIncoming(unittest.TestCase):
             self.assertAlmostEqual(a["sources"][name], 1.15 * b["sources"][name], delta=1e-6 * b["sources"][name])
 
 
+class TidewarriorIncoming(unittest.TestCase):
+    ZERO = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                           "mastery", "luck", "pet_damage")}
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from farm import runner as R
+        from farm.hybrid import class_cl as C, tidewarrior_cl as TW
+
+        space, items = C.full_space("tidewarrior", "Tidewarrior", TW.TALENT_NAMES)
+        src = R.source_map(items)
+
+        class Off(TW.TidewarriorCL):
+            KERNEL = "#define INC_OFF 1\n" + TW.KERNEL
+
+        cls.TW = TW
+        cls.on = {s: TW.TidewarriorCL(space, items, src, 5, None, s) for s in TW.SPECS}
+        cls.off = {s: Off(space, items, src, 5, None, s) for s in TW.SPECS}
+        cls.one = TW.TidewarriorCL(space, items, src, 1, None, "guardian")
+
+    def rep(self, engine, items=(), talents=(), glyphs=(), **points):
+        return engine.report(items, talents, glyphs, points=dict(self.ZERO, **points))
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        for spec in self.on:
+            on, off = self.rep(self.on[spec]), self.rep(self.off[spec])
+            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            self.assertEqual(on["actions"], off["actions"])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "tidewarrior.json").read_text(encoding="utf-8"))
+        cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == "guardian"]
+        e = self.off["guardian"]
+        dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                 [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+        self.assertGreater(len(cases), 100)
+        self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_tail_slam_formula(self) -> None:
+        # level 15: STR 62 + 5, DCS 23 + 0.75 x 67; Tail Slam 20 + 1.4 DCS + 0.6 STR, armour 15
+        rep = self.rep(self.on["guardian"])
+        power = 23.0 + 0.75 * 67.0
+        casts = sum(1 for _t, name in rep["actions"] if name == "Tail Slam")
+        self.assertAlmostEqual(rep["sources"]["Tail Slam"], casts * 5 * (20.0 + 1.4 * power + 0.6 * 67.0) * ARMOR, places=6)
+
+    def test_guardian_penetration_on_summon_attacks_only(self) -> None:
+        # feared targets: the murlocs' attacks ignore 4 armour, their Amplify Damage (Spells) does not
+        old = ("(attack && SP_GUARD && now < s->fear_until) ? 4.0 : 0.0", "0.0")
+        a, b = (_report(_engine("tidewarrior", "guardian", 5, *e))["sources"] for e in ((), (old,)))
+        self.assertGreater(a["Мурлоки"], b["Мурлоки"])
+        self.assertEqual(a["Amplify Damage"], b["Amplify Damage"])
+
+    def test_coastal_swing_is_enhanced(self) -> None:
+        # ENHANCED: no crit bonus of its own, no Magical / Physical bonus, the armour twice: 0.17 x dealt x armour x 4 dummies
+        rep = self.rep(self.on["myrmidon"], talents=("I0MO",))["sources"]
+        attacks = rep["Автоатака"] + rep["Мурлоки"]
+        want = 0.17 * ARMOR * 4 * attacks
+        self.assertGreater(rep["Coastal Swing"], want)  # + the passive Tidal Strike attacks (scaled apart)
+        self.assertLess(rep["Coastal Swing"], want + 0.17 * ARMOR * 4 * 1.5 * rep["Tidal Strike (доп. атака)"])
+
+    def test_health_and_hit_talents(self) -> None:
+        for spec in self.on:
+            bare = self.rep(self.on[spec])["dps"]
+            kraken = self.rep(self.on[spec], talents=("I05R",))
+            self.assertGreater(kraken["sources"]["Kraken's Lair"], 0.0)
+            self.assertGreater(kraken["dps"], bare)
+            self.assertGreater(self.rep(self.on[spec], talents=("I0LG",))["dps"], bare)  # Wrath of Azshara
+            self.assertLess(self.rep(self.on[spec], talents=("I05P",))["dps"], bare)  # Ocean Shield pays mana
+
+    def test_pressure_reads_tentacle_stuns(self) -> None:
+        a = self.rep(self.on["guardian"], talents=("I05R", "I0LJ"))["sources"]
+        b = self.rep(self.on["guardian"], talents=("I0LJ",))["sources"]
+        self.assertGreater(a["The One From Below"], b["The One From Below"])
+
+    def test_treasures_count_relics(self) -> None:
+        one = self.rep(self.on["myrmidon"], ("I0BB",), ("I04N",))["stats"]["mastery"]
+        two = self.rep(self.on["myrmidon"], ("I0BB", "I0QN"), ("I04N",))["stats"]["mastery"]
+        base = self.rep(self.on["myrmidon"], ("I0BB",))["stats"]["mastery"]
+        more = self.rep(self.on["myrmidon"], ("I0BB", "I0QN"))["stats"]["mastery"]
+        self.assertEqual((one - base, two - more), (18.0, 26.0))
+
+    def test_summon_items(self) -> None:
+        e = self.on["myrmidon"]
+        self.assertGreater(self.rep(e, ("I0P2",))["sources"]["Dinokeeper's Warmace"], 0.0)
+        self.assertGreater(self.rep(e, ("I0FF",))["sources"]["Shugi's Swimsuit"], 0.0)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        a, b = self.rep(self.on["guardian"], glyphs=("I0JA",)), self.rep(self.on["guardian"])
+        for name in ("Автоатака", "Tidal Strike", "Tail Slam", "Мурлоки", "Amplify Damage", "The One From Below"):
+            self.assertAlmostEqual(a["sources"][name], 1.15 * b["sources"][name], delta=1e-6 * b["sources"][name])
+
+
 class RogueSulfurasSpellCrit(unittest.TestCase):
     def test_splash_crits_with_a_spell_crit_item(self) -> None:
         from farm import runner as R
@@ -1367,7 +1464,8 @@ class MapItemFixes(unittest.TestCase):
                            ("dragon_sentinel", "ruby"), ("druid", "balance"), ("feral_druid", "savage"),
                            ("hunter", "marksmanship"), ("mage", "frost"), ("monk", "windwalker"),
                            ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
-                           ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter")):
+                           ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter"),
+                           ("tidewarrior", "myrmidon")):
             mod = importlib.import_module(ENGINES[hero][1])
             kernel = getattr(mod, ENGINES[hero][2]).KERNEL
             line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)
