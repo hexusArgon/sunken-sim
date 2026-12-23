@@ -36,13 +36,17 @@ ITEM_INCLUDE = {"death_knight": ("I05V", "I0NJ", "I024", "arsc", "I079", "fgun",
 _FERAL_PET = ("I05W", "I04A", "I06B", "schl", "I0GQ", "I0NL", "I0T2", "I0SV", "I0P2", "I0TY")
 ITEM_INCLUDE.update({("feral_druid", "savage"): _FERAL_PET, ("feral_druid", "guardian"): _FERAL_PET})
 # Glyphs added to the global glyph pool for one class / spec: Beastfury (summons +25% crit) for Primal Instinct
-# and for the summons of the Death Knight, Druid, Mage and Shaman (user decision 2026-12-23; the Elemental Shaman has no
+# and for the summons of the Death Knight, Druid, Mage, Shaman, Hunter, Necromancer, Siren and Tidewarrior (user decisions 2026-12-23; the Elemental Shaman has no
 # attacking summon: the glyph changes nothing there)
 GLYPH_INCLUDE = {key: {"I0OH": "Beastfury"} for key in (
     ("feral_druid", "savage"), ("feral_druid", "guardian"),
     ("death_knight", "frost"), ("death_knight", "blood"), ("death_knight", "unholy"),
     ("druid", "restoration"), ("druid", "balance"), ("mage", "frost"), ("mage", "arcane"), ("mage", "fire"),
-    ("shaman", "restoration"), ("shaman", "enhancement"))}
+    ("shaman", "restoration"), ("shaman", "enhancement"),
+    ("hunter", "marksmanship"), ("hunter", "beast_mastery"), ("hunter", "survival"),
+    ("necromancer", "bone"), ("necromancer", "blood"), ("necromancer", "essence"),
+    ("siren", "sharpshooter"), ("siren", "watershaper"), ("siren", "seagrace"),
+    ("tidewarrior", "myrmidon"), ("tidewarrior", "guardian"))}
 SOURCE_POOL = {"Shop": "shop", "Drop": "drop", "Legendary": "legendary"}
 
 

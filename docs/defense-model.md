@@ -681,7 +681,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
   that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
 - **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.
-- **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage and Shaman (Restoration, Enhancement)
+- **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren and Tidewarrior
   (`farm/top.py` GLYPH_INCLUDE, user decision 2026-12-23).
 
 Not modelled yet: I0SV, flag, I09F, I0H7 / I0TY.

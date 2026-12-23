@@ -1504,10 +1504,16 @@ class MapItemFixes(unittest.TestCase):
 
         for hero, spec, talent in (("death_knight", "unholy", "I03W"), ("druid", "balance", "I0P7"),
                                    ("druid", "restoration", "I0P7"), ("mage", "frost", "I0UP"), ("mage", "fire", "I0NZ"),
-                                   ("shaman", "enhancement", "I0ME"), ("shaman", "restoration", "I0ME")):
+                                   ("shaman", "enhancement", "I0ME"), ("shaman", "restoration", "I0ME"),
+                                   *((h, s, None) for h, ss in (
+                                       ("hunter", ("marksmanship", "beast_mastery", "survival")),
+                                       ("necromancer", ("bone", "blood", "essence")),
+                                       ("siren", ("sharpshooter", "watershaper", "seagrace")),
+                                       ("tidewarrior", ("myrmidon", "guardian"))) for s in ss)):
             self.assertIn("I0OH", GLYPH_INCLUDE[hero, spec])
             e = _engine(hero, spec, 5)
-            self.assertGreater(_report(e, (), (talent,), ("I0OH",))["dps"], _report(e, (), (talent,))["dps"], (hero, spec))
+            t = (talent,) if talent else ()
+            self.assertGreater(_report(e, (), t, ("I0OH",))["dps"], _report(e, (), t)["dps"], (hero, spec))
 
     def test_items_on_code_attacks(self) -> None:
         # the whole inc_code off: only the item sources differ
