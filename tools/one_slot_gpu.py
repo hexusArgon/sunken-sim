@@ -46,6 +46,8 @@ HEROES = {
                   specs=(("Sharpshooter", "sharpshooter"), ("Watershaper", "watershaper"), ("Seagrace", "seagrace"))),
     "tidewarrior": dict(class_name="Tidewarrior", module="farm.hybrid.tidewarrior_cl", engine="TidewarriorCL",
                         specs=(("Myrmidon", "myrmidon"), ("Guardian", "guardian"))),
+    "tinker": dict(class_name="Tinker", module="farm.hybrid.tinker_cl", engine="TinkerCL",
+                   specs=(("Engineering", "engineering"), ("Demolitions", "demolitions"), ("Nanotech", "nanotech"))),
     "death_knight": dict(class_name="DeathKnight", module="farm.hybrid.death_knight_cl", engine="DeathKnightCL",
                          specs=(("Frost", "frost"), ("Blood", "blood"), ("Unholy", "unholy")),
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)

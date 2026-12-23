@@ -1365,6 +1365,98 @@ class TidewarriorIncoming(unittest.TestCase):
             self.assertAlmostEqual(a["sources"][name], 1.15 * b["sources"][name], delta=1e-6 * b["sources"][name])
 
 
+class TinkerIncoming(unittest.TestCase):
+    """docs/tinker.md; level 15: STR 57 + 4, INT 38 + 4 without items."""
+
+    POWER = 13.0 + 0.75 * 61.0
+    OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+
+    @staticmethod
+    def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
+        return _report(_engine("tinker", spec, targets, edit), items, talents, glyphs, **points)
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        for spec in ("engineering", "demolitions", "nanotech"):
+            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            self.assertEqual(on["actions"], off["actions"])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "tinker.json").read_text(encoding="utf-8"))
+        for spec in ("engineering", "demolitions", "nanotech"):
+            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            e = _engine("tinker", spec, 5, self.OFF)
+            dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                     [e.glyph_mask(c["glyphs"]) for c in cases],
+                                     [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+            self.assertGreater(len(cases), 100)
+            self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_homing_missiles_are_the_heros(self) -> None:
+        # Engineering: Physical Type damage of the Tinker (no Pet Damage, no Repeater Cannon); the sentries' missiles are theirs
+        raw = 15.0 + 0.20 * self.POWER + 0.15 * 61.0
+        rep = self.rep("engineering")
+        landed = sum(1 for t, name in rep["actions"] if name == "Homing Missiles" and t + 0.15 + 1.8 < 30.0)
+        self.assertAlmostEqual(rep["sources"]["Homing Missiles"], landed * 5 * raw * ARMOR, places=6)
+        more = self.rep("engineering", pet_damage=20)["sources"]
+        self.assertEqual(more["Homing Missiles"], rep["sources"]["Homing Missiles"])
+        self.assertGreater(more["Ракеты турелей"], rep["sources"]["Ракеты турелей"])
+
+    def test_sentry_missiles_do_not_cut_ion_grenade(self) -> None:
+        # more sentry missiles (Target Locking), the same grenades
+        a, b = (sum(1 for _t, n in self.rep("engineering", talents=t)["actions"] if n == "Ion Grenade") for t in ((), ("I0N8",)))
+        self.assertEqual(a, b)
+
+    def test_suicide_goblin(self) -> None:
+        # bare: 5 goblins at 0 s, 5 more after 21 s, plus Master Engineer's; the explosion hits the pack, the 1 damage hit one
+        s = self.rep("demolitions")["sources"]
+        self.assertAlmostEqual(s["Suicide Goblin"] / s["Suicide Goblin (удар)"], 5 * (20.0 + self.POWER) / 1.0, delta=1e-6)
+        self.assertGreater(s["Suicide Goblin"], 10 * 5 * (20.0 + self.POWER) * ARMOR)
+
+    def test_napalm_is_expected(self) -> None:
+        # one target, only the auto attack applies it (everything else off): the burning share stays below 1
+        s = self.rep("demolitions", targets=1)
+        self.assertGreater(s["sources"]["Napalm"], 0.0)
+        self.assertGreater(self.rep("demolitions", talents=("I0Q3",))["sources"]["Napalm"], 1.2 * self.rep("demolitions")["sources"]["Napalm"])
+
+    def test_ion_grenade_takes_the_nanobots_mana(self) -> None:
+        a = self.rep("nanotech")["sources"]
+        b = self.rep("nanotech", talents=("I0N3",))["sources"]  # Battery Pack: a larger pool, Reinforce x 1.5
+        self.assertGreater(b["Ion Grenade"], a["Ion Grenade"])
+        self.assertEqual(b["Наноботы"], a["Наноботы"])
+
+    def test_nanobots_run_no_item_effects(self) -> None:
+        # Shugi's Swimsuit: the sentries set it off, the nanobots (A0BZ) do not; they do take Overclocking
+        old = ("  if (bot) return;", "")
+        a, b = (self.rep("nanotech", ("I0FF",), edit=e)["sources"]["Shugi's Swimsuit"] for e in ((), old))
+        self.assertGreater(b, 1.3 * a)
+        self.assertGreater(self.rep("nanotech", talents=("I0S2",))["sources"]["Наноботы"], self.rep("nanotech")["sources"]["Наноботы"])
+
+    def test_exosuit_is_chosen(self) -> None:
+        self.assertIn("Exosuit", [n for _t, n in self.rep("nanotech")["actions"]])
+        self.assertGreater(self.rep("nanotech", talents=("I0Q1",))["sources"]["Electric Discharge"], 0.0)
+
+    def test_master_gambler_reaches_the_items(self) -> None:
+        a, b = (self.rep("nanotech", ("I0BR",), t)["sources"]["Sulfuras (удар)"] for t in ((), ("I0S0",)))
+        self.assertGreater(b, 1.1 * a)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        for spec in ("engineering", "demolitions", "nanotech"):
+            a, b = self.rep(spec, glyphs=("I0JA",))["sources"], self.rep(spec)["sources"]
+            for name, v in b.items():
+                self.assertAlmostEqual(a[name], 1.15 * v, delta=1e-6 * max(v, 1.0), msg=name)
+
+    def test_beastfury(self) -> None:
+        a, b = self.rep("engineering", glyphs=("I0OH",))["sources"], self.rep("engineering")["sources"]
+        self.assertAlmostEqual(a["Гоблины"], 1.25 * b["Гоблины"], delta=1e-6 * b["Гоблины"])
+        self.assertEqual(a["Zap"], b["Zap"])
+
+
 class RogueSulfurasSpellCrit(unittest.TestCase):
     def test_splash_crits_with_a_spell_crit_item(self) -> None:
         from farm import runner as R
@@ -1465,7 +1557,7 @@ class MapItemFixes(unittest.TestCase):
                            ("hunter", "marksmanship"), ("mage", "frost"), ("monk", "windwalker"),
                            ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
                            ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter"),
-                           ("tidewarrior", "myrmidon")):
+                           ("tidewarrior", "myrmidon"), ("tinker", "engineering")):
             mod = importlib.import_module(ENGINES[hero][1])
             kernel = getattr(mod, ENGINES[hero][2]).KERNEL
             line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)

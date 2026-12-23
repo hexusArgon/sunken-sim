@@ -1,41 +1,24 @@
-"""Tinker fight for Sunken City v2.5.2a, level 6.
+"""Tinker fight for Sunken City (map 2.5.2c triggers, 2026-12-23 rework; docs/tinker.md).
 
-Unit N03Y (base Ntin: attack cooldown 2.00, AGI +1 / level). Level 6 white stats: STR 36, AGI 15,
-INT 24; Attribute Bonus A0F6 L1 adds +4 STR / +4 INT as bonus stats (learned, like the
-Tidewarrior's A0HI). White hit 12 + 1d1 = 13 (DCS BaseDamage + 1), plus 0.75 x STR + item damage.
-Ranged 600, siege (physical, no type table on the dummy). HP 300, mana 120 + 7 x INT.
-Exosuit form N04I (A0A5, Nanotech only): same stats, melee 80. Ability rank 1.
-Spec: A0NB level on udg_Glyphs_Unit[2]: 1 Engineering, 2 Demolitions, 3 Nanotech.
+Unit N03Y (base Ntin: attack cooldown 2.00, STR + 2.4, AGI + 1.0 per level): strength 24 + 2.4, agility 10 + 1.0,
+intellect 16 + 1.6; Attribute Bonus A0F6 rank 1 adds + 4 STR and + 4 INT (green). White hit 12 + 1d1 = 13 plus 0.75 x STR
+(DCS), siege, ranged 600; Exosuit N04I (Nanotech): melee 80. Primary STR. Ability rank 1. Spec level on A0NB:
+1 Engineering, 2 Demolitions, 3 Nanotech.
 
-Numbers come from war3map.j and the w3u/w3a object data (see docs/tinker.md):
-- Pocket Factory A0BR (21 s, 50 mana): a goblin every 0.45 s for 2.5 s (3.0 s with Advanced
-  Production). Goblin 3 + R2I(0.18 DCS), cd 1.3, life 21 s. Engineering: Clockwerk n04K with Zap
-  A0A3 (60 mana, 5 s): 10 + 0.10 x Tinker max mana, x1.30 vs Ionized, no damage type. Demolitions:
-  suicide n05R, explodes on contact for 20 + 1.0 DCS physical (hero source, 250 AoE), 50% napalm.
-  Nanotech: nanobots n04H (mana 0 -> 100, regen 1), excluded from procs (A0BZ).
-- Master Engineer A0C1 (Engineering, Demolitions): every damage instance of the hero, goblins or
-  sentries has 1.5% x Luck to spawn a goblin for 10.5 s (Clockwerk_Group < 18).
-- Ion Grenade A0QQ (15 s, 25 mana; Engineering, Nanotech): 60 + 1.2 STR + 1.6 INT + all nanobot
-  mana, Nanotech x(1.05 + 0.006 M), Exosuit x(1 + 0.004 STR) x (1 + 0.002 INT), x1.25 vs Ionized,
-  magical 200 AoE, Ionized B070 7 s. Each Homing Missile hit cuts its cooldown by 0.4 s.
-- Homing Missiles A02T (4 s, 10 mana): 5 missiles (+2 Cluster Rockets, +2 Box of Harmless Tools,
-  + Wrist Launcher; cap 13, 15 with the Box), each 15 + 0.20 DCS + 0.15 STR physical (magical in
-  Exosuit), Demolitions x(1.10 + 0.01 M). Engineering: dealt by a random sentry if one exists.
-- Reinforce A0C0 (10 s, 25 mana): goblin / nanobot mana +15% of max (x1.5 Battery Pack).
-- Minigun Sentry A00C (5 s, 15 mana): o013 for 20 s, 15 + R2I(0.10 DCS), cd 1.0, max 2 (3 with
-  Pocket Turret). Each sentry attack: 25% x Luck (x1.5 on crit with Target Locking) for one missile.
-- Napalm A0C2 (Demolitions): chance attack 35 / missile 20 / sentry 15 (+5 Flammable Rounds) /
-  suicide 50, x1.25 Oiled Munition, x Luck. B069 5 s (8 s); re-apply while up adds a stack.
-  Tick 1.0 s: 5 + 0.25 DCS + (1 + 0.04 DCS) x stacks, cap 75 x level, physical from the hero.
-- Engineering: Clockwerk / sentry attacks +2 + 0.30 Mastery; pet damage + (current mana / 50)%.
-Defensive, healing and movement talents are not scored.
+Damage kinds: attacks have no damage type, crit and take the item penetration; Homing Missiles, the Suicide Goblin's
+explosion and Napalm are Physical Type, Ion Grenade, Lightning Rod, Electric Discharge and the missiles in Exosuit
+Magical Type spells of the hero; goblins, sentries, Zap and the sentries' missiles in Engineering are untyped summon
+damage. Chances are expected values: a proc deals its probability, Napalm and Overclocked are distributions of expiry
+times, Master Engineer's goblins enter once per second with their expected mass.
 """
 
 from __future__ import annotations
 
-import heapq
 import re
 
+from sunken_sim.attack_procs import frenzy_chance, from_stats as attack_procs
+from sunken_sim.expiry_buff import _Buff
+from sunken_sim.ledger import Ledger, attach
 from sunken_sim.pressure import max_hp
 from sunken_sim.shadow import (
     CAST_BACKSWING,
@@ -49,55 +32,48 @@ from sunken_sim.shadow import (
     Report,
     Sulfuras,
     _copy_value,
-    _crit_factor,
-    _execute_factor,
     _mana_regen,
     _passive_mana,
     _wears,
     armor_taken,
     attack_mana_gain,
     cast_mana_back,
+    item_luck,
     sulfuras_echo_chance,
     target_hp,
 )
 from sunken_sim.stacking import stack_fields
-from sunken_sim.ledger import Ledger, attach, score_events  # noqa: F401
 
-WHITE_STR = int(24 + (LEVEL - 1) * 2.4)  # N03Y ustr/ustp
-WHITE_AGI = int(10 + (LEVEL - 1) * 1.0)  # uagi; uagp missing → +1/level (Ntin)
-WHITE_INT = int(16 + (LEVEL - 1) * 1.6)  # uint/uinp
-ATTR_STR = 4  # A0F6 L1 Istr
-ATTR_INT = 4  # A0F6 L1 Iint
-BASE_STR = WHITE_STR + ATTR_STR
+WHITE_STR = int(24 + (LEVEL - 1) * 2.4)  # N03Y ustr, Ntin per level
+WHITE_AGI = int(10 + (LEVEL - 1) * 1.0)  # uagi, Ntin per level
+WHITE_INT = int(16 + (LEVEL - 1) * 1.6)  # uint / uinp
+BASE_STR = WHITE_STR + 4  # A0F6 L1 Istr
 BASE_AGI = WHITE_AGI
-BASE_INT = WHITE_INT + ATTR_INT
+BASE_INT = WHITE_INT + 4  # A0F6 L1 Iint
 WHITE_BASE = 13.0  # DCS BaseDamage 12 + 1
-SWING = 2.00  # Ntin default (N03Y has no ua1c)
+SWING = 2.00  # Ntin
 BASE_MANA = 120.0
 BASE_HP = 300.0
-HERO_RANGE = 600.0
-EXO_RANGE = 80.0
 
 SPECS = ("engineering", "demolitions", "nanotech")
-SPEC_LEVEL = {"engineering": 1, "demolitions": 2, "nanotech": 3}
 HERO_CLASS = "Tinker"
 RANK = 1
 
 TALENT_BATTERY = "I0N3"
 TALENT_ROCKET_BOOTS = "I0I6"
 TALENT_ROCKETPACK = "I0N7"
-TALENT_LIGHTNING_ROD = "I0Q5"
-TALENT_TARGET_LOCKING = "I0N8"
-TALENT_ADV_PRODUCTION = "I0N9"
+TALENT_ROD = "I0Q5"
+TALENT_LOCKING = "I0N8"
+TALENT_PRODUCTION = "I0N9"
 TALENT_NANO_DECON = "I0N6"
 TALENT_REPEATER = "I0N2"
-TALENT_FIELD_REPAIR = "I0N4"
+TALENT_REPAIR = "I0N4"
 TALENT_NEXT_PAGE = "I0MD"
 TALENT_OILED = "I0Q3"
-TALENT_UNSTABLE_CORE = "I0Q2"
+TALENT_CORE = "I0Q2"
 TALENT_CLUSTER = "I0EF"
 TALENT_SHIELDTRONIC = "I0N5"
-TALENT_POCKET_TURRET = "I0Q4"
+TALENT_TURRET = "I0Q4"
 TALENT_GAMBLER = "I0S0"
 TALENT_WRIST = "I0S1"
 TALENT_DISCHARGE = "I0Q1"
@@ -108,54 +84,42 @@ TALENTS = {
     TALENT_BATTERY: "Battery Pack",
     TALENT_ROCKET_BOOTS: "Rocket Boots",
     TALENT_ROCKETPACK: "Rocketpack",
-    TALENT_LIGHTNING_ROD: "Lightning Rod",
-    TALENT_TARGET_LOCKING: "Target Locking",
-    TALENT_ADV_PRODUCTION: "Advanced Production",
+    TALENT_ROD: "Lightning Rod",
+    TALENT_LOCKING: "Target Locking",
+    TALENT_PRODUCTION: "Advanced Production",
     TALENT_NANO_DECON: "Nano Deconstruction",
     TALENT_REPEATER: "Repeater Cannon",
-    TALENT_FIELD_REPAIR: "Field Repair",
+    TALENT_REPAIR: "Field Repair",
     TALENT_OILED: "Oiled Munition",
-    TALENT_UNSTABLE_CORE: "Unstable Core",
+    TALENT_CORE: "Unstable Core",
     TALENT_CLUSTER: "Cluster Rockets",
     TALENT_SHIELDTRONIC: "Shieldtronic Gear",
-    TALENT_POCKET_TURRET: "Pocket Turret",
+    TALENT_TURRET: "Pocket Turret",
     TALENT_GAMBLER: "Master Gambler",
     TALENT_WRIST: "Wrist Launcher",
     TALENT_DISCHARGE: "Electric Discharge",
     TALENT_OVERCLOCK: "Overclocking",
 }
 
-# Nano Deconstruction: heal on lethal damage. Rocket Boots: potency only while moving (the dummy
-# fight is stationary). Pages are UI only. Shieldtronic Gear is scored (taunt / armour are
-# defensive, the x0.75 goblin damage is a loss in Engineering).
+# Nano Deconstruction: a heal on lethal damage (health never falls below 1). Rocket Boots: Potency only while moving.
 IGNORED_TALENTS = frozenset({TALENT_NANO_DECON, TALENT_ROCKET_BOOTS, TALENT_NEXT_PAGE, TALENT_PREV_PAGE})
-IGNORED_REASONS = {
-    TALENT_NANO_DECON: "лечение союзного героя при смертельном уроне",
-    TALENT_ROCKET_BOOTS: "потенция только в движении (бой у пустышки стоячий)",
-    TALENT_NEXT_PAGE: "страница талантов (UI)",
-    TALENT_PREV_PAGE: "страница талантов (UI)",
-}
 
 ITEM_FLAMMABLE = "I0S3"
 ITEM_WELDING = "I0S4"
 ITEM_BOX = "I0S5"
 ITEM_BELT = "I0S6"
 
-FACTORY_CD, FACTORY_MANA, FACTORY_DUR, FACTORY_DUR_ADV, FACTORY_EVERY = 21.0, 50.0, 2.5, 3.0, 0.45  # A0BR
-GOBLIN_SWING, GOBLIN_BASE, GOBLIN_LIFE = 1.3, 3.0, 21.0  # n04K / n05R / n04H
-ENGINEER_CHANCE, ENGINEER_LIFE, ENGINEER_CAP = 1.5, 10.5, 18  # A0C1, Clockwerk_Duration x 0.5
-GOBLIN_MANA, GOBLIN_REGEN = 100.0, 1.0
+FACTORY_EVERY = 0.45  # udg_PocketFactory_Timer: 5 goblins in 2.5 s, 6 in 3.0 s
+GOBLIN_LIFE, GOBLIN_SWING, GOBLIN_BASE = 21.0, 1.3, 3.0  # n04K / n040 / n04H: ua1b 2 + 1d1
+ENGINEER_LIFE, ENGINEER_CAP = 10.5, 18.0  # 0.50 x Clockwerk_Duration, Clockwerk_Group < 18
+SUICIDE_DELAY = 1.0  # ASSUMPTION: spawned 100 from the hero, move speed 295: the first attack lands after 1 s
+SENTRY_LIFE, SENTRY_SWING, SENTRY_BASE = 20.0, 1.0, 15.0  # o013 ua1b 14 + 1d1
+SENTRY_FLIGHT = 400.0 / 900.0  # A08T amsp 900. ASSUMPTION: the sentry stands 400 from its target
 ZAP_MANA, ZAP_CD = 60.0, 5.0  # A0A3
-SUICIDE_DELAY = 1.0  # ASSUMPTION: ms 295, spawned ~100 from the hero, explodes ~1 s after spawn
-ION_CD, ION_MANA, ION_DUR = 15.0, 25.0, 7.0  # A0QQ, A0QR B070
-HM_CD, HM_MANA, HM_SPEED = 4.0, 10.0, 750.0  # A02T
-HM_DELAY, HM_DELAY_FAST = 1.0, 0.6  # random 0.8-1.2 / 0.4-0.8 s (Rocketpack)
-REINFORCE_CD, REINFORCE_MANA, REINFORCE_PCT = 10.0, 25.0, 0.15  # A0C0
-SENTRY_CD, SENTRY_MANA, SENTRY_LIFE, SENTRY_SWING, SENTRY_BASE = 5.0, 15.0, 20.0, 1.0, 15.0  # A00C / o013
-SENTRY_RANGE = 400.0
-EXO_CD, EXO_MANA = 5.0, 20.0  # A0A5
-NAPALM_TICK, NAPALM_DUR, NAPALM_DUR_OILED = 1.0, 5.0, 8.0
-OVERCLOCK_AS, OVERCLOCK_DUR, OVERCLOCK_CHANCE = 0.50, 4.0, 20.0  # A0B3 B00F via Attack_Speed
+IONIZED = 7.0  # A0QR B070
+ION_STUN = 1.5
+OVERCLOCK_AS, OVERCLOCK_DUR = 0.50, 4.0  # B00F (Attack_Speed, Summons_AS A0QG), A0B3
+NAPALM_SLOTS = 8
 
 GLYPH_UNSEALED = "I0AV"
 GLYPH_GLASS = "I0JA"
@@ -171,10 +135,16 @@ FROST_ORB = "I0NS"
 GALACTIC_FURY = "I0JO"
 SULFURON_GLOVES = "I0QT"
 SPELLBINDER = "tlum"
-ITEM_MARK_OF_THE_WILD = "I06B"
-ITEM_PREDAPLANT_THORN = "I05W"
+ARUZAL = "I052"
+ITEM_MARK_OF_THE_WILD = "I06B"  # summons + 0.18 DamageIncrease; with mana + 40 max mana, else + 7 crit
+ITEM_PREDAPLANT_THORN = "I05W"  # attacks of the hero and of the summons: Potency x 2; summon crit + 0.20
+ITEM_REXXAR = "I04A"  # summon attacks + 0.50 DamageIncrease
+ITEM_PACKLEADER = "I0GQ"  # summons + 25% attack speed
+ITEM_HUNTMASTER = "I0NL"  # summons + 15% attack speed
+ITEM_SKYFEATHER = "I0T2"  # summon damage restores the hero's mana and the summon's mana
 
-ATTACK_DAMAGE_RE = re.compile(r"(?m)^\+(\d+) Attack Damage\b")
+_HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
+_PET_LINE = re.compile(r"^\+\s*(\d+)%\s+Pet Damage\s*$", re.I | re.M)
 
 
 def _has(build: Build, code: str) -> bool:
@@ -196,7 +166,6 @@ def stats_of(build: Build) -> dict[str, float]:
     armor_pen = 0.0
     spell_crit = False
     spell_mult = 1.50
-    executes: list[tuple[float, float]] = []
     auto_pct = 1.0
     attack_potency = 1.0
     magic_add = 0.0
@@ -206,17 +175,11 @@ def stats_of(build: Build) -> dict[str, float]:
     pet_damage = 0.0
     luck = 0.01 * build.luck_points
     # ESC menu (beyond crit/potency/luck/mastery)
-    _esc_haste = 0.01 * getattr(build, "haste_points", 0)
-    _esc_as = 0.02 * getattr(build, "attack_speed_points", 0)
-    _esc_dmg = 2.0 * getattr(build, "damage_points", 0)
-    _esc_mana = 20.0 * getattr(build, "mana_points", 0)
-    _esc_pet = 0.015 * getattr(build, "pet_damage_points", 0)
-
-    haste += _esc_haste
-    attack_speed += _esc_as
-    damage += _esc_dmg
-    mana_flat += _esc_mana
-    pet_damage += _esc_pet
+    haste += 0.01 * getattr(build, "haste_points", 0)
+    attack_speed += 0.02 * getattr(build, "attack_speed_points", 0)
+    damage += 2.0 * getattr(build, "damage_points", 0)
+    mana_flat += 20.0 * getattr(build, "mana_points", 0)
+    pet_damage += 0.015 * getattr(build, "pet_damage_points", 0)
     seen: set[str] = set()
     for item in build.items:
         first = item.rawcode not in seen
@@ -235,8 +198,6 @@ def stats_of(build: Build) -> dict[str, float]:
         potency += _copy_value(item.rawcode, "potency", item.potency, first)
         mastery += _copy_value(item.rawcode, "mastery", item.mastery, first)
         damage += _copy_value(item.rawcode, "damage", item.damage, first)
-        attack_damage = float(sum(int(v) for v in ATTACK_DAMAGE_RE.findall(item.tip)))
-        damage += _copy_value(item.rawcode, "damage", attack_damage, first)
         crit += _copy_value(item.rawcode, "crit", item.crit, first)
         rating += _copy_value(item.rawcode, "crit_rating", item.crit_rating, first)
         haste += _copy_value(item.rawcode, "haste", item.haste, first) / 100
@@ -255,20 +216,16 @@ def stats_of(build: Build) -> dict[str, float]:
             spell_crit = spell_crit or item.spell_crit
             if item.spell_crit and "65%" in item.tip:
                 spell_mult = 1.65
-            if item.execute_pct > 0:
-                executes.append((item.execute_below, item.execute_pct))
             auto_pct += item.auto_pct
             if item.double_attack_potency:
                 attack_potency = 2.0
             damage_pct += item.damage_pct / 100.0
             mana_flat += item.mana
-            for raw in re.findall(r"\+(\d+)% Luck\b", item.tip):
-                luck += int(raw) / 100.0
-            for raw in re.findall(r"\+(\d+) Health\b", item.tip):
+            luck += item_luck(item)  # stat-line luck only (shadow.item_luck)
+            for raw in _HEALTH_LINE.findall(item.tip):
                 health_flat += int(raw)
-            for raw in re.findall(r"\+(\d+)% Pet Damage\b", item.tip):
+            for raw in _PET_LINE.findall(item.tip):
                 pet_damage += int(raw) / 100.0
-    codes = {item.rawcode for item in build.items}
     if _has(build, GLYPH_FORTITUDE):
         strength += 4 + 2 * LEVEL
     if _has(build, GLYPH_SUPREMACY):
@@ -278,14 +235,13 @@ def stats_of(build: Build) -> dict[str, float]:
         rating += 0.15
     if _has(build, GLYPH_MINDHASTE):
         haste += 0.07
-    if _has(build, GLYPH_BATTLE_FRENZY):
-        attack_speed += 0.10
-    if _has(build, GLYPH_UNSEALED) and GLYPH_UNSEALED not in codes:
+    # Battle Frenzy: fight-time proc in attack_procs
+    if _has(build, GLYPH_UNSEALED) and not any(item.rawcode == GLYPH_UNSEALED for item in build.items):
         magic_add += 0.18
         phys_add += 0.18
-    if _has(build, GLYPH_FORTUNE):
-        luck += 0.15
-    attack_speed += min(1.0, 0.004 * agility)
+    codes = {item.rawcode for item in build.items}
+    agility_speed = min(1.0, 0.004 * agility)
+    attack_speed = attack_speed + agility_speed
     flat_cdr = 0.20 if _has(build, GLYPH_MINDHASTE) else 0.0
     for code, seconds in (("I096", 0.50), ("I03C", 0.50), ("I00L", 1.50)):
         if code in codes:
@@ -300,6 +256,8 @@ def stats_of(build: Build) -> dict[str, float]:
     cd_temp *= 1.0 + 0.12 * sum(item.rawcode == "I0FW" for item in build.items) + 0.10 * sum(
         item.rawcode == SULFURON_GLOVES for item in build.items
     )
+    if _has(build, GLYPH_FORTUNE):
+        luck += 0.15
     mana_max = BASE_MANA + 7.0 * intel + mana_flat
     passive = _passive_mana(build.items)
     regen = _mana_regen(build, intel, mana_max, build.items)
@@ -312,18 +270,9 @@ def stats_of(build: Build) -> dict[str, float]:
         if item.cast_stun_chance and item.cast_stun_duration > 0:
             cast_stun_lock += item.cast_stun_chance * item.cast_stun_duration
     hp = max_hp(BASE_HP, strength) + health_flat
-    summon_crit = 0.0
-    summon_rating = 0.0
-    if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes:
-        summon_crit += 25.0
-    if ITEM_MARK_OF_THE_WILD in codes:
-        summon_crit += 7.0
-    if ITEM_PREDAPLANT_THORN in codes:
-        summon_rating += 0.20
     return {
         "str": strength,
         "agi": agility,
-        "bonus_agi": agility - WHITE_AGI,
         "int": intel,
         "potency": potency,
         "mastery": mastery,
@@ -338,7 +287,7 @@ def stats_of(build: Build) -> dict[str, float]:
         "armor_pen": armor_pen,
         "spell_crit": 1.0 if spell_crit else 0.0,
         "spell_mult": spell_mult,
-        "executes": executes,
+        "executes": [],
         "auto_pct": auto_pct,
         "attack_potency": attack_potency,
         "cd_temp": cd_temp,
@@ -348,9 +297,14 @@ def stats_of(build: Build) -> dict[str, float]:
         "sulfuron": 1.0 if SULFURON_GLOVES in codes else 0.0,
         "galactic": 1.0 if GALACTIC_FURY in codes else 0.0,
         "fire_orb": 1.0 if FIRE_ORB in codes else 0.0,
+        "aruzal": 1.0 if ARUZAL in codes else 0.0,
         "pet_damage": pet_damage,
-        "summon_crit": summon_crit,
-        "summon_rating": summon_rating,
+        "motw": 1.0 if ITEM_MARK_OF_THE_WILD in codes else 0.0,
+        "summon_fury": 0.50 if ITEM_REXXAR in codes else 0.0,
+        "summon_speed": (0.25 if ITEM_PACKLEADER in codes else 0.0) + (0.15 if ITEM_HUNTMASTER in codes else 0.0),
+        "skyfeather": 1.0 if ITEM_SKYFEATHER in codes else 0.0,
+        "summon_crit": 25.0 if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes else 0.0,
+        "summon_rating": 0.20 if ITEM_PREDAPLANT_THORN in codes else 0.0,
         "luck": luck,
         "mana_max": mana_max,
         "mana_regen": regen,
@@ -360,73 +314,84 @@ def stats_of(build: Build) -> dict[str, float]:
     }
 
 
-def _cooldown(base: float, haste: float, stats: dict, flat: float = 0.0) -> float:
-    return max(0.5, (base * stats["cd_temp"] - stats["flat_cdr"] - flat) / (1.0 + haste))
+def _cooldown(base: float, stats: dict, flat: float) -> float:
+    return max(0.5, (base * stats["cd_temp"] - stats["flat_cdr"] - flat) / (1.0 + stats["haste"]))
 
 
-class _Dither:
-    """Deterministic chance: fires once the accumulated probability reaches 1."""
+# damage kinds
+_ATTACK = 0  # IsDamageAttack: the auto attack
+_PHYS = 1  # Physical Type spell
+_MAGIC = 2  # Magical Type spell
+_PLAIN = 3  # untyped spell: the Fire Orb splash
+_ENH = 4  # DAMAGE_TYPE_ENHANCED: armour only (the Sulfuras echo)
+
+NAMES = ("Exosuit", "Pocket Factory", "Minigun Sentry", "Ion Grenade", "Homing Missiles", "Reinforce")
+B_EXO, B_FACTORY, B_SENTRY, B_ION, B_HM, B_REINFORCE = range(6)
+BASE_CD = (5.0, 21.0, 5.0, 15.0, 4.0, 10.0)
+COST = (20.0, 50.0, 15.0, 25.0, 10.0, 25.0)
+
+# Exosuit worn or not (Nanotech only). Always cast, better in every one of 2 700 random builds: Reinforce with goblins or
+# nanobots alive; Homing Missiles at the ground (spread over the pack)
+POLICIES = {"engineering": (False,), "demolitions": (False,), "nanotech": (True, False)}
+
+
+class _Napalm:
+    """Napalm B069 on one target: (expiry, probability, expected stacks x probability)."""
+
+    __slots__ = ("e", "m", "k")
 
     def __init__(self) -> None:
-        self.acc = 0.0
+        self.e: list[float] = []
+        self.m: list[float] = []
+        self.k: list[float] = []
 
-    def roll(self, chance: float) -> bool:
-        self.acc += max(0.0, min(1.0, chance))
-        if self.acc >= 1.0 - 1e-9:
-            self.acc -= 1.0
-            return True
-        return False
+    def live(self, now: float) -> tuple[float, float]:
+        mass = stacks = 0.0
+        for e, m, k in zip(self.e, self.m, self.k):
+            if now < e:
+                mass += m
+                stacks += k
+        return mass, stacks
 
-
-# (Reinforce cast / skipped, Exosuit on / off - Nanotech only)
-POLICIES = tuple((reinforce, exo) for reinforce in (True, False) for exo in (False, True))
-
-
-def policies_for(spec: str) -> tuple:
-    """Keep CPU order and exclude Exosuit policies outside Nanotech."""
-    return tuple(p for p in POLICIES if not p[1] or spec == "nanotech")
-
-
-def _timeline_key(build: Build, stats: dict, spec: str, targets: int, policy: tuple) -> tuple:
-    """Safe GPU tape cluster key; only potency_points is unbaked.
-
-    This is a fixed-policy key, never a key for the representative's winner.
-    Crit/luck affect proc dithers; mastery, pets, timing and resources stay baked.
-    All policy tapes must be rescored before choosing a winner for each build.
-
-    Item order is retained (duplicate-item stacking can depend on it). Full
-    computed stats protect custom items sharing rawcodes. No CPU tape cache.
-    """
-    from dataclasses import fields
-
-    def freeze(value):
-        if isinstance(value, dict):
-            return tuple(sorted((k, freeze(v)) for k, v in value.items()))
-        if isinstance(value, (tuple, list)):
-            return tuple(freeze(v) for v in value)
-        if isinstance(value, (set, frozenset)):
-            return tuple(sorted(value))
-        return value
-
-    esc = tuple((f.name, getattr(build, f.name)) for f in fields(build)
-                if f.name.endswith("_points") and f.name != "potency_points")
-    return (tuple(item.rawcode for item in build.items), tuple(sorted(build.talents)),
-            tuple(sorted(build.glyphs)), esc, spec, targets, policy,
-            freeze({k: v for k, v in stats.items() if k != "potency"}))
+    def apply(self, now: float, duration: float, p: float) -> None:
+        """With chance p: burning + 1 stack, else 0 stacks; the duration starts again."""
+        if p <= 0.0:
+            return
+        mass, stacks = self.live(now)
+        keep = [i for i, e in enumerate(self.e) if now < e]
+        new_e = [self.e[i] for i in keep]
+        new_m = [self.m[i] * (1.0 - p) for i in keep]
+        new_k = [self.k[i] * (1.0 - p) for i in keep]
+        until = now + duration
+        if new_e and new_e[-1] == until:
+            new_m[-1] = new_m[-1] + p
+            new_k[-1] = new_k[-1] + p * (stacks + mass)
+        else:
+            new_e.append(until)
+            new_m.append(p)
+            new_k.append(p * (stacks + mass))
+        if len(new_e) > NAPALM_SLOTS:  # fold the lightest entry into the next (later) one
+            j = 0
+            for i in range(1, len(new_e) - 1):
+                if new_m[i] < new_m[j]:
+                    j = i
+            new_m[j + 1] = new_m[j + 1] + new_m[j]
+            new_k[j + 1] = new_k[j + 1] + new_k[j]
+            del new_e[j], new_m[j], new_k[j]
+        self.e, self.m, self.k = new_e, new_m, new_k
 
 
 def simulate(build: Build, targets: int = 5, spec: str = "engineering") -> Report:
-    """Best of the policies (Reinforce on / off; Nanotech: Exosuit on / off)."""
+    """Best of the spec's policies."""
     best = None
-    for policy in policies_for(spec):
+    for policy in POLICIES[spec]:
         report = _simulate(build, targets, spec, policy)
         if best is None or report.dps > best.dps + 1e-9:
             best = report
     return best
 
 
-def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) -> Report:
-    use_reinforce, use_exo = policy
+def _simulate(build: Build, targets: int, spec: str, use_exo: bool) -> Report:
     if spec not in SPECS:
         raise ValueError(spec)
     if targets < 1:
@@ -437,48 +402,77 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) 
     eng = spec == "engineering"
     demo = spec == "demolitions"
     nano = spec == "nanotech"
-    has_engineer = eng or demo  # A0C1 removed in Nanotech
-    has_ion = eng or nano  # A0QQ removed in Demolitions
-    strength = int(stats["str"])
-    intel = int(stats["int"])
+    strength, intel = float(int(stats["str"])), float(int(stats["int"]))  # GetHeroStatBJ is an integer
     mastery = stats["mastery"]
     mana_max = stats["mana_max"]
+    potency = stats["potency"]
     pen = stats["armor_pen"]
-    cast_time = CAST_POINT + CAST_BACKSWING
+    power = WHITE_BASE + 0.75 * strength + stats["damage"]  # DCS
+    taken0 = armor_taken(DUMMY_ARMOR)
+    taken_pen = armor_taken(DUMMY_ARMOR - pen)
+    summon_flat = 2.0 + 0.30 * mastery if eng else 0.0  # Engineering: attacks of goblins and sentries
+    goblin_raw = GOBLIN_BASE + int(0.18 * power)
+    sentry_raw = SENTRY_BASE + int(0.10 * power)
+    goblin_cap = 100.0 + (float(int(0.10 * mana_max)) if has(TALENT_BATTERY) else 0.0) + (40.0 if stats["motw"] else 0.0)
+    goblin_start = 0.0 if nano else goblin_cap if has(TALENT_BATTERY) or stats["motw"] else 100.0
+    sentry_crit = stats["summon_crit"] + (7.0 if stats["motw"] else 0.0) + (15.0 if has(TALENT_LOCKING) else 0.0)
+    sentry_inc = 0.10 if has(TALENT_REPEATER) else 0.0  # ASSUMPTION: the dummy is not Heavy / Hero / Divine (else 0.50)
+    belt = wears(ITEM_BELT)
+    oiled = 1.25 if has(TALENT_OILED) else 1.0
+    napalm_dur = 8.0 if has(TALENT_OILED) else 5.0
+    missile_raw = 15.0 * RANK + (0.20 * power + 0.15 * strength)
+    if demo:
+        missile_raw *= 1.10 + 0.01 * mastery
+    missile_base = 5.0 + (2.0 if has(TALENT_CLUSTER) else 0.0) + (2.0 if wears(ITEM_BOX) else 0.0)
+    missile_cap = 15.0 if wears(ITEM_BOX) else 13.0
 
-    sources: dict[str, float] = Ledger({"Автоатака": 0.0})
+    sources = Ledger({
+        "Автоатака": 0.0,
+        "Гоблины": 0.0,
+        "Zap": 0.0,
+        "Наноботы": 0.0,
+        "Suicide Goblin": 0.0,
+        "Suicide Goblin (удар)": 0.0,
+        "Minigun Sentry": 0.0,
+        "Ракеты турелей": 0.0,
+        "Homing Missiles": 0.0,
+        "Ion Grenade": 0.0,
+        "Napalm": 0.0,
+        "Lightning Rod": 0.0,
+        "Electric Discharge": 0.0,
+    })
+    procs = attack_procs(build, stats, stats["luck"])
+    frenzy = procs.p > 0.0
     actions: list[tuple[float, str]] = []
-    counters = {"goblins": 0, "engineer": 0, "zaps": 0, "missiles": 0, "sentry_missiles": 0,
-                "napalm_apply": 0, "rod": 0, "overclock": 0, "hm_reset": 0, "suicide": 0}
     mana = mana_max
     mana_time = 0.0
     sulfuras = Sulfuras() if _wears(build, "I0BR") else None
-
-    events: list = []
-    seq = [0]
-
-    def push(at: float, kind: str, data=None) -> None:
-        seq[0] += 1
-        heapq.heappush(events, (at, seq[0], kind, data))
+    cast_time = CAST_POINT + CAST_BACKSWING
 
     goblins: list[dict] = []
     sentries: list[dict] = []
+    volleys: list[tuple[float, float]] = []
+    grenades: list[float] = []
+    napalm = [_Napalm() for _ in range(targets)]
+    overclocked = _Buff()  # B00F on the Tinker
+    oc_acc = 0.5  # unbiased dither for the units
+    eng_mass = 0.0
+    wrist = 0.0
     ion_until = -1.0
     exo = False
-    discharge_used = False
-    hero_oc_until = -1.0
-    wrist_missiles = 0
-    nap_stacks = [0] * targets
-    nap_until = [-1.0] * targets
-    hm_target = [0]
-    rolls = {k: _Dither() for k in ("engineer", "napalm_attack", "napalm_hm", "napalm_sentry", "napalm_suicide",
-                                    "oc", "wrist", "sentry_hm", "rod", "hm_reset")}
+    discharged = False
+    factory_at, factory_left = 0.0, 0
+    nxt = [0.0] * 6
 
-    def luck_mult(now: float) -> float:
+    def luck(now: float) -> float:
+        """Luck_Multiplier: Master Gambler + 2% per second of the fight, up to 30%."""
         bonus = stats["luck"]
         if has(TALENT_GAMBLER):
-            bonus += min(30, 2 * int(now)) / 100.0  # Out_of_Combat_Tinker, +2 / s up to 30
+            bonus += 0.01 * min(30.0, 2.0 * float(int(now)))
         return 1.0 + bonus
+
+    def share(chance: float) -> float:
+        return max(0.0, min(1.0, chance))
 
     def recover(now: float) -> None:
         nonlocal mana, mana_time
@@ -496,424 +490,374 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[bool, bool]) 
         if mana < cost:
             return False
         mana -= cost
-        if cost > 0:
-            gain_mana(cast_mana_back(cost, stats))
+        gain_mana(cast_mana_back(cost, stats))
         return True
 
     def note_damage_mana(count: float) -> None:
         if stats["damage_mana_pct"]:
             gain_mana(stats["damage_mana_pct"] * mana_max * count)
 
-    def typed(kind: str | None, now: float) -> float:
-        """kind: 'magical', 'physical' or None (no NextDamageType: no magical / physical adds)."""
-        bonus = 1.0
-        if kind == "magical":
-            bonus += stats["magic_add"]
-        elif kind == "physical":
-            bonus += stats["phys_add"]
-        if stats["sulfuron"]:
-            bonus += 0.13 + 0.25 * target_hp(now)
-        if kind == "magical" and stats["spellbinder"]:
-            bonus += 0.05 + 0.005 * mastery
+    def engineer(count: float, now: float) -> None:
+        """Master Engineer A0C1: every damage instance of the player (not of nanobots, not DISEASE)."""
+        nonlocal eng_mass
+        if not nano:
+            eng_mass += count * share(0.015 * luck(now))
+
+    def hit(name: str, kind: int, raw: float, pot_scale: float, now: float, count: float) -> float:
+        """Expected damage of one instance of the Tinker, added count times."""
+        if now >= FIGHT or count <= 0.0:
+            return 0.0
+        engineer(count, now)
+        if kind == _ENH:
+            dealt = raw * taken0
+            sources.add_exec(name, dealt * count, now, 1.0)
+            return dealt
+        amount = raw + potency * pot_scale
+        if kind == _MAGIC or kind == _PHYS:
+            bonus = 1.0 + (stats["magic_add"] if kind == _MAGIC else stats["phys_add"])
+            if stats["sulfuron"]:
+                bonus += 0.13 + 0.25 * target_hp(now)
+            if kind == _MAGIC and stats["spellbinder"]:
+                bonus += 0.05 + 0.005 * mastery
+            amount *= bonus
+        elif kind == _ATTACK:
+            amount *= 1.0 + (0.18 if stats["aruzal"] and target_hp(now) <= 0.25 else 0.0)
         if stats["glass"]:
-            bonus *= 1.15
-        return bonus
-
-    def dcs() -> float:
-        return WHITE_BASE + 0.75 * strength + stats["damage"]
-
-    def ionized(now: float) -> bool:
-        return ion_until > now
-
-    def taken(hero: bool) -> float:
-        return armor_taken(DUMMY_ARMOR - (pen if hero else 0.0))
-
-    def engineer(count: int, now: float) -> None:
-        """Master Engineer A0C1: each damage instance of hero / goblin / sentry rolls 1.5% x Luck."""
-        if not has_engineer:
-            return
-        chance = ENGINEER_CHANCE * luck_mult(now) / 100.0
-        for _ in range(count):
-            if rolls["engineer"].roll(chance) and len(goblins) < ENGINEER_CAP:
-                counters["engineer"] += 1
-                spawn_goblin(now, ENGINEER_LIFE)
-
-    def hero_hit(name: str, raw: float, now: float, tgts: list[int], *, kind: str | None, attack: bool,
-                 potency_scale: float = 1.0, mult: float = 1.0, source_scale: float = 1.0) -> float:
-        chance = stats["crit"]
-        execute = _execute_factor(stats, now)
-        factor = typed(kind, now) * mult
-        if attack:
-            factor *= _crit_factor(chance, 2.0 + stats["rating"])
-        elif stats["spell_crit"]:
-            factor *= _crit_factor(chance, stats["spell_mult"] + stats["rating"])
-        weight, coeff = 0.0, 0.0
-        for _t in tgts:
-            weight += raw * factor * taken(True)
-            coeff += potency_scale * factor * taken(True)
-        total = (weight + stats["potency"] * coeff) * execute
-        sources.add_exec(name, total * source_scale, now, execute,
-                         raw_weight=weight * source_scale, pot_coeff=coeff * source_scale)
-        # Scaling displayed auto damage must not scale hit/proc/mana counts.
-        note_damage_mana(len(tgts))
-        engineer(len(tgts), now)
-        return total
-
-    def pet_bonus(now: float) -> float:
-        bonus = stats["pet_damage"]
-        if eng:
-            recover(now)
-            bonus += mana / 50.0 / 100.0  # PetDamage + (Tinker mana / 50)%
-        return bonus
-
-    def summon_hit(name: str, raw: float, now: float, count: int, *, kind: str | None, attack: bool,
-                   sentry: bool = False, extra_crit: float = 0.0, mult: float = 1.0, procs: bool = True) -> float:
-        increase = 0.0
-        if sentry and has(TALENT_REPEATER):
-            increase += 0.10  # ASSUMPTION: dummy is not Heavy / Hero / Divine (else 0.50)
-        if wears(ITEM_BELT) and ionized(now):
-            increase += 0.30
-        factor = (1.0 + pet_bonus(now)) * typed(kind, now) * mult * (1.0 + increase)
-        if attack:
-            factor *= _crit_factor(stats["summon_crit"] + extra_crit, 2.0 + stats["summon_rating"])
-        factor *= taken(False) * count
-        weight, coeff = raw * factor, factor
-        execute = _execute_factor(stats, now)
-        dealt = (weight + stats["potency"] * coeff) * execute
-        sources.add_exec(name, dealt, now, execute, raw_weight=weight, pot_coeff=coeff)
-        if procs:
-            engineer(count, now)
+            amount *= 1.15
+        if kind == _ATTACK or (kind == _MAGIC and stats["spell_crit"]):
+            mult = (2.0 if kind == _ATTACK else stats["spell_mult"]) + stats["rating"]
+            c = max(0.0, min(100.0, stats["crit"])) / 100.0
+            amount *= 1.0 + c * (mult - 1.0)
+        dealt = amount * (taken_pen if kind == _ATTACK else taken0)
+        sources.add_exec(name, dealt * count, now, 1.0)
+        note_damage_mana(count)
         return dealt
 
-    def napalm(source: str, t: int, now: float) -> None:
-        if not demo:
+    def summon_hit(name: str, raw: float, now: float, count: float, *, attack: bool, chance: float = 0.0,
+                   inc: float = 0.0, mult: float = 1.0, unit: dict | None = None, bot: bool = False) -> None:
+        """A summon's damage: Potency (Predaplant Thorn x 2 on attacks), Pet Damage, the owner's DamageIncrease entries."""
+        if now >= FIGHT or count <= 0.0:
             return
-        base = {"attack": 35.0, "hm": 20.0, "sentry": 15.0 + (5.0 if wears(ITEM_FLAMMABLE) else 0.0),
-                "suicide": 50.0}[source]
-        if has(TALENT_OILED):
-            base *= 1.25
-        if rolls["napalm_" + source].roll(base * luck_mult(now) / 100.0):
-            counters["napalm_apply"] += 1
-            if nap_until[t] > now:
-                nap_stacks[t] += 1
-            else:
-                nap_stacks[t] = 0
-            nap_until[t] = now + (NAPALM_DUR_OILED if has(TALENT_OILED) else NAPALM_DUR)
-
-    def overclock(unit: dict | None, now: float, hero_source: bool) -> None:
-        nonlocal hero_oc_until
-        if not has(TALENT_OVERCLOCK):
+        amount = raw + potency * (stats["attack_potency"] if attack else 1.0)
+        pet = 1.0 + stats["pet_damage"]
+        if eng:
+            recover(now)
+            pet += mana / 50.0 / 100.0
+        amount *= pet
+        pool = 1.0 + inc
+        if stats["motw"]:
+            pool += 0.18
+        if attack:
+            pool += stats["summon_fury"]
+        if belt and now < ion_until:
+            pool += 0.30
+        amount *= pool
+        if stats["glass"]:
+            amount *= 1.15
+        amount *= mult
+        if attack:
+            c = max(0.0, min(100.0, chance)) / 100.0
+            amount *= 1.0 + c * (1.0 + stats["summon_rating"])
+        dealt = amount * taken0
+        sources.add_exec(name, dealt * count, now, 1.0)
+        if bot:  # A0BZ: no OnDamage, item or Master Engineer effects
             return
-        until = hero_oc_until if unit is None else unit["oc"]
-        if until > now:
+        engineer(count, now)
+        if stats["skyfeather"]:
+            recover(now)
+            gain_mana(0.01 * dealt * (1.0 + 0.01 * (mana_max / 25.0)) * count)
+            if unit is not None:
+                unit["mana"] = min(goblin_cap, unit["mana"] + 0.0015 * mana_max)
+
+    def burn(t: int, base: float, now: float, weight: float) -> None:
+        """Napalm_Apply on target t, weight expected instances."""
+        if not demo or now >= FIGHT:
             return
-        chance = OVERCLOCK_CHANCE
-        if ionized(now) or (hero_source and exo):
-            chance *= 1.5
-        if rolls["oc"].roll(chance * luck_mult(now) / 100.0):
-            counters["overclock"] += 1
-            if unit is None:
-                hero_oc_until = now + OVERCLOCK_DUR
-            else:
-                unit["oc"] = now + OVERCLOCK_DUR
+        p = share(base * oiled * luck(now))
+        while weight >= 1.0:
+            napalm[t].apply(now, napalm_dur, p)
+            weight -= 1.0
+        if weight > 0.0:
+            napalm[t].apply(now, napalm_dur, p * weight)
 
-    def missile_hit(now: float, t: int, label: str) -> None:
-        counters["missiles"] += 1
-        raw = 15.0 * RANK + 0.20 * dcs() + 0.15 * strength
-        if demo:
-            raw *= 1.10 + 0.01 * mastery
-        kind = "magical" if exo else "physical"
-        live = [s for s in sentries if s["die"] > now]
-        if eng and live:
-            summon_hit(label + " [от турели]", raw, now, 1, kind=kind, attack=False, sentry=True)
-        else:
-            hero_hit(label, raw, now, [t], kind=kind, attack=False)
-        if has_ion:
-            nxt["ion"] -= 0.4
-        if has(TALENT_ROCKETPACK) and rolls["hm_reset"].roll(0.04 * luck_mult(now)):
-            counters["hm_reset"] += 1
-            nxt["hm"] = min(nxt["hm"], now)
-        napalm("hm", t, now)
+    def reset_missiles(now: float, count: float) -> None:
+        """Rocketpack: each missile hit resets the cooldown with 4% x Luck: the expected remaining cooldown."""
+        if not has(TALENT_ROCKETPACK) or now >= FIGHT:
+            return
+        q = share(0.04 * luck(now))
+        while count > 0.0 and nxt[B_HM] > now:
+            nxt[B_HM] = now + (nxt[B_HM] - now) * (1.0 - q * min(1.0, count))
+            count -= 1.0
 
-    def flight(range_: float) -> float:
-        return range_ / HM_SPEED
+    def missile_kind() -> int:
+        return _MAGIC if exo else _PHYS
 
-    def spawn_goblin(now: float, life: float) -> None:
-        counters["goblins"] += 1
-        kind = "suicide" if demo else ("nano" if nano else "clock")
-        gmax = GOBLIN_MANA + (int(0.10 * mana_max) if has(TALENT_BATTERY) and kind != "suicide" else 0.0)
-        g = {"kind": kind, "raw": GOBLIN_BASE + int(0.18 * dcs()), "next": now, "die": now + life,
-             "mana": 0.0 if kind == "nano" else gmax, "max": gmax, "mana_time": now, "zap": now, "oc": -1.0}
-        goblins.append(g)
-        if kind == "suicide":
-            push(now + SUICIDE_DELAY, "suicide", g)
-        else:
-            push(now, "goblin", g)
-        push(now + life, "gdeath", g)
+    def unit_overclock(unit: dict, now: float) -> None:
+        nonlocal oc_acc
+        if not has(TALENT_OVERCLOCK) or unit["oc"] > now:
+            return
+        oc_acc += share((0.30 if now < ion_until else 0.20) * luck(now))
+        if oc_acc >= 1.0 - 1e-9:
+            oc_acc -= 1.0
+            unit["oc"] = now + OVERCLOCK_DUR
 
     def goblin_mana(g: dict, now: float) -> None:
         if now > g["mana_time"]:
-            g["mana"] = min(g["max"], g["mana"] + GOBLIN_REGEN * (now - g["mana_time"]))
+            g["mana"] = min(goblin_cap, g["mana"] + 1.0 * (now - g["mana_time"]))
         g["mana_time"] = now
 
-    def mech_death(now: float) -> None:
-        if has(TALENT_FIELD_REPAIR):
-            gain_mana(0.02 * mana_max)
+    def spawn(now: float, life: float, weight: float) -> None:
+        goblins.append({"next": now + (SUICIDE_DELAY if demo else 0.0), "die": now + life, "w": weight,
+                        "mana": goblin_start, "mana_time": now, "zap": now, "oc": -1.0})
 
-    def lightning_rod(now: float) -> None:
-        if has(TALENT_LIGHTNING_ROD) and rolls["rod"].roll(0.30 * luck_mult(now)):
-            counters["rod"] += 1
-            hero_hit("Lightning Rod", 40.0 + 1.25 * strength + 1.25 * intel, now, list(range(targets)),
-                     kind="magical", attack=False)
+    def mech_death(weight: float, now: float) -> None:
+        """Mechs_Deaths, Field Repair: 2% of max mana (and health)."""
+        if has(TALENT_REPAIR):
+            recover(now)
+            gain_mana(0.02 * mana_max * weight)
+
+    def goblin_attack(g: dict, now: float) -> None:
+        w = g["w"]
+        if demo:
+            # the 1 damage attack of n05R, then its explosion (250: the whole pack) by the hero
+            summon_hit("Suicide Goblin (удар)", 1.0, now, w, attack=True, chance=stats["summon_crit"])
+            for t in range(targets):
+                hit("Suicide Goblin", _PHYS, 20.0 + power, 1.0, now, w)
+                burn(t, 0.50, now, w)
+            mech_death(w, now)
+            return
+        goblin_mana(g, now)
+        if nano:
+            unit_overclock(g, now)
+            summon_hit("Наноботы", goblin_raw, now, w, attack=True, chance=stats["summon_crit"], bot=True)
+            return
+        mult = 0.75 if has(TALENT_SHIELDTRONIC) else 1.0  # n040
+        unit_overclock(g, now)
+        summon_hit("Гоблины", goblin_raw + summon_flat, now, w, attack=True, chance=stats["summon_crit"], mult=mult, unit=g)
+        if g["mana"] >= ZAP_MANA and g["zap"] <= now:
+            g["mana"] -= ZAP_MANA
+            g["zap"] = now + ZAP_CD
+            zap = (10.0 + 0.10 * mana_max) * (1.30 if now < ion_until else 1.0)
+            summon_hit("Zap", zap, now, w, attack=False, mult=mult, unit=g)
+
+    def sentry_attack(u: dict, now: float) -> None:
+        burn(0, 0.20 if wears(ITEM_FLAMMABLE) else 0.15, now, 1.0)
+        unit_overclock(u, now)
+        summon_hit("Minigun Sentry", sentry_raw + summon_flat, now, 1.0, attack=True, chance=sentry_crit, inc=sentry_inc)
+        chance = 0.25
+        if has(TALENT_LOCKING):
+            chance *= 1.0 + 0.50 * (max(0.0, min(100.0, sentry_crit)) / 100.0)
+        p = share(chance * luck(now))
+        when = now + SENTRY_FLIGHT
+        if eng:  # dealt by a random sentry, untyped
+            summon_hit("Ракеты турелей", missile_raw, when, p, attack=False, inc=sentry_inc)
+        else:
+            hit("Ракеты турелей", missile_kind(), missile_raw, 1.0, when, p)
+        reset_missiles(when, p)
+        burn(0, 0.20, when, p)
+
+    def volley(now: float, n: float) -> None:
+        per = n / targets
+        for t in range(targets):
+            hit("Homing Missiles", missile_kind(), missile_raw, 1.0, now, per)
+            burn(t, 0.20, now, per)
+        if not demo and nxt[B_ION] > now:  # Dynamic_CDR
+            nxt[B_ION] = max(now, nxt[B_ION] - 0.40 * n)
+        reset_missiles(now, n)
+
+    def grenade(now: float) -> None:
+        nonlocal ion_until
+        raw = 60.0 + (1.20 * strength + 1.60 * intel)
+        if nano:
+            for g in goblins:
+                goblin_mana(g, now)
+                raw += g["mana"] * g["w"]
+                g["mana"] = 0.0
+            raw *= 1.05 + 0.006 * mastery
+        if exo:
+            raw *= 1.0 + 0.004 * strength
+            raw *= 1.0 + 0.002 * intel
+        if now < ion_until:
+            raw *= 1.25
+        for _t in range(targets):
+            hit("Ion Grenade", _MAGIC, raw, 1.0, now, 1.0)
+        ion_until = now + IONIZED
+
+    def napalm_tick(now: float) -> None:
+        for t in range(targets):
+            mass, stacks = napalm[t].live(now)
+            if mass > 0.0:
+                raw = (5.0 + 0.25 * power) + (1.0 + 0.04 * power) * (stacks / mass)
+                hit("Napalm", _PHYS, min(75.0 * LEVEL, raw), 1.0, now, mass)
+
+    def rod(now: float) -> None:
+        if has(TALENT_ROD):
+            p = share(0.30 * luck(now))
+            for _t in range(targets):
+                hit("Lightning Rod", _MAGIC, 40.0 + (1.25 * strength + 1.25 * intel), 1.0, now, p)
+
+    def item_effects(now: float) -> None:
+        """Item effects of an attack (IsDamageAttack)."""
+        recover(now)
+        gain_mana(attack_mana_gain(stats))
+        if stats["fire_orb"]:
+            for _t in range(targets):
+                hit("Всплеск огня", _PLAIN, 20.0 + 0.35 * stats["str"], 1.0, now, 1.0)
+        if sulfuras is not None:
+            if sulfuras.attack():
+                for _t in range(targets):
+                    hit("Sulfuras", _MAGIC, stats["str"], 1.0, now, 1.0)
+            hit("Sulfuras (удар)", _ENH, power, 0.0, now, sulfuras_echo_chance(luck(now) - 1.0))
+
+    def attack(now: float) -> None:
+        nonlocal wrist
+        burn(0, 0.35, now, 1.0)
+        if has(TALENT_WRIST):
+            wrist += 2.0 * share(0.33 * luck(now))
+        if has(TALENT_OVERCLOCK):
+            overclocked.maybe(now, OVERCLOCK_DUR, 0.0, share((0.30 if exo or now < ion_until else 0.20) * luck(now)))
+        hit("Автоатака", _ATTACK, power, stats["attack_potency"], now, stats["auto_pct"])
+        item_effects(now)
+        if frenzy:
+            procs.p = frenzy_chance(luck(now) - 1.0)
+        procs.on_attack(now, stats["crit"])
 
     def attack_interval(now: float) -> float:
-        swing = SWING * (1.20 if stats["galactic"] else 1.0)
-        speed = stats["attack_speed"]
-        if hero_oc_until > now:
-            speed += OVERCLOCK_AS
+        speed = stats["attack_speed"] + procs.bonus(now)
+        if has(TALENT_OVERCLOCK):
+            speed += OVERCLOCK_AS * overclocked.mass(now)
         speed = min(4.0, max(-0.8, speed))
-        return swing / (1.0 + speed)
+        return SWING * (1.20 if stats["galactic"] else 1.0) / (1.0 + speed)
 
-    sentry_max = 3 if has(TALENT_POCKET_TURRET) else 2
-    fixed_cd = {"exo": EXO_CD, "factory": FACTORY_CD, "sentry": SENTRY_CD, "ion": ION_CD, "hm": HM_CD,
-                "reinforce": REINFORCE_CD}
-    flat_cd = {
-        "factory": (5.0 if wears(ITEM_WELDING) else 0.0) + (3.0 if has(TALENT_ADV_PRODUCTION) else 0.0),
-        "sentry": 1.0 if has(TALENT_POCKET_TURRET) else 0.0,
-        "ion": 3.0 if has(TALENT_UNSTABLE_CORE) else 0.0,
-        "reinforce": 2.0 if has(TALENT_FIELD_REPAIR) else 0.0,
-    }
-    cost = {"exo": EXO_MANA, "factory": FACTORY_MANA, "sentry": SENTRY_MANA, "ion": ION_MANA, "hm": HM_MANA,
-            "reinforce": REINFORCE_MANA}
-    names = {"exo": "Exosuit", "factory": "Pocket Factory", "sentry": "Minigun Sentry", "ion": "Ion Grenade",
-             "hm": "Homing Missiles", "reinforce": "Reinforce"}
-    order = ["factory", "sentry"]
-    if has_ion:
-        order.append("ion")
-    order.append("hm")
-    if use_reinforce and not demo:
-        order.append("reinforce")
-    if use_exo and nano:
-        order.insert(0, "exo")
-    nxt = {key: 0.0 for key in order}
-    nxt.setdefault("ion", FIGHT * 10)
-    nxt.setdefault("hm", 0.0)
+    def unit_swing(base: float, unit: dict, now: float) -> float:
+        return base / (1.0 + (stats["summon_speed"] + (OVERCLOCK_AS if unit["oc"] > now else 0.0)))
 
-    if demo:
-        push(NAPALM_TICK, "napalm_tick")
-
+    flat = (0.0, (5.0 if wears(ITEM_WELDING) else 0.0) + (3.0 if has(TALENT_PRODUCTION) else 0.0),
+            1.0 if has(TALENT_TURRET) else 0.0, 3.0 if has(TALENT_CORE) else 0.0, 0.0, 2.0 if has(TALENT_REPAIR) else 0.0)
+    sentry_max = 3 if has(TALENT_TURRET) else 2
     next_attack = 0.0
     busy = 0.0
     clock = 0.0
-    loops = 0
+    tick_at = 1.0
+    far = FIGHT * 10.0
+    guard = 0
     while True:
-        loops += 1
-        if loops > 400000:
+        guard += 1
+        if guard > 400000:
             break
         attack_at = max(next_attack, busy, clock)
-        cast_at = FIGHT * 10
-        choice = None
-        for key in order:
-            if key == "exo" and exo:
+        cast_at = far
+        choice = -1
+        for b in range(6):
+            if ((b == B_EXO and (not use_exo or exo)) or (b == B_FACTORY and factory_left)
+                    or (b == B_SENTRY and len(sentries) >= sentry_max) or (b == B_ION and demo)
+                    or (b == B_REINFORCE and (demo or not goblins))):
                 continue
-            if key == "sentry" and sum(1 for s in sentries if s["die"] > clock) >= sentry_max:
-                continue
-            if key == "reinforce" and not any(g["die"] > clock and g["kind"] != "suicide" for g in goblins):
-                continue
-            ready = max(nxt[key], busy, clock)
+            ready = max(nxt[b], busy, clock)
             if ready < cast_at - 1e-9:
-                cast_at, choice = ready, key
-        event_at = events[0][0] if events else FIGHT * 10
-        moment = min(attack_at, cast_at, event_at)
+                cast_at, choice = ready, b
+        unit_at, unit = far, None
+        for u in goblins:
+            at = min(u["next"], u["die"])
+            if at < unit_at:
+                unit_at, unit = at, u
+        for u in sentries:
+            at = min(u["next"], u["die"])
+            if at < unit_at:
+                unit_at, unit = at, u
+        spawn_at = factory_at if factory_left else far
+        volley_at = volleys[0][0] if volleys else far
+        grenade_at = grenades[0] if grenades else far
+        moment = min(attack_at, cast_at, unit_at, spawn_at, volley_at, grenade_at, tick_at)
         if moment >= FIGHT:
             break
         clock = moment
-
-        if event_at == moment and event_at < attack_at and event_at < cast_at:
-            _at, _s, kind, data = heapq.heappop(events)
-            if kind == "goblin":
-                g = data
-                if g["die"] <= moment:
-                    continue
-                goblin_mana(g, moment)
-                mult = 0.75 if (g["kind"] == "clock" and has(TALENT_SHIELDTRONIC)) else 1.0  # n040
-                raw = g["raw"]
-                if eng:
-                    raw += 2.0 + 0.30 * mastery
-                if g["kind"] == "nano":
-                    summon_hit("Наноботы", raw, moment, 1, kind="physical", attack=True, procs=False)
-                else:
-                    summon_hit("Гоблины", raw, moment, 1, kind="physical", attack=True, mult=mult)
-                    overclock(g, moment, False)
-                    if g["mana"] >= ZAP_MANA and g["zap"] <= moment:
-                        g["mana"] -= ZAP_MANA
-                        g["zap"] = moment + ZAP_CD
-                        counters["zaps"] += 1
-                        zap_mult = mult * (1.30 if ionized(moment) else 1.0)
-                        summon_hit("Zap", 10.0 + 0.10 * mana_max, moment, 1, kind=None, attack=False, mult=zap_mult)
-                swing = GOBLIN_SWING / (1.0 + (OVERCLOCK_AS if g["oc"] > moment else 0.0))
-                push(moment + swing, "goblin", g)
-            elif kind == "suicide":
-                g = data
-                if g["die"] <= moment:
-                    continue
-                counters["suicide"] += 1
-                g["die"] = moment
-                goblins.remove(g)
-                # ASSUMPTION: the whole pack stands inside the 250 explosion.
-                tgts = list(range(targets))
-                hero_hit("Suicide Goblin", 20.0 + 1.0 * dcs(), moment, tgts, kind="physical", attack=False)
-                for t in tgts:
-                    napalm("suicide", t, moment)
-                mech_death(moment)
-            elif kind == "gdeath":
-                g = data
-                if g in goblins:
-                    goblins.remove(g)
-                    mech_death(moment)
-            elif kind == "sentry":
-                s = data
-                if s["die"] <= moment:
-                    continue
-                raw = s["raw"] + (2.0 + 0.30 * mastery if eng else 0.0)
-                crit_extra = 15.0 if has(TALENT_TARGET_LOCKING) else 0.0
-                summon_hit("Minigun Sentry", raw, moment, 1, kind="physical", attack=True, sentry=True,
-                           extra_crit=crit_extra)
-                overclock(s, moment, False)
-                napalm("sentry", 0, moment)
-                chance = 25.0
-                if has(TALENT_TARGET_LOCKING):
-                    p = max(0.0, min(100.0, stats["summon_crit"] + crit_extra)) / 100.0
-                    chance *= 1.0 + 0.5 * p
-                if rolls["sentry_hm"].roll(chance * luck_mult(moment) / 100.0):
-                    counters["sentry_missiles"] += 1
-                    push(moment + flight(SENTRY_RANGE), "missile", (0, "Ракета турели"))
-                swing = SENTRY_SWING / (1.0 + (OVERCLOCK_AS if s["oc"] > moment else 0.0))
-                push(moment + swing, "sentry", s)
-            elif kind == "sdeath":
-                if data in sentries:
-                    sentries.remove(data)
-                    mech_death(moment)
-            elif kind == "missile":
-                t, label = data
-                missile_hit(moment, t, label)
-            elif kind == "ion":
-                dmg = data
-                mult = 1.25 if ionized(moment) else 1.0
-                hero_hit("Ion Grenade", dmg, moment, list(range(targets)), kind="magical", attack=False, mult=mult)
-                ion_until = moment + ION_DUR
-            elif kind == "factory":
-                spawn_goblin(moment, GOBLIN_LIFE)
-            elif kind == "napalm_tick":
-                tgts = [t for t in range(targets) if nap_until[t] > moment]
-                for t in tgts:
-                    tick = 5.0 + 0.25 * dcs() + (1.0 + 0.04 * dcs()) * nap_stacks[t]
-                    tick = min(tick, 75.0 * LEVEL)
-                    hero_hit("Napalm", tick, moment, [t], kind="physical", attack=False)
-                for t in range(targets):
-                    if nap_until[t] <= moment:
-                        nap_stacks[t] = 0
-                push(moment + NAPALM_TICK, "napalm_tick")
+        if moment == spawn_at:
+            spawn(moment, GOBLIN_LIFE, 1.0)
+            factory_left -= 1
+            factory_at = moment + FACTORY_EVERY
             continue
-
-        if cast_at <= attack_at and choice is not None and moment == cast_at:
-            key = choice
-            if not pay(cost[key], moment):
-                nxt[key] = moment + 0.25
+        if moment == volley_at:
+            _at, n = volleys.pop(0)
+            volley(moment, n)
+            continue
+        if moment == grenade_at:
+            grenades.pop(0)
+            grenade(moment)
+            continue
+        if moment == tick_at:
+            # Napalm every second; the goblins Master Engineer built in the last second
+            napalm_tick(moment)
+            weight = min(eng_mass, ENGINEER_CAP - sum(u["w"] for u in goblins))
+            eng_mass = 0.0
+            if weight > 1e-12:
+                spawn(moment, ENGINEER_LIFE, weight)
+            tick_at = moment + 1.0
+            continue
+        if unit is not None and moment == unit_at:
+            group = goblins if "w" in unit else sentries
+            if unit["die"] <= unit["next"]:
+                group.remove(unit)
+                mech_death(unit.get("w", 1.0), moment)
+            elif group is goblins:
+                goblin_attack(unit, moment)
+                if demo:
+                    group.remove(unit)
+                else:
+                    unit["next"] = moment + unit_swing(GOBLIN_SWING, unit, moment)
+            else:
+                sentry_attack(unit, moment)
+                unit["next"] = moment + unit_swing(SENTRY_SWING, unit, moment)
+            continue
+        if choice >= 0 and cast_at <= attack_at:
+            if not pay(COST[choice], moment):
+                nxt[choice] = moment + 0.25
                 continue
-            hit_at = moment + CAST_POINT
-            actions.append((moment, names[key]))
-            busy = moment + cast_time + stats["cast_stun_lock"]
+            actions.append((moment, NAMES[choice]))
             if sulfuras is not None:
                 sulfuras.cast()
-            if key == "exo":
+            nxt[choice] = moment + _cooldown(BASE_CD[choice], stats, flat[choice])
+            if choice == B_REINFORCE:  # Absk: instant, the attack goes on
+                pct = 0.15 * (1.50 if has(TALENT_BATTERY) else 1.0)
+                for g in goblins:
+                    goblin_mana(g, moment)
+                    g["mana"] = min(goblin_cap, g["mana"] + pct * goblin_cap)
+                rod(moment)
+                busy = moment + stats["cast_stun_lock"]
+                next_attack = max(next_attack, busy)
+                continue
+            hit_at = moment + CAST_POINT
+            busy = moment + cast_time + stats["cast_stun_lock"]
+            if choice == B_EXO:
                 exo = True
-                if has(TALENT_DISCHARGE) and not discharge_used:
-                    discharge_used = True
-                    hero_hit("Electric Discharge", (100.0 + 4.0 * strength) * (1.0 + 0.01 * intel), hit_at,
-                             list(range(targets)), kind="magical", attack=False)
-                    ion_until = hit_at + ION_DUR
-            elif key == "factory":
-                dur = FACTORY_DUR_ADV if has(TALENT_ADV_PRODUCTION) else FACTORY_DUR
-                for k in range(1, int(dur / FACTORY_EVERY + 1e-9) + 1):
-                    push(hit_at + k * FACTORY_EVERY, "factory")
-            elif key == "sentry":
-                live = [s for s in sentries if s["die"] > hit_at]
-                s = {"raw": SENTRY_BASE + int(0.10 * dcs()), "die": hit_at + SENTRY_LIFE, "oc": -1.0}
-                sentries.append(s)
-                push(hit_at, "sentry", s)
-                push(hit_at + SENTRY_LIFE, "sdeath", s)
-                del live
-            elif key == "ion":
-                dmg = 60.0 + 1.20 * strength + 1.60 * intel
-                for g in goblins:
-                    if g["kind"] == "nano":
-                        goblin_mana(g, hit_at)
-                        dmg += g["mana"]
-                        g["mana"] = 0.0
-                if nano:
-                    dmg *= 1.05 + 0.006 * mastery
-                if exo:
-                    dmg *= (1.0 + 0.004 * strength) * (1.0 + 0.002 * intel)
-                # ASSUMPTION: ranged cast > 200 away (0.70 s); in Exosuit the target is 50-200 away (0.35 s).
-                push(hit_at + (0.35 if exo else 0.70), "ion", dmg)
-            elif key == "hm":
-                cap = 15 if wears(ITEM_BOX) else 13
-                count = 5 + (2 if has(TALENT_CLUSTER) else 0) + (2 if wears(ITEM_BOX) else 0) + wrist_missiles
-                count = min(cap, count)
-                wrist_missiles = 0
-                delay = HM_DELAY_FAST if has(TALENT_ROCKETPACK) else HM_DELAY
-                travel = flight(EXO_RANGE + 20.0 if exo else HERO_RANGE)
-                for _k in range(count):
-                    t = hm_target[0] % targets
-                    hm_target[0] += 1
-                    push(hit_at + delay + travel, "missile", (t, "Homing Missiles"))
-            elif key == "reinforce":
-                pct = REINFORCE_PCT * (1.5 if has(TALENT_BATTERY) else 1.0)
-                for g in goblins:
-                    if g["kind"] != "suicide":
-                        goblin_mana(g, hit_at)
-                        g["mana"] = min(g["max"], g["mana"] + pct * g["max"])
-            lightning_rod(hit_at)
-            nxt[key] = moment + _cooldown(fixed_cd[key], stats["haste"], stats, flat_cd.get(key, 0.0))
+                if has(TALENT_DISCHARGE) and not discharged:
+                    discharged = True
+                    for _t in range(targets):
+                        hit("Electric Discharge", _MAGIC, (100.0 + 4.0 * strength) * (1.0 + 0.01 * intel), 1.0, hit_at, 1.0)
+                    ion_until = hit_at + IONIZED
+            elif choice == B_FACTORY:
+                factory_at = hit_at + FACTORY_EVERY
+                factory_left = 6 if has(TALENT_PRODUCTION) else 5
+            elif choice == B_SENTRY:
+                sentries.append({"next": hit_at, "die": hit_at + SENTRY_LIFE, "oc": -1.0})
+            elif choice == B_ION:
+                # ASSUMPTION: thrown more than 200 away (PolledWait 0.70); the melee Exosuit 50 - 200 (0.35)
+                grenades.append(hit_at + (0.35 if exo else 0.70))
+            else:
+                # launch 0.8 - 1.2 s (Rocketpack 0.4 - 0.8 s), flight 750 per second
+                n = min(missile_cap, missile_base + wrist)
+                wrist = 0.0
+                delay = 0.6 if has(TALENT_ROCKETPACK) else 1.0
+                volleys.append((hit_at + delay + (100.0 / 750.0 if exo else 600.0 / 750.0), n))
+            rod(hit_at)
             next_attack = max(next_attack, busy)
             continue
-
-        moment = attack_at
-        recover(moment)
-        power = dcs()
-        hero_hit("Автоатака", power, moment, [0], kind="physical", attack=True,
-                 potency_scale=stats["attack_potency"], source_scale=stats["auto_pct"])
-        napalm("attack", 0, moment)
-        overclock(None, moment, True)
-        if has(TALENT_WRIST):
-            for _ in range(2):
-                if rolls["wrist"].roll(0.33 * luck_mult(moment)):
-                    wrist_missiles += 1
-        gain_mana(attack_mana_gain(stats))
-        if stats["fire_orb"]:
-            splash = (20.0 + 0.35 * strength) * targets * taken(True) * _execute_factor(stats, moment)
-            sources.add_exec("Всплеск огня", splash, moment, _execute_factor(stats, moment))
-            note_damage_mana(targets)
-        if sulfuras is not None:
-            execute = _execute_factor(stats, moment)
-            if sulfuras.attack():
-                splash = strength * typed("magical", moment) * taken(True) * execute * targets
-                splash *= _crit_factor(stats["crit"], 2.0 + stats["rating"])
-                sources.add_exec("Sulfuras", splash, moment, execute)
-                note_damage_mana(targets)
-            echo = power * taken(True) * execute * sulfuras_echo_chance(stats["luck"])
-            sources.add_exec("Sulfuras (удар)", echo, moment, execute)
+        attack(moment)
         next_attack = moment + attack_interval(moment)
 
     total = sum(sources.values())
     recover(FIGHT)
     mana_left = 0.0 if mana_max <= 0 else 100.0 * mana / mana_max
-    stats = dict(stats)
-    stats.update({f"n_{k}": float(v) for k, v in counters.items()})
-    stats["policy_reinforce"] = 1.0 if use_reinforce else 0.0
-    stats["policy_exo"] = 1.0 if use_exo else 0.0
-    stats["spec_level"] = float(SPEC_LEVEL[spec])
     return attach(Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left))
 
 
@@ -927,5 +871,3 @@ def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str,
 
     dps, pts = greedy_points(score)
     return dps, points_payload(pts)
-
-

@@ -20,7 +20,7 @@ try:
 except Exception:  # pragma: no cover
     torch = None
 
-CASES = (("tinker", "engineering"), ("witch_doctor", "poison"), ("windmaster", "combat"))
+CASES = (("witch_doctor", "voodoo"), ("witch_doctor", "poison"), ("windmaster", "combat"))
 
 
 def _targets():
@@ -72,8 +72,8 @@ class DeviceProgramTests(unittest.TestCase):
                 self.assertLess(float(rel.max()), ed.ERR_LIMIT / 10, f"{hero}/{spec}/{target}")
 
     def test_cache_hit_bounds_invalidation_reset(self):
-        _m, _b, tr1 = _trace("tinker", "engineering")
-        _m, _b, tr2 = _trace("tinker", "engineering", points={"crit": 3})
+        _m, _b, tr1 = _trace("witch_doctor", "poison")
+        _m, _b, tr2 = _trace("witch_doctor", "poison", points={"crit": 3})
         self.assertNotEqual(tr1.token, tr2.token)  # new build -> new buffers, never stale weights
         c = ed.DeviceCache(max_entries=2)
         cpu = torch.device("cpu")
@@ -188,7 +188,7 @@ class DeviceGreedyTests(unittest.TestCase):
         ed.DeviceProgram.score = noisy
         try:
             router = ed.Router("gpu")
-            ref, got = self._run("tinker", "engineering", 0, router, torch.device("cpu"))
+            ref, got = self._run("witch_doctor", "poison", 0, router, torch.device("cpu"))
         finally:
             ed.DeviceProgram.score = orig
         self.assertEqual(got[:2], ref)

@@ -23,7 +23,7 @@
 | locked | только CPU, torch не импортируется | mage/arcane |
 | hybrid-timeline | (retired for mage) | — |
 | hybrid-compile | CPU-таймлайн (без кэша), GPU compile, CPU score | priest×3, shaman×3, warlock×3, rogue×2, hunter×3, druid×2, feral_druid×3 + ledger kind-heroes |
-| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/warlock/feral/berserker/DK/DH/DS/siren/tide/tinker/wind/wd |
+| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/warlock/feral/berserker/DK/DH/DS/siren/tide/wind/wd |
 | cpu-only | local-hybrid (device + v1 stat-parity), бои = simulate модуля | остальные |
 
 Дальше GPU-compile для остальных нужен split simulate → events → compile → score
@@ -246,9 +246,9 @@ Every Tidewarrior fight runs on the exact OpenCL kernel `farm/hybrid/tidewarrior
 `farm/hybrid/fixtures/tidewarrior.json`.
 
 ## Tinker Engineering / Demolitions / Nanotech
-Status: **gpu-timeline**. Best-of POLICIES (Reinforce × Exosuit); cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/tinker_gpu_timeline.py` + wire `farm/hybrid/tinker.py`.
-Parity 2026-11-05: 8 builds × 3 specs = 24/24.
+
+Exact OpenCL kernel since 2026-12-23: `farm/hybrid/tinker_cl.py` (docs/tinker.md). The DirectML timeline and the Python
+model were removed.
 
 ## Windmaster Upheaval / Storm / Combat
 Status: **gpu-timeline**. Single-policy simulate (no POLICIES); cast_time pre-sum.

@@ -36,6 +36,7 @@ SPECS = frozenset({
     ("rogue", "subtlety"), ("rogue", "combat"),
     ("siren", "sharpshooter"), ("siren", "watershaper"), ("siren", "seagrace"),
     ("tidewarrior", "myrmidon"), ("tidewarrior", "guardian"),
+    ("tinker", "engineering"), ("tinker", "demolitions"), ("tinker", "nanotech"),
 })
 _OFF = ("", "0", "off", "no", "false", "none")
 _ALL = ("1", "all", "on", "yes", "true")

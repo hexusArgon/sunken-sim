@@ -31,7 +31,8 @@ ENGINES = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL")
            "warrior": ("Warrior", "farm.hybrid.warrior_cl", "WarriorCL"),
            "rogue": ("Rogue", "farm.hybrid.rogue_cl", "RogueCL"),
          "siren": ("Siren", "farm.hybrid.siren_cl", "SirenCL"),
-           "tidewarrior": ("Tidewarrior", "farm.hybrid.tidewarrior_cl", "TidewarriorCL")}
+           "tidewarrior": ("Tidewarrior", "farm.hybrid.tidewarrior_cl", "TidewarriorCL"),
+           "tinker": ("Tinker", "farm.hybrid.tinker_cl", "TinkerCL")}
 
 
 def replay(hero: str) -> list[str]:
@@ -227,6 +228,14 @@ class FixtureTest(unittest.TestCase):
 
     def test_tidewarrior_refine(self) -> None:
         errors = replay_refine("tidewarrior")
+        self.assertFalse(errors, errors[:3])
+
+    def test_tinker(self) -> None:
+        errors = replay("tinker")
+        self.assertFalse(errors, errors[:3])
+
+    def test_tinker_refine(self) -> None:
+        errors = replay_refine("tinker")
         self.assertFalse(errors, errors[:3])
 
     def test_priest_refine(self) -> None:

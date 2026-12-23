@@ -93,7 +93,7 @@ class StructuralGuardTests(unittest.TestCase):
     def test_gpu_only_heroes_fail_closed(self):
         # no sunken_sim module left (the Priest since 2026-12-08, the Shaman too): nothing to scan, every attr fought;
         # these classes run their own exact greedy in farm/hybrid/<hero>_cl.py, not this skip path
-        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior"):
+        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior", "tinker"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset(), hero)
 
 
@@ -164,7 +164,7 @@ class CatalogRegressionTests(unittest.TestCase):
     differ). So assert parity with the full greedy on the *current* catalog, never
     a hardcoded DPS. The synthetic tie-then-win test above always discriminates."""
 
-    CASES = (("windmaster", "combat"), ("tinker", "engineering"))
+    CASES = (("windmaster", "combat"), ("witch_doctor", "poison"))
 
     def test_batched_equals_full_greedy_on_current_catalog(self):
         for hero, spec in self.CASES:

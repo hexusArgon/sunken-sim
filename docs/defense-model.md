@@ -638,9 +638,19 @@ each hit costs 1 + 1.5% of the damage in mana above 20% mana (it lowers DPS). Co
 Pressure x 1.10 also from Chill. No class evasion. Hourglass Q: Tidal Strike A0BT. Dinokeeper: a murloc strikes, with
 Octopus, Angler and Coastal Swing. Fixtures: 415 incoming, 448 model_fix, 737 bit-equal.
 
+## Tinker: Part B (2026-12-23)
+
+`farm/hybrid/tinker_cl.py`. No class effect of an incoming hit and no class evasion (the armour stacks of Reinforce A0N2
+change nothing here). Ion Grenade's 1.5 s stun holds the dummies' attacks. Heals of the Tinker: Reinforce_Periodic (4 x, 25 +
+0.3 STR + 5% max mana, Exosuit x 1.12) and Field Repair (2% max health per dead goblin / sentry), only with a reader of
+health. Ancient Voodoo Doll counts Ionized, Napalm, the stuns. Master Engineer rolls on every non-DISEASE damage of the
+player, item damage and the Sulfuras echo included; Napalm, Wrist Launcher and Overclocking on the echo and the Deathblade's
+stab. Master Gambler raises the Luck of the item procs too (s->lm). Hourglass Q: Homing Missiles A02T. Dinokeeper: a goblin,
+else a sentry with its procs. The nanobots (A0BZ) run no item effect.
+
 ## Map audit of every GPU class (2026-12-23)
 
-All 16 GPU classes; INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
+All 16 GPU classes of that day (Tidewarrior and Tinker were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
 otherwise, this section is right.** Checked against maps/patched/war3map.j.
 
 - **Attacks have no damage type.** An auto attack has udg_DamageEventType 0, a code attack without NextDamageType 1
@@ -677,7 +687,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   Rake, Feral Frenzy), Hunter Split Shot / piercing Multi-Shot crits (Marksmanship, Lock and Load, the pet's speed).
   Others: Death Knight Razorice, Demon Hunter Immolation Aura / Seething Power / fury, Dragon Sentinel Burnout and Drake
   Sword, Monk Celestial attacks, Necromancer Grim Scythe, Paladin Zeal / Righteous Fury / Crusade, Rogue Combat Potency and
-  Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior,
+  Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior, Tinker,
   Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
   that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
 - **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.

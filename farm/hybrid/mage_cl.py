@@ -2162,7 +2162,8 @@ OPENCL_SPECS = ({("mage", spec) for spec in SPECS} | {("priest", spec) for spec 
                 | {("warrior", spec) for spec in ("protection", "arms", "fury")}
                 | {("rogue", spec) for spec in ("subtlety", "combat")}
                 | {("siren", spec) for spec in ("sharpshooter", "watershaper", "seagrace")}
-                | {("tidewarrior", spec) for spec in ("myrmidon", "guardian")})
+                | {("tidewarrior", spec) for spec in ("myrmidon", "guardian")}
+                | {("tinker", spec) for spec in ("engineering", "demolitions", "nanotech")})
 
 
 def make_engine(hero: str, space, items: dict, sources: dict, targets: int, spec: str, device=None):
@@ -2233,6 +2234,10 @@ def make_engine(hero: str, space, items: dict, sources: dict, targets: int, spec
         from farm.hybrid.tidewarrior_cl import TidewarriorCL
 
         return TidewarriorCL(space, items, sources, targets, device=device, spec=spec)
+    if hero == "tinker":
+        from farm.hybrid.tinker_cl import TinkerCL
+
+        return TinkerCL(space, items, sources, targets, device=device, spec=spec)
     raise ValueError(f"no OpenCL engine for {hero}/{spec}")
 
 
@@ -2302,6 +2307,10 @@ def engine_module(engine):
         from farm.hybrid import tidewarrior_cl
 
         return tidewarrior_cl
+    if hero == "tinker":
+        from farm.hybrid import tinker_cl
+
+        return tinker_cl
     return sys.modules[__name__]
 
 
