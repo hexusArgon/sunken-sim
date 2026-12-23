@@ -144,7 +144,8 @@ typedef struct {
   double bl_s[MAXB], bl_e[MAXB], bl_c[MAXB];
   double sp_exp[MAXS], sp_next[MAXS], sp_inf[MAXS];
   double pd_t[MAXP]; int pd_k[MAXP];
-  int nbl, nsp, npd, fusion_seen, attack_count, armed, status, bound;
+  int nbl, nsp, npd, fusion_seen, armed, status, bound;
+  double attack_count;
   int max_charges, cast_charges, spirit_pack, chain_count, lesser_count;
   double totem_life;
   AP ap;
@@ -521,7 +522,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
   }
   s->attack_count += 1;
   if (TM(tl, T_SPIRITC) && !SP_ELEM && s->attack_count >= 4) {
-    s->attack_count = 0;
+    s->attack_count -= 4.0;
     summon(s, now, 1);
   }
   ap_attack(&s->ap, now, tl->crit + crit_bonus_of(s, tl, now));
@@ -1194,6 +1195,9 @@ double chance01(double v) {
   return (0.0 >= m) ? 0.0 : m;
 }
 
+#define CLS_ON_CODE 1
+#define CLS_ECHO_DMG(r, s, t, when, w, hit) sthunder(s, r, when, w)
+void sthunder(St* s, const Row* sc, double now, double n);
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -1423,6 +1427,7 @@ double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; r
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
 double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+#define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -1433,6 +1438,26 @@ double cls_heal_mod(const Row* r, St* s) {
   return ((100.0 - 100.0 * hero_ratio(s, 0.0)) / 5.0) / 100.0;
 }
 void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
+
+void chain_package(St* s, const Row* tl, const Row* sc, Sco* q, double now, double scale, int count, int name, double weight);
+/* the echo and the stab: Lesser Chain Lightning, Spirit Call's count (the Lightning Shield timer of the auto attack of the
+ * same moment still runs) */
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt; (void)t;
+  double n = echo + stab;
+  if (n <= 0.0) return;
+  double chance = 8.0 + 0.15 * r->agi;
+  if (SP_ENH) chance += 10.0;
+  if (r->mask & S_EPAU) chance += 8.0;
+  if (TM(r, T_STRIKE)) chance *= 1.20;
+  double p = proc(r, chance) * n;
+  if (p > 0.0) {
+    chain_package(s, r, r, s->q, when, 0.50, s->lesser_count, N_LESSER, p);
+    if (SP_ENH && totem_up(s, when)) chain_package(s, r, r, s->q, when, 0.30, s->lesser_count, N_STORMF, p);
+  }
+  s->attack_count += n;
+  damage_mana(s, r, echo);
+}
 
 @INC_C2@
 

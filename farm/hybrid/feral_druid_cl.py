@@ -218,6 +218,7 @@ typedef struct {
   double lm;
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];  /* Chill */
   Sco* q;
+  double rake_acc[MAXT];  /* Rake chances of attack shares, gathered until one whole */
 @INC_ST_FIELDS@
 #if REPORT
   double act_t[MAXA]; int act_id[MAXA]; int nact;
@@ -323,6 +324,7 @@ void frecover(St* s, const Row* r, double now);
 void recover(const Row* r, St* s, double now) { frecover(s, r, now); }
 double chance01(double v) { return (v < 1.0) ? v : 1.0; }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -586,6 +588,16 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   mult *= INC_MALLET(r, 0);  /* Progenitor Mallet: Magical / Physical Type and attacks x 0.5 */
   double weight = raw * mult * count;
   if (!INC_OFF && !auto_hit && aw > 0.0 && (r->imask & I_SERA)) weight += 0.01 * s->hp_max * aw * mult * count;
+  if (!INC_OFF && !auto_hit && aw > 0.0) {
+    double per = aw * mult / (attack ? 1.0 : attack_share);  /* the multiplier of one attack of this hit */
+    double na = attack ? count : count * attack_share;
+    if (TM(r, T_FRESH)) weight += 0.02 * r->max_hp * per * na;  /* Fresh Meat I0AE: every attack */
+    if (s->next_hit_bonus > 0.0) {  /* Strength of the Wild: the next attack takes the bonus */
+      double p1 = (na < 1.0) ? na : 1.0;
+      weight += s->next_hit_bonus * p1 * per;
+      s->next_hit_bonus *= 1.0 - p1;
+    }
+  }
   double pc = potency_scale * mult * count * fpot;
   double dealt = 0.0;
   if (weight != 0.0 || pc != 0.0) {
@@ -854,6 +866,23 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
   ap_attack(&s->ap, now, crit_of(r, s));
 }
 
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Fresh Meat heal, Rake (Cat Form), Feral Frenzy (10% / 15% on a crit; half of it with ATTACK_TYPE_HERO: the Razor
+   * Claws shares and the echo of a HERO attack) */
+  double n = own + echo + stab;
+  if (TM(r, T_FRESH) && s->hp_on) { s->tnow = when; heal_mod(r, s, 0.02 * s->hp_max, n, 1, 1, 1); }
+  if (SP_CAT && when >= s->rake[t]) {
+    s->rake_acc[t] += n;
+    if (s->rake_acc[t] >= 1.0) { s->rake_acc[t] = 0.0; apply_rake(s, when, t, 1); }
+  }
+  if (s->frenzy) {
+    double c = own * ((1.0 - crit) * proc(r, 5.0) + crit * proc(r, 7.5)) + echo * proc(r, 5.0)
+               + stab * ((1.0 - crit) * proc(r, 10.0) + crit * proc(r, 15.0));
+    if (c > 0.0) swipe_hit(s, r, s->q, when, swipe_raw(r, s, when), N_FRENZY, c);
+  }
+}
+
 void on_rake(St* s, const Row* r, Sco* q, double now) {
   int live[MAXT];
   int nl = 0, has0 = 0;
@@ -939,6 +968,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
 double cls_enh(const Row* r, St* s, int t, double when) { return tkt(s, P_PLAIN, t, when, 0); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+#define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -1060,6 +1090,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
   for (int i = 0; i < MAXT; i++) s.rake[i] = -1.0;
   s.berserk_until = -1.0; s.roar_until = -1.0; s.maim_until = -1.0;
   s.bite_window = -1.0; s.swipe_window = -1.0; s.next_hit_bonus = 0.0;
+  for (int i = 0; i < MAXT; i++) s.rake_acc[i] = 0.0;
   s.armed = 0; s.rake_clock = 0;
   ap_init(&s.ap, GM(r, G_FREN) ? frenzy_chance(r->luck) : 0.0, (r->mask & S_SILM) ? SILENT_AS : 0.0,
           (r->mask & S_SILM) ? SILENT_DUR : 0.0);

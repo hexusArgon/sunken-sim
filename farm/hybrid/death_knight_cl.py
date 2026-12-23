@@ -283,6 +283,9 @@ void recover(const Row* r, St* s, double now) {
   s->mana_time = now;
 }
 
+#define CLS_ON_CODE 1
+#define CLS_ECHO_DMG(r, s, t, when, w, hit) dk_dealt(r, s, when, hit, w)
+void dk_dealt(const Row* r, St* s, double when, double amount, double count);
 @INC_C1@
 
 double dcs(const Row* r) { return 12.0 + 0.75 * r->str + r->damage; }
@@ -583,6 +586,13 @@ void ghoul_proc(const Row* r, St* s, double now, double g) {
     inc_ice(r, s, 0, now, p_chill, 0);
     bmaybe(CH_ARGS(s, 0), now, 4.0, p_chill, p_chill);
   }
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Razorice; the echo is a damage instance of the hero (Plaguebearer, mana) */
+  razorice(r, s, when, echo + stab);
+  if (echo > 0.0) { after_hit(r, s, t, when, echo, 0); note_damage_mana(r, s, echo); }
 }
 
 double cooldown_of(double base, const Row* r, double flat) {

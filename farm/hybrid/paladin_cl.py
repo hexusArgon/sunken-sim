@@ -234,6 +234,7 @@ typedef struct {
   int armed;  /* Sulfuras B04S */
   /* Part B (2026-12-08): the direct path and the incoming layer */
   Sco* q;
+  double xa;  /* attacks of the echo and the stab, for the counters of the fight loop */
   double lm; int direct, status, targets;
   double tk[4], tk2[4], tk4[4];
   double ch_e[MAXT][BS + 1], ch_m[MAXT][BS + 1]; int ch_n[MAXT]; double ch_t[MAXT], ch_lo[MAXT];  /* Chill */
@@ -282,6 +283,7 @@ double chance01(double v) {
   return (0.0 >= m) ? 0.0 : m;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -418,9 +420,17 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Zeal charges, Righteous Fury's count, Crusade stacks: the fight loop */
+  s->xa += echo + stab;
+  if (r->damage_mana_pct != 0.0) damage_mana(s, r, echo);
+}
+
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return 13.0 + 0.75 * r->str + r->damage; }
 double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+#define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -520,9 +530,10 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
   const double tg = (double)targets;
   double haste = tl->haste;
   double mastery_bonus = 0.0;
-  int zeal_charges = 0;
+  double zeal_charges = 0.0;
+  s.xa = 0.0;
   double zeal_until = -1.0, cs_until = -1.0, next_attack = 0.0, next_cs = 0.0, next_hammer = 0.0, next_hoj = 0.0, busy = 0.0;
-  int fury_attacks = 0, crusade = 0;
+  double fury_attacks = 0.0, crusade = 0.0;
   s.armed = 0;
   s.nh = 0;
   double hammer_duration = TM(tl, T_DHAM) ? 12.0 : 9.0;
@@ -539,6 +550,15 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     if (guard > 200000) break;
     if (s.status) break;
     inc_bv_flush(sc, &s, sc->str, 0);
+    if (s.xa > 0.0) {
+      zeal_charges = (zeal_charges > s.xa) ? zeal_charges - s.xa : 0.0;
+      fury_attacks += s.xa;
+      if (TM(tl, T_CRUS) && crusade < 20.0) {
+        crusade = (20.0 < crusade + 2.0 * s.xa) ? 20.0 : crusade + 2.0 * s.xa;
+        haste = tl->haste + crusade / 100.0;
+      }
+      s.xa = 0.0;
+    }
     /* Chromatic Hourglass: Q = Crusader Strike A0GE */
     next_cs = inc_hourglass(sc, &s, s.last_w, next_cs, cooldown_of(6.0, haste, tl));
     double hit_at = FIGHT;
@@ -605,10 +625,10 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
       double sp0 = tl->aspd + ap_bonus(&s.ap, moment);
       if (sc->imask & I_BMASK) sp0 += 0.28 * bm_active(&s, moment);  /* Warlord's Battlemask +28% 6 s */
       double speed = ap_speed(sp0);
-      if (zeal_charges && moment <= zeal_until) {
-        double v = speed + 0.80;
+      if (zeal_charges > 0.0 && moment <= zeal_until) {
+        double v = speed + 0.80 * ((zeal_charges < 1.0) ? zeal_charges : 1.0);
         speed = (4.0 <= v) ? 4.0 : v;
-        zeal_charges -= 1;
+        zeal_charges = (zeal_charges > 1.0) ? zeal_charges - 1.0 : 0.0;
       }
       double interval = swing / (1.0 + speed);
       double mnow = tl->mastery + mastery_bonus;
@@ -660,7 +680,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
       damage_mana(&s, tl, 1.0);
       fury_attacks += 1;
       if (!hoj && fury_attacks >= 3) {
-        fury_attacks = 0;
+        fury_attacks -= 3.0;
         pemit(sc, &s, N_FURY, 5.0 + 25.0 + 2.0 * tl->str, 1.0, 1, 1.0, moment, 1.0, mnow, 0, P_MAG, 0);
         damage_mana(&s, tl, 1.0);
         /* Righteousness I0OT: Righteous Fury heals the allies in 500 (the Paladin: 25 + 7% max HP + 7% max mana) */

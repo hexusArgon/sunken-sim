@@ -83,7 +83,7 @@ KERNEL = r"""
 #define S_SILM (1UL<<18)
 #define S_ARUZ (1UL<<19)   /* Aruzal I052: Attack_Increase + 0.18 at <= 25% target health */
 #define S_VOID (1UL<<20)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
-#define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage and attacks ignore 3 armour */
+#define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour (attacks have no type) */
 @INC_HEAD@
 
 #define T_PHANTOM (1u<<0)
@@ -231,6 +231,7 @@ void recover(const Row* r, St* s, double now) {
   s->mana_time = now;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -529,6 +530,16 @@ void class_cast(const Row* r, St* s, double now) {
   if (TM(r, T_HIDDEN)) fan(r, s, now, N_HIDDEN, 0.5, s->hidden_p);
 }
 
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Combat Potency (8%, 12% on a critical strike) and Coup de Grace of the echo and the stab (own: hit_pre, rupture) */
+  double n = echo + stab;
+  if (n <= 0.0) return;
+  if (TM(r, T_POT)) rupture_leaf(r, s, when, n * chance01(s->combat_p * (1.0 + 0.5 * crit * stab / n)), 0);
+  if (t == 0 && vend_on(s, when)) coup(r, s, when, 1, n);
+  damage_mana(r, s, echo);
+}
+
 int pay(const Row* r, St* s, double cost, double now) {
   recover(r, s, now);
   if (s->mana < cost) return 0;
@@ -668,8 +679,8 @@ double fight(const Row* r, int* status) {
     double t2 = armor_mult(a);
     double t1 = t2;
     if (!INC_OFF) {
-      /* Iron Cleaver (Physical Type and attacks, 3) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
-      if (r->mask & S_ICLV) { t0 = t0 / armor_mult(a) * armor_mult(a - 3.0); t1 = t1 / armor_mult(a) * armor_mult(a - 3.0); }
+      /* Iron Cleaver (Physical Type, 3; attacks have no type) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
+      if (r->mask & S_ICLV) { t1 = t1 / armor_mult(a) * armor_mult(a - 3.0); }
     }
     double t_mag = (!INC_OFF && (r->mask & S_VOID)) ? armor_mult(a) / armor_mult(a) * armor_mult(a - 2.0) : t2;
     double* tk = (d == 0) ? s.taken : (d == 1) ? s.tk2 : s.tk4;
@@ -683,7 +694,6 @@ double fight(const Row* r, int* status) {
   s.taken_m[K_ENH] = armor_mult(15.0 - marked);
   if (!INC_OFF) {
     if (r->mask & S_ICLV) {
-      s.taken_m[K_ATTACK] = s.taken_m[K_ATTACK] / armor_mult(15.0 - marked) * armor_mult(15.0 - marked - 3.0);
       s.taken_m[K_PHYS] = s.taken_m[K_PHYS] / armor_mult(15.0 - marked) * armor_mult(15.0 - marked - 3.0);
     }
     if (r->mask & S_VOID) s.taken_m[K_MAGIC] = armor_mult(15.0 - marked) / armor_mult(15.0 - marked) * armor_mult(15.0 - marked - 2.0);

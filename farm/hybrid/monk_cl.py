@@ -278,6 +278,7 @@ void gain_mana(const Row* r, St* s, double amount) {
   s->mana = (v < r->mana_max) ? v : r->mana_max;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -852,6 +853,19 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   inc_code(r, s, j, now, q, chance, rating, dealt * q, 0);  /* the item effects of the code attack, lifesteal */
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
   inc_on_attack(r, s, j, now, q, chance, rating, s->strength, dcs(r, s));
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* the echo and the stab: Celestial attack, Shado-Pan, the Brewmaster counts, the Mistweaver mist, as tiger_counter */
+  double n = echo + stab;
+  if (n <= 0.0) return;
+  s->tnow = when;
+  celestial_w(r, s, when, 1, n);
+  niuzao_counts(r, s, 0, n);
+  if (SP_MW) rm_tick(r, s, when, 0.40, n);
+  if (stab > 0.0) cut_wrath(r, s, crit * stab, when);
+  note_damage_mana(r, s, echo);
 }
 
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }

@@ -536,6 +536,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
 double cls_enh(const Row* r, St* s, int t, double when) { return m_armor(r, s, t, when, 0); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
+#define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
 
 double cls_primary(const Row* r) { return r->intel; }
 /* Ancient Voodoo Doll: the Mage's debuffs on dummy t (Chill, Freeze, Living Bomb) */

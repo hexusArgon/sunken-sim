@@ -441,6 +441,7 @@ void recover(const Row* r, St* s, double now) {
   s->mana_time = now;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* the armour factor of kind k on dummy index: Sting / trap wound states, Apocalypse's faerie fires (-2 / -4) */
 double taken_for(St* s, int index, double now, int k) {
@@ -562,7 +563,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
   }
   /* a code attack (Split Shot, the Steel Arrowheads Multi-Shot): its on-attack item effects and lifesteal */
   if (!auto_hit && attack > 0.0)
-    inc_code(r, s, index, now, count * attack, hero_crit(r, s, now), hero_rating(r, s, now), dealt * afrac, 0);
+    inc_code(r, s, index, now, count * attack, 100.0 * share / attack, hero_rating(r, s, now), dealt * afrac, 0);
   return share;
 }
 
@@ -803,6 +804,19 @@ double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
 void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
 
 @INC_C2@
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Serpent Sting from Poisoned attacks (own: hit()), on critical strikes Marksmanship, Lock and Load, the pet's speed */
+  if (TM(r, T_POISON)) { double q = chance01(echo + stab); if (q > 0.0) wmaybe(&s->stung[t], when, 10.0, q); }
+  double k = (own + stab) * crit;
+  if (k > 0.0) {
+    if (SP_MM) hit(r, s, N_MARKS, 40.0 + 3.0 * MAST(r, s), when, t, 0.0, 0, 0.0, k, 0);
+    if (TM(r, T_LOCK)) wmaybe(&s->lock, when, 4.0, chance01(k * 0.35 * s->lm));
+    wmaybe(&s->pprow, when, 3.0, chance01(k));
+  }
+  note_damage_mana(r, s, echo);
+}
 
 /* hunter.simulate(build, targets, spec).dps */
 #if REPORT

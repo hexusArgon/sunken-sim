@@ -58,6 +58,7 @@ _SHEET = (_SHEET
                    "  double hp = (230.0 + 15.0 * strength) + health_flat;\n"
                    "  r->hp = hp;\n"
                    "  r->armor_hero = (5.0 + 0.1 * agility) + r->item_armor;\n"
+                   "  if (GM(r, G_BEAST)) r->beast = 25.0;\n"
                    "  (void)inc_sheet_finish(r, hp);  /* Primalist Ring: Physical Type only, no druid damage has it */\n"
                    "  r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0"
                    " || r->voodoo != 0.0) ? 1 : 0;\n}", 1))
@@ -156,6 +157,7 @@ KERNEL = r"""
 #define G_MIND  (1u<<9)
 #define G_REPL  (1u<<10)
 #define G_FORTUNE (1u<<11)
+#define G_BEAST (1u<<12)  /* Beastfury I0OH: summon crit + 25 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -606,6 +608,7 @@ double cls_enh_(St* s, int t, double when) {
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return s->sc->ad; }
 double cls_enh(const Row* r, St* s, int t, double when) { return cls_enh_(s, t, when); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+#define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }

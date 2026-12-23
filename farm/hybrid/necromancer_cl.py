@@ -327,6 +327,9 @@ void heal(const Row* r, St* s, double amount) {
   s->hp = (v < r->hp) ? v : r->hp;
 }
 
+#define CLS_ON_CODE 1
+#define CLS_ECHO_DMG(r, s, t, when, w, hit) ce_proc(r, s, w, when)
+void ce_proc(const Row* r, St* s, double count, double now);
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -599,6 +602,13 @@ void gs_passive(const Row* r, St* s, double count, double now, int tsel) {
   hero_hit(r, s, N_GSP, raw, now, 1, 0, count, 1.0, P_MAG, tsel);
   /* Blood Reaper I05T: each passive heals the allies in 500 (the hero: 10 + 10 x rank + 1% max HP + 3% max mana) */
   if (TM(r, T_BREAP) && s->hp_on) nheal(r, s, 10.0 + 10.0 * RANK + 0.01 * s->hp_max + 0.03 * r->mana_max, count);
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* the Grim Scythe passive on the echo and the stab */
+  if (echo + stab > 0.0) gs_passive(r, s, echo + stab, when, t);
+  note_damage_mana(r, s, echo);
 }
 
 /* item_dmg of the incoming layer: a damage instance of the Necromancer's player per count on dummy t (Potency per

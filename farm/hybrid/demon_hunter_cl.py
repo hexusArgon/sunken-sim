@@ -300,6 +300,7 @@ void gain_mana(const Row* r, St* s, double amount) {
   s->mana = (v < r->mana_max) ? v : r->mana_max;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 
 int pay(const Row* r, St* s, double cost, double now) {
@@ -602,6 +603,22 @@ void glaive(const Row* r, St* s, int t, double now, double w) {
 void on_attack(const Row* r, St* s, int t, double now, double share, double w) {
   on_attack_code(r, s, t, now, share, w);
   if (s->p_glaive_crit > 0.0) glaive(r, s, t, now, w * share * s->p_glaive_crit);
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Immolation Aura, Seething Power, Violent Cleave of the echo and the stab (Throw Glaive: auto attacks only); the
+   * echo is a damage instance (Havoc fury, Demon Spikes heal, mana) */
+  if (stab > 0.0) {
+    on_attack_code(r, s, t, when, crit, stab);
+    if (TM(r, T_FALLOUT)) bmaybe(FO_ARGS(s, t), when, 4.0, crit * stab, crit * stab);
+  }
+  if (echo > 0.0) {
+    on_attack_code(r, s, t, when, 0.0, echo);
+    if (s->hp_on && SP_VENG) { s->tnow = when; heal_mod(r, s, 2.0 + (0.03 / 10.0) * s->hp_max, echo, 1, 1, 1); }
+    note_damage_mana(r, s, echo);
+    if (s->p_havoc > 0.0) gen(s, 1.0, echo * s->p_havoc);
+  }
 }
 
 void apply_immolation(St* s, double now) {

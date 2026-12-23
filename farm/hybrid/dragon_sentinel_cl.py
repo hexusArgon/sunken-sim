@@ -329,6 +329,7 @@ void gain_mana(const Row* r, St* s, double amount) {
   s->mana = (v < r->mana_max) ? v : r->mana_max;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 
 int pay(const Row* r, St* s, double cost, double now) {
@@ -775,6 +776,38 @@ double fury_gen(const Row* r, St* s) {
   if (TM(r, T_DBORN)) gen /= 1.0 + 0.01 * MAST(r, s);
   if (r->mask & S_EYE) gen /= 1.20;
   return gen;
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* the crit Burnout (stab only: the echo never crits), Drake Sword, and the damage procs of the echo (not DISEASE):
+   * fury, passive Burnout / Cleansing Fire, Branded */
+  if (!SP_EMER && stab > 0.0) {
+    double p = stab * chance01(crit * 0.33 * s->lm);
+    if (p > 0.0) push_passive(s, when + 0.5, p);
+  }
+  if (r->mask & S_DRAKE) {
+    double p = stab * chance01((crit * 30.0 + (1.0 - crit) * 15.0) / 100.0 * s->lm) + echo * chance01(0.15 * s->lm);
+    if (p > 0.0) dragon_strike(r, s, when, N_DRAKE, p);
+  }
+  if (echo <= 0.0) return;
+  note_damage_mana(r, s, echo);
+  double legacy = TM(r, T_LEGACY) ? 1.15 : 1.0;
+  if (SP_OBS) {
+    double a = (double)(int)(1.0 + 0.08 * armor_now(r, s, when));
+    brand_apply(s, t, when, echo, (6.0 < a) ? 6.0 : a);
+  }
+  add_fury(s, chance01(0.02 * s->lm) * echo);
+  if (!SP_EMER) {
+    double p = chance01((1.0 + s->burnout_bonus) * legacy * s->lm / 100.0) * echo;
+    s->burnout_bonus = s->burnout_bonus * (1.0 - p);
+    push_passive(s, when + 0.5, p);
+    legacy_cdr(r, s, when, p);
+  } else {
+    double p = chance01(3.0 * legacy * s->lm / 100.0) * echo;
+    legacy_cdr(r, s, when, p);
+    if (s->hp_on) { s->tnow = when; heal_mod(r, s, 0.10 * (80.0 + 0.10 * s->max_life + 3.0 * MAST(r, s)), p, 1, 1, 1); }
+  }
 }
 
 #if REPORT

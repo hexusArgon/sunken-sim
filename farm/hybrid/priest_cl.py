@@ -737,6 +737,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
 double cls_enh(const Row* r, St* s, int t, double when) { return p_armor(r, s, t, when, 0); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
+#define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
 #define N_SPLASH SRC_SPLASH
 #define N_SULF SRC_SULF
 #define N_ECHO SRC_ECHO

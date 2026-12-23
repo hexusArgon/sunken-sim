@@ -1377,6 +1377,40 @@ class MapItemFixes(unittest.TestCase):
             self.assertAlmostEqual(on[self.AUTO], off[self.AUTO], delta=1e-9 * off[self.AUTO], msg=hero)
             self.assertGreater(sum(on.values()), 1.05 * sum(off.values()), hero)
 
+    def test_class_effects_on_code_attacks(self) -> None:
+        """PreDamage_Heroes / OnDamage_Heroes run on every IsDamageAttack: the hook cls_on_code (own code attacks the class
+        did not handle, the Sulfuras echo, the Deathblade's stab) on and off."""
+        off = ("    cls_on_code(r, s, t, when, p - stab, e, stab, share, extra);\n", "")
+        sulf = ("I0BR",)
+        for hero, spec, items, talents, source in (
+            ("berserker", "headhunter", (), ("I0LO", "I0PF"), "Venomous Axes"),
+            ("berserker", "headhunter", (), ("I0LO", "I0PG"), "Way of the Snake"),
+            ("demon_hunter", "havoc", sulf, (), "Immolation Aura"),
+            ("necromancer", "essence", sulf, (), "Grim Scythe (пассив)"),
+            ("shaman", "enhancement", sulf, (), "Lesser Chain Lightning"),
+            ("warrior", "arms", sulf, (), "Whirlwind (cleave)"),
+            ("hunter", "marksmanship", (), (), "Marksmanship"),
+        ):
+            on, no = (_report(_engine(hero, spec, 5, *e), items, talents)["sources"] for e in ((), (off,)))
+            self.assertGreater(on[source], no[source], (hero, source))
+
+    def test_echo_never_crits(self) -> None:
+        # ENHANCED damage skips the crit roll: no Silent Messenger attack speed from the echo
+        text = "ap_attack_w(&s->ap, when, (echo == 1) ? 0.0 : chance, n);"
+        from farm.hybrid.incoming_cl import INC_C1
+
+        self.assertEqual(INC_C1.count(text), 1)
+
+    def test_beastfury_in_the_pools(self) -> None:
+        from farm.top import GLYPH_INCLUDE
+
+        for hero, spec, talent in (("death_knight", "unholy", "I03W"), ("druid", "balance", "I0P7"),
+                                   ("druid", "restoration", "I0P7"), ("mage", "frost", "I0UP"), ("mage", "fire", "I0NZ"),
+                                   ("shaman", "enhancement", "I0ME"), ("shaman", "restoration", "I0ME")):
+            self.assertIn("I0OH", GLYPH_INCLUDE[hero, spec])
+            e = _engine(hero, spec, 5)
+            self.assertGreater(_report(e, (), (talent,), ("I0OH",))["dps"], _report(e, (), (talent,))["dps"], (hero, spec))
+
     def test_items_on_code_attacks(self) -> None:
         # the whole inc_code off: only the item sources differ
         off = ("  if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;", "  if (1) return;")
@@ -1385,8 +1419,9 @@ class MapItemFixes(unittest.TestCase):
                                     ("necromancer", "essence", ())):
             on, no = (_report(e, ("I07O",), talents) for e in (_engine(hero, spec, 5), _engine(hero, spec, 5, off)))
             more = {k for k in on["sources"] if on["sources"][k] > no["sources"].get(k, 0.0) * (1.0 + 1e-9)}
-            # Vendetta, the Corpse Explosion passive and the Fury of the Demon Hunter read the extra damage
-            if hero not in ("necromancer", "demon_hunter"):
+            # Vendetta, the Corpse Explosion passive and the Fury of the Demon Hunter read the extra damage; the code attacks
+            # of the Berserker and the Hunter run class effects too (test_class_effects_on_code_attacks)
+            if hero in ("warrior", "rogue"):
                 self.assertLessEqual(more - {"Vendetta"}, {"Всплеск огня"}, (hero, more))
             self.assertIn("Всплеск огня", more, hero)
         on, no = (_report(e, ("I0BR",)) for e in (_engine("warrior", "arms", 5), _engine("warrior", "arms", 5, off)))

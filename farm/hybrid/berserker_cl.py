@@ -59,7 +59,7 @@ KERNEL = r"""
 #define NPAL 13
 #define MAXT 8
 #define MAXP 16
-#define VK 8
+#define VK 24
 #define NSRC 25
 #define LEVEL 15.0
 #define TROPHIES 200.0
@@ -168,6 +168,7 @@ typedef struct {
 
 typedef struct {
   double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
+  const PowT* powt;
   double va_e[MAXT][VK], va_m[MAXT][VK]; int va_n[MAXT];
   double surge_p[MAXT], surge_at[MAXT];
   double ch_t[MAXT][NCH], ch_q[MAXT][NCH]; int ch_n[MAXT];
@@ -228,6 +229,7 @@ double pow_lookup(const PowT* P, St* s, double x, double y) {
   return 0.5;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 
 /* Venomous Axes buff per target: expiry points with probabilities (see sunken_sim/berserker.py). */
@@ -240,6 +242,23 @@ double va_mass(const St* s, int i, double now) {
 
 void va_apply(St* s, int i, double now) {
   s->va_e[i][0] = now + 4.0; s->va_m[i][0] = 1.0; s->va_n[i] = 1;
+}
+
+/* Venomous Axes on dummy i with probability q (a share of an attack) */
+void va_apply_p(St* s, int i, double now, double q) {
+  int n = 0;
+  if (q > 1.0) q = 1.0;
+  for (int k = 0; k < s->va_n[i]; k++)
+    if (now < s->va_e[i][k]) { s->va_e[i][n] = s->va_e[i][k]; s->va_m[i][n] = s->va_m[i][k] * (1.0 - q); n++; }
+  if (n && s->va_e[i][n - 1] == now + 4.0) { s->va_m[i][n - 1] += q; s->va_n[i] = n; return; }
+  if (n >= VK) {  /* full: the lightest entry joins the next one */
+    int j = 0;
+    for (int k = 1; k < n - 1; k++) if (s->va_m[i][k] < s->va_m[i][j]) j = k;
+    s->va_m[i][j + 1] += s->va_m[i][j];
+    for (int k = j; k < n - 1; k++) { s->va_e[i][k] = s->va_e[i][k + 1]; s->va_m[i][k] = s->va_m[i][k + 1]; }
+    n--;
+  }
+  s->va_e[i][n] = now + 4.0; s->va_m[i][n] = q; s->va_n[i] = n + 1;
 }
 
 double armor_mult(St* s, double armor) {
@@ -442,7 +461,9 @@ void va_tick(const Row* r, const PowT* P, St* s, int index, double now, double w
   double typed = TM(r, T_HEMO) ? physical(r, now) : gen_mult(r, now);
   finish(r, s, N_VA, raw * typed, index, now, calls * ticks * w, coeff * typed, TM(r, T_HEMO) ? PK_PHYS : PK_NONE);
   if (!SP_POISON) surge_proc(s, index, now, (1.0 - pow_lookup(P, s, 1.0 - chance01(0.02 * s->lm), calls)) * w);
-  else poison_spec_proc(P, s, index, now, calls * ticks * w);
+  else if (INC_OFF) poison_spec_proc(P, s, index, now, calls * ticks * w);
+  /* w = the chance that the axes are on: calls x ticks events with it (a fixed exponent for the host's pow table) */
+  else surge_proc(s, index, now, w * (1.0 - pow_lookup(P, s, 1.0 - chance01(0.03 * s->lm), calls * ticks)));
   if (refresh && TM(r, T_DAMBALA)) {
     double d = chance01(0.20 * s->lm);
     double keep = 1.0 - d;
@@ -459,7 +480,10 @@ void va_tick(const Row* r, const PowT* P, St* s, int index, double now, double w
         n++;
       }
     }
-    if (n >= VK) { if (!s->status) s->status = 8; return; }
+    if (n >= VK) {
+      if (INC_OFF) { if (!s->status) s->status = 8; return; }
+      s->va_m[index][n - 1] += q * w; s->va_n[index] = n; return;  /* full: joins the newest entry */
+    }
     s->va_e[index][n] = now + 4.0;
     s->va_m[index][n] = q * w;
     s->va_n[index] = n + 1;
@@ -572,6 +596,41 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 
 @INC_C2@
 
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* Axe Mastery's axes, the echo, the stab: Toxic burst (Surge of Toxins), Venomous Axes, Way of the Snake, the glyph's
+   * surge (not from DISEASE), Blood Fury's self-damage: as the auto attack */
+  double n = own + echo + stab, one = (n < 1.0) ? n : 1.0;
+  double had = va_mass(s, t, when);
+  if (when - s->surge_at[t] > 5.0) s->surge_p[t] = 0.0;
+  if (s->surge_p[t] > 0.0) {
+    double q = s->surge_p[t] * one, g = gen_mult(r, when);
+    finish(r, s, N_SURGE, (15.0 * LEVEL + 2.5 * r->agi) * g, t, when, q, g, PK_NONE);
+    s->surge_p[t] -= q;
+  }
+  if (SP_POISON) surge_proc(s, t, when, chance01(0.03 * s->lm) * (own + echo));
+  damage_mana(r, s, n);
+  va_apply_p(s, t, when, one);
+  if ((TM(r, T_BLADES) || (r->mask & S_VENOM)) && had > 0.0) va_tick(r, s->powt, s, t, when, had * n, 0);
+  if (TM(r, T_SNAKE)) {
+    double c = n * chance01(0.20 * s->lm), g = gen_mult(r, when);
+    for (int i = 0; i < r->targets; i++) {
+      finish(r, s, N_SNAKE, 2.0 * (10.0 * 1.0 + 0.5 * r->agi) * g, i, when, c, g, PK_NONE);
+      if (s->surge_p[i] > 0.0 && when - s->surge_at[i] <= 5.0) {
+        double q = s->surge_p[i] * chance01(c);
+        finish(r, s, N_SURGE, (15.0 * LEVEL + 2.5 * r->agi) * g, i, when, q, g, PK_NONE);
+        s->surge_p[i] -= q;
+      }
+    }
+    damage_mana(r, s, (double)r->targets * c);
+  }
+  double axe = chance01(0.10 * s->lm), craze = TM(r, T_CRAZE) ? chance01(0.30 * s->lm) : 0.0, fury = 3.0 + 6.0 * LEVEL;
+  if (s->hp_on) hp_add(s, -(fury + craze * 0.5 * fury) * n);
+  taken_event(r, s, when, n, axe);
+  taken_event(r, s, when, craze * n, axe);
+  dinc_update(r, s);
+}
+
 #if REPORT
 double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* miss_e, St* keep) {
 #else
@@ -581,6 +640,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
 #if REPORT
   s.nact = 0;
 #endif
+  s.powt = P;
   s.nord = 0; s.seen = 0u;
   for (int id = 0; id < 8; id++) { s.seen |= 1UL << id; s.ord[s.nord++] = id; s.src[id] = 0.0; }
   s.status = 0; s.miss_b = 0; s.miss_e = 0;

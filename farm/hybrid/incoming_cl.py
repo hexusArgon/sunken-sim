@@ -199,7 +199,7 @@ INC_ST_FIELDS = r"""
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
   double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
   double ax_n;  /* attacks of the hero so far (Dinokeeper's Axe) */
-  double ca_p[MAXT], ca_e[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
+  double ca_p[MAXT], ca_e[MAXT], ca_q[MAXT], ca_x[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
 """
 
 INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
@@ -426,13 +426,16 @@ double atk_inc(const Row* r, const St* s, double now) {
 /* a code attack of the hero (NextDamageIsAttack: class strikes, the Sulfuras echo, Sinister Deathblade): it runs every
  * item effect of an attack. They wait here (item_dmg inside a damage function would be call-graph recursion) and
  * inc_code_flush deals them from the event loop. n = expected instances on dummy t, chance / mult = the crit of the
- * attack, dealt = its total damage, echo = 1 for the Sulfuras echo (it never echoes again, Sulfuras_Boo). */
+ * attack, dealt = its total damage, echo = 1 for the Sulfuras echo (it never echoes
+ * again, Sulfuras_Boo; ENHANCED: it never crits), 2 for the Sinister Deathblade's stab. */
 void inc_code(const Row* r, St* s, int t, double when, double n, double chance, double mult, double dealt, int echo) {
   if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;
-  if (echo) s->ca_e[t] += n; else s->ca_p[t] += n;
+  if (echo == 1) s->ca_e[t] += n; else s->ca_p[t] += n;
+  if (echo == 2) s->ca_q[t] += n;
+  if (echo) s->ca_x[t] += dealt;
   s->ca_c[t] = chance; s->ca_m[t] = mult; s->ca_d[t] += dealt; s->ca_w[t] = when;
 #ifndef CLS_NO_AP
-  ap_attack_w(&s->ap, when, chance, n);  /* Battle Frenzy, Silent Messenger: at once, the next swing reads them */
+  ap_attack_w(&s->ap, when, (echo == 1) ? 0.0 : chance, n);  /* Battle Frenzy, Silent Messenger: at once, the next swing reads them */
 #endif
 }
 
@@ -620,7 +623,7 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->dn_ready = 0.0;
   for (int j = 0; j < MAXT; j++) s->cold_p[j] = 0.0;
   s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
-  for (int j = 0; j < MAXT; j++) { s->ca_p[j] = 0.0; s->ca_e[j] = 0.0; s->ca_d[j] = 0.0; }
+  for (int j = 0; j < MAXT; j++) { s->ca_p[j] = 0.0; s->ca_e[j] = 0.0; s->ca_q[j] = 0.0; s->ca_x[j] = 0.0; s->ca_d[j] = 0.0; }
   s->ca_on = !INC_OFF; s->ax_n = 0.0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
@@ -709,11 +712,23 @@ void taken_event(const Row* r, St* s, double now, double m, double axe);
 #ifndef CLS_ADD_SRC
 #define CLS_ADD_SRC(s, id, v) add_src(s, id, v)
 #endif
+#ifndef CLS_SRC
+#define CLS_SRC(s, id) (((s)->seen & (1UL << (id))) ? (s)->src[id] : 0.0)
+#endif
 #ifndef CLS_AXE
 #define CLS_AXE(s) 0.0
 #endif
 #ifdef N_SABER
 void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs);
+#endif
+/* the class's own on-attack effects (PreDamage_Heroes, OnDamage_Heroes: IsDamageAttack) of the pending attacks on dummy
+ * t: own = the class's code attacks, echo / stab = the Sulfuras echo and the Deathblade's stab (the class code never saw
+ * them), crit = the crit share of own and stab (the echo never crits), dealt = the damage of echo + stab */
+#ifdef CLS_ON_CODE
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt);
+#endif
+#ifndef CLS_ECHO_DMG  /* class effects of any damage, for the echo of a code attack (the auto attack's: the class) */
+#define CLS_ECHO_DMG(r, s, t, when, w, hit)
 #endif
 void inc_code_flush(const Row* r, St* s, double primary) {
   if (INC_OFF || !s->ca_on) return;
@@ -721,12 +736,19 @@ void inc_code_flush(const Row* r, St* s, double primary) {
     double p = s->ca_p[t], e = s->ca_e[t], n = p + e;
     if (n <= 0.0) continue;
     double when = s->ca_w[t], chance = s->ca_c[t], mult = s->ca_m[t], dealt = s->ca_d[t];
-    s->ca_p[t] = 0.0; s->ca_e[t] = 0.0; s->ca_d[t] = 0.0;
+    double stab = s->ca_q[t], extra = s->ca_x[t];
+    s->ca_p[t] = 0.0; s->ca_e[t] = 0.0; s->ca_d[t] = 0.0; s->ca_q[t] = 0.0; s->ca_x[t] = 0.0;
+    double share = (chance < 100.0) ? chance / 100.0 : 1.0;
+    if (share < 0.0) share = 0.0;
+#ifdef CLS_ON_CODE
+    cls_on_code(r, s, t, when, p - stab, e, stab, share, extra);
+#else
+    (void)stab; (void)extra;
+#endif
     double one = (n < 1.0) ? n : 1.0;
     double gain = r->attack_mana + r->attack_mana_pct * r->mana_max;
     if (r->attack_mana_crit != 0.0) {
-      double cc = (r->crit < 100.0) ? r->crit : 100.0;
-      gain *= 1.0 + cc / 100.0;
+      gain *= 1.0 + share * p / n;  /* Magic Shiv x 2 on a critical strike */
     }
     if (gain > 0.0) { double v = s->mana + gain * n; s->mana = (v < r->mana_max) ? v : r->mana_max; }
     if (s->hp_on) attack_heal_n(r, s, when, dealt, n);
@@ -761,6 +783,7 @@ void inc_code_flush(const Row* r, St* s, double primary) {
         double hit = cls_dcs(r, s, when) * cls_enh(r, s, t, when) * w;
         CLS_ADD_SRC(s, N_ECHO, hit);
         inc_bv(s, t, when, w);
+        CLS_ECHO_DMG(r, s, t, when, w, hit);
         if ((r->imask & I_LBOW) && r->voodoo != 0.0) inc_curse(s, t, when, w);
         inc_code(r, s, t, when, w, chance, mult, hit, 1);
       }
@@ -878,8 +901,9 @@ void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chan
     /* every benefit of an attack: Attack_Increase, Predaplant Thorn, the crit (item_dmg adds one plain Potency) */
     double hit = (1.5 * dcs + r->potency * inc_thorn(r, 1)) * (1.0 + cd * (mult - 1.0)) * (1.0 + atk_inc(r, s, now)) - r->potency;
     if (INC_OFF) hit = 1.5 * dcs * (1.0 + cd * (mult - 1.0));
+    double had = CLS_SRC(s, N_DBLADE);
     item_dmg(r, s, N_DBLADE, hit * w, t, now, 0, w);
-    inc_code(r, s, t, now, w, chance, mult, 0.0, 0);  /* its item effects (its lifesteal is not modelled) */
+    inc_code(r, s, t, now, w, chance, mult, CLS_SRC(s, N_DBLADE) - had, 2);  /* its item and class effects, lifesteal */
   }
   if (!(r->imask & I_SABER)) return;
   double c = (100.0 <= chance) ? 100.0 : chance;

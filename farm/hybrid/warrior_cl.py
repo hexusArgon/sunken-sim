@@ -82,7 +82,7 @@ KERNEL = r"""
 #define S_SUNI (1UL<<16)   /* I0NQ: Sunder Armor's penetration */
 #define S_SILM (1UL<<17)
 #define S_VOID (1UL<<18)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
-#define S_ICLV (1UL<<19)   /* Iron Cleaver I055: Physical Type damage and attacks ignore 3 armour */
+#define S_ICLV (1UL<<19)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour (attacks have no type) */
 @INC_HEAD@
 
 #define T_SHOCK (1u<<0)
@@ -222,6 +222,7 @@ void recover(const Row* r, St* s, double now) {
   s->mana_time = now;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -545,6 +546,25 @@ void thirst_flat(const Row* r, St* s, double now) {
   if (TM(r, T_THIRST) && s->hp_on && hero_ratio(s, now) < 1.0) heal_plain(s, 5.0 + 0.02 * s->hp_max);
 }
 
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* the echo and the stab: the Whirlwind cleave, Enrage, Thirst for Battle's flat heal (Bloodthirst's strike: fight) */
+  double n = echo + stab;
+  if (n <= 0.0) return;
+  if (s->targets > 1 && s->cleave_p > 0.0) {
+    double ratio = 0.40 + ((s->ready[B_WW] > when) ? 0.10 : 0.0);
+    for (int u = 0; u < s->targets; u++) {
+      if (u == t) continue;
+      add_src(s, N_CLEAVE, s->cleave_p * ratio * dealt * plain_of(r, s, u, when));
+      inc_bv(s, u, when, s->cleave_p * n);
+    }
+    damage_mana(r, s, s->cleave_p * n * (double)(s->targets - 1));
+  }
+  if (s->enrage_p > 0.0) { double q = chance01(s->enrage_p * n); bmaybe(EN_ARGS(s), when, s->enrage_dur, q, q); }
+  if (TM(r, T_THIRST) && s->hp_on && hero_ratio(s, when) < 1.0) heal_plain(s, (5.0 + 0.02 * s->hp_max) * n);
+  damage_mana(r, s, echo);
+}
+
 #if REPORT
 double fight(const Row* r, int* status, St* keep) {
 #else
@@ -571,8 +591,8 @@ double fight(const Row* r, int* status) {
     double t1 = armor_mult(a - sunder_phys);
     double t2 = armor_mult(a);
     if (!INC_OFF) {
-      /* Iron Cleaver (Physical Type and attacks, 3) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
-      if (r->mask & S_ICLV) { t0 = t0 / armor_mult(a) * armor_mult(a - 3.0); t1 = t1 / armor_mult(a) * armor_mult(a - 3.0); }
+      /* Iron Cleaver (Physical Type, 3; attacks have no type) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
+      if (r->mask & S_ICLV) { t1 = t1 / armor_mult(a) * armor_mult(a - 3.0); }
     }
     double t_mag = (!INC_OFF && (r->mask & S_VOID)) ? armor_mult(a) / armor_mult(a) * armor_mult(a - 2.0) : t2;
     double* tk = (d == 0) ? s.taken : (d == 1) ? s.tk2 : s.tk4;

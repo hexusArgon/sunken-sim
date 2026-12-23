@@ -84,7 +84,7 @@ KERNEL = r"""
 #define S_SILM (1UL<<18)
 #define S_ARUZ (1UL<<19)   /* Aruzal I052: Attack_Increase + 0.18 at <= 25% target health */
 #define S_VOID (1UL<<20)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
-#define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage and attacks ignore 3 armour */
+#define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour (attacks have no type) */
 #define S_THORN (1UL<<22)  /* Predaplant Thorn I05W: summon crit multiplier + 0.20 */
 #define S_REXX (1UL<<23)   /* Rexxar's Hunting Guise I04A (B049): summon attacks + 0.50 DamageIncrease */
 #define S_PACK (1UL<<24)   /* Packleader's Talisman I0GQ: summons + 25% attack speed */
@@ -245,6 +245,7 @@ void recover(const Row* r, St* s, double now) {
   s->mana_time = now;
 }
 
+#define CLS_ON_CODE 1
 @INC_C1@
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
@@ -436,23 +437,25 @@ void own_heal(const Row* r, St* s, double amount) {
   if (s->hp_on) heal_ht(r, s, amount, 1);
 }
 
-void liquid_arrows(const Row* r, St* s, double now, int t, int elemental) {
-  double cost = s->la_cost * (elemental ? 0.40 : 1.0);
+/* w = expected attacks (1: a whole one) */
+void liquid_arrows_w(const Row* r, St* s, double now, int t, int elemental, double w) {
+  double cost = s->la_cost * (elemental ? 0.40 : 1.0) * w;
   if (cost > 0.0) {
     recover(r, s, now);
     if (s->mana < cost) return;
     s->mana -= cost;
   }
   if (TM(r, T_QUIVER) && now < s->fletcher_until) {
-    bsure(CH_ARGS(s, t), now, 4.0);
-    if (s->direct) inc_ice(r, s, t, now, 1.0, 0);
+    if (w >= 1.0) bsure(CH_ARGS(s, t), now, 4.0); else bmaybe(CH_ARGS(s, t), now, 4.0, w, w);
+    if (s->direct) inc_ice(r, s, t, now, w, 0);
   }
   double raw = 10.0 + 10.0 * 1.0 + 0.40 * r->agi + 0.40 * r->intel;
   if (now < s->fletcher_until) raw *= 1.0 + ((TM(r, T_SEAF) ? 0.40 : 0.10) + 0.05 * 1.0);
   if (elemental) raw *= 0.40;
-  if (SP_GRACE) { own_heal(r, s, 0.60 * raw); return; }
-  hit(r, s, N_LA, K_MAGIC, raw, 1.0, now, t, 1.0);
+  if (SP_GRACE) { own_heal(r, s, 0.60 * raw * w); return; }
+  hit(r, s, N_LA, K_MAGIC, raw, 1.0, now, t, w);
 }
+void liquid_arrows(const Row* r, St* s, double now, int t, int elemental) { liquid_arrows_w(r, s, now, t, elemental, 1.0); }
 
 void push_tidal(St* s, double at, int copy) {
   if (s->np >= MAXM) { if (!s->status) s->status = 6; return; }
@@ -519,6 +522,24 @@ void siren_attack(const Row* r, St* s, double now, double raw, int name, double 
     if (s->direct) { inc_bv(s, 0, now, 0.10 * (1.0 + r->luck)); inc_echo(r, s, now, chance, 2.0 + r->rating, echo); }
   }
   ap_attack(&s->ap, now, chance);
+}
+
+void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
+  (void)own; (void)crit; (void)dealt;
+  /* the echo and the stab: Liquid Arrows, Snake Bite, the bow's Tidal Shot chance */
+  double n = echo + stab;
+  if (n <= 0.0) return;
+  if (r->mask & S_BOW) {
+    s->bow_acc += s->bow_p * n;
+    if (s->bow_acc >= 1.0 - 1e-9) { s->bow_acc -= 1.0; push_tidal(s, when + 525.0 / 1300.0, 0); }
+  }
+  if (s->use_la) liquid_arrows_w(r, s, when, t, 0, n);
+  if (TM(r, T_SNAKE)) {
+    double q = s->snake_p * n;
+    summon_hit(r, s, N_SNAKE, 30.0 + 0.50 * r->agi + 1.50 * s->power, when, t, 0, 0.0, 0.0, q, -1);
+    if (t == 0) bmaybe(SN_ARGS(s), when, 4.0, chance01(q), chance01(q));
+  }
+  damage_mana(r, s, echo);
 }
 
 void spawn_elemental(const Row* r, St* s, double now, double life, int lord) {
@@ -718,8 +739,8 @@ void fight_policy(Row* r, St* sp, int use_la, int use_song) {
     double t2 = armor_mult(a);
     double t1 = t2;
     if (!INC_OFF && (r->mask & S_ICLV)) {
-      /* Iron Cleaver (Physical Type and attacks, 3) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
-      t0 = t0 / armor_mult(a) * armor_mult(a - 3.0); t1 = armor_mult(a - 3.0);
+      /* Iron Cleaver (Physical Type, 3; attacks have no type) / Voidseeker (Magical Type, 2) on top: m(A-p1) m(A-p2) / m(A) */
+      t1 = armor_mult(a - 3.0);
     }
     double t_mag = (!INC_OFF && (r->mask & S_VOID)) ? armor_mult(a - 2.0) : t2;
     double* tk = (d == 0) ? s.taken : (d == 1) ? s.tk2 : (d == 2) ? s.tk4 : s.tk6;
