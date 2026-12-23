@@ -23,7 +23,7 @@
 | locked | только CPU, torch не импортируется | mage/arcane |
 | hybrid-timeline | (retired for mage) | — |
 | hybrid-compile | CPU-таймлайн (без кэша), GPU compile, CPU score | priest×3, shaman×3, warlock×3, rogue×2, hunter×3, druid×2, feral_druid×3 + ledger kind-heroes |
-| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/feral/berserker/DK/DH/DS/siren/tide/wind/wd |
+| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/feral/berserker/DK/DH/DS/siren/tide/wd |
 | cpu-only | local-hybrid (device + v1 stat-parity), бои = simulate модуля | остальные |
 
 Дальше GPU-compile для остальных нужен split simulate → events → compile → score
@@ -250,9 +250,9 @@ Exact OpenCL kernel since 2026-12-23: `farm/hybrid/tinker_cl.py` (docs/tinker.md
 model were removed.
 
 ## Windmaster Upheaval / Storm / Combat
-Status: **gpu-timeline**. Single-policy simulate (no POLICIES); cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/windmaster_gpu_timeline.py` + wire `farm/hybrid/windmaster.py`.
-Parity 2026-11-05: 8 builds × 3 specs = 24/24.
+
+Exact OpenCL kernel since 2026-12-23: `farm/hybrid/windmaster_cl.py` (docs/windmaster.md). The DirectML timeline and the
+Python model were removed.
 
 ## Witch Doctor Voodoo / Poison
 Status: **gpu-timeline**. Best-of POLICIES (Soul Possession × spider/toad first); cast_time pre-sum.

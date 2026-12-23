@@ -4,7 +4,7 @@ scripts = Path("extract").glob("one_slot_*.py")
 skip = {"one_slot_classes.py","one_slot_sim.py"}
 order = [
  "one_slot_shaman.py",
- "one_slot_windmaster.py","one_slot_witch_doctor.py",
+ "one_slot_witch_doctor.py",
  "one_slot_paladin.py"
 ]
 log = Path("logs/one_slot_batch.log")

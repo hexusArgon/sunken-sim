@@ -38,6 +38,7 @@ SPECS = frozenset({
     ("tidewarrior", "myrmidon"), ("tidewarrior", "guardian"),
     ("tinker", "engineering"), ("tinker", "demolitions"), ("tinker", "nanotech"),
     ("warlock", "demonology"), ("warlock", "destruction"), ("warlock", "affliction"),
+    ("windmaster", "upheaval"), ("windmaster", "storm"), ("windmaster", "combat"),
 })
 _OFF = ("", "0", "off", "no", "false", "none")
 _ALL = ("1", "all", "on", "yes", "true")

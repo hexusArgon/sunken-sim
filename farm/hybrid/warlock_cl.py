@@ -1024,6 +1024,7 @@ void fight_policy(Row* r, St* sp, int spread, int tap, int siphon) {
         s.cb_until = moment + 4.0;
       } else if (choice == B_TAP) {
         if (s.hp_on) { hp_add(&s, -TAP_VALUE); dinc_update(r, &s); }
+        if (s.direct) taken_event(r, &s, moment, 1.0, 0.0);  /* damage from negm: Seal of the Black Empire, Warlord's Battlemask */
         else s.hp -= TAP_VALUE;
         gain_mana(r, &s, 0.40 * TAP_VALUE);
         if (r->mask & S_GULD)

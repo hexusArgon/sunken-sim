@@ -1533,6 +1533,12 @@ class WarlockIncoming(unittest.TestCase):
         self.assertIn("Haunt", names)
         self.assertGreater(self.rep("demonology", ("I0TS",))["dps"], self.rep("demonology")["dps"])
 
+    def test_life_tap_is_damage_taken(self) -> None:
+        # negm deals it: Warlord's Battlemask I0GE reads it
+        a = self.rep("demonology", ("I0GE",))["dps"]
+        b = self.rep("demonology", ("I0GE",), edit=("if (s.direct) taken_event(r, &s, moment, 1.0, 0.0);", ""))["dps"]
+        self.assertGreaterEqual(a, b)
+
     def test_chaos_bolt_is_a_code_attack(self) -> None:
         # Destruction: the bolt sets off the on-attack items (Fire Orb: a splash per attack), Demonology has none
         s = self.rep("destruction", ("I0BR",))["sources"]
@@ -1549,6 +1555,90 @@ class WarlockIncoming(unittest.TestCase):
         a, b = self.rep("demonology", glyphs=("I0OH",))["sources"], self.rep("demonology")["sources"]
         self.assertAlmostEqual(a["Felguard"], 1.25 * b["Felguard"], delta=1e-6 * b["Felguard"])
         self.assertEqual(a["Автоатака"], b["Автоатака"])
+
+
+class WindmasterIncoming(unittest.TestCase):
+    """docs/windmaster.md; level 15: AGI 62 + 4 without items; DCS 36 + 0.75 x AGI + 2 per Tornado stack."""
+
+    AGI = 66.0
+    SPECS = ("upheaval", "storm", "combat")
+    OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+
+    @staticmethod
+    def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
+        return _report(_engine("windmaster", spec, targets, edit), items, talents, glyphs, **points)
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        for spec in self.SPECS:
+            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            self.assertEqual(on["actions"], off["actions"])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "windmaster.json").read_text(encoding="utf-8"))
+        for spec in self.SPECS:
+            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            e = _engine("windmaster", spec, 5, self.OFF)
+            dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                     [e.glyph_mask(c["glyphs"]) for c in cases],
+                                     [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+            self.assertGreater(len(cases), 100)
+            self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_windstorm_ticks(self) -> None:
+        # Storm, 4 s form, tick 0.5 s: (3 + 7 x 15 + 0.6 AGI + 0.2 DCS) x 1.05 x 0.5; Raging Storm x 1.12 and 15% to strike twice
+        a, b = self.rep("storm")["sources"], self.rep("storm", talents=("I0L5",))["sources"]
+        self.assertAlmostEqual(b["Windstorm"], 1.12 * 1.15 * a["Windstorm"], delta=1e-6 * b["Windstorm"])
+        casts = sum(1 for t, n in self.rep("storm")["actions"] if n == "Windstorm" and t < 25.0)
+        low = (108.0 + 0.6 * self.AGI + 0.2 * (36.0 + 0.75 * self.AGI)) * 1.05 * 0.5 * ARMOR
+        self.assertGreater(a["Windstorm"], casts * 8 * 5 * low)
+        self.assertLess(a["Windstorm"], (casts + 1) * 8 * 5 * 1.1 * low)
+
+    def test_upheaval_casts_windstorm_again_in_the_form(self) -> None:
+        rep = self.rep("upheaval")
+        casts = [t for t, n in rep["actions"] if n == "Windstorm"]
+        self.assertGreater(len(casts), 5)  # without the resets: 12 s, three casts
+        self.assertTrue(any(3.0 < b - a < 4.2 for a, b in zip(casts, casts[1:])), casts)
+        # Tornado is not locked in the form O01K
+        self.assertTrue(any(n == "Tornado" and any(c < t < c + 4.0 for c in casts) for t, n in rep["actions"]))
+
+    def test_upheaval_is_smooth_in_luck(self) -> None:
+        dps = [self.rep("upheaval", luck=n)["dps"] for n in range(0, 13, 3)]
+        for x, y in zip(dps, dps[1:]):  # four stratified runs: a small step back is possible
+            self.assertGreater(y, 0.998 * x)
+        self.assertGreater(dps[-1], 1.01 * dps[0])
+
+    def test_attack_items_reach_piercing_gust(self) -> None:
+        # Piercing Gust: attacks of the form, their code attacks set off Sulfuras' echo
+        a, b = (self.rep("upheaval", ("I0BR",), talents)["sources"] for talents in ((), ("I0DK",)))
+        self.assertGreater(b["Sulfuras (удар)"], 1.5 * a["Sulfuras (удар)"])
+
+    def test_hurricane_does_not_chain_cyclones(self) -> None:
+        # Combat: Hurricane's Cyclones are melee attacks, they do not start another Cyclone
+        a, b = self.rep("combat")["sources"], self.rep("combat", talents=("I03R",))["sources"]
+        self.assertGreater(b["Cyclone (атаки)"], 0.0)
+        self.assertLess(b["Cyclone"], a["Cyclone"])
+
+    def test_storm_cloud_evades_and_feeds_wind_shift(self) -> None:
+        # the dummies' attacks miss for 0.6 s after each Storm Cloud: Wind Shift again
+        on, off = self.rep("combat", talents=("I09N",)), self.rep("combat", talents=("I09N",), edit=self.OFF)
+        self.assertGreater(on["dps"], 1.01 * off["dps"])
+
+    def test_wintergrasp_only_with_a_health_reader(self) -> None:
+        self.assertAlmostEqual(self.rep("combat", talents=("I03S",))["dps"], self.rep("combat")["dps"], delta=1e-6)
+        a, b = (self.rep("combat", ("I05V",), talents)["dps"] for talents in ((), ("I03S",)))
+        self.assertGreater(b, a)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        for spec in self.SPECS:
+            a, b = self.rep(spec, glyphs=("I0JA",))["sources"], self.rep(spec)["sources"]
+            for name, v in b.items():
+                self.assertAlmostEqual(a[name], 1.15 * v, delta=1e-6 * max(v, 1.0), msg=name)
 
 
 class RogueSulfurasSpellCrit(unittest.TestCase):
@@ -1652,7 +1742,7 @@ class MapItemFixes(unittest.TestCase):
                            ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
                            ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter"),
                            ("tidewarrior", "myrmidon"), ("tinker", "engineering"),
-                           ("warlock", "destruction")):
+                           ("warlock", "destruction"), ("windmaster", "combat")):
             mod = importlib.import_module(ENGINES[hero][1])
             kernel = getattr(mod, ENGINES[hero][2]).KERNEL
             line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)

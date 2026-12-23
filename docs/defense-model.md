@@ -651,7 +651,7 @@ else a sentry with its procs. The nanobots (A0BZ) run no item effect.
 ## Warlock: Part B (2026-12-23)
 
 `farm/hybrid/warlock_cl.py`. No class evasion and no class effect of an incoming hit. The health layer is on whenever a policy
-uses Life Tap (- 400 health, a plain SetUnitState: no damage event), so health regeneration, Blood Violence and the item
+uses Life Tap (400 damage from negm: a damage-taken event for the items that read one), so health regeneration, Blood Violence and the item
 heals pay for it. Heals of the Warlock (Healing Type): Demonwrath 0.6 x (200 + INT), Backdraft 12 + 0.25 DCS + 1.5% max
 health per own attack (the auto attack, Chaos Bolt, the Sulfuras echo, the Deathblade's stab), Siphon Life (18 + 8% max
 health) / 4 per tick. Chaos Bolt is a code attack: item procs, Longbow, Dinokeeper, echo. Agony, Backdraft and Havoc (magic
@@ -659,9 +659,21 @@ attack type) run on the echo; Agony and Backdraft on the stab. Affliction's flat
 Ancient Voodoo Doll counts Haunt, Agony, Immolate, Chill. Hourglass Q: Haunt A0QW. Dinokeeper: a Felguard, else an imp, with
 Agony, Backdraft and Demon Rage.
 
+## Windmaster: Part B (2026-12-23)
+
+`farm/hybrid/windmaster_cl.py`. Storm Cloud B010: hit chance 0 for 0.6 s after the cast. An evaded attack (Storm Cloud, item
+evasion) starts Wind Shift again (I09N) and with Wintergrasp (I03S) heals 25 + 0.65 AGI + 1.4 STR (Healing Type) and restores
+5% of max mana; the incoming hits run whenever one of the two talents is taken. Wintergrasp: + 10% lifesteal, x 1.5 on a
+chilled target. Mistral's - 8% and Storm Cloud's passive - 15% damage taken are not modelled (a hit is always 5% of max
+health). Chilling Winds: a chilled dummy freezes for 1.5 s (it does not attack) instead of a new Chill. Code attacks with
+every item effect: Skyslash (Upheaval, Combat), Piercing Gust, Hurricane; the Longbow only on them (melee hero). The echo and
+the stab take Skyslash, Charged Blade, Gathering Storm and Combat's Cyclone; Upheaval's rolls run on every damage, item
+damage included. Ancient Voodoo Doll counts Chill and Shredding Wind. Hourglass Q: Skyslash A0KT. No summons (the Illusions
+and the Tornado are not in Summons_Group).
+
 ## Map audit of every GPU class (2026-12-23)
 
-All 16 GPU classes of that day (Tidewarrior, Tinker and Warlock were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
+All 16 GPU classes of that day (Tidewarrior, Tinker, Warlock and Windmaster were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
 otherwise, this section is right.** Checked against maps/patched/war3map.j.
 
 - **Attacks have no damage type.** An auto attack has udg_DamageEventType 0, a code attack without NextDamageType 1
@@ -699,7 +711,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   Others: Death Knight Razorice, Demon Hunter Immolation Aura / Seething Power / fury, Dragon Sentinel Burnout and Drake
   Sword, Monk Celestial attacks, Necromancer Grim Scythe, Paladin Zeal / Righteous Fury / Crusade, Rogue Combat Potency and
   Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior, Tinker,
-  Warlock, Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
+  Warlock, Windmaster, Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
   that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
 - **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.
 - **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren, Tidewarrior and Tinker

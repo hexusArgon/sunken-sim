@@ -40,7 +40,7 @@ class SyntheticGreedyTests(unittest.TestCase):
         def score(p):
             return 10.0 * p["potency"] + (5.0 * p["mastery"] if p["potency"] >= 20 else 0.0) + 1.0 * p["damage"]
 
-        got = K.greedy_points_batched(_many(score), _bare(), hero="windmaster")
+        got = K.greedy_points_batched(_many(score), _bare(), hero="witch_doctor")
         ref = _ref(score, _bare())
         self.assertEqual(got, ref)
         self.assertEqual(got[1]["mastery"], 10)
@@ -49,7 +49,7 @@ class SyntheticGreedyTests(unittest.TestCase):
         # flat DPS: full greedy spends health 20, mana 20, healing_power 10;
         # healing_power is not fought but must still be picked in order.
         score = lambda p: 100.0  # noqa: E731
-        got = K.greedy_points_batched(_many(score), _bare(), hero="windmaster", total=50)
+        got = K.greedy_points_batched(_many(score), _bare(), hero="witch_doctor", total=50)
         ref = _ref(score, _bare(), total=50)
         self.assertEqual(got, ref)
         self.assertEqual(got[1]["healing_power"], 10)
@@ -61,8 +61,8 @@ class SyntheticGreedyTests(unittest.TestCase):
             calls.extend(points_from_build(b) for b in builds)
             return [100.0 + p["potency"] for p in (points_from_build(b) for b in builds)]
 
-        K.greedy_points_batched(many, _bare(), hero="windmaster", total=3)
-        self.assertTrue(all(p["healing_power"] == 0 and p["pet_damage"] == 0 for p in calls))
+        K.greedy_points_batched(many, _bare(), hero="witch_doctor", total=3)
+        self.assertTrue(all(p["healing_power"] == 0 for p in calls))
 
 
 class StructuralGuardTests(unittest.TestCase):
@@ -87,13 +87,13 @@ class StructuralGuardTests(unittest.TestCase):
                 K._attr_read_in_sources.cache_clear()
 
     def test_box_sources_keep_known_skips(self):
-        for hero in ("windmaster",):
-            self.assertEqual(K.structural_skip_attrs(hero), frozenset({"healing_power", "pet_damage"}), hero)
+        for hero in ("witch_doctor",):
+            self.assertEqual(K.structural_skip_attrs(hero), frozenset({"healing_power"}), hero)  # it has summons
 
     def test_gpu_only_heroes_fail_closed(self):
         # no sunken_sim module left (the Priest since 2026-12-08, the Shaman too): nothing to scan, every attr fought;
         # these classes run their own exact greedy in farm/hybrid/<hero>_cl.py, not this skip path
-        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock"):
+        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock", "windmaster"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset(), hero)
 
 
@@ -164,7 +164,7 @@ class CatalogRegressionTests(unittest.TestCase):
     differ). So assert parity with the full greedy on the *current* catalog, never
     a hardcoded DPS. The synthetic tie-then-win test above always discriminates."""
 
-    CASES = (("windmaster", "combat"), ("witch_doctor", "poison"))
+    CASES = (("witch_doctor", "voodoo"), ("witch_doctor", "poison"))
 
     def test_batched_equals_full_greedy_on_current_catalog(self):
         for hero, spec in self.CASES:
