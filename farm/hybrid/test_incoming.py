@@ -1601,7 +1601,8 @@ class MapItemFixes(unittest.TestCase):
                                        ("hunter", ("marksmanship", "beast_mastery", "survival")),
                                        ("necromancer", ("bone", "blood", "essence")),
                                        ("siren", ("sharpshooter", "watershaper", "seagrace")),
-                                       ("tidewarrior", ("myrmidon", "guardian"))) for s in ss)):
+                                       ("tidewarrior", ("myrmidon", "guardian")),
+                                       ("tinker", ("engineering", "demolitions", "nanotech"))) for s in ss)):
             self.assertIn("I0OH", GLYPH_INCLUDE[hero, spec])
             e = _engine(hero, spec, 5)
             t = (talent,) if talent else ()
