@@ -52,6 +52,8 @@ HEROES = {
                     specs=(("Demonology", "demonology"), ("Destruction", "destruction"), ("Affliction", "affliction"))),
     "windmaster": dict(class_name="Windmaster", module="farm.hybrid.windmaster_cl", engine="WindmasterCL",
                        specs=(("Upheaval", "upheaval"), ("Storm", "storm"), ("Combat", "combat"))),
+    "witch_doctor": dict(class_name="WitchDoctor", module="farm.hybrid.witch_doctor_cl", engine="WitchDoctorCL",
+                         specs=(("Voodoo", "voodoo"), ("Poison", "poison"))),
     "death_knight": dict(class_name="DeathKnight", module="farm.hybrid.death_knight_cl", engine="DeathKnightCL",
                          specs=(("Frost", "frost"), ("Blood", "blood"), ("Unholy", "unholy")),
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)

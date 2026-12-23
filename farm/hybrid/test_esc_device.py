@@ -12,6 +12,7 @@ import unittest
 
 import numpy as np
 
+from farm.hybrid import registry
 from farm.hybrid import esc_algebra as A
 from farm.hybrid import esc_device as ed
 
@@ -54,6 +55,7 @@ class DeviceProgramTests(unittest.TestCase):
     def setUp(self):
         ed.reset()
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_f32_error_far_below_tie_band(self):
         rng = np.random.default_rng(1)
         for target in _targets():
@@ -71,6 +73,7 @@ class DeviceProgramTests(unittest.TestCase):
                 rel = np.abs(got - exact) / np.abs(exact)
                 self.assertLess(float(rel.max()), ed.ERR_LIMIT / 10, f"{hero}/{spec}/{target}")
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_cache_hit_bounds_invalidation_reset(self):
         _m, _b, tr1 = _trace("witch_doctor", "poison")
         _m, _b, tr2 = _trace("witch_doctor", "poison", points={"crit": 3})
@@ -162,6 +165,7 @@ class DeviceGreedyTests(unittest.TestCase):
         )
         return ref, got
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_gpu_route_points_identical(self):
         for target in _targets():
             for hero, spec in CASES:
@@ -172,11 +176,13 @@ class DeviceGreedyTests(unittest.TestCase):
                     self.assertGreater(got[2].approx + got[2].validated, 0)
                     self.assertTrue(router.gpu_ok, router.summary())
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_auto_route_points_identical(self):
         for hero, spec in CASES:
             ref, got = self._run(hero, spec, 0, ed.Router("auto"), torch.device("cpu"))
             self.assertEqual(got[:2], ref, f"{hero}/{spec}")
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_injected_error_still_exact(self):
         """f32 noise below TIE_REL/2 but above ERR_LIMIT: decisions exact, route disabled."""
         orig = ed.DeviceProgram.score
@@ -196,6 +202,7 @@ class DeviceGreedyTests(unittest.TestCase):
 
 
 class StrategyRouterEngineTests(unittest.TestCase):
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_engine_auto_strategy_exact_and_samples_both(self):
         from farm.hybrid.engine import BatchFights
         from farm.hybrid.stat_kernel import greedy_points_batched

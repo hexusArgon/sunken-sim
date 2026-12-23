@@ -11,6 +11,7 @@ import math
 import tempfile
 import textwrap
 import unittest
+from farm.hybrid import registry
 from pathlib import Path
 
 import numpy as np
@@ -172,6 +173,7 @@ class SyntheticGreedyTests(unittest.TestCase):
 
 
 class RealHeroTests(unittest.TestCase):
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_kind_heroes_exact_vs_batched(self):
         from farm.hybrid.stat_kernel import greedy_points_batched, structural_skip_attrs
         from farm.hybrid.test_stat_kernel_greedy import _catalog_build, cpu_dps_many
@@ -184,6 +186,7 @@ class RealHeroTests(unittest.TestCase):
             self.assertEqual(got[:2], ref, f"{hero}/{spec}")
             self.assertGreater(got[2].rescored, 0)
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_score_engine_matches_kindscore(self):
         try:
             import torch

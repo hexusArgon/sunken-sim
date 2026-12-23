@@ -1,5 +1,9 @@
 # Гибрид GPU+CPU (DirectML)
 
+> 2026-12-23: у всех 21 класса точное ядро OpenCL (`farm/hybrid/<класс>_cl.py`), Python-моделей боя не осталось. Путь DirectML
+> ниже (`registry`, `engine`, `kindscore`, `esc_algebra`, `esc_device`, `lockstep`) больше не обслуживает ни одного класса; его
+> код пока сохранён, тесты, которым нужна Python-модель, пропускаются.
+
 ## Что это
 Опциональный воркер local-hybrid. Видеокарта AMD Radeon RX 6800 XT, бэкенд —
 **DirectML** (torch-directml), не CUDA. Обычный local-esc не менялся.
@@ -23,7 +27,7 @@
 | locked | только CPU, torch не импортируется | mage/arcane |
 | hybrid-timeline | (retired for mage) | — |
 | hybrid-compile | CPU-таймлайн (без кэша), GPU compile, CPU score | priest×3, shaman×3, warlock×3, rogue×2, hunter×3, druid×2, feral_druid×3 + ledger kind-heroes |
-| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/feral/berserker/DK/DH/DS/siren/tide/wd |
+| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/feral/berserker/DK/DH/DS/siren/tide |
 | cpu-only | local-hybrid (device + v1 stat-parity), бои = simulate модуля | остальные |
 
 Дальше GPU-compile для остальных нужен split simulate → events → compile → score
@@ -255,9 +259,9 @@ Exact OpenCL kernel since 2026-12-23: `farm/hybrid/windmaster_cl.py` (docs/windm
 Python model were removed.
 
 ## Witch Doctor Voodoo / Poison
-Status: **gpu-timeline**. Best-of POLICIES (Soul Possession × spider/toad first); cast_time pre-sum.
-Sulfuras → CPU. Code: `farm/hybrid/witch_doctor_gpu_timeline.py` + wire `farm/hybrid/witch_doctor.py`.
-Parity 2026-11-05: 8 builds × 2 specs = 16/16.
+
+Exact OpenCL kernel since 2026-12-23: `farm/hybrid/witch_doctor_cl.py` (docs/witch_doctor.md). The DirectML timeline and the
+Python model were removed.
 
 ## Arcane Mage
 mage/arcane по умолчанию идёт через GPU-таймлайн (`farm/hybrid/lock.py`).

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """GPU kind/weight compile for the Ledger-based class sims (sunken_sim/ledger.py).
 
-Heroes: witch_doctor. Per-hero files in
+Heroes: none since 2026-12-23 (every class has its OpenCL kernel). Per-hero files in
 farm/hybrid/<hero>.py only name the module.
 
 CPU: module simulate() (its own policy pick) -> report.events (when, name, weight, kind).

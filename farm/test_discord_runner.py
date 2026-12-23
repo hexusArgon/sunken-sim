@@ -21,6 +21,7 @@ class DiscordRouteTest(unittest.TestCase):
         self.job=job();self.box={'stop':False};self.ticks=[];self.calls=[]
         self.stack=__import__('contextlib').ExitStack();self.addCleanup(self.stack.close)
         def patch(target,**kw):return self.stack.enter_context(mock.patch(target,**kw))
+        patch('farm.protocol.GPU_ONLY',new=frozenset())  # the generic route: every real class goes to its OpenCL kernel
         self.locked=patch('farm.hybrid.runner.cpu_locked',return_value=False)
         self.support=patch('farm.hybrid.runner.registry.gpu_engine_for',return_value=True)
         self.detect=patch('farm.hybrid.runner.detect',return_value=NS(gpu=True,kind='dml',name='RX fixture',reason=''))

@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import unittest
 
+from farm.hybrid import registry
 from farm.hybrid import engine as E
 from farm.hybrid.lockstep import run_lockstep
 from farm.hybrid.test_cross_build import Recorder, _calls, _fake, _space
@@ -69,6 +70,7 @@ class LockstepTests(unittest.TestCase):
 
 
 class CrossAlgebraTests(unittest.TestCase):
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_finish_many_algebra_equals_sequential(self):
         for hero, spec in (("witch_doctor", "voodoo"), ("witch_doctor", "poison")):
             many = cpu_dps_many(hero, spec)
@@ -86,6 +88,7 @@ class CrossAlgebraTests(unittest.TestCase):
 
 
 class EvalSpanQueueTests(unittest.TestCase):
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_cross_queue_equals_default_path(self):
         from farm import runner as R
 

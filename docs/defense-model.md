@@ -671,9 +671,20 @@ the stab take Skyslash, Charged Blade, Gathering Storm and Combat's Cyclone; Uph
 damage included. Ancient Voodoo Doll counts Chill and Shredding Wind. Hourglass Q: Skyslash A0KT. No summons (the Illusions
 and the Tornado are not in Summons_Group).
 
+## Witch Doctor: Part B (2026-12-23)
+
+`farm/hybrid/witch_doctor_cl.py`. No class evasion modelled (Horrify is ignored) and no class effect of an incoming hit; no
+heals of the class (Healing Mantra, Voodoo Ward's Mend are not used). Spiritual Touch: + 12% healing received, + 20% above
+75% mana. Hex counts the items' debuffs too (Chill, Curse, the faerie fires of Apocalypse); Hex and Grasp stand in the
+DamageIncrease pool of every damage, item damage included. Every non-DISEASE damage of the player (items, the echo, the
+summons) rolls the Poison Ward and shortens Poison Dart. Poison Dart is a code attack with every item effect of an attack,
+without the per-damage procs (DISEASE) and without item penetration. Dinokeeper: the Soul, else a Spider, a Cobra, n01F.
+Hourglass Q: Plague Toad A0PK. Mark of the Wild: Spiders get 100 mana, the units without mana + 7 crit. Skyfeather's mana for
+the Spiders is not modelled.
+
 ## Map audit of every GPU class (2026-12-23)
 
-All 16 GPU classes of that day (Tidewarrior, Tinker, Warlock and Windmaster were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
+All 16 GPU classes of that day (Tidewarrior, Tinker, Warlock, Windmaster and Witch Doctor were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
 otherwise, this section is right.** Checked against maps/patched/war3map.j.
 
 - **Attacks have no damage type.** An auto attack has udg_DamageEventType 0, a code attack without NextDamageType 1
@@ -711,7 +722,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   Others: Death Knight Razorice, Demon Hunter Immolation Aura / Seething Power / fury, Dragon Sentinel Burnout and Drake
   Sword, Monk Celestial attacks, Necromancer Grim Scythe, Paladin Zeal / Righteous Fury / Crusade, Rogue Combat Potency and
   Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior, Tinker,
-  Warlock, Windmaster, Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
+  Warlock, Windmaster, Warrior cleave and Enrage. Mage, Priest, the caster Druid and the Witch Doctor have none. The echo is ENHANCED: it never crits, so nothing
   that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
 - **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.
 - **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren, Tidewarrior and Tinker

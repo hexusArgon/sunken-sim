@@ -13,6 +13,7 @@ import os
 import random
 import unittest
 
+from farm.hybrid import registry
 from farm.hybrid.engine import BatchFights, chunked_many
 from farm.hybrid.stat_kernel import greedy_points_batched, greedy_points_many
 from farm.hybrid.test_stat_kernel_greedy import _catalog_build, cpu_dps_many
@@ -80,6 +81,7 @@ class GreedyManyTests(unittest.TestCase):
     def setUp(self):
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_lockstep_equals_sequential(self):
         for hero, spec in (("witch_doctor", "voodoo"), ("witch_doctor", "poison")):
             many = cpu_dps_many(hero, spec)
@@ -89,6 +91,7 @@ class GreedyManyTests(unittest.TestCase):
             self.assertEqual(got, [greedy_points_batched(many, b, hero=hero) for b in builds], hero)
             self.assertLessEqual(len(rec.sizes), 31)  # 1 base + 30 steps for all builds together
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_caps_drop_out_and_ties(self):
         hero, spec = "witch_doctor", "voodoo"
         base = cpu_dps_many(hero, spec)
@@ -107,6 +110,7 @@ class FinishManyTests(unittest.TestCase):
     def setUp(self):
         os.environ.pop("FARM_HYBRID_ESC_ALGEBRA", None)
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_equals_sequential_chunks_and_isolation(self):
         for hero, spec in (("witch_doctor", "poison"), ("witch_doctor", "voodoo")):
             many = cpu_dps_many(hero, spec)
@@ -118,6 +122,7 @@ class FinishManyTests(unittest.TestCase):
             self.assertEqual(eng.finish_many(calls[1:2]), ref[1:2])  # alone == in a group
             self.assertEqual(eng.finish_many(calls[::-1]), ref[::-1])  # order-independent per call
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_failure_propagates_for_fallback(self):
         hero, spec = "witch_doctor", "voodoo"
         rec = Recorder(cpu_dps_many(hero, spec), fail_over=50)

@@ -1641,6 +1641,94 @@ class WindmasterIncoming(unittest.TestCase):
                 self.assertAlmostEqual(a[name], 1.15 * v, delta=1e-6 * max(v, 1.0), msg=name)
 
 
+class WitchDoctorIncoming(unittest.TestCase):
+    """docs/witch_doctor.md; level 15: INT 64 + 4, AGI 31 + 4 without items; DCS 11 + 0.75 x INT."""
+
+    INT, AGI = 68.0, 35.0
+    POWER = 11.0 + 0.75 * 68.0
+    SPECS = ("voodoo", "poison")
+    OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+
+    @staticmethod
+    def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
+        return _report(_engine("witch_doctor", spec, targets, edit), items, talents, glyphs, **points)
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        for spec in self.SPECS:
+            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            self.assertEqual(on["actions"], off["actions"])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "witch_doctor.json").read_text(encoding="utf-8"))
+        for spec in self.SPECS:
+            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            e = _engine("witch_doctor", spec, 5, self.OFF)
+            dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                     [e.glyph_mask(c["glyphs"]) for c in cases],
+                                     [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+            self.assertGreater(len(cases), 100)
+            self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_plague_toad(self) -> None:
+        # a toad per enemy, each deals 1 / N of 80 + 1.65 INT to the whole pack
+        rep = self.rep("voodoo")
+        landed = sum(1 for t, n in rep["actions"] if n == "Plague Toad" and t + 0.5 < 30.0)
+        self.assertAlmostEqual(rep["sources"]["Plague Toad"], landed * 5 * (80.0 + 1.65 * self.INT) * ARMOR, places=6)
+        # Potency on every one of the N hits
+        more = self.rep("voodoo", potency=10)["sources"]["Plague Toad"] - rep["sources"]["Plague Toad"]
+        self.assertAlmostEqual(more, landed * 5 * 5 * 5.0 * ARMOR, places=6)
+
+    def test_fortitude_gives_intellect(self) -> None:
+        a, b = self.rep("voodoo", glyphs=("I07B",))["sources"], self.rep("voodoo")["sources"]
+        self.assertAlmostEqual(a["Plague Toad"] / b["Plague Toad"], (80.0 + 1.65 * (self.INT + 34)) / (80.0 + 1.65 * self.INT),
+                               delta=1e-9)
+
+    def test_possessed_soul_copies_the_median_monster(self) -> None:
+        rep = self.rep("voodoo")
+        starts = [t + 0.15 for t, n in rep["actions"] if n == "Soul Possession"]
+        hits = sum(1 for s in starts for k in range(10) if s + 1.3 * k < min(30.0, s + 12.0))
+        self.assertAlmostEqual(rep["sources"]["Одержимая душа"], hits * 110.0 * 0.5 * ARMOR, places=6)
+
+    def test_poison_ward_only_in_poison(self) -> None:
+        self.assertEqual(self.rep("voodoo")["sources"].get("Poison Ward", 0.0), 0.0)
+        a, b = self.rep("poison")["sources"], self.rep("poison", talents=("I0AK",))["sources"]
+        self.assertGreater(a["Кобры"], 0.0)
+        self.assertGreater(b["Poison Ward"], a["Poison Ward"])  # Venom Rush: more procs from the units
+
+    def test_tribal_warding_speeds_the_attacks(self) -> None:
+        rep = self.rep("voodoo", talents=("I012",))
+        self.assertIn("Voodoo Ward", [n for _t, n in rep["actions"]])
+        self.assertGreater(rep["sources"]["Автоатака"], 1.05 * self.rep("voodoo")["sources"]["Автоатака"])
+
+    def test_poison_dart_is_a_code_attack(self) -> None:
+        # it sets off the on-attack items (Sulfuras' echo) and is not Blood Violence's damage
+        a, b = (self.rep("voodoo", ("I0BR",), talents)["sources"] for talents in ((), ("I0FN",)))
+        self.assertGreater(b["Sulfuras (удар)"], 1.2 * a["Sulfuras (удар)"])
+
+    def test_hex_counts_the_items_debuffs(self) -> None:
+        # Dark Ranger's Longbow curses: one more buff for Hex
+        a = self.rep("voodoo", ("I0NS",), ("I0M8",))["sources"]["Plague Toad"]
+        b = self.rep("voodoo", ("I0NS",), ("I0M8",), edit=self.OFF)["sources"]["Plague Toad"]
+        self.assertGreaterEqual(a, b)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        for spec in self.SPECS:
+            a, b = self.rep(spec, glyphs=("I0JA",))["sources"], self.rep(spec)["sources"]
+            for name, v in b.items():
+                self.assertAlmostEqual(a[name], 1.15 * v, delta=1e-6 * max(v, 1.0), msg=name)
+
+    def test_beastfury(self) -> None:
+        a, b = self.rep("voodoo", glyphs=("I0OH",))["sources"], self.rep("voodoo")["sources"]
+        self.assertAlmostEqual(a["Vile Spider"], 1.25 * b["Vile Spider"], delta=1e-6 * b["Vile Spider"])
+        self.assertEqual(a["Plague Toad"], b["Plague Toad"])
+
+
 class RogueSulfurasSpellCrit(unittest.TestCase):
     def test_splash_crits_with_a_spell_crit_item(self) -> None:
         from farm import runner as R
@@ -1742,7 +1830,8 @@ class MapItemFixes(unittest.TestCase):
                            ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
                            ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter"),
                            ("tidewarrior", "myrmidon"), ("tinker", "engineering"),
-                           ("warlock", "destruction"), ("windmaster", "combat")):
+                           ("warlock", "destruction"), ("windmaster", "combat"),
+                           ("witch_doctor", "poison")):
             mod = importlib.import_module(ENGINES[hero][1])
             kernel = getattr(mod, ENGINES[hero][2]).KERNEL
             line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)

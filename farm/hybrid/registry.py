@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "witch_doctor": "witch_doctor",
 }
 PRIEST_SPECS = ("shadow", "discipline", "holy")
 
@@ -40,9 +39,8 @@ SHAMAN_SPECS = ("restoration", "enhancement", "elemental")
 WARRIOR_SPECS = ("protection", "arms", "fury")
 ROGUE_SPECS = ("subtlety", "combat")
 BERSERKER_SPECS = ("headhunter", "poison", "fury")
-WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
-    {("witch_doctor", spec) for spec in WITCH_DOCTOR_SPECS}
+    # none: every class runs its exact OpenCL kernel (farm/hybrid/<hero>_cl.py) since 2026-12-23
 )
 COMPILE_SPECS = frozenset(
     # feral_druid moved to GPU_TIMELINE_SPECS
@@ -51,7 +49,6 @@ COMPILE_SPECS = frozenset(
 # Ledger kind-score heroes (sunken_sim/ledger.py + farm/hybrid/kindscore.py):
 # hero -> (specs, engine class in farm/hybrid/<hero>.py)
 KIND_HEROES = {
-    "witch_doctor": (('voodoo', 'poison'), "WitchDoctorFights"),
 }
 COMPILE_SPECS = COMPILE_SPECS | frozenset(
     (hero, spec) for hero, (specs, _cls) in KIND_HEROES.items() for spec in specs
@@ -122,7 +119,7 @@ def specs_of(hero: str) -> tuple[str, ...]:
 _NOTES = {
     LOCKED: "CPU sim, GpuLocked, torch never imported",
     TIMELINE: "CPU timeline + exact timeline cache, GPU compile sums, CPU score",
-    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Witch Doctor x2",
+    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); no class left",
     COMPILE: "CPU timeline (module _TIMELINE), GPU compile sums, CPU score (none — kind-heroes done)",
     CPU: "local-hybrid runner + v1 stat parity; fights = module simulate (no compile split yet)",
 }

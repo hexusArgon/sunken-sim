@@ -64,11 +64,13 @@ class FallbackTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 detect("mage", "fire")
 
+    @mock.patch("farm.protocol.GPU_ONLY", frozenset())
     def test_hybrid_runs_cpu_fights(self):
         """Non-locked hybrid still hands fights to the old CPU run_job."""
         with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "cpu"}), \
              mock.patch.object(cpu_runner, "run_job", return_value={"done": 1}) as old, \
              mock.patch("farm.catalog.load", return_value=(FakeSpace([("A", "B", "C")]), _items())), \
+             mock.patch.object(hybrid_runner.registry, "gpu_engine_for", return_value=True), \
              mock.patch.object(hybrid_runner, "fight_check", side_effect=RuntimeError("no fights here")):
             ticks = []
             out = hybrid_runner.run_job(_job("witch_doctor", "poison"), {}, ticks.append)
@@ -162,7 +164,9 @@ class RegistryTest(unittest.TestCase):
                 self.assertEqual(registry.status(hero, spec), registry.GPU_TIMELINE)
         self.assertFalse(registry.gpu_engine_for("mage", "fire"))
         self.assertFalse(registry.gpu_engine_for("priest", "holy"))
-        self.assertTrue(registry.gpu_engine_for("witch_doctor", "poison"))
+        # the last Python fight models left on 2026-12-23: OpenCL kernels only
+        self.assertFalse(registry.gpu_engine_for("witch_doctor", "poison"))
+        self.assertEqual(registry.KIND_HEROES, {})
 
     def test_matrix_covers_every_class(self):
         from farm.hybrid import registry
@@ -183,6 +187,7 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.make_engine(DeviceInfo("cpu", "cpu"), "witch_doctor", "no_such_spec", 5)
 
+    @mock.patch("farm.protocol.GPU_ONLY", frozenset())
     def test_cpu_only_spec_runs_old_fights(self):
         with mock.patch.dict(os.environ, {"FARM_HYBRID_DEVICE": "cpu"}), \
              mock.patch.object(cpu_runner, "run_job", return_value={"done": 1}) as old, \
@@ -219,6 +224,7 @@ class EngineFallbackTest(unittest.TestCase):
             _ITEMS=_items(), _SOURCES={}, _STOP=None, create=True,
         ), mock.patch.object(cpu_runner, "eval_span", return_value=sub) as old, \
              mock.patch.object(cpu_runner, "claim_item_bars", return_value=False), \
+             mock.patch.object(registry, "gpu_engine_for", return_value=True), \
              mock.patch.object(registry, "make_engine", return_value=Fake()), \
              mock.patch("farm.hybrid.device.detect", return_value=DeviceInfo("dml", "fixture")), \
              mock.patch.object(registry, "cpu_dps", return_value=100.0):

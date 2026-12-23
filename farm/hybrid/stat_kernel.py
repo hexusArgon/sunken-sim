@@ -80,7 +80,6 @@ from sunken_sim.shadow import SKILL_POINTS
 
 # Heroes whose sim multiplies pet/summon damage by stats["pet_damage"].
 PET_DAMAGE_HEROES = frozenset({
-    "witch_doctor",
 })
 
 _MODULE_ALIAS: dict = {}  # mirrors registry.MODULES (the Priest is GPU only since 2026-12-08)

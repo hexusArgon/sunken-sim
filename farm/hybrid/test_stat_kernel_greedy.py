@@ -13,6 +13,7 @@ import io
 import random
 import tempfile
 import unittest
+from farm.hybrid import registry
 from pathlib import Path
 from unittest import mock
 
@@ -54,6 +55,7 @@ class SyntheticGreedyTests(unittest.TestCase):
         self.assertEqual(got, ref)
         self.assertEqual(got[1]["healing_power"], 10)
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_structural_attrs_not_fought(self):
         calls = []
 
@@ -86,6 +88,7 @@ class StructuralGuardTests(unittest.TestCase):
             finally:
                 K._attr_read_in_sources.cache_clear()
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_box_sources_keep_known_skips(self):
         for hero in ("witch_doctor",):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset({"healing_power"}), hero)  # it has summons
@@ -93,7 +96,8 @@ class StructuralGuardTests(unittest.TestCase):
     def test_gpu_only_heroes_fail_closed(self):
         # no sunken_sim module left (the Priest since 2026-12-08, the Shaman too): nothing to scan, every attr fought;
         # these classes run their own exact greedy in farm/hybrid/<hero>_cl.py, not this skip path
-        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock", "windmaster"):
+        for hero in ("priest", "shaman", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock", "windmaster",
+                     "witch_doctor"):
             self.assertEqual(K.structural_skip_attrs(hero), frozenset(), hero)
 
 
@@ -166,6 +170,7 @@ class CatalogRegressionTests(unittest.TestCase):
 
     CASES = (("witch_doctor", "voodoo"), ("witch_doctor", "poison"))
 
+    @unittest.skipUnless(registry.KIND_HEROES, "no class with a Python fight model is left (2026-12-23)")
     def test_batched_equals_full_greedy_on_current_catalog(self):
         for hero, spec in self.CASES:
             many = cpu_dps_many(hero, spec)
