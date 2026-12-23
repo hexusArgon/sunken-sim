@@ -795,13 +795,49 @@ hero's DCS; an armour debuff over a mixture of armour states (Apocalypse) acts o
 
 Ledger names (`EX_SOURCES`): attack procs, casts, periodic, stores, extra attacks, helpers, hits without procs.
 
-## Not modelled (2026-12-23)
+## Use buttons, second audit, glyphs (2026-12-24, all classes)
 
-- **Use items** that hit or summon: I01R, I02P, I05B, I068, I0CW, I082, I094, I09J, I0D3, I0DQ, I0EQ, I0TN, rots, the button of I0DR.
-- **Need an allied hero**: Tribal Feather Crown I0VC, Springheaven Wand I0QU, the + 2 Potency per ally of I0IG, Hand of Hatred's 20%.
-- **Need movement or a boss**: I0HZ, I0GL, I027. **Trophies on kills**, taunts.
-- **Healing and defence**: heals of I0NF, I0J5, I0VA's extra pressure, the shield of Runesword I0HT and its mana, Lightbringer's sprites,
-  the 40% weaker blows of Eye of Discord, the self-stun of `soul`, Glyph of Renewal.
-- **Class items without damage or by rare events**: Shaman I0QO, Berserker I0U3 / I0U4, Feral Druid I0UZ.
-- Class stuns reach Colossal Sledgehammer in Paladin, Tidewarrior, Tinker and Windmaster only.
-- Glyph of Arc Striking I0EN.
+The rest of the "Not modelled" list of 2026-12-23 and what a second audit of the pool found (INC_BITS5 in `incoming_cl.py`,
+`inc_use`, `inc_dcs_want`, `inc_start`). A build without any of it is unchanged bit for bit.
+
+- **Use buttons**: pressed as soon as they are ready, from 0 s on, without a cast time (ASSUMPTION).
+  - Damage: Trident of Atal'ai and Drough's Scimitar (one ability: 300 spell damage to every dummy), Frozen Crystal (200 / 100),
+    Stormwarden's Vigil (30% of the current mana, stun 3 s), Sheep Stick (3 + 3 x 40% x Luck sheep of 200).
+  - Summons: Scepter of Azjol-Nerub (48 every 1.2 s), Shugi Staff (4 x 32 every 1.4 s, cleave 30%), Manual of Dark Arts and
+    I0DR (55 every 1.35 s + Feedback 3), Nether Orb (64 every 1.6 s). They have Potency, Pet Damage, the summon items (speed,
+    crit, Mark of the Wild, Rexxar, War Drums), the target's armour. The attack intervals the map does not override are the
+    game's own (UnitWeapons.slk: nfel 1.35, nvdw 1.6).
+  - Attack damage: Northsea Anchor x 1.5 (8 of 20 s), Pirate Hat + 20% of base + attribute damage (10 of 35 s), Armlets of
+    Harren + 15 and 20% lifesteal (15 s). Bloodhowl: halves the health, 8 of 20 s + 10% Haste, attacks and Physical + 1% per 40
+    health lost. Mechanical Mace: + 25% attack speed on the hero itself for good.
+  - Mana: Sorceress Power Staff, Eredar Skull, Heart of Darkness: + 200 when there is room for it.
+- **Second audit**: Maelstrom's Fury, Infinity Breaker, Orb of Unstable Magic, Earthshaper, Staff of Kil'jaeden, Blackwater
+  Cutlass, Tome of Supreme Power, Band of Malygos, Belt of Ulduar, Gorehowl, Dragonslayer (+ 50 attack damage), Tol'vir Belt
+  of Life. Earthshaper as in the triggers: a cast that ends the wait leaves 4 s - the excess over the timer it restarts.
+- **A spell on a friendly hero** goes on the hero itself in solo (`SPELLS`, flag S: Lifebinder, Renewing Mist, Transfusion, Renew,
+  Lightning Shield, Serpentine Fury): Springheaven Wand, Cleric Rod, the + 2 Potency of Staff of Dark Rituals.
+- **Healing, mana, defence**: Glyph of Renewal and I08T, 10% of the damage back (Shroud of the Nathrezim, Blood Knight's
+  Greatsword), Lightbringer's sprites, Runesword, Moonglade Crown, Emerald Keeper, Tol'vir Gloves, Greatstaff of Elune, Gurubashi
+  Warcrown, Orb of Light; Eye of Discord's 40% weaker blows, Beads of Madness 15% more attacks. They change damage only through
+  mana, health thresholds, Bloodlord's Regalia or attack speed.
+- **Glyphs**: Arc Striking I0EN in every class (each attack: the Q - 0.25 s - 8% of the rest; Q casts refund 40% of the cost; x 1.4
+  with Maelstrom's Fury, x 1.4 under the Q charge of Runic Gauntlets); Hellfire I0H3 in the 19 classes that had it as "no effect";
+  Renewal I0H4 and Class Mastery I0HB can be evaluated but are not in the search pool.
+- **Class stuns** for Colossal Sledgehammer in every class that has them (`inc_stunned`): Blazing Shield, Obsidian Worldbreaker,
+  Blessed Hammer, Hellscream, Zap, Mind Spike, Niuzao's Power Strike, Cheap Shot, Starfire on a rooted target; Darkspear Vestment
+  I0U3 and Cenarion Guardian's Stave I0UZ also hold the dummies.
+- **Scenarios**: `FARM_SCENARIO=boss`, `moving` or both (`tools/run_opencl.py --scenario`): Dragonslayer x 1.15, Stone of Jordan
+  + 25%, Gladiator's Warmace + 13% against a boss; Motion-powered Enhancer Cape x 1.12 while moving. Off by default: the training
+  dummies are no bosses and the hero stands. Other boss rules of the map (e.g. Soulstealer x 0.35) are not switched.
+
+Fixed on the way: the timed buffs of 2026-12-23 worked on the sheet before the class's last additions (Primalist Ring, Tiger's
+Visage and class bonuses fell out of builds with such a buff); a stun of 3 s and more pushed a dummy's next attack off the grid of
+the hit stream and it never attacked again.
+
+## Not modelled (2026-12-24)
+
+- By the map they give the wearer nothing in solo: Tribal Feather Crown I0VC (another healed hero), the button of Sarthas
+  I0HU (allies only), I07F's discharge (casts of other heroes), Berserker I0U4 (kills), Shaman I0QO (Chain Heal is not cast).
+- Armour and invulnerability buttons, taunts, trophies on kills, the 3 health per second of Pirate Hat.
+- Glyphs outside the search pool other than Renewal and Class Mastery (Bloodthirst, Commandership, Trepidation, Devotion).
+- Siren's Viper Sting stun: the dummies stay above 50% mana.

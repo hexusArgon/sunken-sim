@@ -466,6 +466,7 @@ void va_tick(const Row* r, const PowT* P, St* s, int index, double now, double w
   if (SP_POISON) ticks += chance01((5.0 + 0.5 * MAST(r, s)) / 100.0);
   double typed = TM(r, T_HEMO) ? physical(r, now) : gen_mult(r, now);
   finish(r, s, N_VA, raw * typed, index, now, calls * ticks * w, coeff * typed, TM(r, T_HEMO) ? PK_PHYS : PK_NONE);
+  if (X5(r, X5_I0U3)) inc_stunned(r, s, index, now, calls * ticks * w * chance01(0.05 * s->lm), 1.0);  /* Darkspear Vestment */
   if (!SP_POISON) surge_proc(s, index, now, (1.0 - pow_lookup(P, s, 1.0 - chance01(0.02 * s->lm), calls)) * w);
   else if (INC_OFF) poison_spec_proc(P, s, index, now, calls * ticks * w);
   /* w = the chance that the axes are on: calls x ticks events with it (a fixed exponent for the host's pow table) */
@@ -671,6 +672,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
   const double cast_time = CAST_POINT + CAST_BACKSWING;
   double next_attack = 0.0, next_sack = 0.0, next_skull = 0.0, next_tick = 1.0, busy = 0.0;
   int guard = 0;
+  inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1205,8 +1207,8 @@ TALENT_BITS = {
     # berserker.IGNORED_TALENTS: no effect on the fight
     "I0MD": 20, "I0MC": 21, "I0LP": 22, "I0PH": 23, "I0U0": 24,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = frozenset()
 SPECS = {"headhunter": 0, "poison": 1, "fury": 2}
 
 # Level-15 Berserker O005 (map 2.5.2c): base attributes int(base + 14 * per-level), base health.
@@ -1495,7 +1497,7 @@ class BerserkerCL(C.ExactCL):
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"]
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + C.scenario_opts()
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags

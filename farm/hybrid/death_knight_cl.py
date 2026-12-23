@@ -41,6 +41,7 @@ KERNEL = r"""
 #define SP_BLOOD (SPEC == 1)
 #define SP_UNHOLY (SPEC == 2)
 @INC_HEAD@
+#define CLS_KEEP(r) 1.0  /* no Death Knight spell costs mana */
 
 #define FIGHT 30.0
 #define CAST_POINT 0.15
@@ -751,6 +752,7 @@ double fight(const Row* r, int* status) {
   const double share = 1.0 / (double)targets;
   double next_attack = 0.0, busy = 0.0;
   int guard = 0;
+  inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 200000) break;
@@ -1279,8 +1281,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Will of the Necropolis, Anti-Magic Zone only reduce damage taken)
     "I0G9": 21, "I03G": 22, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9, "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9, "I0OH": 10}
+NO_EFFECT = frozenset()
 SPECS = {"frost": 0, "blood": 1, "unholy": 2}
 
 # Level-15 Death Knight U002 (map 2.5.2c), moved from the removed sunken_sim.death_knight model:

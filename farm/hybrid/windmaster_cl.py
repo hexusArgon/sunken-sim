@@ -91,6 +91,7 @@ KERNEL = r"""
 #define S_SKYW (1UL<<16)   /* Skywrath Ring I0RJ */
 #define S_WWALK (1UL<<28)  /* Windwalker Leggings I0RK */
 @INC_HEAD@
+#define CLS_DCS_ST(r, s, d) (s)->white += (d)
 #define CLS_CRIT_RAW 1
 
 #define T_BLADE (1u<<0)
@@ -752,6 +753,7 @@ void fight_policy(Row* r, St* sp, int storm_first, int hold) {
   double flush_at = GRID, tick_at = 0.0, tick_gap = 0.0, rush_at = FAR_AT;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1262,9 +1264,9 @@ TALENT_BITS = {
     "I0MP": 9, "I0MK": 10, "I0OE": 11, "I0OB": 12, "I0OD": 13, "I0DK": 14, "I0GO": 15, "I03R": 16, "I00M": 17,
     "I0MD": 21, "I0MC": 22,  # pages
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"upheaval": 0, "storm": 1, "combat": 2}
 # every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures
 INCOMING_TALENTS = frozenset()

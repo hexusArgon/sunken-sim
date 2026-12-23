@@ -815,6 +815,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
   if (s.use_raise) push(&s, 1.0 / (1.0 + r->haste), E_RD);
   double next_attack = 0.0, busy = 0.0, clock = 0.0;
   int loops = 0;
+  inc_start(r, &s);
   while (1) {
     loops += 1;
     if (loops > 400000) break;
@@ -1502,9 +1503,9 @@ TALENT_BITS = {
     # IGNORED_TALENTS (talent pages, Blood Rush): no effect on the fight
     "I078": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"bone": 0, "blood": 1, "essence": 2}
 NNEG = 32
 

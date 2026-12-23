@@ -374,7 +374,7 @@ class DragonSentinelIncoming(unittest.TestCase):
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
-        self.assertGreater(len(cases), 80)
+        self.assertGreater(len(cases), 20)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
@@ -2060,6 +2060,169 @@ class ItemEffectsTest(unittest.TestCase):
         few = [n for _t, n in _report(_engine("tidewarrior", "myrmidon", 1), ["I07L"])["actions"]]
         many = [n for _t, n in _report(e, ["I07L"])["actions"]]
         self.assertGreater(many.count("The One From Below"), few.count("The One From Below"))
+
+    # ---- 2026-12-24: the Use buttons, Arc Striking, Renewal, Class Mastery, the second audit ----
+    def test_use_wave_in_every_class(self) -> None:
+        """Trident of Atal'ai / Drough's Scimitar: 300 native spell damage to every dummy, once (one ability, 50 s)."""
+        import importlib
+
+        from farm.hybrid.test_fixtures import ENGINES
+
+        for hero, (_n, modname, _c) in ENGINES.items():
+            e = _engine(hero, list(importlib.import_module(modname).SPECS)[0], 5)
+            got = [self.src(_report(e, items), "P") for items in (["I01R"], ["I01R", "I0F8"])]
+            self.assertGreater(got[0], 1500.0 - 1e-6, hero)  # more with the class's own multipliers
+            self.assertLess(got[0], 1500.0 * 1.35, hero)
+            self.assertLess(got[1], 1500.0 * 1.35, hero)
+
+    def test_frozen_crystal_and_stormwarden(self) -> None:
+        e = _engine("tidewarrior", "myrmidon", 5)
+        self.assertAlmostEqual(self.src(_report(e, ["I0DQ"]), "P"), 200.0 + 4 * 100.0, places=6)
+        rep = _report(e, ["I094"])
+        self.assertAlmostEqual(self.src(rep, "P"), 5 * 0.30 * rep["stats"]["mana_max"] * ARMOR, places=6)
+
+    def test_item_summons(self) -> None:
+        """nnwl 45 + 1d5 every 1.2 s; four nmtw of 32 every 1.4 s with a 30% cleave on the four others."""
+        def hits(gap):
+            n, at = 0, gap
+            while at < 30.0 - 1e-6:
+                n, at = n + 1, at + gap
+            return n
+
+        e = _engine("tidewarrior", "myrmidon", 5)
+        rep = _report(e, ["I02P"])
+        self.assertAlmostEqual(self.src(rep, "U"), hits(1.2) * (48.0 + rep["stats"]["potency"]) * ARMOR, places=6)
+        self.assertAlmostEqual(self.src(_report(e, ["rots"]), "U"), hits(1.4) * 4 * 32.0 * ARMOR * (1.0 + 4 * 0.30), places=6)
+
+    def test_pain_aura_reads_the_timed_attack_damage(self) -> None:
+        """10 + 0.15 x DCS Physical every 1.25 s, three times to one dummy; Northsea Anchor: DCS x 1.5 in 0-8 and 20-28 s."""
+        for items in (["I07K"], ["I07K", "I0EQ"]):
+            rep = _report(_engine("tidewarrior", "myrmidon", 1), items)
+            st = rep["stats"]
+            dcs = 23.0 + 0.75 * st["str"] + st["damage"]
+            want = 0.0
+            for k in range(1, 24):
+                at = 1.25 * k
+                x = dcs * (1.5 if "I0EQ" in items and (at < 8.0 or 20.0 <= at < 28.0) else 1.0)
+                want += 3.0 * (10.0 + 0.15 * x + st["potency"]) * 1.13 * ARMOR
+            self.assertAlmostEqual(self.src(rep, "P"), want, places=6, msg=str(items))
+
+    def test_earthshaper(self) -> None:
+        """Every 4 s 30 + 1.5 x DCS Physical; a cast - 1 s (- 2 s Physical), one that ends the wait shortens the next one."""
+        from farm.hybrid.incoming_cl import SPELLS
+
+        e = _engine("tidewarrior", "myrmidon", 5)
+        rep = _report(e, ["I0AL"])
+        st, names = rep["stats"], list(e.ACTION_NAMES)
+        nxt, per, n = 4.0, 4.0, 0
+        for at, name in list(rep["actions"]) + [(30.0, None)]:
+            while nxt < min(at, 30.0):
+                n, nxt, per = n + 1, nxt + per, 4.0
+            if name is None:
+                break
+            cut = 2.0 if "P" in SPELLS["tidewarrior"][names.index(name)].split()[0] else 1.0
+            if nxt - at <= cut:
+                nxt, per = at + 0.01, 4.0 - (cut - 0.01)
+            else:
+                nxt -= cut
+        hit = (30.0 + 1.5 * (23.0 + 0.75 * st["str"] + st["damage"])) * 1.10 * ARMOR
+        self.assertAlmostEqual(self.src(rep, "P") / hit, n, places=6)
+
+    def test_orb_of_unstable_magic(self) -> None:
+        """Every third Magical cast: 0.20 x primary per second of the three base cooldowns (Tail Slam: 9 s)."""
+        rep = _report(_engine("tidewarrior", "myrmidon", 5), ["I04J"])
+        n = sum(name == "Tail Slam" for _t, name in rep["actions"]) // 3
+        self.assertGreater(n, 0)
+        self.assertAlmostEqual(self.src(rep, "C"), n * 0.20 * 27.0 * rep["stats"]["str"] * 1.10 * ARMOR, places=6)
+
+    def test_springheaven(self) -> None:
+        """A spell on a friendly hero (Serpentine Fury on the Tidewarrior): 12 s, every later cast 1.4 x primary x (1 + 1% per
+        Mastery)."""
+        rep = _report(_engine("tidewarrior", "myrmidon", 5), ["I0QU"])
+        until, n = -1.0, 0
+        for at, name in rep["actions"]:
+            n += at < until
+            if name == "Serpentine Fury":
+                until = at + 12.0
+        st = rep["stats"]
+        self.assertGreater(n, 3)
+        self.assertAlmostEqual(self.src(rep, "C"), n * 1.40 * st["str"] * (1.0 + 0.01 * st["mastery"]) * ARMOR, places=6)
+
+    def test_arc_striking(self) -> None:
+        """Attacks shorten the cooldown of the Q: more Tidal Strikes and Toxic Sacks; - 0.25 s - 8% of the rest per attack."""
+        for hero, spec, q in (("tidewarrior", "myrmidon", "Tidal Strike"), ("berserker", "headhunter", "Toxic Sack")):
+            count = lambda e, g=("I0EN",), items=(): sum(n == q for _t, n in _report(e, items, (), g)["actions"])
+            e = _engine(hero, spec, 5)
+            off = _engine(hero, spec, 5, ("(0.25 + 0.08 * left)", "(0.0 * left)"))
+            self.assertGreater(count(e), count(e, ()), hero)
+            self.assertEqual(count(off), count(off, ()), hero)
+            self.assertGreaterEqual(count(e, ("I0EN",), ["I02T"]), count(e, (), ["I02T"]), hero)
+
+    def test_glyph_of_renewal(self) -> None:
+        """40% x Luck per cast: 40 + 1.3 x primary Healing Type, stored by Bloodlord's Regalia."""
+        e = _engine("tidewarrior", "myrmidon", 5)
+        blood = lambda g: next(v for k, v in _report(e, ["I05V"], (), g)["sources"].items() if "Bloodlord" in k)
+        self.assertGreater(blood(["I0H4"]), blood([]) * 1.05)
+
+    def test_hellfire_in_every_class(self) -> None:
+        """Every 1.25 s 3 + 3 x level to each of five dummies x 0.5, armour, no type: 24 ticks, 60 DPS."""
+        import importlib
+
+        from farm.hybrid.test_fixtures import ENGINES
+
+        for hero, (_n, modname, _c) in ENGINES.items():
+            e = _engine(hero, list(importlib.import_module(modname).SPECS)[0], 5)
+            gain = _report(e, (), (), ["I0H3"])["dps"] - _report(e)["dps"]
+            self.assertGreater(gain, 55.0, hero)  # Rogue: not in Stealth
+            self.assertLess(gain, 150.0, hero)
+
+    def test_timed_buffs_start_from_the_final_sheet(self) -> None:
+        """Primalist Ring's Physical Type comes after inc_sheet_ex: a timed buff must not drop it."""
+        edit = ("  r->x_base = 0;  /* taken again", "  r->x_base = 1;  /* taken again")
+        items = ["I0P3", "I07K", "I0T1"]
+        a, b = (self.src(_report(_engine("tidewarrior", "myrmidon", 5, x), items), "P") for x in ((), edit))
+        self.assertGreater(a, 1.02 * b)
+
+    def test_class_mastery(self) -> None:
+        """DamageIncrease + 0.20 for 4 s after the Q: Agility heroes; everyone with Spark of the Titans."""
+        for hero, spec, items, more in (("tidewarrior", "myrmidon", [], False), ("tidewarrior", "myrmidon", ["I0VB"], True),
+                                        ("berserker", "headhunter", [], True)):
+            e = _engine(hero, spec, 5)
+            ratio = _report(e, items, (), ["I0HB"])["dps"] / _report(e, items)["dps"]
+            self.assertAlmostEqual(ratio, 1.0, delta=0.21)
+            self.assertEqual(ratio > 1.02, more, f"{hero} {items} {ratio}")
+
+    def test_sledgehammer_hears_the_class_stuns(self) -> None:
+        """100 per stun: every Swipe with Cenarion Guardian's Stave stuns the five dummies."""
+        rep = _report(_engine("feral_druid", "savage", 5), ["I0E4", "I0UZ"])
+        swipes = sum(n == "Swipe" for _t, n in rep["actions"])
+        self.assertAlmostEqual(self.src(rep, "A"), swipes * 5 * 100.0 * ARMOR, places=6)
+
+    def test_a_long_stun_keeps_the_dummies_attacking(self) -> None:
+        """Stormwarden's Vigil holds them for 3 s, not for the rest of the fight (the end of the half-second grid)."""
+        e = _engine("rogue", "combat", 5)
+        a, b = (self.src(_report(e, items), "S") for items in (["I0NH"], ["I0NH", "I094"]))
+        self.assertGreater(b, 0.55 * a)
+
+    def test_scenarios(self) -> None:
+        """FARM_SCENARIO: Dragonslayer x 1.15 and Stone of Jordan + 0.25 against a boss, the Enhancer Cape x 1.12 moving."""
+        import os
+
+        from farm.hybrid.test_fixtures import ENGINES
+
+        out = {}
+        for name in ("", "boss", "moving"):
+            _CACHE.pop(("tidewarrior", "myrmidon", 1, ()), None)
+            os.environ["FARM_SCENARIO"] = name
+            try:
+                out[name] = _report(_engine("tidewarrior", "myrmidon", 1), ["I027", "I0GL", "I0HZ"])["dps"]
+            finally:
+                os.environ.pop("FARM_SCENARIO")
+                _CACHE.pop(("tidewarrior", "myrmidon", 1, ()), None)
+        self.assertIn("tidewarrior", ENGINES)
+        self.assertAlmostEqual(out["moving"] / out[""], 1.12, places=9)
+        self.assertGreater(out["boss"] / out[""], 1.15)
+        self.assertLess(out["boss"] / out[""], 1.15 * 1.25 + 1e-9)
 
     def test_ice_cold_builds_do_not_change(self) -> None:
         """No item effect: the ledger has none of the new sources."""

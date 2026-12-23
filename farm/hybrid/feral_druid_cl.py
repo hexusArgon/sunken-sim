@@ -48,6 +48,8 @@ KERNEL = r"""
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 @INC_HEAD@
+#define CLS_DCS_ROW ad
+#define CLS_ITEM_DMG(r) ((r)->b_dcs - 32.0 - 0.75 * (r)->intel)
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-11-27 */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -747,6 +749,7 @@ void resolve(St* s, const Row* r, Sco* q, int b, double now) {
       raw *= 1.0 + 0.01 * spent;
     }
     swipe_hit(s, r, q, now, raw, N_SWIPE, 1.0);
+    if (X5(r, X5_I0UZ)) for (int t = 0; t < s->targets; t++) inc_stunned(r, s, t, now, 1.0, 1.25);  /* Cenarion Guardian's Stave */
     apply_rake(s, now, 0, s->targets);
     if (s->rend) s->bite_window = now + 2.0;
   } else if (b == B_BITE) {
@@ -1109,6 +1112,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
           (r->mask & S_SILM) ? SILENT_DUR : 0.0);
   double hero_ready = 0.0, next_attack = 0.0;
   int guard = 0;
+  inc_start(r, &s);
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
@@ -1575,9 +1579,9 @@ TALENT_BITS = {
     # IGNORED_TALENTS and the talent pages: no effect on the fight
     "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}  # I0OH Beastfury: summons +25% crit (Primal Instinct)
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"primal": 0, "guardian": 1, "savage": 2}
 
 # Level-15 Feral Druid O00R (map 2.5.2c), moved from the removed sunken_sim.feral_druid model

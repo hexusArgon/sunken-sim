@@ -82,6 +82,8 @@ KERNEL = r"""
 #define INC_OFF 0
 #endif
 @INC_HEAD@
+#define CLS_DCS_ROW ad
+#define CLS_ITEM_DMG(r) ((r)->b_dcs - 11.0 - 0.75 * (r)->intel)
 
 /* item specials (piece mask) */
 #define S_RING  (1UL<<0)
@@ -1173,6 +1175,7 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
 
   push(&s, 0.0, E_SWING);
   if (GM(r, G_HELL)) push(&s, 0.0, E_HELL);
+  if (s.direct) inc_start(r, &s);
   while (s.hn > 0 && !s.status) {
     double event_time = s.hq_w[0];
     double next_inc = 1.0e9;
@@ -1695,6 +1698,7 @@ TALENT_BITS = {
     "I0KO": 16,
 }
 GLYPH_BITS = {
+    "I0EN": 17, "I0H4": 18, "I0HB": 19,
     "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11, "I0OH": 12,
 }
@@ -1710,7 +1714,7 @@ MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0
                              "I06K", "I07U", "I0BR", "I07O", "I07Y", "I055", "I0NT", "I0QN", "lgdh", "I08J"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6", "I0H3"})
 # Codes the mage oracle never reads: picking them changes nothing in the fight.
-NO_EFFECT = {"I0EN", "I0Q8"}
+NO_EFFECT = {"I0Q8"}
 # Codes the oracle reads through _has() but the kernel does not model (other heroes' talents).
 UNSUPPORTED_CODES = {"I0SA", "I0PU", "I0PS", "I0Q9_ARCANE"}
 GROUP_NAMES = {0: None, 1: "shop", 2: "drop", 3: "shop_random"}

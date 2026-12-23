@@ -95,6 +95,7 @@ KERNEL = r"""
 #define S_SKULL (1UL<<29)  /* Skull of Mannoroth I0TW */
 #define S_HOOD (1UL<<30)   /* Malefic Hood I0TX */
 @INC_HEAD@
+#define CLS_DCS_ST(r, s, d) (s)->dcs0 += (d)
 #define CLS_CRIT_RAW 1
 
 #define T_WGUARD (1u<<0)
@@ -881,6 +882,7 @@ void fight_policy(Row* r, St* sp, int spread, int tap, int siphon) {
   double haunt_at = 1.0, agony_at = 1.0, imm_at = 1.0, flush_at = 1.0;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1433,9 +1435,9 @@ TALENT_BITS = {
     "I0PK": 9, "I040": 10, "I0TQ": 11, "I0M0": 12, "I0PM": 13, "I0PL": 14, "I0TR": 15, "I0PI": 16, "I0TP": 17,
     "I0MD": 21, "I0MC": 22,  # pages
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"demonology": 0, "destruction": 1, "affliction": 2}
 # every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures
 INCOMING_TALENTS = frozenset()

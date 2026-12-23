@@ -638,6 +638,7 @@ double fight(const Row* r, int* status) {
   int hit_j = -1, hit_k = -1;
   double next_attack = 0.0, busy = 0.0;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 200000) break;
@@ -739,6 +740,7 @@ double fight(const Row* r, int* status) {
       double raw = 20.0 + 0.25 * dcs(r, &s, hit_t) + 0.05 * r->hp;
       busy = cast(r, &s, B_DEMO, moment, demo_cd, 10.0);
       s.demo_until = hit_t + 5.0;
+      if (TM(r, (1u<<25))) for (int t = 0; t < targets; t++) inc_stunned(r, &s, t, hit_t, 1.0, 0.0);  /* Hellscream I0FC: stun 0.5 s */
       hit(r, &s, N_DEMO, K_PHYS, raw, 1.0, hit_t, 1, (double)targets);
       damage_mana(r, &s, (double)targets);
       next_attack = (next_attack >= busy) ? next_attack : busy;
@@ -1158,8 +1160,8 @@ TALENT_BITS = {
     # warrior.IGNORED_TALENTS: no effect on the fight
     "I0MD": 20, "I0MC": 21, "I0FJ": 22, "I08K": 23, "I0O2": 24, "I0FC": 25,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = frozenset()
 SPECS = {"protection": 0, "arms": 1, "fury": 2}
 # Part B (2026-12-18): every build runs the direct path (Enraged Regeneration: 6% x Luck on every damage the warrior
 # takes, x 1.5 below 40% health); -DINC_OFF=1 replays the Part-A fixtures. Class readers of the layer: Bladestorm

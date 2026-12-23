@@ -38,6 +38,8 @@ def main() -> int:
     ap.add_argument("--name", default="", help="data folder name (default <hero>-<spec>-opencl-top<N>)")
     ap.add_argument("--data", default="", help="explicit data folder (overrides --name)")
     ap.add_argument("--budget", type=float, default=0.0, help="pause with checkpoint after this many seconds")
+    ap.add_argument("--scenario", default="", choices=("", "boss", "moving", "boss,moving"),
+                    help="count what items give only against a boss / to a moving hero (default: neither, the dummies)")
     args = ap.parse_args()
     from farm.hybrid.opencl_route import SPECS
 
@@ -47,7 +49,8 @@ def main() -> int:
 
     gate = A.policy({"hero": args.hero})
     # bare-top50 runs get their own folder: an old bare-top10 job.json in the same folder would be resumed as is
-    name = args.name or f"{args.hero}-{args.spec}-opencl-top{args.top}" + ("-gate50" if gate == A.BARE50 else "")
+    name = args.name or f"{args.hero}-{args.spec}-opencl-top{args.top}" + ("-gate50" if gate == A.BARE50 else "") \
+        + (f"-{args.scenario.replace(',', '-')}" if args.scenario else "")
     data = Path(args.data) if args.data else REPO.parent / "sunken-sim-runs" / name
     data.mkdir(parents=True, exist_ok=True)
     os.environ["FARM_DATA"] = str(data)
@@ -65,6 +68,8 @@ def main() -> int:
         job = dict(id=data.name, worker="local-hybrid", hero=args.hero, spec=args.spec, pool="mixed", top=args.top,
                    targets=args.targets, start=0, end=space.total - 1, admission_policy=gate,
                    backend="opencl", preset=args.preset or None)
+        if args.scenario:
+            job["scenario"] = args.scenario
         job_path.write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
     job.update(fire_cl_workers=args.workers, fire_cl_span=args.span)
     total = int(job["end"]) - int(job["start"]) + 1
@@ -130,6 +135,11 @@ def main() -> int:
               f"{json.dumps(checked, ensure_ascii=False, default=str)[:2000]}", flush=True)
         return 2
     print(f"GPU parity preflight: exact on {checked.get('name')} ({checked.get('seconds')} s)", flush=True)
+    # the parity check above runs on the fixtures' own scenario; the engines of the run are built after this line
+    if job.get("scenario"):
+        os.environ["FARM_SCENARIO"] = job["scenario"]
+    else:
+        os.environ.pop("FARM_SCENARIO", None)
     t0 = time.time()
     try:
         result = H.run_job(job, box, tick)

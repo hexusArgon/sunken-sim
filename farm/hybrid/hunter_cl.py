@@ -868,6 +868,7 @@ double fight(const Row* r, int* status_out) {
           (r->mask & S_SILM) ? SILENT_DUR : 0.0);
   double next_attack = 0.0, next_tick = 1.0, busy = 0.0;
   int guard = 0;
+  inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1427,9 +1428,9 @@ TALENT_BITS = {
     # talent pages: UI only
     "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"marksmanship": 0, "beast_mastery": 1, "survival": 2}
 
 # Level-15 Hunter H001 (map 2.5.2c), moved from the removed sunken_sim.hunter model

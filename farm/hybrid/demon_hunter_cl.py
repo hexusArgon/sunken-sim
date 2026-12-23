@@ -775,6 +775,7 @@ double fight(const Row* r, int* status_out) {
   if (!nova) s.nxt[K_INNER] = FAR;
   double next_attack = 0.0, next_fury = 1.0, busy = 0.0;
   int guard = 0;
+  inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1274,8 +1275,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Demonic Wards armour, Darkness for allies; pages)
     "I05M": 20, "I0PA": 21, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = frozenset()
 SPECS = {"havoc": 0, "vengeance": 1, "devourer": 2}
 
 # Level-15 Demon Hunter (map 2.5.2c), moved from the removed sunken_sim.demon_hunter model

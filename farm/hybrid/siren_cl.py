@@ -93,6 +93,7 @@ KERNEL = r"""
 #define S_SKYF (1UL<<26)   /* Skyfeather Gloves I0T2: summon damage restores mana */
 #define S_BEASTI (1UL<<27) /* Beastfury I0OH */
 @INC_HEAD@
+#define CLS_DCS_ST(r, s, d) (s)->power += (d)
 
 #define T_SEAF (1u<<0)
 #define T_ELSHOT (1u<<1)
@@ -791,6 +792,7 @@ void fight_policy(Row* r, St* sp, int use_la, int use_song) {
   double next_attack = 0.0, busy = 0.0, tick_next = 1.0, clock = 0.0;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1306,9 +1308,9 @@ TALENT_BITS = {
     # no effect on the fight: Alluring Voice (disarm), pages
     "I08H": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"sharpshooter": 0, "watershaper": 1, "seagrace": 2}
 # Part B (2026-12-23): every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures. No class effect reads
 # the hero's health or the incoming hits; the layer's items and Icy Quiver on the items' Chills do.

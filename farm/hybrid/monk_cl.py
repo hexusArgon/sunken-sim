@@ -691,6 +691,7 @@ void power_strike(const Row* r, St* s, double now, int proc, double weight) {
     rm_tick(r, s, now, 1.0, 1.0);
     rm_tick(r, s, now, 1.0, 1.0);
   }
+  if (!proc && s->ps_avatar == X_NIUZAO) inc_stunned(r, s, 0, now, 1.0, 0.0);  /* the avatar's stun */
   if (!proc && (s->ps_avatar == X_NIUZAO || s->ps_avatar == X_YULON)) s->ps_avatar = X_NONE;
   if ((r->mask & S_GAZE) && !proc) white_tiger(r, s, 0.15 * damage, now);
 }
@@ -978,6 +979,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
   int inc_dirty = 1, hit_j = -1, hit_k = -1;
   double next_inc = 1.0e9;
   int guard = 0;
+  inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1561,8 +1563,8 @@ TALENT_BITS = {
     # 20 / 21 talent pages, 25 Drunken Haze (no effect); 22-24, 26-28 healing / incoming-hit talents (since 2026-12-04)
     "I0MD": 20, "I0MC": 21, "I0U7": 22, "I0L2": 23, "I0PN": 24, "I0L1": 25, "I09U": 26, "I04Y": 27, "I0KY": 28,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0OH"}
 SPECS = {"windwalker": 0, "brewmaster": 1, "mistweaver": 2}
 NNEG = 32
 

@@ -236,6 +236,16 @@ def make_build(space, items: dict, chunk: int, talents=(), glyphs=(), points: di
     return apply_points(build, points) if points else build
 
 
+def scenario_opts() -> list[str]:
+    """Kernel build options of FARM_SCENARIO ("boss", "moving" or both with a comma): what the items give against a boss
+    and to a moving hero. Empty: standing in front of the training dummies (the default of every run and fixture)."""
+    names = [x for x in os.environ.get("FARM_SCENARIO", "").replace(" ", "").split(",") if x]
+    known = {"boss": "-DSCN_BOSS=1", "moving": "-DSCN_MOVE=1"}
+    if set(names) - set(known):
+        raise ValueError(f"FARM_SCENARIO: unknown {sorted(set(names) - set(known))}, known: {sorted(known)}")
+    return [known[x] for x in known if x in names]
+
+
 class ExactCL:
     """One compiled kernel pair (item-only scan, full fights) plus catalog tables."""
 
@@ -259,7 +269,7 @@ class ExactCL:
         self.device = device or pick_device(cl)
         self.ctx = cl.Context([self.device])
         self.queue = cl.CommandQueue(self.ctx)
-        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"]
+        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"] + scenario_opts()
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
         source = self.KERNEL
@@ -394,7 +404,7 @@ class ExactCL:
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"]
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + scenario_opts()
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags

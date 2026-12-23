@@ -96,6 +96,7 @@ KERNEL = r"""
 #define S_BOX (1UL<<16)    /* Box of Harmless Tools I0S5 */
 #define S_BELT (1UL<<28)   /* Clockwork Belt I0S6 */
 @INC_HEAD@
+#define CLS_DCS_ST(r, s, d) do { (s)->power += (d); (s)->mis_raw += 0.20 * (d); } while (0)
 #define CLS_CRIT_RAW 1
 
 #define T_BATTERY (1u<<0)
@@ -588,7 +589,7 @@ void goblin_attack(const Row* r, St* s, int i, double now) {
     s->g_zap[i] = now + 5.0;
     double zap = (10.0 + 0.10 * r->mana_max) * ((now < s->ion_until) ? 1.30 : 1.0);
     summon_hit(r, s, N_ZAP, zap, now, 0, 0, 0.0, 0.0, mult, w, i, 0);
-    if (s->direct) { double p = chance01(0.25 * luck_at(r, now)) * w; bmaybe(ST_ARGS(s, 0), now, 0.5, p, p); }
+    if (s->direct) { double p = chance01(0.25 * luck_at(r, now)) * w; bmaybe(ST_ARGS(s, 0), now, 0.5, p, p); inc_stunned(r, s, 0, now, p, 0.0); }
   }
 }
 
@@ -885,6 +886,7 @@ void fight_policy(Row* r, St* sp, int use_exo) {
   double next_attack = 0.0, busy = 0.0, clock = 0.0, tick_at = 1.0;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1401,9 +1403,9 @@ TALENT_BITS = {
     "I0Q2": 10, "I0EF": 11, "I0N5": 12, "I0Q4": 13, "I0S0": 14, "I0S1": 15, "I0Q1": 16, "I0S2": 17,
     "I0MD": 21, "I0MC": 22,  # pages
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"engineering": 0, "demolitions": 1, "nanotech": 2}
 # every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures
 INCOMING_TALENTS = frozenset()

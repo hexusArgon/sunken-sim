@@ -86,7 +86,6 @@ _BASE = r"""
 #define G_UNSL  (1u<<1)
 #define G_SUPR  (1u<<2)
 #define G_FREN  (1u<<3)
-#define G_HELL  (1u<<4)
 #define G_THUN  (1u<<5)
 #define G_BLOOD (1u<<6)
 #define G_ANIM  (1u<<7)
@@ -1109,6 +1108,8 @@ KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
 #define CLS_SUMMON_SRC (1UL<<7 | 1UL<<23 | 1UL<<24)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define BS 8
 @INC_HEAD@
+#define CLS_DCS_ROW ad
+#define CLS_ITEM_DMG(r) ((r)->b_dcs - 13.0 - 0.75 * (r)->intel)
 /* INC_OFF 1 (tests only): the Part-A kernel (no incoming hits, no direct path) */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -1601,7 +1602,8 @@ KERNEL = _rep(KERNEL, """  q.echo_ch = 0.10 * (1.0 + sc->luck);
 #if INC_OFF
   s.hits_on = 0; s.hp_on = 0;
 #endif
-  int hit_j = -1, hit_k = -1;""")
+  int hit_j = -1, hit_k = -1;
+  if (s.direct) inc_start(sc, &s);""")
 KERNEL = _rep(KERNEL, """    if (s.status) break;
     int k = 0;""", """    if (s.status) break;
     if (s.direct) {
@@ -1678,10 +1680,11 @@ TALENT_BITS = {
     "I0EB": 23,
 }
 GLYPH_BITS = {
-    "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
+    "I0EN": 17, "I0H4": 18, "I0HB": 19,
+    "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 20, "I0H5": 5, "I0H6": 6, "I0HC": 7,
     "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11, "I0OH": 12,
 }
-NO_EFFECT = {"I0EN"}
+NO_EFFECT = frozenset()
 # Part B (2026-12-14): every build runs the direct path (Lightning Shield answers the layer's dummy attacks); -DINC_OFF=1
 # replays the Part-A fixtures. Map fixes of the direct path (fixtures re-frozen as model_fix): item penetration only on
 # the auto attack, Fire Orb / Sulfuras with Potency and the pool, Elemental Fusion as DamageIncrease + 0.25,

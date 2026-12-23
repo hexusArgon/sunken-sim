@@ -85,6 +85,7 @@ KERNEL = r"""
 #define S_VOID (1UL<<20)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
 #define S_ICLV (1UL<<21)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour (attacks have no type) */
 @INC_HEAD@
+#define CLS_HIDDEN(s) ((s)->stealth_pending)
 
 #define T_PHANTOM (1u<<0)
 #define T_FW (1u<<1)
@@ -739,6 +740,7 @@ double fight(const Row* r, int* status) {
   double next_pressure = (TM(r, T_VANISH) && !s.direct) ? 0.2 : FIGHT * 10.0;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -881,6 +883,8 @@ double fight(const Row* r, int* status) {
     double dealt = hit_pre(r, &s, auto_name, K_ATTACK, raw, r->attack_potency, moment, 0, INC_AUTO(r), inc, chance, 1.0, &vend);
     /* PreDamage_Heroes: Sinister Strike's B01A strike lands inside the attack's damage event; OnDamage_Heroes: Rupture
      * (first time / Shadow Dance) or Combat Potency, before the attack's Vendetta feed */
+    /* Cheap Shot I049: the attack of Sinister Strike / Dispatch stuns 3 s */
+    if (TM(r, (1u<<20)) && (sinister || dispatch)) inc_stunned(r, &s, 0, moment, 1.0, 0.0);
     if (sinister) {
       hit(r, &s, N_STRIKE, K_PHYS, 35.0 + 1.10 * power + 0.50 * r->agi, 1.0, moment, 0, 1.0);
       damage_mana(r, &s, 1.0);
@@ -1262,8 +1266,8 @@ TALENT_BITS = {
     # rogue.IGNORED_TALENTS: no effect on the fight
     "I049": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = frozenset()
 SPECS = {"subtlety": 0, "combat": 1}
 # Part B (2026-12-23): every build runs the direct path (Stealth's 30% evasion and the items' hit factors decide the
 # landed dummy hits); -DINC_OFF=1 replays the Part-A fixtures. Class reader of the layer: Vanish (evaded attacks).

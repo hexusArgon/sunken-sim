@@ -85,6 +85,8 @@ KERNEL = r"""
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the druid's own (healer E009) */
 #define LEVEL 15
 @INC_HEAD@
+#define CLS_DCS_ROW ad
+#define CLS_ITEM_DMG(r) ((r)->b_dcs - 11.0 - 0.75 * (r)->intel)
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-11-27 */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -149,7 +151,6 @@ KERNEL = r"""
 #define G_UNSL  (1u<<1)
 #define G_SUPR  (1u<<2)
 #define G_FREN  (1u<<3)
-#define G_HELL  (1u<<4)
 #define G_THUN  (1u<<5)
 #define G_BLOOD (1u<<6)
 #define G_BV G_BLOOD  /* Glyph of Blood Violence I0H6 */
@@ -748,6 +749,7 @@ void resolve(St* s, const Row* tl, const Row* sc, Sco* q, int name, double now) 
     double raw = 120.0 + 1.5 * tl->intel + 0.05 * tl->mana_max * s->surge;
     raw *= 1.0 + 0.12 * (double)active_starfalls(s, now);
     deal(s, tl, sc, q, N_STARFIRE, raw, now, 1.0, 0, main_wisp(s, now), balance_scale(tl, s));
+    if (rooted(s, now)) inc_stunned(tl, s, 0, now, 1.0, 0.0);  /* a rooted target is stunned */
     if (TM(tl, T_ECHO)) push(s, now + 1.5, K_ECHO, raw * 0.35, 0);
   } else {
     double share = spread_share(s, now);
@@ -905,6 +907,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
   const double cast_time = CAST_POINT + CAST_BACKSWING;
   double hero_ready = 0.0, next_attack = 0.0;
   int guard = 0;
+  inc_start(tl, &s);
   while (guard < 200000) {
     guard += 1;
     if (s.status) break;
@@ -1169,7 +1172,7 @@ TALENT_BITS = {
     "I0K2": 17, "I02F": 18, "I0K3": 19, "I0ML": 20,
 }
 GLYPH_BITS = _S.GLYPH_BITS
-NO_EFFECT = {"I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"restoration": 0, "balance": 1}
 
 # Level-15 Druid E009 (map 2.5.2c), moved from the removed sunken_sim.druid model

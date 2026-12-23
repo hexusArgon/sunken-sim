@@ -92,6 +92,7 @@ KERNEL = r"""
 /* Treasures of Atlantis: the relics it counts (I0QN, I06B, I0GQ, I055, I0JO above) */
 #define S_RELIC (S_SILM | S_MOTW | S_PACK | S_ICLV | S_GALA | (0xFFUL<<28))  /* + I0BB I0AL I02T I0NI I07W I0HR I04J I06S */
 @INC_HEAD@
+#define CLS_DCS_ST(r, s, d) (s)->power += (d)
 #define CLS_CRIT_RAW 1
 
 #define T_COASTAL (1u<<0)
@@ -779,6 +780,7 @@ void fight_policy(Row* r, St* sp, int use_serp, int recall) {
   double next_attack = 0.0, busy = 0.0, clock = 0.0;
   int hit_j = -1, hit_k = -1;
   int guard = 0;
+  if (s.direct) inc_start(r, &s);
   while (1) {
     guard += 1;
     if (guard > 400000) break;
@@ -1255,9 +1257,9 @@ TALENT_BITS = {
     "I0LL": 9, "I0LJ": 10, "I04N": 11, "I0LH": 12, "I0LG": 13, "I05I": 14,
     "I0MD": 21, "I0MC": 22,  # pages
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"myrmidon": 0, "guardian": 1}
 # every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures. These talents need the hero's health or the
 # incoming hits

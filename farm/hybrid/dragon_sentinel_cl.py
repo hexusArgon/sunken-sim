@@ -661,6 +661,7 @@ void burnout_impact(const Row* r, St* s, double now, int source, double w, doubl
   int value;
   if (TM(r, T_WORLD) && source == B_HERO) value = SP_OBS ? -1 : 3;
   else value = 2;
+  if (value < 0) for (int t = 0; t < r->targets; t++) inc_stunned(r, s, t, now, w, 0.0);  /* Obsidian: a stun instead */
   double w12, w3;
   if (value >= 0) {
     double keep = (miss < 0.0) ? (1.0 - w) : miss;
@@ -877,6 +878,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
   for (int k = 0; k < 6; k++) s.nxt[k] = 0.0;
   double next_attack = 0.0, busy = 0.0, clock = 0.0;
   int loops = 0;
+  inc_start(r, &s);
   while (1) {
     loops += 1;
     if (loops > 400000) break;
@@ -1023,6 +1025,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
       }
       s.tnow = hit_at;
       inc_cast(r, &s, hit_at, key);
+      if (key == K_SHIELD) inc_stunned(r, &s, 0, hit_at, 1.0, 0.0);  /* Colossal Sledgehammer: the stun of Blazing Shield */
       cast_heal(r, &s, hit_at, cost);
       if (key != K_FORM) {
         double base = (key == K_BURN || key == K_CLEANSE || key == K_SHIELD) ? 8.0 : 7.0;
@@ -1460,8 +1463,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight
     "I0MF": 21, "I0MQ": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0OH"}
 SPECS = {"ruby": 0, "obsidian": 1, "emerald": 2}
 
 # Level-15 Dragon Sentinel (map 2.5.2c), moved from the removed sunken_sim.dragon_sentinel model

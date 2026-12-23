@@ -550,6 +550,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
   const int hoj = TM(tl, T_HOJ) != 0;
   const int zeal = TM(tl, T_ZEAL) != 0;
   int guard = 0;
+  inc_start(sc, &s);
   while (next_attack < FIGHT || next_cs < FIGHT || next_hammer < FIGHT || s.nh > 0) {
     guard += 1;
     if (guard > 200000) break;
@@ -601,6 +602,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
         if (!s.due[i]) continue;
         double w = s.h_w[i];
         pemit(sc, &s, N_HAMMER, (5.0 + 10.0 + 0.45 * tl->str), w, 1, tg, moment, 1.0, tl->mastery + mastery_bonus, 0, P_MAG, -1);
+        for (int k = 0; k < sc->targets; k++) inc_stunned(sc, &s, k, moment, w * chance01(0.05 * s.lm), 0.0);  /* Sledgehammer */
         damage_mana(&s, tl, tg);
         s.h_idx[i] += 1;
         s.h_next[i] = (s.h_idx[i] < olen) ? (s.h_start[i] + orbit[s.h_idx[i]]) : s.h_end[i];
@@ -1127,10 +1129,10 @@ TALENT_BITS = {
     "I069": 17, "I09L": 18, "I0I1": 19, "I09Z": 20, "I0OR": 21, "I0OQ": 22, "I0OU": 23,
     "I0OS": 24,
 }
-GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0H0": 7, "I0GZ": 8,
+GLYPH_BITS = {"I0H3": 20, "I0EN": 17, "I0H4": 18, "I0HB": 19, "I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0H0": 7, "I0GZ": 8,
               "I0H6": 9}
 # glyphs that sunken_sim.paladin (stats_of, _mana_regen, the fight) never reads
-NO_EFFECT = {"I0H3", "I0EN"}
+NO_EFFECT = frozenset()
 SPECS = {"retribution": 0, "protection": 1, "holy": 2}
 NNEG = 32
 
