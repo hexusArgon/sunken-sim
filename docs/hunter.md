@@ -1,5 +1,7 @@
 # Hunter
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Hunter карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u/w3t` (свой парсер `dump_obj.py`, `library._parse_objects` для w3a сломан).
 
 Сим — точное float64 OpenCL-ядро `farm/hybrid/hunter_cl.py` (Python-модель `sunken_sim/hunter.py` удалена 2026-11-27; до удаления 2760 боёв и 18 доводок заморожены бит-в-бит в `farm/hybrid/fixtures/hunter.json`, проверка — `python3.11 -m unittest farm.hybrid.test_fixtures`). Ожидаемый урон за 30 секунд, 5 целей, броня 15. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py hunter` (пишет `extract/hunter-one-slot.json`). Входящие удары манекенов и правки по карте — `docs/defense-model.md`. Ключ пула классовых вещей — `"Hunter"`.
@@ -32,7 +34,7 @@ DCS = `30 + 0,75 × AGI + урон вещей`; под Bestial Wrath DCS ×`(1 +
 
 | Источник | Формула | Тип |
 |---|---|---|
-| Автоатака | DCS; под Bestial Wrath белая часть ×(1 + Inner Fire 0,33, +0,25 с Wild Power) | Physical атака, крит героя |
+| Автоатака | DCS; под Bestial Wrath белая часть ×(1 + Inner Fire 0,33, +0,25 с Wild Power) | атака без типа, крит героя |
 | Serpent Sting | `85 × ранг + 0,85 × DCS + 0,40 × AGI` | Physical |
 | Тики Sting | глобальный таймер 1,0 с (с Poisoned Arrows `1/(1+0,05×Potency)`), по каждой цели с B01C: `5 × ранг + 0,10 × DCS` | Physical от героя; в BM — от дамми ATTACK_NORMAL (считается как урон питомца) |
 | Multi-Shot | по стреле `10 + 60 × ранг + 0,70 × DCS + 0,30 × AGI`; ×1,10 Volley, ×1,10 Mongoose, ×1,25 Elven Recurve Bow | Physical; с Steel Arrowheads / Steel Quiver 30%×удача — Pierce-атака с критом |

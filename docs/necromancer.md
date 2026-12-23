@@ -1,12 +1,14 @@
 # Necromancer
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Necromancer карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u/w3t` (свой парсер `dump_obj.py`, т.к. `library._parse_objects` ломается на w3a).
 
 Ядро `farm/hybrid/necromancer_cl.py` (Python-модель удалена 2026-12-07, эталоны — `farm/hybrid/fixtures/necromancer.json`) считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py necromancer` (пишет `extract/necromancer-one-slot.json`). Ключ пула классовых вещей — `"Necromancer"` (магазин 135, дроп 190, легендарки 8).
 
 ## Лист
 
-Necromancer O00H, тип атаки MAGIC (автоатаки считаются магическими, как у Shaman). На 6 уровне STR 21, AGI 15 (uagp нет — допущение), INT 39. Основной атрибут — интеллект. Белый удар 13 + 1d1 = 14, DCS = `14 + 0,75 × INT + урон предметов`. Взмах 1,85 с. Мана `175 + 7 × INT`, здоровье — `max_hp(230, STR)` + предметы.
+Necromancer O00H, тип атаки MAGIC, но типа урона у автоатак и Teeth нет: бонусы магического типа к ним не идут. На 6 уровне STR 21, AGI 15 (uagp нет — допущение), INT 39. Основной атрибут — интеллект. Белый удар 13 + 1d1 = 14, DCS = `14 + 0,75 × INT + урон предметов`. Взмах 1,85 с. Мана `175 + 7 × INT`, здоровье — `max_hp(230, STR)` + предметы.
 
 Спек — уровень A0G4 на `Glyphs_Unit[3]`: 1 Bone, 2 Blood, 3 Essence (Teeth вместо Raise Dead). Таланты — `Talents_Unit[3]`. Глобальных КД у некроманта нет.
 
@@ -53,7 +55,7 @@ Voodoo, пробиванием, Fire Orb, Sulfuras, Voidseeker I07Y, Iron Cleave
 - Sulfuras: (INT + Potency) магическим, крит заклинаний, пул; эхо — ENHANCED (без Potency, пула, Mallet);
 - Blood Reaper ×0,88 и Blood Sacrifice (+0,5% HP) — на любой урон героя, включая предметы; пассив Corpse Explosion
   срабатывает и от урона предметов (кроме DISEASE);
-- скелеты — призванные: без предметного пробивания и пула, Mallet ×0,5; Dinokeeper's Warmace (атаки героя при живом
+- скелеты — призванные: без предметного пробивания, Mallet ×0,5, предметы призванных — docs/defense-model.md (2026-12-23); Dinokeeper's Warmace (атаки героя при живом
   скелете, удар 1,6 × DCS) и Shugi's Swimsuit (атаки скелетов, 75) идут через урон скелета (Potency, Pet Damage);
 - Chromatic Hourglass режет Grim Scythe (Q = A0I6).
 

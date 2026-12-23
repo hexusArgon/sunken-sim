@@ -48,8 +48,8 @@ _SHEET = (_SHEET
           .replace("  __global const double* base;\n} Tab;",
                    "  __global const double* base; __global const ulong* pimask; __global const double* pinc;\n"
                    "  __global const double* phealth;\n} Tab;")
-          .replace("  ulong mask = 0;\n", "  ulong mask = 0;\n  inc_sheet_init(r);\n  double health_flat = 0.0;\n", 1)
-          .replace("    ulong m = T->pmask[p];\n    mask |= m;\n", "    ulong m = T->pmask[p];\n    mask |= m;\n    r->imask |= T->pimask[p];\n", 1)
+          .replace("  ulong mask = 0;\n", "  ulong mask = 0;\n  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);\n  double health_flat = INC_ESC_HP(pts);\n", 1)
+          .replace("    ulong m = T->pmask[p];\n    mask |= m;\n", "    ulong m = T->pmask[p];\n    mask |= m;\n    INC_COPY(r, T, p);\n", 1)
           .replace("    cast_lock += u[1];\n", "    cast_lock += u[1];\n    health_flat += T->phealth[chosen[si]];\n"
                    "    INC_FOLD(r, T->pinc + (long)chosen[si] * NINC);\n", 1)
           .replace("  r->spell_crit = sc; r->nexec = nexec; r->targets = targets;\n}",
@@ -61,7 +61,7 @@ _SHEET = (_SHEET
                    "  (void)inc_sheet_finish(r, hp);  /* Primalist Ring: Physical Type only, no druid damage has it */\n"
                    "  r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0"
                    " || r->voodoo != 0.0) ? 1 : 0;\n}", 1))
-assert "INC_FOLD(r, T->pinc" in _SHEET and "r->imask |= T->pimask[p]" in _SHEET and "r->pool_on" in _SHEET and "phealth;" in _SHEET
+assert "INC_FOLD(r, T->pinc" in _SHEET and "INC_COPY(r, T, p)" in _SHEET and "r->pool_on" in _SHEET and "phealth;" in _SHEET
 _KERNELS = _cut(_S._BASE, "#define TAB_ARGS", "SENTINEL") if "SENTINEL" in _S._BASE else _S._BASE[_S._BASE.index("#define TAB_ARGS"):]
 _KERNELS = (_KERNELS.replace("    __global const double* base\n", "    __global const double* base, __global const ulong* pimask, __global const double* pinc, \\\n"
                              "    __global const double* phealth\n", 1)
@@ -185,6 +185,7 @@ KERNEL = r"""
 #define N_SPLASH 7
 #define N_SULF 8
 #define N_SULF_ECHO 9
+#define N_ECHO N_SULF_ECHO
 /* incoming-hit sources (farm/hybrid/incoming_cl.py) */
 #define N_REFL 10
 #define N_SUNS 11
@@ -317,6 +318,7 @@ double pen_taken(double armor, double p1, double p2) {
 }
 
 inline double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -462,10 +464,10 @@ double dtk(const Sco* q, int k, int w, double w2, double w4) {
   return (1.0 - w2 - w4) * q->tk[k][w] + w2 * q->tk[k][w + 2] + w4 * q->tk[k][w + 4];
 }
 /* the druid's Magical Type damage of a deal: every dummy when it hits all of them, else the main one */
-void dap_hit(const Row* tl, St* s, double now, int all, double count) {
+void dap_hit(const Row* tl, St* s, double now, int all, double count, int magic) {
   if (all) for (int t = 0; t < s->targets; t++) inc_bv(s, t, now, count / (double)s->targets);
   else inc_bv(s, 0, now, count);
-  if (!s->ap_on) return;
+  if (!s->ap_on || !magic) return;
   if (all) for (int t = 0; t < s->targets; t++) inc_apoc(tl, s, t, now, 1, count / (double)s->targets);
   else inc_apoc(tl, s, 0, now, 1, count);
 }
@@ -473,9 +475,11 @@ void dap_hit(const Row* tl, St* s, double now, int all, double count) {
 /* druid.score_events, normal event; pk = armour kind */
 double score_ev(St* s, const Row* sc, Sco* q, int name, double raw, double now, double count, double mscale, int attack,
                 int has_wisp, double extra, double w2, double w4) {
-  double amount = (raw * mscale + sc->potency) * magical(sc, now, MAST(sc, s), extra);
+  /* an attack has no damage type: Glass Cannon only (INC_OFF: Magical Type) */
+  double amount = (raw * mscale + sc->potency * inc_thorn(sc, attack))
+                  * ((attack && !INC_OFF) ? (GM(sc, G_GLASS) ? 1.15 : 1.0) : magical(sc, now, MAST(sc, s), extra));
   amount *= dtk(q, attack ? P_ATK : P_MAG, has_wisp, w2, w4) * INC_MALLET(sc, 0);  /* Magical Type / attacks */
-  if (attack) amount *= crit_factor(sc->crit, 2.0 + sc->rating);
+  if (attack) amount *= crit_factor(sc->crit, 2.0 + sc->rating) * (1.0 + atk_inc(sc, s, now));
   else if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
   amount *= exec_factor(sc, now) * count;
   if (sc->pool_on) amount *= pool_share(sc, s, now, has_wisp);
@@ -515,12 +519,12 @@ void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, dou
     }
     dealt += score_ev(s, sc, q, name, raw, now, count * share, mscale, attack, has_wisp, extra, w2, w4);
   }
-  dap_hit(tl, s, now, all, count);
+  dap_hit(tl, s, now, all, count, INC_OFF || !attack);
   after_damage(s, tl, now, count);
   if (s->hp_on) inc_dealt(tl, s, now, dealt / count, count);
 }
 
-/* a treant's damage on dummy t (summons: no item penetration, no Potency; the wisp armour as the treants' own hits) */
+/* a treant's damage on dummy t (PreDamage_Increase of a summon: inc_summon_dmg; no item penetration) */
 void treant_hit(const Row* r, St* s, int name, double raw, int t, double when, double w, int attack) {
   const Row* sc = s->sc;
   double w2 = 0.0, w4 = 0.0;
@@ -528,8 +532,14 @@ void treant_hit(const Row* r, St* s, int name, double raw, int t, double when, d
     double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
     w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
   }
-  double amount = raw * 1.0 * dtk(s->q, P_PLAIN, 0, w2, w4) * exec_factor(sc, when) * INC_MALLET(sc, 0) * w;
+  double ws = (t == 0) ? main_wisp(s, when) : wisp_count(s, when) / (double)s->targets;
+  ws = (ws < 1.0) ? ws : 1.0;
+  raw = inc_summon_dmg(r, s, raw, sc->potency, attack, 0.0, 15.0 - 3.0 * ws, 0.0, GM(sc, G_GLASS));
+  double tk = INC_OFF ? dtk(s->q, P_PLAIN, 0, w2, w4)
+              : ws * dtk(s->q, P_PLAIN, 1, w2, w4) + (1.0 - ws) * dtk(s->q, P_PLAIN, 0, w2, w4);  /* the wisp's - 3 */
+  double amount = raw * 1.0 * tk * exec_factor(sc, when) * INC_MALLET(sc, 0) * w;
   if (amount != 0.0) add_src(s->q, name, amount);
+  if (!INC_OFF && INC2(r, I2_SKYF)) { drecover(s, r, when); inc_skyfeather(r, s, amount); }
   inc_bv_summon(s, t, when, w);
   if (attack) inc_swim(r, s, t, when, w);
 }
@@ -584,6 +594,19 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+double cls_enh_(St* s, int t, double when) {
+  double w2 = 0.0, w4 = 0.0;
+  if (s->ap_on) {
+    double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
+    w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
+  }
+  return dtk(s->q, P_PLAIN, 0, w2, w4);
+}
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return s->sc->ad; }
+double cls_enh(const Row* r, St* s, int t, double when) { return cls_enh_(s, t, when); }
+#define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 /* every heal in the fight is the druid's (healer E009, not regeneration): +5 + 3% INT (Trig_Healing) */
@@ -732,7 +755,7 @@ void resolve(St* s, const Row* tl, const Row* sc, Sco* q, int name, double now) 
 void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
   drecover(s, tl, now);
   s->tnow = now;
-  double auto_count = (tl->auto_pct != 1.0) ? tl->auto_pct : 1.0;
+  double auto_count = INC_AUTO(tl);
   /* Blade of the Fallen Seraph: +1% max HP attack damage */
   double ad = tl->ad + ((tl->imask & I_SERA) ? 0.01 * s->hp_max : 0.0);
   double before = q->src[N_AUTO] * ((q->seen & (1UL << N_AUTO)) ? 1.0 : 0.0);
@@ -807,11 +830,11 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
         if (amount != 0.0) add_src(q, N_SULF, amount);
         dealt += amount;
       }
-      dap_hit(tl, s, now, 1, (double)tg);  /* the hero's Magical Type splash */
+      dap_hit(tl, s, now, 1, (double)tg, 1);  /* the hero's Magical Type splash */
       after_damage(s, tl, now, (double)tg);
       if (s->hp_on) inc_dealt(tl, s, now, dealt / (double)tg, (double)tg);
     }
-    double raw = ad;
+    double raw = INC_OFF ? ad : tl->ad;
     if (raw != 0.0) {
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double w2, w4;
@@ -819,7 +842,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       double amount = raw * 1.0 * dtk(q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * q->echo_ch;
       if (amount != 0.0) add_src(q, N_SULF_ECHO, amount);
       inc_bv(s, 0, now, q->echo_ch);
-      inc_echo_curse(tl, s, now);
+      inc_echo(tl, s, now, sc->crit, 2.0 + sc->rating, amount);
     }
   }
 }
@@ -839,7 +862,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
     double a = 15.0 - ((w & 1) ? 3.0 : 0.0) - (double)(w >> 1) * 2.0;  /* Wisp Guardian: -3 armour on the target; Apocalypse */
     q.tk[P_PLAIN][w] = armor_taken(a, &st);
     q.tk[P_MAG][w] = (sc->mask & S_VOID) ? pen_taken(a, 0.0, 2.0) : q.tk[P_PLAIN][w];
-    q.tk[P_ATK][w] = pen_taken(a, sc->armor_pen, (sc->mask & S_ICLV) ? 3.0 : 0.0);
+    q.tk[P_ATK][w] = pen_taken(a, sc->armor_pen, (INC_OFF && (sc->mask & S_ICLV)) ? 3.0 : 0.0);
     q.tk[P_PHYS][w] = (sc->mask & S_ICLV) ? pen_taken(a, 0.0, 3.0) : q.tk[P_PLAIN][w];
   }
   if (st) { *status_out = st; return 0.0; }
@@ -951,14 +974,10 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
       double expire = pd;
       if (now <= expire + 1e-9) {
         /* summons: no item penetration */
-        double w2, w4;
-        dap_w(&s, now, 0, &w2, &w4);
-        double amount = 12.0 * 1.0 * dtk(&q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * INC_MALLET(sc, 0);
-        if (amount != 0.0) add_src(&q, N_TREANTS, amount);
-        inc_bv_summon(&s, 0, now, 1.0);
-        inc_swim(tl, &s, 0, now, 1.0);
+        treant_hit(tl, &s, N_TREANTS, 12.0, 0, now, 1.0, 1);
         if (rooted(&s, now)) root_tick(&s, tl, sc, &q, now, 1.0, main_wisp(&s, now));
-        if (now + 1.65 <= expire + 1e-9) push(&s, now + 1.65, K_TREANT, expire, 0);
+        double gap = 1.65 / (1.0 + inc_summon_speed(tl));
+        if (now + gap <= expire + 1e-9) push(&s, now + gap, K_TREANT, expire, 0);
       }
     }
   }
@@ -1166,7 +1185,7 @@ class DruidCL(C.ExactCL):
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS
     NO_EFFECT = NO_EFFECT
-    KEY_FREE = ("health", "healing_power")  # ESC points left out of the timeline key
+    KEY_FREE = ()  # every ESC trial is its own fight (health and healing points reach it since 2026-12-23)
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "nmag", "mag_kind", "mag_id", "mag_amt", "base", "pimask", "pinc", "phealth")
     SCALARS = _S.ShamanCL.SCALARS
@@ -1200,7 +1219,7 @@ class DruidCL(C.ExactCL):
         t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
                                [float(DRUID_INT), float(DRUID_STR), float(DRUID_AGI)], "Druid")
         t.update(INC.inc_tables(space, items))
-        t["phealth"] = np.array([float(sum(int(v) for v in re.findall(r"\+(\d+) Health\b", items[p.code].tip)))
+        t["phealth"] = np.array([float(sum(C.health_lines(items[p.code].tip)))
                                  for p in space.pieces], dtype=np.float64)
         return t
 

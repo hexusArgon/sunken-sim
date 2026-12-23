@@ -13,12 +13,21 @@ from __future__ import annotations
 
 import itertools
 import os
+import re
 
 import numpy as np
 
 NF = 15
 NP = 11
 MULTI = 4
+
+
+_HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
+
+
+def health_lines(tip: str) -> list[float]:
+    """The "+N Health" stat lines of an item (not "+N Health per second")."""
+    return [float(v) for v in _HEALTH_LINE.findall(tip or "")]
 
 
 def pad(values, fill, what, code):

@@ -249,6 +249,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -409,7 +410,7 @@ double typed(const Row* r, St* s, int kind, double now) {
   double bonus = 1.0;
   if (kind == 1) bonus += r->magic_add;
   else if (kind == 2) bonus += r->phys_add;
-  if (r->mask & S_SULG) bonus += 0.13 + 0.25 * target_hp(now);
+  if ((r->mask & S_SULG) && (INC_OFF || kind != 0)) bonus += 0.13 + 0.25 * target_hp(now);
   if (kind == 1 && (r->mask & S_TLUM)) bonus += 0.05 + 0.005 * MAST(r, s);
   if (r->glass) bonus *= 1.15;
   return bonus;
@@ -565,17 +566,23 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   /* dragon_sentinel.hero_hit. Everything the Python loop recomputes per target but that does not depend on
      the target (amount before Melting Flames, the armour factor without Branded, the proc chances, the
      Branded value) is computed once: the same expressions, so the same bits. */
+  if (attack && !INC_OFF) kind = 0;  /* an attack has no damage type */
   double chance = r->crit;
   double execute = exec_factor(r, now);
   double factor = typed(r, s, kind, now);
   if (TM(r, T_ALEX) && s->life_until > now) factor *= 1.10;
   int pk = attack ? P_ATK : (kind == 1) ? P_MAG : (kind == 2) ? P_PHYS : P_PLAIN;
   double pot = potency_now(r, s, now);
+  if (!INC_OFF && potency_scale == 0.0) potency_scale = 1.0;  /* PreDamage_Increase: + Potency on every damage */
   double luck_mult = 1.0 + r->luck;
   double base = (raw + pot * potency_scale) * factor * mult * INC_MALLET(r, kind == 0 && !attack && INC_HERO_PLAIN(name));
+  if (attack) base *= 1.0 + atk_inc(r, s, now);
   if (attack && crit) base *= crit_factor(chance, 2.0 + r->rating);
   else if (r->spell_crit && crit) base *= crit_factor(chance, r->spell_mult + r->rating);
   const int melt = TM(r, T_MELT) != 0;
+  /* Melting Flames adds its flat damage before the bonuses and the crit (PreDamage_Increase); INC_OFF: after them */
+  double per = 1.0;
+  if (melt && !INC_OFF) { double in = raw + pot * potency_scale; per = (in != 0.0) ? base / in : 0.0; }
   /* without Branded every target takes the same armour factor */
   double tk_all = SP_OBS ? 0.0 : taken(r, s, t0, now, pk);
   double brand_v = 0.0;
@@ -589,7 +596,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   double total = 0.0;
   for (int t = t0; t < t0 + n; t++) {
     double amount = base;
-    if (melt) amount += melting(r, s, t, now);
+    if (melt) amount += melting(r, s, t, now) * per;
     double tk = (SP_OBS || (r->imask & I_APOC)) ? taken(r, s, t, now, pk) : tk_all;
     if (r->pool_on) amount *= 1.0 + pool_extra(r, s, t, now);
     total += amount * tk * execute * w;
@@ -714,6 +721,10 @@ double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
 void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
+double cls_enh(const Row* r, St* s, int t, double when) { return taken(r, s, t, when, P_PLAIN); }
+
 double cls_primary(const Row* r) { return r->str; }
 
 /* Dragon_Sentinel_Attacked (EVENT_PLAYER_UNIT_ATTACKED: every attack against the DS, before evasion):
@@ -784,7 +795,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     s.am_neg[v] = armor < 0.0;
     s.am[P_PLAIN][v] = armor_mult(&s, armor);
     s.am[P_MAG][v] = (r->mask & S_VOID) ? pen_taken(&s, armor, 0.0, 2.0) : s.am[P_PLAIN][v];
-    s.am[P_ATK][v] = pen_taken(&s, armor, r->armor_pen, (r->mask & S_ICLV) ? 3.0 : 0.0);
+    s.am[P_ATK][v] = pen_taken(&s, armor, r->armor_pen, (INC_OFF && (r->mask & S_ICLV)) ? 3.0 : 0.0);
     s.am[P_PHYS][v] = (r->mask & S_ICLV) ? pen_taken(&s, armor, 0.0, 3.0) : s.am[P_PLAIN][v];
   }
   s.max_life = r->hp;
@@ -993,7 +1004,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
     double chaos = in_form(&s, moment) ? 1.25 : 1.0;
     hero_hit(r, &s, N_AUTO, power, moment, 0, 1, 2, 1, r->attack_potency, chaos, 1, 1, 1.0);
     inc_on_attack(r, &s, 0, moment, 1.0, r->crit, 2.0 + r->rating, s.strength, dcs(r, &s));
-    if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
+    if (INC_AUTO(r) != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     /* Blade of the Fallen Seraph: the attack costs 1% of max HP (a damage instance taken) */
     if (r->imask & I_SERA) {
@@ -1036,10 +1047,10 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
         hero_hit(r, &s, N_SULF, s.strength, moment, 0, s.targets, 1, 0, 1.0, 1.0, 1, 1, 1.0);
       }
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
-      double echo = power * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
+      double echo = (INC_OFF ? power : dcs(r, &s)) * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-      inc_echo_curse(r, &s, moment);
+      inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);
     }
     ap_attack(&s.ap, moment, r->crit);
     next_attack = moment + attack_interval(r, &s, moment);
@@ -1141,7 +1152,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, armor_items = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -1151,7 +1162,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -1179,7 +1190,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1478,7 +1489,7 @@ def dragon_sentinel_tables(space, items, sources) -> dict:
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
         attack_damage = float(sum(int(v) for v in ATTACK_DAMAGE_RE.findall(item.tip)))
         lucks = [shadow.item_luck(item)]
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pal[i] = [
             shadow.MAGICAL_ADDS.get(code, 0.0),
             shadow.PHYSICAL_ADDS.get(code, 0.0),

@@ -135,6 +135,7 @@ KERNEL = r"""
 #define N_WT 5
 #define N_WRATH 6
 #define N_FIRE 7
+#define N_SPLASH N_FIRE
 #define N_SULF 8
 #define N_ECHO 9
 /* incoming-hit sources (farm/hybrid/incoming_cl.py) */
@@ -242,6 +243,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -381,6 +383,12 @@ double typed(const Row* r, St* s, int magical, double now, int t) {
   return bonus * pool_m(r, s, t, now);
 }
 
+/* an attack has no damage type: Glass Cannon and the pool (INC_OFF: Physical Type) */
+double untyped(const Row* r, St* s, double now, int t) {
+  if (INC_OFF) return typed(r, s, 0, now, t);
+  return (r->glass ? 1.15 : 1.0) * pool_m(r, s, t, now);
+}
+
 void cut_wrath(const Row* r, St* s, double crits, double now) {
   if ((r->mask & S_WARS) && crits > 0.0 && s->nxt[K_CW] > now) {
     double v = s->nxt[K_CW] - 0.30 * crits;
@@ -439,9 +447,13 @@ void magic_all(const Row* r, St* s, int name, double raw, double now) {
 /* physical attack through PreDamage_Increase on dummy t: FoF add, crit, Red Crane */
 double dcs(const Row* r, const St* s);
 double attack_hit(const Row* r, St* s, int name, double raw, double now, int red_crane, double potency_scale, int t) {
+  if (!INC_OFF && name != N_AUTO) {  /* code attacks: Predaplant Thorn and the Blood of the Seraph too */
+    potency_scale = r->attack_potency;
+    if (r->imask & I_SERA) raw += 0.01 * s->hp_max;
+  }
   double amount = raw + r->potency * potency_scale;
   if (s->fof > 0.0) { amount += s->fof; s->fof = 0.0; }
-  amount *= typed(r, s, 0, now, t);
+  amount *= untyped(r, s, now, t) * (1.0 + atk_inc(r, s, now));
   double chance = r->crit;
   double rating = 2.0 + r->rating;
   double crits;
@@ -454,13 +466,14 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
   }
   double dealt = amount * INC_MALLET(r, 0) * tkt(r, s, P_ATK, t, now) * exec_factor(r, now);
   add_src(s, name, dealt);
-  inc_apoc(r, s, t, now, 0, 1.0);
+  if (INC_OFF) inc_apoc(r, s, t, now, 0, 1.0);
   inc_bv(s, t, now, 1.0);
   note_damage_mana(r, s, 1.0);
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
   if (s->hp_on) inc_dealt(r, s, now, dealt, 1.0);
   inc_on_attack(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength, dcs(r, s));
+  if (name != N_AUTO) inc_code(r, s, t, now, 1.0, chance, rating, dealt, 0);
   return dealt;
 }
 
@@ -822,19 +835,21 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   celestial_w(r, s, now, 1, q);
   niuzao_counts(r, s, 0, q);
   if (SP_MW) rm_tick(r, s, now, 0.40, q);
-  double amount = (double)(int)r->agi + r->potency * 1.0;
+  double amount = (double)(int)r->agi + r->potency * (INC_OFF ? 1.0 : r->attack_potency)
+                  + ((!INC_OFF && (r->imask & I_SERA)) ? 0.01 * s->hp_max : 0.0);
   if (s->fof > 0.0) { amount += s->fof; s->fof = s->fof * (1.0 - q); }
-  amount *= typed(r, s, 0, now, j);
+  amount *= untyped(r, s, now, j) * (1.0 + atk_inc(r, s, now));
   double chance = r->crit, rating = 2.0 + r->rating;
   amount *= crit_factor(chance, rating);
   double crits = q * chance01(chance / 100.0);
   double dealt = amount * INC_MALLET(r, 0) * tkt(r, s, P_ATK, j, now) * exec_factor(r, now);
   add_src(s, N_TIGER, dealt * q);
-  inc_apoc(r, s, j, now, 0, q);
+  if (INC_OFF) inc_apoc(r, s, j, now, 0, q);
   inc_bv(s, j, now, q);
   note_damage_mana(r, s, q);
   cut_wrath(r, s, crits, now);
-  if (s->hp_on) { inc_dealt(r, s, now, dealt, q); code_attack_heal(r, s, now, dealt, q); }
+  if (s->hp_on) { inc_dealt(r, s, now, dealt, q); }
+  inc_code(r, s, j, now, q, chance, rating, dealt * q, 0);  /* the item effects of the code attack, lifesteal */
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
   inc_on_attack(r, s, j, now, q, chance, rating, s->strength, dcs(r, s));
 }
@@ -850,6 +865,10 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
   ev_evade(r, s, now, s->ev_m);
   if (TM(r, T_TIGER)) tiger_counter(r, s, j, now, evaded * chance01(0.40 * s->lm));
 }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
+double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -896,7 +915,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     double ma = hm(r, 15.0 - r->armor_pen);
     s.tk[P_PLAIN] = m0;
     s.tk[P_MAG] = (r->mask & S_VOID) ? m0 / m0 * hm(r, 15.0 - 2.0) : m0;
-    s.tk[P_ATK] = (r->mask & S_ICLV) ? ma / m0 * hm(r, 15.0 - 3.0) : ma;
+    s.tk[P_ATK] = (INC_OFF && (r->mask & S_ICLV)) ? ma / m0 * hm(r, 15.0 - 3.0) : ma;
     s.tk[P_PHYS] = (r->mask & S_ICLV) ? m0 / m0 * hm(r, 15.0 - 3.0) : m0;
     /* Apocalypse's faerie fires: the same factors at armour 13 / 11 */
     for (int d = 1; d <= 2; d++) {
@@ -905,7 +924,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       double* tk = (d == 1) ? s.tk2 : s.tk4;
       tk[P_PLAIN] = n0;
       tk[P_MAG] = (r->mask & S_VOID) ? n0 / n0 * hm(r, a - 2.0) : n0;
-      tk[P_ATK] = (r->mask & S_ICLV) ? na / n0 * hm(r, a - 3.0) : na;
+      tk[P_ATK] = (INC_OFF && (r->mask & S_ICLV)) ? na / n0 * hm(r, a - 3.0) : na;
       tk[P_PHYS] = (r->mask & S_ICLV) ? n0 / n0 * hm(r, a - 3.0) : n0;
     }
     s.taken = ma;
@@ -1067,7 +1086,6 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       if (SP_MW) rm_tick(r, &s, moment, 0.40, 1.0);
       wrath_of_xuen(r, &s, fb_dealt, moment);
       /* a code attack: lifesteal, Dark Ranger's Longbow */
-      if (s.hp_on) code_attack_heal(r, &s, moment, fb_dealt, 1.0);
       if (r->imask & I_LBOW) inc_longbow(r, &s, moment, 0, 1.0, fb_crits, power, s.targets);
     }
     celestial(r, &s, moment, 0);
@@ -1087,7 +1105,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     /* Blade of the Fallen Seraph: +1% max HP attack damage */
     if (r->imask & I_SERA) raw += 0.01 * s.hp_max;
     double dealt = attack_hit(r, &s, N_AUTO, raw, moment, red_crane, r->attack_potency, 0);
-    if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
+    if (INC_AUTO(r) != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - before);
     if (r->imask & I_SERA) {
       if (s.hp_on) hp_add(&s, -0.01 * s.hp_max * CLS_TAKEN_SCALE(r, &s));
@@ -1141,10 +1159,10 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
         if (s.hp_on) inc_dealt(r, &s, moment, total_s / (double)s.targets, (double)s.targets);
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-      double echo = power * tkt(r, &s, P_PLAIN, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+      double echo = dcs(r, &s) * tkt(r, &s, P_PLAIN, 0, moment) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-      inc_echo_curse(r, &s, moment);
+      inc_echo(r, &s, moment, red_crane ? 100.0 : r->crit, 2.0 + r->rating, echo);
     }
     ap_attack(&s.ap, moment, red_crane ? 100.0 : r->crit);
     next_attack = moment + attack_interval(r, &s, moment);
@@ -1245,7 +1263,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -1254,7 +1272,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   damage += 2.0 * (double)pts[5];
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
@@ -1279,7 +1297,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1582,7 +1600,7 @@ def monk_tables(space, items, sources) -> dict:
             item.damage_pct / 100.0 - item.source_pct / 100.0,
             1.0 if (code in shadow.MAGICAL_ADDS or code in shadow.PHYSICAL_ADDS) else 0.0,
             shadow.item_luck(item),
-            *C.pad([float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)], 0.0, "health", code),
+            *C.pad(C.health_lines(item.tip), 0.0, "health", code),
         ]
     t["fold"] = np.ascontiguousarray(fold.reshape(-1))
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))

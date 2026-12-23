@@ -222,6 +222,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -360,12 +361,14 @@ double pool_extra(const Row* r, St* s, int t, double now) {
 }
 
 double increase(const Row* r, St* s, int attack, int t, double now) {
+  /* INC_OFF: the removed model had Chains (Attack_Increase + 0.10) inside this sum; the map multiplies the two sums */
   double value = 1.0;
   if (TM(r, T_COSMIC)) value += 0.003 * s->fury;
   if (s->meta && (r->mask & S_TORM)) value += 0.20;
-  if (attack && TM(r, T_CHAINS)) value += 0.10;
+  if (INC_OFF && attack && TM(r, T_CHAINS)) value += 0.10;
   double extra = pool_extra(r, s, t, now);
   if (extra != 0.0) value += extra;
+  if (!INC_OFF && attack) value *= 1.0 + (TM(r, T_CHAINS) ? 0.10 : 0.0) + atk_inc(r, s, now);
   return value;
 }
 
@@ -396,7 +399,7 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 /* kind: 0 plain (spells without a type), 1 attack (Physical Type), 2 Magical Type */
 double taken_at(const Row* r, St* s, int t, double now, int kind, double a) {
   double p1 = (kind == 1) ? r->armor_pen : 0.0;
-  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double p2 = (kind == 3 || (INC_OFF && kind == 1)) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
   if (!TM(r, T_FALLOUT)) return pen_taken(s, a, p1, p2);
   double on = FO_MASS(s, t, now);
   return on * pen_taken(s, a - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, a, p1, p2);
@@ -436,7 +439,8 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
   double factor = increase(r, s, attack, t, now);
   double share = 0.0;
   if (attack) {
-    factor *= typed(r, s, 0, now) * (chaos ? 1.25 : 1.0);
+    /* an attack has no damage type: Glass Cannon only (INC_OFF: Physical Type) */
+    factor *= (INC_OFF ? typed(r, s, 0, now) : (r->glass ? 1.15 : 1.0)) * (chaos ? 1.25 : 1.0);
     double chance = crit_chance(r, s);
     double c1 = (chance < 100.0) ? chance : 100.0;
     share = ((c1 > 0.0) ? c1 : 0.0) / 100.0;
@@ -449,7 +453,7 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
       share = ((c1 > 0.0) ? c1 : 0.0) / 100.0;
       factor *= crit_factor(chance, r->spell_mult + r->rating);
     }
-  }
+  } else if (!INC_OFF && r->glass) factor *= 1.15;  /* untyped: Glass Cannon */
   factor *= taken(r, s, t, now, kind);
   factor *= w * INC_MALLET(r, kind == 0 && INC_HERO_PLAIN(name));
   double weight_raw = raw * factor, coeff = scale * factor;
@@ -467,14 +471,17 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
 }
 
 double deal(const Row* r, St* s, int name, double raw, int t, double now, int kind, int chaos, double count, double w) {
+  double had = (s->seen & (1UL << name)) ? s->src[name] : 0.0;
+  if (!INC_OFF && kind == 1 && name != N_AUTO && (r->imask & I_SERA)) raw += 0.01 * s->hp_max;  /* every attack */
   double share = deal_core(r, s, name, raw, t, now, kind, chaos, count, w);
   /* Dark Ranger's Longbow: the ranged auto attack in Metamorphosis (E00B) and the code attacks (Throw Glaive, the
    * chaos attacks of the F ability) */
   if (kind == 1 && (r->imask & I_LBOW) && (name != N_AUTO || s->meta))
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
-  if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
+  if (kind == 2 || (INC_OFF && kind == 1)) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
   inc_bv(s, t, now, w * count);
   if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi, dcs(r, s, now));
+  if (kind == 1 && name != N_AUTO) inc_code(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, s->src[name] - had, 0);
   return share;
 }
 
@@ -546,6 +553,10 @@ void self_heal(const Row* r, St* s, double total) {
 }
 void cls_own_heal(const Row* r, St* s, double total) { self_heal(r, s, total); }
 void cls_lifesteal(const Row* r, St* s, double amount) { self_heal(r, s, amount); }
+
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return apoc_armor(r, s, t, when); }
 
 double cls_primary(const Row* r) { return r->agi; }
 
@@ -871,7 +882,7 @@ double fight(const Row* r, int* status_out) {
     double power = dcs(r, &s, moment);
     if (r->imask & I_SERA) power += 0.01 * s.hp_max;
     double auto_before = (s.seen & (1UL << N_AUTO)) ? s.src[N_AUTO] : 0.0;
-    double share = deal(r, &s, N_AUTO, power, 0, moment, 1, s.meta, r->auto_pct, 1.0);
+    double share = deal(r, &s, N_AUTO, power, 0, moment, 1, s.meta, INC_AUTO(r), 1.0);
     if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - auto_before);
     on_attack(r, &s, 0, moment, share, 1.0);
     gain_mana(r, &s, attack_mana_gain(r));
@@ -900,10 +911,10 @@ double fight(const Row* r, int* status_out) {
         for (int t = 0; t < s.targets; t++) deal(r, &s, N_SULF, r->agi, t, moment, 2, 0, 1.0, 1.0);
       }
       (void)armor;
-      double echo = power * apoc_armor(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
+      double echo = (INC_OFF ? power : dcs(r, &s, moment)) * apoc_armor(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-      inc_echo_curse(r, &s, moment);
+      inc_echo(r, &s, moment, crit_chance(r, &s), 2.0 + r->rating, echo);
     }
     ap_attack(&s.ap, moment, crit_chance(r, &s));
     next_attack = moment + attack_interval(r, &s, moment);
@@ -974,7 +985,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -984,7 +995,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -1008,7 +1019,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1295,7 +1306,7 @@ def demon_hunter_tables(space, items, sources) -> dict:
             fold[i, state, 6] = prim
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
         lucks = [shadow.item_luck(item)]
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pal[i] = [
             shadow.MAGICAL_ADDS.get(code, 0.0),
             shadow.PHYSICAL_ADDS.get(code, 0.0),

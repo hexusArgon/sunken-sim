@@ -1,5 +1,7 @@
 # Шаман
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь шаман карты Sunken City v2.5.2a. Формулы ниже сняты с триггеров.
 
 Ядро `farm/hybrid/shaman_cl.py` считает ожидаемый урон за 30 секунд на ранге 1 (Python-модель удалена 2026-12-08, эталоны — `farm/hybrid/fixtures/shaman.json`). Однослотовый прогон: `python extract/one_slot_shaman.py`.
@@ -73,10 +75,10 @@ Landslide, Tidal Waves, Spiritual Guidance и Chain Reaction в этом бою 
 
 Lightning Shield (решение пользователя 2026-12-14, PreDamage_Enemies Func018): атака манекена по шаману с бафом B00O при истёкшем LightningShield_Timer запускает таймер 0,75 с и тратит заряд на атакующего (до уклонения). Заряд на своей атаке — по атакованному манекену 0, Lava Burst тратит заряды по своей цели. Поэтому прямой путь у всех сборок шамана, `-DINC_OFF=1` — прежнее ядро (все 2760 боёв фикстур бит в бит).
 
-Призванные (решение пользователя 2026-12-14): Feral Spirit и тотем входят в Summons_Group. Dinokeeper's Warmace бьёт (1,6 × DCS, атака призванного), пока жив дух или тотем; Shugi's Swimsuit срабатывает на атаках духов и на ударе Dinokeeper. Урон призванных: без Potency и пробивания, Progenitor Mallet ×0,5, из пула — только Elemental Fusion.
+Призванные (решение пользователя 2026-12-14): Feral Spirit и тотем входят в Summons_Group. Dinokeeper's Warmace бьёт (1,6 × DCS, атака призванного), пока жив дух или тотем; Shugi's Swimsuit срабатывает на атаках духов и на ударе Dinokeeper. Урон призванных: Potency, Pet Damage и предметы призванных (docs/defense-model.md, 2026-12-23), без пробивания, Progenitor Mallet ×0,5.
 
 Прямой путь: урон по каждому манекену со своей бронёй, пулом и процами, сразу. Chain Lightning, Lesser Chain Lightning и Stormfury начинают с манекена 0 и прыгают на 1 … n − 1; Thunderstorm — на все. Правки по карте:
-- пробивание предметов (I0NT, I0QN) и Iron Cleaver — только автоатака; Voidseeker I07Y — магический тип;
+- пробивание предметов (I0NT, I0QN) — только автоатака; Iron Cleaver — только физический тип, у автоатаки типа нет; Voidseeker I07Y — магический тип;
 - Fire Orb: `20 + 0,35 × INT + Potency` по каждому манекену, Glass Cannon, пул, Mallet ×1,5;
 - Sulfuras: `INT + Potency`, магический тип, крит заклинаний, пул; эхо — ENHANCED (без Potency, пробивания, пула, Mallet);
 - Elemental Fusion (B08O, PreDamage_Increase Func029Func020) — слагаемое DamageIncrease +0,25 к любому урону игрока шамана, а не множитель ×1,25 (без других слагаемых пула это одно и то же);

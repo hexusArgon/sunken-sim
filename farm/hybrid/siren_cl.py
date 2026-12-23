@@ -217,6 +217,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -376,7 +377,8 @@ double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale
   double amount = raw + r->potency * pot_scale + icy(r, s, t, now);
   if (s->direct) amount *= pool_of(r, s, t, now, 15.0);
   if (kind == K_MAGIC) amount *= magic_bonus(r, s, now);
-  else if (kind == K_ATTACK && (r->mask & S_ARUZ) && target_hp(now) <= 0.25) amount *= 1.18;
+  else if (kind == K_ATTACK && INC_OFF) { if ((r->mask & S_ARUZ) && target_hp(now) <= 0.25) amount *= 1.18; }
+  else if (kind == K_ATTACK) amount *= 1.0 + atk_inc(r, s, now);
   if (r->glass) amount *= 1.15;
   if (s->direct) amount *= INC_MALLET(r, kind == K_PLAIN);
   if (kind == K_ATTACK) amount *= crit_mult(r, s, now, 2.0 + r->rating);
@@ -399,7 +401,7 @@ double summon_hit(const Row* r, St* s, int name, double raw, double now, int t, 
                   double count, int unit) {
   if (now >= FIGHT) return 0.0;
   double amount = raw + r->potency * (attack ? r->attack_potency : 1.0) + icy(r, s, t, now);
-  amount *= 1.0 + r->pet_damage;
+  amount *= 1.0 + r->pet_damage + inc_pet_bonus(r, s);
   double pool = 1.0 + inc;
   if (r->mask & S_MOTW) pool += 0.18;
   if (attack) pool += (r->mask & S_REXX) ? 0.50 : 0.0;
@@ -513,8 +515,8 @@ void siren_attack(const Row* r, St* s, double now, double raw, int name, double 
       for (int t = 0; t < s->targets; t++) hit(r, s, N_SULF, K_MAGIC, r->agi, 1.0, now, t, 1.0);
     }
     /* the echo: a copy of the white hit, DAMAGE_TYPE_ENHANCED (no Potency, pool, type or crit) */
-    hit(r, s, N_ECHO, K_ENH, s->power * (0.10 * (1.0 + r->luck)), 0.0, now, 0, 1.0);
-    if (s->direct) { inc_bv(s, 0, now, 0.10 * (1.0 + r->luck)); inc_echo_curse(r, s, now); }
+    double echo = hit(r, s, N_ECHO, K_ENH, s->power * (0.10 * (1.0 + r->luck)), 0.0, now, 0, 1.0);
+    if (s->direct) { inc_bv(s, 0, now, 0.10 * (1.0 + r->luck)); inc_echo(r, s, now, chance, 2.0 + r->rating, echo); }
   }
   ap_attack(&s->ap, now, chance);
 }
@@ -685,6 +687,10 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r; (void)s; (void)now; (void)m; (void)axe; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return s->power; }
+double cls_enh(const Row* r, St* s, int t, double when) { return taken_of(r, s, K_ENH, t, when); }
+
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -846,7 +852,14 @@ void fight_policy(Row* r, St* sp, int use_la, int use_song) {
     }
     if (moment == mirror_at) {
       /* PreDamage_Heroes: the Siren's pierce hit (0.5 DCS, NextDamageIsAttack) comes before the image's own damage */
-      siren_attack(r, &s, moment, 0.5 * s.power, N_MIRS, 1.0);
+      double mraw = 0.5 * s.power;
+      if (s.direct && (r->imask & I_SERA)) mraw += 0.01 * s.hp_max;  /* a code attack: Blade of the Fallen Seraph */
+      siren_attack(r, &s, moment, mraw, N_MIRS, 1.0);
+      if (s.direct && (r->imask & I_SERA)) {
+        if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
+        taken_event(r, &s, moment, 1.0, 0.0);
+        if (s.hp_on) dinc_update(r, &s);
+      }
       summon_hit(r, &s, N_IMAGE, (double)(int)(0.5 * s.power) + 1.0, moment, 0, 1,
                  r->summon_crit + ((r->mask & S_MOTW) ? 7.0 : 0.0), 0.0, 1.0, -2);
       s.m_next = moment + summon_interval(r, &s, moment, 2.25, s.m_song, s.m_msong);
@@ -893,7 +906,7 @@ void fight_policy(Row* r, St* sp, int use_la, int use_song) {
     }
     double power = s.power;
     if (s.direct && (r->imask & I_SERA)) power += 0.01 * s.hp_max;  /* Blade of the Fallen Seraph */
-    siren_attack(r, &s, moment, power, N_AUTO, r->auto_pct);
+    siren_attack(r, &s, moment, power, N_AUTO, INC_AUTO(r));
     if (s.direct && (r->imask & I_SERA)) {
       if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
       taken_event(r, &s, moment, 1.0, 0.0);
@@ -987,7 +1000,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double pet_damage = 0.0;
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
@@ -999,7 +1012,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -1023,7 +1036,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;

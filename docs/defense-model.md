@@ -31,6 +31,8 @@ Order of the map's damage pipeline for a hit on a hero (tools/jass_inline.py, to
    Shield of Death I0B5, Chaos Shard wneu, Lightning Shield I0GC), lifesteal.
 Script reflect of Dragon Sentinel Blazing Shield (A0O1): 5*level + 0.5*armor magical per attack received.
 
+> 2026-12-23: the section "Map audit of every GPU class" near the end corrects the older class sections.
+
 ## Berserker: effects of incoming hits (inventory 2026-11-21, map 2.5.2c)
 
 Item pool: 335 items (shop + drop + legendaries, `farm.hybrid.class_cl.full_space`). Source: war3map_norm.j
@@ -625,6 +627,42 @@ the OWNER count for them: Giantsbane, Crimson Fury / Immortal Gladiator's Mask a
 is an attack: every on-attack item effect runs on it. Longbow: both her attacks (ranged / code). Hourglass Q: Tidal
 Shot A0ER. Scepter of Azshara's - 10% damage taken is not modelled (the hits have no reduction). Fixtures: 276 incoming,
 644 model_fix, 1480 bit-equal.
+
+## Map audit of every GPU class (2026-12-23)
+
+All 16 GPU classes; INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
+otherwise, this section is right.** Checked against maps/patched/war3map.j.
+
+- **Attacks have no damage type.** An auto attack has udg_DamageEventType 0, a code attack without NextDamageType 1
+  (TYPE_CODE), Physical is 3, Magical 5; nothing sets the type later (only Skull Split turns its attack into Physical).
+  So PhysicalType_Bonus / MagicalType_Bonus (Glyph of Unsealed Power, Iron Cleaver, Gorehowl, Sulfuron Gloves,
+  hemotoxin, Insanity, Mastery of the magic types, ...), the 3 armour of Iron Cleaver and Apocalypse's Faerie Fire do
+  not reach auto attacks, Teeth, the Executor's second hit, the DH glaive and Chaos Eye Beam, Tigereye / the FB strike,
+  Split Shot, the Razor Claws shares. Glass Cannon does (it multiplies every type but ENHANCED / UNIVERSAL). Warrior,
+  Rogue and Siren had this already.
+- **Attack_Increase** (one additive factor, every IsDamageAttack: autos and code attacks): I0BB + 0.10, ratc + 0.08,
+  I052 Aruzal + 0.18 (target <= 25% health; it was an execute on all damage), sbok + 0.15 (standing target), I0NP
+  + 0.12 x mana share, plus the class entries (`atk_inc`).
+- **Rexxar's Hunting Guise I04A** gives the hero nothing: the aura A0EX targets non-heroes. The item reader had given
+  every hero + 40% auto attack damage.
+- **On-attack items on code attacks** (`inc_code`, `inc_code_flush`): Fire Orb I07O, Frost Orb, Ice Cleaver, attack
+  mana, on-attack heals, Sulfuras splash and echo, Seraph's self damage, Frenzy. The echo is an IsDamageAttack: it runs
+  the item effects too, but never echoes again (Sulfuras_Boo); 1.0 x DCS, ENHANCED.
+- **Predaplant Thorn I05W**: Potency x 2 on every attack, code attacks and summons included.
+- **Tiger's Visage schl**: hero DamageIncrease + 0.5 x Pet Damage (items and ESC points). **Skyfeather Gloves** up to
+  + 10% Pet Damage by mana; **Dinokeeper's Axe I04Q** + 1% per attack, at most 25%.
+- **Summons** (`inc_summon_dmg`; DK, Druid, Shaman, Mage, Hunter, Necromancer, Siren, Priest's Naaru): Potency,
+  x (1 + Pet Damage), pool (Mark of the Wild + 0.18, Rexxar + 0.50 on attacks, Giantsbane, I024 / arsc at <= 40% hero
+  health), Glass Cannon, crit 0 + Beastfury 25 + Mark of the Wild 7, x (2 + 0.20 Thorn), attack speed Packleader's
+  + 25%, Huntmaster's + 15%; no item penetration. Beastfury is a glyph of DK, Druid, Shaman and Mage kernels too, but
+  it is not in their glyph pools.
+- **Hydra cleave / Burning Fury**: 20% of the damage dealt, ENHANCED (armour applies again).
+- **Glass Cannon and Potency** on untyped damage (Marksmanship, Pyroblast, DH untyped, Plaguebearer, splashes).
+- **ESC points**: Health + 30 max health, Healing + 1% Healing Power, Pet Damage + 1% now reach the sheets.
+- **"+N Health per second"** is no longer read as max health (`class_cl.health_lines`).
+
+Not modelled yet: the class's own on-attack effects on code attacks and on the echo (Venomous Axes, Blood Fury and Snake
+on the Berserker's axes, class procs on the echo), Sinister Deathblade's lifesteal, I0SV, flag, I09F, I0H7 / I0TY.
 
 ## Open item gaps found 2026-12-04 (all classes)
 

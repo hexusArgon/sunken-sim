@@ -86,6 +86,11 @@ INC_BITS = {
     "I0HH": 56,   # Progenitor Mallet: the hero's untyped non-attack damage x 1.5, every other damage of the player x 0.5
     "I0P2": 57,   # Dinokeeper's Warmace: 25% x Luck on a hero attack, the biggest summon attacks for 1.6 x DCS (0.2 s cd)
     "I0FF": 58,   # Shugi's Swimsuit: 10% x Luck on a summon's attack, the summon deals 75 more
+    "I052": 59,   # Aruzal: Attack_Increase + 0.18 against a target at <= 25% health (attacks of the hero only)
+    "sbok": 60,   # Goblin Hand Cannon: Attack_Increase + 0.15 against a standing target (the dummies never move)
+    "I0NP": 61,   # Magic Shiv: Attack_Increase + 0.12 x mana%
+    "I0BR": 62,   # Sulfuras: armed splash, echo (on every IsDamageAttack)
+    "I07O": 63,   # Elemental Orb (Fire): splash on every IsDamageAttack
 }
 
 # item -> bit of Row.im2 (Row.imask is full): carried as a pinc column (a double holding the bits, first copy only)
@@ -97,10 +102,19 @@ INC_BITS2 = {
     "I041": 3,    # Crown of the Scourgelord: non-DISEASE damage 2.5% x Luck: Carrion Swarm, 0.75 x (AGI+STR+INT) DISEASE
     "I0DC": 4,    # Legacy of the Hanged: any damage 2% x Luck: stun 1.5 s
     "ram1": 5,    # Sinister Deathblade: an attack 6% x Luck: 1.5 x DCS DISEASE code attack
+    "I06B": 6,    # Mark of the Wild: summons DamageIncrease + 0.18; + 40 max mana, without mana + 7 crit
+    "I04A": 7,    # Rexxar's Hunting Guise: summons' attacks DamageIncrease + 0.50 (B049; the aura A0EX skips heroes)
+    "I0GQ": 8,    # Packleader's Talisman: summons + 25% attack speed
+    "I0NL": 9,    # Huntmaster's Sigil: summons + 15% attack speed
+    "I0T2": 10,   # Skyfeather Gloves: summon damage restores the hero 1% x (1 + 1% per 25 max mana);
+                  # up to + 10% Pet Damage by current mana
+    "I04Q": 11,   # Dinokeeper's Axe: each attack of the hero + 1% Pet Damage, at most 25%
+    "schl": 12,   # Tiger's Visage: the hero's DamageIncrease + 0.5 x Pet Damage (items and ESC points)
+    "I05W": 13,   # Predaplant Thorn: Potency x 2 on attacks of the hero and the summons, summon crit damage + 0.20
 }
 
 # per-piece doubles (pinc), first copy only
-NINC = 17
+NINC = 18
 # evasion hit-chance factors of PreDamage_Reduce (multiplicative)
 HIT_FACTOR = {"I07A": 0.88, "I07C": 0.87, "I0IS": 0.84, "I0SU": 0.84, "I0DL": 0.82, "evtl": 0.95, "rwiz": 0.95,
               "rump": 0.95, "dust": 0.95, "I051": 0.92, "I0BM": 0.90, "I0U9": 0.90}
@@ -130,7 +144,8 @@ def inc_columns(item) -> list:
     return [regen, regen_pct, power, steal, RECV_MOD.get(code, 0.0), OWN_EXTRA.get(code, 0.0), pct, flat,
             REGEN_MAXHP.get(code, 0.0), HEAL_FLAT.get(code, 0.0), HEAL_FLAT_INT.get(code, 0.0), HEAL_POT.get(code, 0.0),
             POOL_FLAT.get(code, 0.0), VOODOO.get(code, 0.0), HIT_FACTOR.get(code, 1.0),
-            float(getattr(item, "armor", 0) or 0), float(1 << INC_BITS2[code]) if code in INC_BITS2 else 0.0]
+            float(getattr(item, "armor", 0) or 0), float(1 << INC_BITS2[code]) if code in INC_BITS2 else 0.0,
+            sum(int(v) for v in re.findall(r"\+(\d+)% Pet Damage\b", tip)) / 100.0]  # Pet Damage: every copy (INC_COPY)
 
 
 def inc_tables(space, items) -> dict:
@@ -152,8 +167,10 @@ def _defines() -> str:
              26: "FIGUR", 27: "SANG", 28: "SVAMP", 29: "MASO", 30: "PRIM", 31: "IDRA", 32: "JADE", 33: "AMBER",
              34: "EARTH", 35: "MOON", 36: "HAURA", 37: "UNHOLY", 38: "CRUS", 39: "TRIBAL", 40: "SERAPH", 41: "HIGHL",
              42: "HOLYS", 43: "GIANT", 44: "CHAOS", 45: "PATH", 46: "ICLE", 47: "FORB", 48: "DVEIL",
-             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET", 57: "DINO", 58: "SWIM"}
-    two = {0: "SWARM", 1: "COLD", 2: "HOURG", 3: "SCOURGE", 4: "HANGED", 5: "DBLADE"}
+             49: "LBOW", 50: "SABER", 51: "APOC", 52: "BRM", 53: "BRP", 54: "SIGIL", 55: "RAVEN", 56: "MALLET", 57: "DINO", 58: "SWIM",
+             59: "ARUZ", 60: "STILL", 61: "SHIV", 62: "SULF", 63: "ORB"}
+    two = {0: "SWARM", 1: "COLD", 2: "HOURG", 3: "SCOURGE", 4: "HANGED", 5: "DBLADE",
+           6: "MOTW", 7: "REXX", 8: "PACK", 9: "HUNTM", 10: "SKYF", 11: "DAXE", 12: "TIGER", 13: "THORN"}
     return ("\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
             + "\n".join(f"#define I2_{name} (1UL<<{bit})" for bit, name in sorted(two.items())) + "\n"
             + "#define INC2(r, x) ((((ulong)(r)->im2) & (x)) != 0)\n")
@@ -163,6 +180,7 @@ INC_ROW_FIELDS = r"""
   ulong imask;
   double regen, regen_pct, heal_power, lifesteal, recv_mod, own_extra, ht_atk_pct, ht_atk_flat, heal_flat, heal_flat_int;
   double heal_pot, pool_flat, voodoo, armor_hero, regen_hp, hitmul, item_armor, im2;
+  double pet_sum, beast;  /* Pet Damage of items and ESC points; the Beastfury glyph (summon crit chance + 25) */
 """
 
 INC_ST_FIELDS = r"""
@@ -180,13 +198,21 @@ INC_ST_FIELDS = r"""
   double rv_ready, rv_w; int rv_t;  /* Black Raven: the player's 2 s timer, the hero's last damage (time, dummy) */
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
   double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
+  double ax_n;  /* attacks of the hero so far (Dinokeeper's Axe) */
+  double ca_p[MAXT], ca_e[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
 """
 
-INC_HEAD = "#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
+INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
+/* ESC points (map R004 / HealingPower_Items): + 30 max health and + 1% Healing Power each */
+#define INC_ESC_HP(pts) (INC_OFF ? 0.0 : 30.0 * (double)(pts)[0])
+#define INC_ESC_HEAL(pts) (INC_OFF ? 0.0 : 0.01 * (double)(pts)[2])
+#define INC_ESC_PET(pts) (0.015 * (double)(pts)[10])
 /* incoming-hit effects that make the hit stream matter (class kernels add their own) */
 #define I_HP_DEP (I_ALE | I_CRIM | I_IGM | I_FURN | I_BLS | I_BHOWL | I_BLOOD | I_ICE)
 #define I_HIT_DEP (I_SPIKE | I_THORN | I_DSCALE | I_SUN | I_SOD | I_BMASK | I_SEAL | I_PCB | I_ICE | I_EVD | I_CHAOS | I_DVEIL \
     | I_EV13 | I_PATH)  /* on-evade damage: Shado-Pan Faceguard, I0BM (2026-11-27: was missing) */
+/* every copy of an item (not only the first one): effect bits and the Pet Damage stat line */
+#define INC_COPY(r, T, p) do { (r)->imask |= (T)->pimask[p]; (r)->pet_sum += (T)->pinc[(long)(p) * NINC + 17]; } while (0)
 #define INC_FOLD(r, a) do { (r)->regen += (a)[0]; (r)->regen_pct += (a)[1]; (r)->heal_power += (a)[2]; \
     (r)->lifesteal += (a)[3]; (r)->recv_mod += (a)[4]; (r)->own_extra += (a)[5]; (r)->ht_atk_pct += (a)[6]; \
     (r)->ht_atk_flat += (a)[7]; (r)->regen_hp += (a)[8]; (r)->heal_flat += (a)[9]; (r)->heal_flat_int += (a)[10]; \
@@ -206,13 +232,16 @@ void inc_sheet_init(Row* r) {
   r->imask = 0; r->regen = 0.0; r->regen_pct = 0.0; r->heal_power = 0.0; r->lifesteal = 0.0; r->recv_mod = 0.0;
   r->own_extra = 0.0; r->ht_atk_pct = 0.0; r->ht_atk_flat = 0.0; r->heal_flat = 0.0; r->heal_flat_int = 0.0;
   r->heal_pot = 0.0; r->pool_flat = 0.0; r->voodoo = 0.0; r->armor_hero = 0.0; r->regen_hp = 0.0; r->hitmul = 1.0;
-  r->item_armor = 0.0; r->im2 = 0.0;
+  r->item_armor = 0.0; r->im2 = 0.0; r->pet_sum = 0.0; r->beast = 0.0;
 }
 
 /* after the class folded hp: auras, % max HP regeneration; returns the HP regeneration stat */
 double inc_sheet_finish(Row* r, double hp) {
   r->regen += ((r->imask & (I_HAURA | I_TRIBAL)) ? 10.0 : 0.0) + ((r->imask & I_UNHOLY) ? 5.0 : 0.0);
   r->regen_hp = r->regen_hp * hp;
+#ifndef CLS_TIGER_OWN  /* the Feral Druid folds it itself (not with Primal Instinct) */
+  if (!INC_OFF && INC2(r, I2_TIGER)) r->pool_flat += 0.50 * r->pet_sum;
+#endif
   if (r->imask & I_TITAN) return 0.0;
   return r->regen * (1.0 + r->regen_pct) + r->regen_hp;
 }
@@ -379,6 +408,89 @@ void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double
  * Physical Type nor an attack (IsDamageAttack): x 1.5. hero_plain = 1 for that damage (summons, dummies: 0). */
 #define INC_MALLET(r, hero_plain) (((r)->imask & I_MALLET) ? ((hero_plain) ? 1.5 : 0.5) : 1.0)
 
+/* Attack_Increase entries of the items (PreDamage_Increase: 1 + the sum, on every IsDamageAttack of the hero holding
+ * them; the class adds its own entries to the same sum): Ardite Impaler / Barbarian Battlesword (auto_pct), Aruzal
+ * + 0.18 at <= 25% target health, Goblin Hand Cannon + 0.15 (the dummies stand), Magic Shiv + 0.12 x mana%.
+ * INC_OFF: 0 (the removed Python models scaled the auto attack's count by auto_pct, INC_AUTO, and had Aruzal as an
+ * execute factor on all damage). */
+#define INC_AUTO(r) (INC_OFF ? (r)->auto_pct : 1.0)
+double atk_inc(const Row* r, const St* s, double now) {
+  if (INC_OFF) return 0.0;
+  double d = r->auto_pct - 1.0;
+  if ((r->imask & I_ARUZ) && target_hp(now) <= 0.25) d += 0.18;
+  if (r->imask & I_STILL) d += 0.15;
+  if (r->imask & I_SHIV) d += 0.12 * ((s->mana < r->mana_max) ? s->mana / r->mana_max : 1.0);
+  return d;
+}
+
+/* a code attack of the hero (NextDamageIsAttack: class strikes, the Sulfuras echo, Sinister Deathblade): it runs every
+ * item effect of an attack. They wait here (item_dmg inside a damage function would be call-graph recursion) and
+ * inc_code_flush deals them from the event loop. n = expected instances on dummy t, chance / mult = the crit of the
+ * attack, dealt = its total damage, echo = 1 for the Sulfuras echo (it never echoes again, Sulfuras_Boo). */
+void inc_code(const Row* r, St* s, int t, double when, double n, double chance, double mult, double dealt, int echo) {
+  if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;
+  if (echo) s->ca_e[t] += n; else s->ca_p[t] += n;
+  s->ca_c[t] = chance; s->ca_m[t] = mult; s->ca_d[t] += dealt; s->ca_w[t] = when;
+#ifndef CLS_NO_AP
+  ap_attack_w(&s->ap, when, chance, n);  /* Battle Frenzy, Silent Messenger: at once, the next swing reads them */
+#endif
+}
+
+/* PetDamage_Bonus: Skyfeather Gloves up to + 10% by current mana, Dinokeeper's Axe + 1% per attack, at most 25% */
+double inc_pet_bonus(const Row* r, const St* s) {
+  if (INC_OFF) return 0.0;
+  double d = 0.0;
+  if (INC2(r, I2_SKYF)) d += 0.10 * ((s->mana < r->mana_max) ? s->mana / r->mana_max : 1.0);
+  if (INC2(r, I2_DAXE)) d += 0.01 * ((s->ax_n < 25.0) ? s->ax_n : 25.0);
+  return d;
+}
+double inc_thorn(const Row* r, int attack) { return (!INC_OFF && attack && INC2(r, I2_THORN)) ? 2.0 : 1.0; }
+
+#ifdef CLS_SUMMONS
+/* DamageIncrease entries of a summon's damage (non-hero unit of the player, PreDamage_Increase): Mark of the Wild
+ * + 0.18, on attacks Rexxar's Fury + 0.50, and the entries read from the owner's items: Giantsbane, Crimson Fury and
+ * Immortal Gladiator's Mask at <= 40% hero health. The class adds its own entries. */
+double inc_summon_pool(const Row* r, St* s, double armor, int attack) {
+  if (INC_OFF) return 0.0;
+  double d = 0.0;
+  if (INC2(r, I2_MOTW)) d += 0.18;
+  if (attack && INC2(r, I2_REXX)) d += 0.50;
+  if (r->imask & I_GIANT) d += (0.03 / 4.0) * armor;
+  if ((r->imask & (I_CRIM | I_IGM)) && s->hp_on && 100.0 * hero_ratio(s, 0.0) <= 40.0) {
+    if (r->imask & I_CRIM) d += 0.15;
+    if (r->imask & I_IGM) d += 0.15;
+  }
+  return d;
+}
+/* PreDamage_Increase of a summon's untyped damage: Potency (x 2 on attacks with Predaplant Thorn), x (1 + Pet Damage),
+ * the DamageIncrease pool (extra = the class's own entries), Glass Cannon, the summon crit on attacks (0 + Beastfury 25
+ * + Mark of the Wild 7 without mana + the class's own chance; x (2 + 0.20 with Predaplant Thorn)). INC_OFF: raw. */
+double inc_summon_dmg(const Row* r, St* s, double raw, double potency, int attack, double crit, double armor, double extra,
+                      int glass) {
+  if (INC_OFF) return raw;
+  double a = (raw + potency * inc_thorn(r, attack)) * (1.0 + r->pet_sum + inc_pet_bonus(r, s));
+  a *= 1.0 + inc_summon_pool(r, s, armor, attack) + extra;
+  if (glass) a *= 1.15;
+  if (attack) {
+    double c = (r->beast + (INC2(r, I2_MOTW) ? 7.0 : 0.0) + crit) / 100.0;
+    if (c > 1.0) c = 1.0;
+    a *= 1.0 + c * (1.0 + (INC2(r, I2_THORN) ? 0.20 : 0.0));
+  }
+  return a;
+}
+/* Attack_Speed_Tooltip of a summon (Summons_AS A0QG): Packleader's Talisman + 25%, Huntmaster's Sigil + 15% */
+double inc_summon_speed(const Row* r) {
+  if (INC_OFF) return 0.0;
+  return (INC2(r, I2_PACK) ? 0.25 : 0.0) + (INC2(r, I2_HUNTM) ? 0.15 : 0.0);
+}
+/* Skyfeather Gloves: the hero restores 1% of summon damage x (1 + 1% per 25 max mana) */
+void inc_skyfeather(const Row* r, St* s, double dealt) {
+  if (INC_OFF || !INC2(r, I2_SKYF) || dealt <= 0.0) return;
+  double v = s->mana + 0.01 * dealt * (1.0 + 0.01 * (r->mana_max / 25.0));
+  s->mana = (v < r->mana_max) ? v : r->mana_max;
+}
+#endif
+
 /* Procs on any damage instance of the player (PreDamage_Items_Glyphs, stage 3; Func002: amount >= 1, the source has
  * max life >= 5 and no A0BZ: the hero or a summon, never a dummy):
  * - Glyph of Blood Violence I0H6 (Func009Func004): not DAMAGE_TYPE_DISEASE, 3% x Luck: the hero deals 20 + 1.6 x
@@ -470,6 +582,7 @@ void inc_curse(St* s, int t, double now, double p) {
   s->cu_n[t] = c;
 }
 
+void inc_echo(const Row* r, St* s, double now, double chance, double mult, double dealt);  /* INC_C2 */
 double pool_of(const Row* r, St* s, int i, double now, double armor) {
   if (!(r->imask & I_GIANT) && r->pool_flat == 0.0 && r->voodoo == 0.0 && s->dinc == 0.0) return 1.0;
   double d = 1.0 + s->dinc + r->pool_flat;
@@ -507,6 +620,8 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->dn_ready = 0.0;
   for (int j = 0; j < MAXT; j++) s->cold_p[j] = 0.0;
   s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
+  for (int j = 0; j < MAXT; j++) { s->ca_p[j] = 0.0; s->ca_e[j] = 0.0; s->ca_d[j] = 0.0; }
+  s->ca_on = !INC_OFF; s->ax_n = 0.0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
@@ -555,10 +670,12 @@ void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze) {
     item_dmg(r, s, N_ICE, (freeze ? 0.06 : 0.03) * r->mana_max * w, t, now, 1, w);
 }
 
-/* the Sulfuras echo is a code attack (NextDamageIsAttack): Dark Ranger's Longbow Curses the main target; the echo cannot
- * crit, so no arrows */
-void inc_echo_curse(const Row* r, St* s, double now) {
-  if ((r->imask & I_LBOW) && r->voodoo != 0.0 && now < FIGHT) inc_curse(s, 0, now, 1.0);
+/* the Sulfuras echo of an auto attack (dealt = its expected damage) is a code attack (NextDamageIsAttack): Dark Ranger's
+ * Longbow Curses the main target (no crit, so no arrows) and every on-attack item effect runs again (inc_code_flush) */
+void inc_echo(const Row* r, St* s, double now, double chance, double mult, double dealt) {
+  double w = chance01(0.10 * s->lm);
+  if ((r->imask & I_LBOW) && r->voodoo != 0.0 && now < FIGHT) inc_curse(s, 0, now, w);
+  inc_code(r, s, 0, now, w, chance, mult, dealt, 1);
 }
 
 #ifdef N_LBOW
@@ -580,9 +697,82 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
 }
 #endif
 
+/* the item effects of the pending code attacks (PreDamage_Items_Glyphs / OnDamage_Items_Glyphs / AfterDamage_Global,
+ * all on IsDamageAttack): attack mana, Fire Orb, Frost Orb, Ice Cleaver, on-attack heals and lifesteal, the Sulfuras
+ * splash (a whole attack only: a share of an attack leaves it to the next one) and echo, the Blade of the Fallen
+ * Seraph's self-damage. The class calls inc_on_attack / inc_longbow / inc_dino at
+ * its own code attacks; for the echo they are called here. */
+double cls_dcs(const Row* r, const St* s, double when);
+double cls_enh(const Row* r, St* s, int t, double when);  /* the plain armour factor (DAMAGE_TYPE_ENHANCED) */
+void attack_heal_n(const Row* r, St* s, double now, double dealt, double n);
+void taken_event(const Row* r, St* s, double now, double m, double axe);
+#ifndef CLS_ADD_SRC
+#define CLS_ADD_SRC(s, id, v) add_src(s, id, v)
+#endif
+#ifndef CLS_AXE
+#define CLS_AXE(s) 0.0
+#endif
+#ifdef N_SABER
+void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs);
+#endif
+void inc_code_flush(const Row* r, St* s, double primary) {
+  if (INC_OFF || !s->ca_on) return;
+  for (int t = 0; t < r->targets; t++) {
+    double p = s->ca_p[t], e = s->ca_e[t], n = p + e;
+    if (n <= 0.0) continue;
+    double when = s->ca_w[t], chance = s->ca_c[t], mult = s->ca_m[t], dealt = s->ca_d[t];
+    s->ca_p[t] = 0.0; s->ca_e[t] = 0.0; s->ca_d[t] = 0.0;
+    double one = (n < 1.0) ? n : 1.0;
+    double gain = r->attack_mana + r->attack_mana_pct * r->mana_max;
+    if (r->attack_mana_crit != 0.0) {
+      double cc = (r->crit < 100.0) ? r->crit : 100.0;
+      gain *= 1.0 + cc / 100.0;
+    }
+    if (gain > 0.0) { double v = s->mana + gain * n; s->mana = (v < r->mana_max) ? v : r->mana_max; }
+    if (s->hp_on) attack_heal_n(r, s, when, dealt, n);
+    if ((r->imask & I_SERA) && p > 0.0) {  /* the echo is ENHANCED: PreDamage_Increase skips it */
+      if (s->hp_on) hp_add(s, -0.01 * s->hp_max * p);
+      taken_event(r, s, when, p, CLS_AXE(s));
+      if (s->hp_on) dinc_update(r, s);
+    }
+#ifdef N_SABER
+    if (e > 0.0) inc_on_attack(r, s, t, when, e, chance, mult, primary, cls_dcs(r, s, when));
+#endif
+#ifdef CLS_SUMMONS
+    if (e > 0.0) inc_dino(r, s, t, when, e);
+#endif
+    if (r->imask & I_FORB) cls_chill(r, s, t, when, one);
+    if (r->imask & I_ICLE) {
+      double q = one * chance01(0.18 * s->lm);
+      for (int u = 0; u < r->targets; u++) cls_chill(r, s, u, when, q);
+    }
+    if (r->imask & I_ORB)
+      for (int u = 0; u < r->targets; u++) item_dmg(r, s, N_SPLASH, (20.0 + 0.35 * primary) * n, u, when, 0, n);
+    if (r->imask & I_SULF) {
+      if (s->armed && n >= 1.0 - 1e-9) {
+        s->armed = 0;
+        for (int u = 0; u < r->targets; u++) {
+          item_dmg(r, s, N_SULF, primary, u, when, 1, 1.0);
+          inc_apoc(r, s, u, when, 1, 1.0);
+        }
+      }
+      if (p > 0.0) {
+        double w = p * chance01(0.10 * s->lm);
+        double hit = cls_dcs(r, s, when) * cls_enh(r, s, t, when) * w;
+        CLS_ADD_SRC(s, N_ECHO, hit);
+        inc_bv(s, t, when, w);
+        if ((r->imask & I_LBOW) && r->voodoo != 0.0) inc_curse(s, t, when, w);
+        inc_code(r, s, t, when, w, chance, mult, hit, 1);
+      }
+    }
+  }
+}
+
 #ifdef N_BV
 /* deal the pending per-damage procs (primary: the hero's primary attribute now) */
 void inc_bv_flush(const Row* r, St* s, double primary, int final) {
+  inc_code_flush(r, s, primary);
+  if (final) inc_code_flush(r, s, primary);  /* the echoes of the last code attacks */
   if (!s->bv_on) return;
   /* Signet of the Swarm: the 1.25 s periodic (every dummy has the B00S aura buff and stands within 500 of the hero:
    * the hero deals 10 + 0.2 x primary, and again on ((100 - life%) / 4)% x Luck), ticks up to the latest damage time
@@ -677,6 +867,7 @@ void inc_bv_flush(const Row* r, St* s, double primary, int final) {
 void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs) {
   if (n <= 0.0 || now >= FIGHT) return;
   inc_apoc(r, s, t, now, 2, n);  /* Apocalypse cripple B08C */
+  s->ax_n += n;
   /* Sinister Deathblade ram1 (Func002Func005Func016Func002: a non-DISEASE attack of the holder, 6% x Luck): the hero
    * deals 1.5 x DCS, ATTACK_TYPE_CHAOS / DAMAGE_TYPE_DISEASE with NextDamageIsAttack: an attack, so it crits like
    * one (the attack's chance and multiplier); DISEASE: the plain armour, no penetration, no type, no Blood Violence. */
@@ -684,13 +875,20 @@ void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chan
     double cd = (100.0 <= chance) ? 100.0 : chance;
     cd = ((0.0 >= cd) ? 0.0 : cd) / 100.0;
     double w = n * chance01(0.06 * s->lm);
-    item_dmg(r, s, N_DBLADE, 1.5 * dcs * (1.0 + cd * (mult - 1.0)) * w, t, now, 0, w);
+    /* every benefit of an attack: Attack_Increase, Predaplant Thorn, the crit (item_dmg adds one plain Potency) */
+    double hit = (1.5 * dcs + r->potency * inc_thorn(r, 1)) * (1.0 + cd * (mult - 1.0)) * (1.0 + atk_inc(r, s, now)) - r->potency;
+    if (INC_OFF) hit = 1.5 * dcs * (1.0 + cd * (mult - 1.0));
+    item_dmg(r, s, N_DBLADE, hit * w, t, now, 0, w);
+    inc_code(r, s, t, now, w, chance, mult, 0.0, 0);  /* its item effects (its lifesteal is not modelled) */
   }
   if (!(r->imask & I_SABER)) return;
   double c = (100.0 <= chance) ? 100.0 : chance;
   c = ((0.0 >= c) ? 0.0 : c) / 100.0;
   double w = n * chance01(0.50 * s->lm);
-  item_dmg(r, s, N_SABER, 1.5 * primary * (1.0 + c * (mult - 2.0)) * w, t, now, 0, w);
+  /* the dummy is not a hero: PreDamage_Increase multiplies (raw + Potency) by 1 + Pet Damage */
+  double pet = INC_OFF ? 0.0 : r->pet_sum + inc_pet_bonus(r, s);
+  double raw = 1.5 * primary * (1.0 + c * (mult - 2.0));
+  item_dmg(r, s, N_SABER, (raw + pet * (raw + r->potency)) * w, t, now, 0, w);
 }
 #endif
 
@@ -820,6 +1018,32 @@ void attack_heal(const Row* r, St* s, double now, double dealt) {
   if (r->ht_atk_pct != 0.0 || r->ht_atk_flat != 0.0) heal_ht(r, s, r->ht_atk_flat + r->ht_atk_pct * s->hp_max, 1);
   if (r->imask & I_EARTH) heal_ht(r, s, 10.0 + 0.20 * cls_primary(r) + 0.03 * r->mana_max, 1);
   if (r->imask & I_MOON) heal_ht(r, s, 0.035 * r->mana_max, 1);
+}
+
+/* the same for n expected code attacks that dealt `dealt` together */
+void attack_heal_n(const Row* r, St* s, double now, double dealt, double n) {
+  if (!s->hp_on || n <= 0.0) return;
+  double ls = r->lifesteal;
+  if (r->imask & I_BREAV) ls += 0.13;
+  else if (r->imask & I_SERA) ls += 0.10;
+  double heal = ls * dealt / n;
+  if (r->imask & I_REDC) heal += 10.0 + LEVEL;
+  if (r->imask & I_GORE) {
+    double part = (0.01 / 2.0) * 5300.0, cap = 0.03 * s->hp_max;
+    heal += (part > cap) ? cap : part;
+  }
+  if (heal >= 1.0 && hero_ratio(s, now) < 1.0) {
+    s->tnow = now;
+    if (r->imask & I_REDC) heal_mod(r, s, heal, n, 1, 1, 1);
+    else {
+      if (!((r->imask & I_CRIM) && hero_ratio(s, now) > 0.38)) cls_lifesteal(r, s, heal * n);
+      heal_plain(s, heal * n);
+    }
+  }
+  if (r->ht_atk_pct != 0.0 || r->ht_atk_flat != 0.0)
+    heal_mod(r, s, r->ht_atk_flat + r->ht_atk_pct * s->hp_max, n, 1, 1, 1);
+  if (r->imask & I_EARTH) heal_mod(r, s, 10.0 + 0.20 * cls_primary(r) + 0.03 * r->mana_max, n, 1, 1, 1);
+  if (r->imask & I_MOON) heal_mod(r, s, 0.035 * r->mana_max, n, 1, 1, 1);
 }
 
 /* The next incoming event: dummy hit, model heal, Idrassil tick. */

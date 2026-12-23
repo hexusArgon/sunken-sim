@@ -51,13 +51,15 @@ double ap_speed(double x) {
   return (v < 4.0) ? v : 4.0;
 }
 
-void ap_attack(AP* a, double now, double crit) {
+/* w = expected attacks of this moment (1 for an auto attack, less for a share of a code attack) */
+void ap_attack_w(AP* a, double now, double crit, double w) {
+  if (w > 1.0) w = 1.0;
   if (a->p > 0.0) {
     int n = 0;
     for (int i = 0; i < a->fn; i++)
       if (a->fe[i] > now) { a->fe[n] = a->fe[i]; a->fm[n] = a->fm[i]; n++; }
     a->fn = n;
-    double add = a->p * (1.0 - ap_fon(a, now));
+    double add = a->p * w * (1.0 - ap_fon(a, now));
     if (add > 0.0) {
       if (a->fn < APK) { a->fe[a->fn] = now + 5.0; a->fm[a->fn] = add; a->fn++; }
       else {
@@ -82,7 +84,7 @@ void ap_attack(AP* a, double now, double crit) {
     a->sn = n;
     double c = (crit > 0.0) ? crit : 0.0;
     c = (c < 100.0) ? c : 100.0;
-    c = c / 100.0;
+    c = c / 100.0 * w;
     if (c > 0.0) {
       if (a->sn < APK) { a->se[a->sn] = now + a->cdur; a->sc[a->sn] = c; a->sn++; }
       else {
@@ -92,6 +94,8 @@ void ap_attack(AP* a, double now, double crit) {
     }
   }
 }
+
+void ap_attack(AP* a, double now, double crit) { ap_attack_w(a, now, crit, 1.0); }
 """
 
 

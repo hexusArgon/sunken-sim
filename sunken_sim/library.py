@@ -454,7 +454,8 @@ def _parse_tip(tip: str) -> dict:
         "stun_hit_damage": float(_sum_ints(r"Whenever you Stun an enemy, they take (\d+) damage", tip)),
         "spell_crit": "Magical Type effects benefit from Critical Strike" in tip,
         "double_attack_potency": "Potency at double effectiveness" in tip,
-        "auto_pct": _sum_ints(r"auto-attacks by (\d+)%", tip) / 100,
+        # the hero's own attacks only: Rexxar's Hunting Guise raises the auto-attacks of the summons (aura A0EX: nonhero)
+        "auto_pct": _sum_ints(r"your auto-attacks by (\d+)%", tip) / 100,
         "execute_pct": _execute(tip)[0],
         "execute_below": _execute(tip)[1],
         "armor_pen": _sum_ints(r"ignore (\d+) of the target's Armor", tip),

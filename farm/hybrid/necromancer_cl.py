@@ -150,6 +150,7 @@ KERNEL = r"""
 #define N_BBOMB 14
 #define N_TEETH 15
 #define N_FIRE 16
+#define N_SPLASH N_FIRE
 #define N_SULF 17
 #define N_ECHO 18
 /* incoming-hit and item sources (farm/hybrid/incoming_cl.py) */
@@ -260,6 +261,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -464,11 +466,14 @@ double explosion_raw(const Row* r, const St* s) {
 /* tsel: the dummy hit (>= 0) or -1: count spread evenly over every dummy (AoE). pk: armour kind (P_*). */
 double hero_core(const Row* r, St* s, int name, double raw, double now, int magical, int attack, double count,
                  double potency_scale, int pk, int tsel) {
+  /* an attack has no damage type: Glass Cannon only (INC_OFF: the magic attack counted as Magical Type) */
+  const int plain = attack && !INC_OFF;
+  if (plain) magical = 0;
   double amount = raw + r->potency * potency_scale;
   amount += sacrifice(r, s, magical, count, now);
-  amount *= typed(r, magical, now);
+  amount *= plain ? (r->glass ? 1.15 : 1.0) : typed(r, magical, now);
   if (TM(r, T_BREAP)) amount *= 0.88;
-  if (attack) amount *= crit_factor(r->crit, 2.0 + r->rating);
+  if (attack) amount *= crit_factor(r->crit, 2.0 + r->rating) * (1.0 + atk_inc(r, s, now));
   else if (r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
   double ex = exec_factor(r, now);
   if (!s->direct) {
@@ -484,7 +489,7 @@ double hero_core(const Row* r, St* s, int name, double raw, double now, int magi
   for (int t = lo; t < hi; t++) {
     double d = amount * INC_MALLET(r, 0) * tkt(r, s, pk, t, now) * pool_m(r, s, t, now) * ex;
     sum += d * c;
-    inc_apoc(r, s, t, now, magical ? 1 : 0, c);
+    if (!plain) inc_apoc(r, s, t, now, magical ? 1 : 0, c);
     inc_bv(s, t, now, c);
     if (s->hp_on) inc_dealt(r, s, now, d, c);
   }
@@ -497,8 +502,9 @@ double hero_core(const Row* r, St* s, int name, double raw, double now, int magi
 /* one summon_hit level without the passive and without Serration */
 double summon_core(const Row* r, St* s, int name, double raw, double now, int magical, int attack, double count,
                    double crit_bonus, double pen_share, int tsel) {
-  double amount = raw + r->potency + sacrifice(r, s, magical, count, now);
-  amount *= 1.0 + r->pet_damage;
+  double amount = raw + r->potency * ((attack && !INC_OFF) ? r->attack_potency : 1.0) + sacrifice(r, s, magical, count, now);
+  amount *= 1.0 + r->pet_damage + inc_pet_bonus(r, s);
+  if (!INC_OFF && r->glass) amount *= 1.15;  /* Glass Cannon: all damage of the player */
   if (attack) amount *= crit_factor(r->summon_crit + crit_bonus, 2.0 + r->summon_rating);
   if (!s->direct) {
     double taken = pen_share * s->pen_taken + (1.0 - pen_share) * s->summon_taken;
@@ -506,7 +512,8 @@ double summon_core(const Row* r, St* s, int name, double raw, double now, int ma
     add_src(s, name, dealt * count);
     return dealt;
   }
-  /* summons: no items (no item penetration, no DamageIncrease pool), Progenitor Mallet x 0.5 */
+  /* summons: no item penetration; the owner-read pool entries, Mark of the Wild, Rexxar; Progenitor Mallet x 0.5 */
+  amount *= 1.0 + inc_summon_pool(r, s, 15.0, attack);
   double ex = exec_factor(r, now);
   int lo = (tsel >= 0) ? tsel : 0, hi = (tsel >= 0) ? tsel + 1 : s->targets;
   double c = (tsel >= 0) ? count : count / (double)s->targets;
@@ -518,6 +525,8 @@ double summon_core(const Row* r, St* s, int name, double raw, double now, int ma
     if (attack) inc_swim(r, s, t, now, c);
     if (s->hp_on) inc_dealt(r, s, now, d, c);
   }
+  recover(r, s, now);
+  inc_skyfeather(r, s, sum);
   add_src(s, name, sum);
   return (count > 0.0) ? sum / count : 0.0;
 }
@@ -638,6 +647,10 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r;
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
+double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -648,9 +661,10 @@ void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)t
 
 /* the hero's code / auto attack on dummy t, weight q (IsDamageAttack): lifesteal heals, Saberclaws, Deathblade,
  * Apocalypse's cripple, Dark Ranger's Longbow, Dinokeeper's Warmace (a skeleton up) */
-void attack_fx(const Row* r, St* s, int t, double now, double q, double dealt, double power) {
+void attack_fx(const Row* r, St* s, int t, double now, double q, double dealt, double power, int code) {
+  if (code) inc_code(r, s, t, now, q, r->crit, 2.0 + r->rating, dealt * q, 0);  /* the item effects, lifesteal */
   if (!s->direct || q <= 0.0) return;
-  if (s->hp_on) attack_heal(r, s, now, dealt * q);
+  if (s->hp_on && !code) attack_heal(r, s, now, dealt * q);
   inc_on_attack(r, s, t, now, q, r->crit, 2.0 + r->rating, r->intel, power);
   if (r->imask & I_LBOW) inc_longbow(r, s, now, t, q, q * chance01(r->crit / 100.0), power, s->targets);
   if ((r->imask & I_DINO) && summons_up(s, now)) inc_dino(r, s, t, now, q);
@@ -745,7 +759,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
     double m0 = armor_mult(r, 15.0), ma = armor_mult(r, 15.0 - r->armor_pen);
     s.tk[P_PLAIN] = m0;
     s.tk[P_MAG] = (r->mask & S_VOID) ? m0 / m0 * armor_mult(r, 15.0 - 2.0) : m0;
-    s.tk[P_ATK] = (r->mask & S_ICLV) ? ma / m0 * armor_mult(r, 15.0 - 3.0) : ma;
+    s.tk[P_ATK] = (INC_OFF && (r->mask & S_ICLV)) ? ma / m0 * armor_mult(r, 15.0 - 3.0) : ma;
     s.tk[P_PHYS] = (r->mask & S_ICLV) ? m0 / m0 * armor_mult(r, 15.0 - 3.0) : m0;
     for (int d = 1; d <= 2; d++) {
       double a = 15.0 - 2.0 * (double)d;
@@ -753,7 +767,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       double* tk = (d == 1) ? s.tk2 : s.tk4;
       tk[P_PLAIN] = n0;
       tk[P_MAG] = (r->mask & S_VOID) ? n0 / n0 * armor_mult(r, a - 2.0) : n0;
-      tk[P_ATK] = (r->mask & S_ICLV) ? na / n0 * armor_mult(r, a - 3.0) : na;
+      tk[P_ATK] = (INC_OFF && (r->mask & S_ICLV)) ? na / n0 * armor_mult(r, a - 3.0) : na;
       tk[P_PHYS] = (r->mask & S_ICLV) ? n0 / n0 * armor_mult(r, a - 3.0) : n0;
       double* sk = (d == 1) ? s.sk2 : s.sk4;
       sk[0] = armor_mult(r, a); sk[1] = armor_mult(r, a - 8.0);
@@ -890,7 +904,10 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       double dealt = summon_hit(r, &s, label, raw, moment, kind == U_MAGE, 1, s.k_w[sk],
                                 (kind == U_ASSASSIN) ? 50.0 : 0.0, s.k_pen[sk], 0);
       if (kind == U_EXECUTOR) {
-        hero_hit(r, &s, N_ECHOX, 0.75 * dealt, moment, 1, 1, 1.0, 1.0, P_ATK, 0);
+        /* OnDamage_Heroes u004: a code attack of the Necromancer */
+        double ex_raw = 0.75 * dealt + ((!INC_OFF && (r->imask & I_SERA)) ? 0.01 * s.hp_max : 0.0);
+        double xd = hero_hit(r, &s, N_ECHOX, ex_raw, moment, 1, 1, 1.0, INC_OFF ? 1.0 : r->attack_potency, P_ATK, 0);
+        if (!INC_OFF) attack_fx(r, &s, 0, moment, 1.0, xd, dcs(r, &s), 1);
         gs_passive(r, &s, 1.0, moment, 0);
       }
       if (kind == U_MAGE && s.nxt[K_CE] > moment) {
@@ -898,7 +915,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
         s.nxt[K_CE] = (v > moment) ? v : moment;
       }
       double swing = (kind == U_ASSASSIN) ? 1.53 : (kind == U_ARCHER) ? 1.2 : 1.8;
-      s.k_next[sk] = moment + swing;
+      s.k_next[sk] = moment + swing / (1.0 + inc_summon_speed(r));
       continue;
     }
     if (cast_at <= attack_at && choice >= 0 && moment == cast_at) {
@@ -964,10 +981,11 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       } else if (key == K_TEETH) {
         self_cost(r, &s, 0.08, moment);
         double raw = 20.0 + 0.80 * s.intel_i + 0.05 * r->hp;
-        double td = hero_hit(r, &s, N_TEETH, raw, hit_at, 0, 1, (double)s.targets, 1.0, P_ATK, -1);
-        for (int t = 0; t < s.targets; t++) ap_attack(&s.ap, hit_at, r->crit);
+        if (!INC_OFF && (r->imask & I_SERA)) raw += 0.01 * s.hp_max;
+        double td = hero_hit(r, &s, N_TEETH, raw, hit_at, 0, 1, (double)s.targets, INC_OFF ? 1.0 : r->attack_potency, P_ATK, -1);
+        if (INC_OFF) for (int t = 0; t < s.targets; t++) ap_attack(&s.ap, hit_at, r->crit);
         /* Teeth is a code attack (NextDamageIsAttack, ATTACK_TYPE_PIERCE) on every dummy */
-        for (int t = 0; t < s.targets; t++) attack_fx(r, &s, t, hit_at, 1.0, td, dcs(r, &s));
+        for (int t = 0; t < s.targets; t++) attack_fx(r, &s, t, hit_at, 1.0, td, dcs(r, &s), 1);
         gs_passive(r, &s, (double)s.targets, hit_at, -1);
         if (s.hp_on) nheal(r, &s, 0.04 * s.hp_max, (double)s.targets);
         else heal(r, &s, 0.04 * r->hp * (double)s.targets);
@@ -1011,9 +1029,9 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
     /* Blade of the Fallen Seraph: +1% max HP attack damage */
     double araw = ((r->imask & I_SERA) && s.direct) ? power + 0.01 * s.hp_max : power;
     double adealt = hero_hit(r, &s, N_AUTO, araw, moment, 1, 1, 1.0, r->attack_potency, P_ATK, 0);
-    if (r->auto_pct != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
+    if (INC_AUTO(r) != 1.0) s.src[N_AUTO] = before + (s.src[N_AUTO] - before) * r->auto_pct;
     if (s.direct) {
-      attack_fx(r, &s, 0, moment, 1.0, (r->auto_pct != 1.0) ? adealt * r->auto_pct : adealt, power);
+      attack_fx(r, &s, 0, moment, 1.0, adealt * INC_AUTO(r), power, 0);
       if (r->imask & I_SERA) {
         if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
         taken_event(r, &s, moment, 1.0, 0.0);
@@ -1074,10 +1092,10 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no pool, no Mallet */
       double ew = 0.10 * (1.0 + r->luck);
-      double echo = power * tkt(r, &s, P_PLAIN, 0, moment) * execute * ew;
+      double echo = dcs(r, &s) * tkt(r, &s, P_PLAIN, 0, moment) * execute * ew;
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, ew);
-      inc_echo_curse(r, &s, moment);
+      inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);
       ce_proc(r, &s, ew, moment);
     } else if (r->mask & S_SULF) {
       double execute = exec_factor(r, moment);
@@ -1187,7 +1205,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double pet_damage = 0.0;
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
@@ -1199,11 +1217,11 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -1316,7 +1334,9 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   inc_sheet_finish(r, r->hp);
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
   r->direct = (!INC_OFF && (r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
-               || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV))) ? 1 : 0;
+               || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV)
+               /* the hero's health decides these talents: the incoming layer */
+               || TM(r, T_BSAC) || TM(r, T_DARK) || TM(r, T_BREAP))) ? 1 : 0;
 }
 
 #if !REPORT
@@ -1525,7 +1545,7 @@ def necromancer_tables(space, items, sources) -> dict:
         code = item.rawcode
         for state, first in ((0, True), (1, False)):
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pet = [int(raw) / 100.0 for raw in re.findall(r"\+(\d+)% Pet Damage\b", item.tip)]
         if any(v == 0.0 for v in health + pet):
             raise ValueError(f"{code}: a zero Health / Pet Damage line")

@@ -29,6 +29,18 @@ def hits(targets: int, melee_only: bool = False) -> int:
     return total
 
 
+def _same_host_reading(cases: list) -> list:
+    """Frozen Part-A fights without the items whose tooltip is read differently since 2026-12-23 (not a kernel change:
+    "+ N Health per second" is not max health, Rexxar's Hunting Guise gives the hero no auto attack damage)."""
+    import re
+
+    from sunken_sim import library
+
+    changed = {i.rawcode for i in library.load_items() if re.search(r"\+\d+ (?:Maximum )?(?:Health|HP) per", i.tip or "", re.I)}
+    changed.add("I04A")
+    return [c for c in cases if not set(c["items"]) & changed]
+
+
 class BerserkerIncoming(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -358,6 +370,7 @@ class DragonSentinelIncoming(unittest.TestCase):
         skip = self.DS.MODEL_FIX_ITEMS | self.DS.INCOMING_ITEMS
         cases = [c for c in data["cases"] if c["spec"] == "ruby" and c["targets"] == 5
                  and not set(c["items"]) & skip and not set(c["talents"]) & self.DS.INCOMING_TALENTS]
+        cases = _same_host_reading(cases)
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -411,6 +424,7 @@ class DruidIncoming(unittest.TestCase):
         skip = self.DR.MODEL_FIX_ITEMS | self.DR.INCOMING_ITEMS
         cases = [c for c in data["cases"] if c["spec"] == "balance" and c["targets"] == 5
                  and not set(c["items"]) & skip and not set(c["talents"]) & self.DR.INCOMING_TALENTS]
+        cases = _same_host_reading(cases)
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -513,6 +527,7 @@ class FeralDruidIncoming(unittest.TestCase):
         skip = self.FD.MODEL_FIX_ITEMS | self.FD.INCOMING_ITEMS
         cases = [c for c in data["cases"] if c["spec"] == "primal" and c["targets"] == 5
                  and not set(c["items"]) & skip and not set(c["talents"]) & self.FD.INCOMING_TALENTS]
+        cases = _same_host_reading(cases)
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -617,6 +632,7 @@ class HunterIncoming(unittest.TestCase):
         skip = self.HU.MODEL_FIX_ITEMS | self.HU.INCOMING_ITEMS
         cases = [c for c in data["cases"] if c["spec"] == "beast_mastery" and c["targets"] == 5
                  and not set(c["items"]) & skip]
+        cases = _same_host_reading(cases)
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -738,6 +754,7 @@ class MonkIncoming(unittest.TestCase):
         skip = self.MO.MODEL_FIX_ITEMS | self.MO.INCOMING_ITEMS
         cases = [c for c in data["cases"] if c["spec"] == "windwalker" and c["targets"] == 5
                  and not set(c["items"]) & skip and not set(c["talents"]) & self.MO.MODEL_FIX_TALENTS]
+        cases = _same_host_reading(cases)
         e = self.off["windwalker"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -759,14 +776,14 @@ class MageIncoming(unittest.TestCase):
         class Off(MA.MageCL):
             KERNEL = "#define INC_OFF 1\n" + MA.KERNEL
 
-        cls.off = {"fire": Off(space, items, src, 5, None, "fire")}
+        cls.off = {spec: Off(space, items, src, 5, None, spec) for spec in ("fire", "arcane")}
         cls.zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
                                    "mastery", "luck", "pet_damage")}
 
     def test_compiled_path_without_triggers(self) -> None:
-        # a build without a direct-path trigger keeps the compiled score
-        on = self.engines["fire"].report(("I026",), ("I0QA",), points=self.zero)
-        off = self.off["fire"].report(("I026",), ("I0QA",), points=self.zero)
+        # a build without a direct-path trigger and without hydras keeps the compiled score
+        on = self.engines["arcane"].report(("I026",), points=self.zero)
+        off = self.off["arcane"].report(("I026",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -809,6 +826,7 @@ class MageIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "mage.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "fire" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off["fire"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -883,6 +901,7 @@ class NecromancerIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "necromancer.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "bone" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off["bone"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -952,6 +971,7 @@ class PaladinIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "paladin.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "retribution" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off["retribution"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -1024,6 +1044,7 @@ class PriestIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "priest.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "shadow" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off["shadow"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -1084,6 +1105,7 @@ class ShamanIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "shaman.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "enhancement" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off[5]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -1135,6 +1157,7 @@ class WarriorIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "warrior.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "arms" and c["targets"] == 5]
+        cases = _same_host_reading(cases)
         e = self.off["arms"]
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
@@ -1257,6 +1280,153 @@ class RogueSulfurasSpellCrit(unittest.TestCase):
         low = e.report(("I0BR", "I04F"), points=zero)
         high = e.report(("I0BR", "I04F"), points=dict(zero, crit=20))
         self.assertGreater(high["sources"]["Sulfuras"], low["sources"]["Sulfuras"])
+
+
+_CACHE: dict = {}
+
+
+def _engine(hero: str, spec: str, targets: int, edit: tuple = ()):
+    """The hero's engine; edit: (old, new) texts of the kernel source replaced to switch one mechanic off."""
+    import importlib
+
+    from farm import runner as R
+    from farm.hybrid import class_cl as C
+    from farm.hybrid.test_fixtures import ENGINES
+
+    key = (hero, spec, targets, edit)
+    if key not in _CACHE:
+        class_name, modname, clsname = ENGINES[hero]
+        mod = importlib.import_module(modname)
+        space, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
+        base = getattr(mod, clsname)
+        if edit:
+            if base.KERNEL.count(edit[0]) != 1:
+                raise ValueError(f"{hero}: {edit[0]!r}")
+            base = type("Edited", (base,), {"KERNEL": base.KERNEL.replace(*edit)})
+        _CACHE[key] = base(space, items, R.source_map(items), targets, None, spec)
+    return _CACHE[key]
+
+
+def _report(engine, items=(), talents=(), glyphs=(), **points):
+    zero = {a: 0 for a in ("health", "mana", "healing_power", "haste", "attack_speed", "damage", "crit", "potency",
+                           "mastery", "luck", "pet_damage")}
+    return engine.report(tuple(items), tuple(talents), tuple(glyphs), points=dict(zero, **points))
+
+
+class MapItemFixes(unittest.TestCase):
+    """2026-12-23, every class: ESC health / healing points, the Health line, Attack_Increase items, the item effects of
+    code attacks, the summon items (docs/defense-model.md)."""
+
+    AUTO = "Автоатака"
+
+    def test_health_line(self) -> None:
+        from farm.hybrid.class_cl import health_lines
+
+        self.assertEqual(health_lines("+330 Health\n+15 Health per second"), [330.0])
+        self.assertEqual(health_lines("+4 Health per second\n+9 Health per Second"), [])
+
+    def test_health_points(self) -> None:
+        # Outbreak and the health-based spells of the Death Knight; Blood Fury's agility from max health (Berserker)
+        for hero, spec in (("death_knight", "blood"), ("berserker", "headhunter")):
+            e = _engine(hero, spec, 5)
+            self.assertGreater(_report(e, health=20)["dps"], _report(e)["dps"], hero)
+
+    def test_healing_points(self) -> None:
+        # Bloodlord's Regalia bursts for the healing it stored
+        e = _engine("paladin", "holy", 5)
+        a, b = _report(e, ("I05V",), healing_power=20)["sources"], _report(e, ("I05V",))["sources"]
+        self.assertEqual([k for k in a if a[k] > b[k] * (1.0 + 1e-9)], ["Bloodlord's Regalia"])
+
+    def test_aruzal_only_on_attacks(self) -> None:
+        old = "target_hp(now) <= 0.25) d += 0.18;"
+        for hero, spec in (("mage", "frost"), ("priest", "shadow"), ("druid", "balance"), ("death_knight", "frost"),
+                           ("paladin", "retribution")):
+            on = _report(_engine(hero, spec, 5), ("I052",))["sources"]
+            off = _report(_engine(hero, spec, 5, (old, "target_hp(now) <= 0.25) d += 0.0;")), ("I052",))["sources"]
+            for name in off:
+                if name == self.AUTO:
+                    self.assertGreater(on[name], off[name], hero)
+                    self.assertLess(on[name], 1.18 * off[name], hero)
+                else:
+                    self.assertAlmostEqual(on[name], off[name], delta=1e-9 * off[name] + 1e-9, msg=f"{hero} {name}")
+
+    def test_rexxar_not_on_the_hero(self) -> None:
+        # the aura A0EX skips heroes: a class without summons only gets the stat lines
+        from sunken_sim import library
+
+        item = {it.rawcode: it for it in library.load_items()}
+        self.assertEqual((item["I04A"].auto_pct, item["I0BB"].auto_pct, item["ratc"].auto_pct), (0.0, 0.10, 0.08))
+
+    def test_attacks_have_no_damage_type(self) -> None:
+        # + 50% Magical and Physical Type damage: the auto attacks do not change
+        from farm.hybrid.test_fixtures import ENGINES
+        import importlib
+        import re
+
+        for hero, spec in (("berserker", "headhunter"), ("death_knight", "frost"), ("demon_hunter", "havoc"),
+                           ("dragon_sentinel", "ruby"), ("druid", "balance"), ("feral_druid", "savage"),
+                           ("hunter", "marksmanship"), ("mage", "frost"), ("monk", "windwalker"),
+                           ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
+                           ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter")):
+            mod = importlib.import_module(ENGINES[hero][1])
+            kernel = getattr(mod, ENGINES[hero][2]).KERNEL
+            line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)
+            more = re.sub(r"= (magic_add|phys_add|mag_sum|phys_sum|phy_sum);", r"= \1 + 0.5;", line)
+            on = _report(_engine(hero, spec, 5, (line, more)))["sources"]
+            off = _report(_engine(hero, spec, 5))["sources"]
+            self.assertAlmostEqual(on[self.AUTO], off[self.AUTO], delta=1e-9 * off[self.AUTO], msg=hero)
+            self.assertGreater(sum(on.values()), 1.05 * sum(off.values()), hero)
+
+    def test_items_on_code_attacks(self) -> None:
+        # the whole inc_code off: only the item sources differ
+        off = ("  if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;", "  if (1) return;")
+        for hero, spec, talents in (("warrior", "arms", ()), ("rogue", "combat", ()), ("berserker", "headhunter", ("I0LO",)),
+                                    ("demon_hunter", "havoc", ()), ("hunter", "survival", ()),
+                                    ("necromancer", "essence", ())):
+            on, no = (_report(e, ("I07O",), talents) for e in (_engine(hero, spec, 5), _engine(hero, spec, 5, off)))
+            more = {k for k in on["sources"] if on["sources"][k] > no["sources"].get(k, 0.0) * (1.0 + 1e-9)}
+            # Vendetta, the Corpse Explosion passive and the Fury of the Demon Hunter read the extra damage
+            if hero not in ("necromancer", "demon_hunter"):
+                self.assertLessEqual(more - {"Vendetta"}, {"Всплеск огня"}, (hero, more))
+            self.assertIn("Всплеск огня", more, hero)
+        on, no = (_report(e, ("I0BR",)) for e in (_engine("warrior", "arms", 5), _engine("warrior", "arms", 5, off)))
+        # Bloodthirst's strike echoes too (the splash waits for a cast: the same count)
+        self.assertGreater(on["sources"]["Sulfuras (удар)"], no["sources"]["Sulfuras (удар)"])
+
+    SUMMONS = (("druid", "balance", ("I0P7",), "Treants", 12.0), ("death_knight", "unholy", ("I0CS",), "Army of the Dead", 0.0),
+               ("shaman", "enhancement", (), "Feral Spirit", 0.0), ("mage", "fire", (), "Hydra", 0.0),
+               ("hunter", "beast_mastery", (), "Grylls", 0.0), ("necromancer", "bone", (), "Skeletal Warrior", 0.0))
+
+    def test_pet_damage_points(self) -> None:
+        # x (1 + 1.5% per point) on every summon
+        for hero, spec, talents, name, _raw in self.SUMMONS:
+            e = _engine(hero, spec, 1)
+            a, b = _report(e, (), talents, pet_damage=10)["sources"], _report(e, (), talents)["sources"]
+            key = next((k for k in b if name in k and b[k] > 0.0), None) or max(
+                b, key=lambda k: a[k] / b[k] if b[k] else 0.0)
+            self.assertAlmostEqual(a[key], 1.15 * b[key], delta=1e-6 * b[key], msg=f"{hero} {key}")
+
+    def test_glass_cannon_on_summons(self) -> None:
+        for hero, spec, talents, name, _raw in self.SUMMONS:
+            e = _engine(hero, spec, 1)
+            a, b = _report(e, (), talents, ("I0JA",))["sources"], _report(e, (), talents)["sources"]
+            for k in b:
+                if b[k] > 0.0:
+                    self.assertAlmostEqual(a[k], 1.15 * b[k], delta=1e-6 * b[k], msg=f"{hero} {k}")
+
+    def test_mark_of_the_wild_treants(self) -> None:
+        # (12 + 4 Potency) x (1 + 16% Pet Damage) x (1 + 0.18) x (1 + 7% crit x 1.0) against 12
+        e = _engine("druid", "balance", 1)
+        a, b = _report(e, ("I06B",), ("I0P7",))["sources"]["Treants"], _report(e, (), ("I0P7",))["sources"]["Treants"]
+        self.assertAlmostEqual(a / b, (12.0 + 4.0) / 12.0 * 1.16 * 1.18 * 1.07, delta=1e-9)
+
+    def test_summon_attack_speed_items(self) -> None:
+        for hero, spec, talents, name, _raw in self.SUMMONS:
+            e = _engine(hero, spec, 1)
+            base = _report(e, (), talents, pet_damage=10)["sources"]
+            fast = _report(e, ("I0GQ",), talents)["sources"]  # + 15% Pet Damage, + 25% attack speed
+            grew = max((fast[k] / base[k] for k in base if base[k] > 0.0 and k in fast), default=0.0)
+            self.assertGreater(grew, 1.1, hero)
 
 
 if __name__ == "__main__":

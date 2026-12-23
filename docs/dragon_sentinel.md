@@ -1,5 +1,7 @@
 # Dragon Sentinel (O00P): модель для sunken-sim
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Карта Sunken City v2.5.2b. Код — точное float64 OpenCL-ядро `farm/hybrid/dragon_sentinel_cl.py` (Python-модель `sunken_sim/dragon_sentinel.py` удалена 2026-11-27; до удаления 2760 боёв и 18 доводок заморожены бит-в-бит в `farm/hybrid/fixtures/dragon_sentinel.json`, проверка — `python3.11 -m unittest farm.hybrid.test_fixtures`). Лист: `python3.11 tools/one_slot_gpu.py dragon_sentinel` → `extract/dragon_sentinel-one-slot.json`.
 Все числа взяты из war3map.j и данных объектов. Аномалии описаны в `docs/dragon_sentinel-anomalies.md`.
 
@@ -25,7 +27,7 @@
 
 ## Пайплайны урона
 Общая формула: `(сырое + Potency × k) × типовой бонус × (Alexstrasza ×1.10 под Lifebinder) × крит + Melting Flames (плоско) → броня цели (с учётом Branded) → execute`.
-- Автоатака: физическая, крит 2.0 + rating.
+- Автоатака: без типа урона, крит 2.0 + rating.
 - Заклинания критуют только при spell_crit.
 - Каждый недизейзный удар DS:
   - 2% × Luck на +1 Dragonfury (Dragonwrath A0B4);

@@ -1,5 +1,7 @@
 # Siren (N03T)
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 ## Лист
 `extract/siren-one-slot.json` — один слот: таланты (15), предметы (332: магазин 135, дроп 189, легендарки 8, классовые I0RD/I0RE/I0RF/I0RG в дропе), глифы (12). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Sharpshooter, Watershaper, Seagrace (уровень A0JW на udg_Glyphs_Unit[1] = 1/2/3). Код: ядро `farm/hybrid/siren_cl.py`, эталоны `farm/hybrid/fixtures/siren.json`, выгрузка: `python3.11 tools/one_slot_gpu.py siren`. Числа ниже, где расходятся с разделом «Модель по карте», заменены им. Аномалии: `docs/siren-anomalies.md`.
 

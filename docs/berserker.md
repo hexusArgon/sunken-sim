@@ -1,5 +1,7 @@
 # Berserker
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Berserker карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u`.
 
 Сим `sunken_sim/berserker.py` считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python extract/one_slot_berserker.py` (пишет `extract/berserker-one-slot.json`), быстрая проверка: `python extract/one_slot_berserker.py --smoke`.
@@ -28,7 +30,7 @@ Berserker O005 (дальний бой, 800). Fury меняет юнит на O01
 
 | Источник | Формула | Тип |
 |---|---|---|
-| Автоатака | `DCS = 30 + 0,75 × AGI + урон вещей (+30 Blood Craze)` | Physical, крит героя |
+| Автоатака | `DCS = 30 + 0,75 × AGI + урон вещей (+30 Blood Craze)` | без типа, крит героя |
 | Toxic Sack | `80 × ранг − 20 + 2,2 × AGI` по всем целям; Poison Bomb ×1,3, по цели с ядом ×1,6. Вешает яд на 4 с | Physical, без крита |
 | Skull Split | `150 × ранг + 2 × DCS + 0,05 × maxHP цели` (5300); Executor ×1,35 при HP цели ≤ 40% | Physical, без крита |
 | Venomous Axes (тик) | `10 × ранг + 0,15 × DCS` (0,25 с Might of Dambala), раз в 1,00 с по каждой цели с ядом. Свой крит: шанс `крит × Luck`, множитель `1,5 + рейтинг` | без типа (Physical с Hemotoxin) |

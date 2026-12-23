@@ -194,6 +194,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -327,7 +328,7 @@ double state_amount(const Row* r, St* s, int kind, double raw, double pot_scale,
     if (r->mask & S_TLUM) bonus += 0.05 + 0.005 * WMAST(r, s);
     amount *= bonus;
   } else if (kind == K_ATTACK) {
-    double increase = 1.0 + s->relentless;
+    double increase = 1.0 + s->relentless + atk_inc(r, s, when);
     if (TM(r, T_TITAN)) increase += speed_of(r, s, when, e);
     amount *= increase;
   }
@@ -527,6 +528,10 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) {
 }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return plain_of(r, s, t, when); }
+
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -715,20 +720,21 @@ double fight(const Row* r, int* status) {
       if (s.bt_flag) {
         /* PreDamage_Heroes: the next warrior attack deals Bloodthirst's strike first (ATTACK_TYPE_MELEE attack) */
         s.bt_flag = 0;
-        double extra = 20.0 + 20.0 * 1.0 + 0.75 * power;
+        double extra = 20.0 + 20.0 * 1.0 + 0.75 * dcs(r, &s, moment);
         if (SP_FURY) extra += 15.0 + 2.0 * r->mastery;
         if (r->mask & S_BTI) extra *= 1.50;
+        if (s.direct && (r->imask & I_SERA)) extra += 0.01 * s.hp_max;
         double dealt = hit(r, &s, N_BTS, K_ATTACK, extra, r->attack_potency, moment, 0, 1.0);
         damage_mana(r, &s, 1.0);
         attack_after(r, &s, dealt, moment);
         if (s.direct) {
-          if (s.hp_on) { attack_heal(r, &s, moment, dealt); thirst_flat(r, &s, moment); }
-          inc_on_attack(r, &s, 0, moment, 1.0, crit_now, 2.0 + r->rating, r->str, power);
-        }
-        ap_attack(&s.ap, moment, crit_now);
+          if (s.hp_on) thirst_flat(r, &s, moment);
+          inc_on_attack(r, &s, 0, moment, 1.0, crit_now, 2.0 + r->rating, r->str, dcs(r, &s, moment));
+          inc_code(r, &s, 0, moment, 1.0, crit_now, 2.0 + r->rating, dealt, 0);  /* its on-attack item effects */
+        } else ap_attack(&s.ap, moment, crit_now);
         attacks = 2;
       }
-      double dealt = hit(r, &s, N_AUTO, K_ATTACK, power, r->attack_potency, moment, 0, r->auto_pct);
+      double dealt = hit(r, &s, N_AUTO, K_ATTACK, power, r->attack_potency, moment, 0, INC_AUTO(r));
       {
         double gain = r->attack_mana + r->attack_mana_pct * r->mana_max;
         if (r->attack_mana_crit != 0.0) {
@@ -741,8 +747,8 @@ double fight(const Row* r, int* status) {
       damage_mana(r, &s, 1.0);
       attack_after(r, &s, dealt, moment);
       if (s.direct) {
-        if (s.hp_on) { attack_heal(r, &s, moment, dealt * r->auto_pct); thirst_flat(r, &s, moment); }
-        inc_on_attack(r, &s, 0, moment, r->auto_pct, crit_now, 2.0 + r->rating, r->str, power);
+        if (s.hp_on) { attack_heal(r, &s, moment, dealt * INC_AUTO(r)); thirst_flat(r, &s, moment); }
+        inc_on_attack(r, &s, 0, moment, INC_AUTO(r), crit_now, 2.0 + r->rating, r->str, power);
         if (r->imask & I_SERA) {
           if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
           taken_event(r, &s, moment, 1.0, 0.0);
@@ -770,9 +776,9 @@ double fight(const Row* r, int* status) {
         }
         /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no pool, no type, no crit */
         double execute = exec_factor(r, moment);
-        double echo = power * plain_of(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+        double echo = dcs(r, &s, moment) * plain_of(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
-        if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo_curse(r, &s, moment); }
+        if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo(r, &s, moment, crit_now, 2.0 + r->rating, echo); }
       }
       ap_attack(&s.ap, moment, crit_now);
       /* Enrage: the dummy's bloodlust lands after the attacks of this moment (one try per attack instance) */
@@ -849,7 +855,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -859,7 +865,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -883,7 +889,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;

@@ -111,6 +111,7 @@ KERNEL = r"""
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
+#define G_BEAST (1u<<10)  /* Beastfury I0OH: summon crit + 25 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -203,6 +204,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -372,8 +374,8 @@ double taken(const Row* r, St* s, int t, double now) {
 }
 /* the hero's auto attack: item penetration + Iron Cleaver (Physical Type) */
 double taken_attack(const Row* r, St* s, int t, double now) {
-  if (r->imask & I_APOC) return apoc_taken(r, s, t, now, r->armor_pen, iclv_pen(r));
-  return pen_taken(s, dk_armor(r, s, t, now), r->armor_pen, iclv_pen(r));
+  if (r->imask & I_APOC) return apoc_taken(r, s, t, now, r->armor_pen, (INC_OFF ? iclv_pen(r) : 0.0));
+  return pen_taken(s, dk_armor(r, s, t, now), r->armor_pen, (INC_OFF ? iclv_pen(r) : 0.0));
 }
 /* Magical Type hero damage (spells): Voidseeker Hood only */
 double taken_magic(const Row* r, St* s, int t, double now) {
@@ -415,7 +417,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   else if (magical) ty = typed(r, s, 1, when) * s->spell_critf;
   else {
     ty = 1.0;
-    if (r->mask & S_SULG) ty += 0.13 + 0.25 * target_hp(when);
+    if (INC_OFF && (r->mask & S_SULG)) ty += 0.13 + 0.25 * target_hp(when);
     if (r->glass) ty *= 1.15;
   }
   /* PreDamage_Increase: + Potency and the Blood Plague flat per instance */
@@ -446,6 +448,10 @@ double cls_heal_mod(const Row* r, St* s) {
   return m;
 }
 
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r); }
+double cls_enh(const Row* r, St* s, int t, double when) { return taken(r, s, t, when); }
+
 double cls_primary(const Row* r) { return r->str; }
 
 /* incoming-layer hooks this class does not use */
@@ -465,6 +471,8 @@ void outbreak_on(const Row* r, St* s, int t, double now, double p_on, double p_o
     if (burst > 0.0) {
       double raw = 20.0 + 0.015 * max_life(r, s) * s->bt;
       double execute = exec_factor(r, now);
+      /* the hero's DISEASE damage: PreDamage_Increase adds Potency and Blood Plague and applies Glass Cannon */
+      if (!INC_OFF) raw = (raw + potency_now(r, s, now) + plague_flat(r, s, t, now)) * (r->glass ? 1.15 : 1.0);
       double amount = raw * increase(r, s, t, now) * taken(r, s, t, now) * execute * INC_MALLET(r, 1);
       add_src(s, N_PLAGB, amount * burst);
       dk_dealt(r, s, now, amount * burst, burst);
@@ -493,16 +501,19 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ma
             double weight, double procs, int on_only) {
   double pot = potency_now(r, s, now);
   double amount = raw + pot * potency_scale + plague_flat(r, s, t, now);
-  double ty = typed(r, s, magical, now);
+  /* the auto attack has no damage type: Glass Cannon only (INC_OFF: Physical Type) */
+  const int plain = !INC_OFF && name == N_AUTO;
+  double ty = plain ? (r->glass ? 1.15 : 1.0) : typed(r, s, magical, now);
   amount *= ty * increase(r, s, t, now);
   amount *= magical ? s->spell_critf : s->attack_crit;
   double execute = exec_factor(r, now);
   amount *= ((name == N_AUTO) ? taken_attack(r, s, t, now) : magical ? taken_magic(r, s, t, now) : taken(r, s, t, now))
             * execute * INC_MALLET(r, 0);  /* Physical / Magical Type */
+  if (name == N_AUTO) amount *= 1.0 + atk_inc(r, s, now);
   add_src(s, name, amount * weight);
   dk_dealt(r, s, now, amount * weight, (name == N_AUTO) ? 1.0 : weight);
   note_damage_mana(r, s, procs);
-  inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
+  if (!plain) inc_apoc(r, s, t, now, magical ? 1 : 0, (name == N_AUTO) ? 1.0 : weight);  /* the hero's typed damage */
   inc_bv(s, t, now, (name == N_AUTO) ? 1.0 : weight);
   if (name == N_AUTO) inc_on_attack(r, s, t, now, 1.0, r->crit, 2.0 + r->rating, r->str, dcs(r));
   if (name == N_AUTO && (r->imask & I_DINO) && summon_up(s, now) >= 0) inc_dino(r, s, t, now, 1.0);
@@ -521,8 +532,17 @@ int summon_up(const St* s, double now) {
 double summon_hit(const Row* r, St* s, int name, double raw, int t, double now, double weight) {
   double execute = exec_factor(r, now);
   double pf = plague_flat(r, s, t, now);
-  double amount = (raw + pf) * increase(r, s, t, now) * taken(r, s, t, now) * execute * INC_MALLET(r, 0);
+  /* PreDamage_Increase of a summon: the DK player's entries (chill, freeze, Grim Reaper) without the ones that read the
+   * hero as the source, + Potency, Pet Damage, the summon items, Glass Cannon, the summon crit on attacks */
+  double inc = increase(r, s, t, now);
+  if (!INC_OFF) {
+    inc -= pool_extra(r, s, t, now);
+    raw = inc_summon_dmg(r, s, raw + pf, potency_now(r, s, now), name != N_SWIM, 0.0, dk_armor(r, s, t, now), inc - 1.0, r->glass);
+    inc = 1.0; pf = 0.0;
+  }
+  double amount = (raw + pf) * inc * taken(r, s, t, now) * execute * INC_MALLET(r, 0);
   add_src(s, name, amount * weight);
+  if (!INC_OFF && INC2(r, I2_SKYF)) { recover(r, s, now); inc_skyfeather(r, s, amount * weight); }
   dk_dealt(r, s, now, amount * weight, weight);
   inc_bv_summon(s, t, now, weight);
   if (name != N_SWIM) inc_swim(r, s, t, now, weight);  /* the summons' attacks (and the Dinokeeper strike) */
@@ -792,7 +812,7 @@ double fight(const Row* r, int* status) {
           summon_hit(r, &s, N_ARMY, s.sr[k], 0, moment, 1.0);
           if (!SP_BLOOD) ghoul_proc(r, &s, moment, ghoul_chance);
           razorice(r, &s, moment, razor_chance);
-          s.sn[k] = moment + 1.65;
+          s.sn[k] = moment + 1.65 / (1.0 + inc_summon_speed(r));
         } else {
           for (int t = 0; t < targets; t++) {
             double dealt = summon_hit(r, &s, N_WORMS, s.sr[k], t, moment, share);
@@ -800,7 +820,7 @@ double fight(const Row* r, int* status) {
             deal(r, &s, N_WORMS, 2.0 * dealt, t, moment, 1, 0.0, w, w, 0);
           }
           razorice(r, &s, moment, razor_chance);
-          s.sn[k] = moment + 1.5;
+          s.sn[k] = moment + 1.5 / (1.0 + inc_summon_speed(r));
         }
       }
       continue;
@@ -837,8 +857,8 @@ double fight(const Row* r, int* status) {
       double interval = swing / (1.0 + ap_speed(speed));
       double power = dcs(r);
       if (r->imask & I_SERA) power += 0.01 * max_life(r, &s);
-      double dealt = deal(r, &s, N_AUTO, power, 0, moment, 0, r->attack_potency, r->auto_pct, 1.0, 0);
-      if (s.hp_on) attack_heal(r, &s, moment, dealt * r->auto_pct);
+      double dealt = deal(r, &s, N_AUTO, power, 0, moment, 0, r->attack_potency, INC_AUTO(r), 1.0, 0);
+      if (s.hp_on) attack_heal(r, &s, moment, dealt * INC_AUTO(r));
       /* Frost Orb (PreDamage_Items_Glyphs, gg_trg_Chill): the dummy's Frost Nova chills the attacked target for
        * 4 s (buff Bfro: +8% DamageIncrease, counted by Grim Reaper); it lands after this hit. */
       if (r->mask & S_FORB) { inc_ice(r, &s, 0, moment, 1.0, 0); bsure(CH_ARGS(&s, 0), moment, 4.0); }
@@ -872,6 +892,7 @@ double fight(const Row* r, int* status) {
         for (int t = 0; t < targets; t++)
           splash += (20.0 + 0.35 * r->str + pot + plague_flat(r, &s, t, moment)) * increase(r, &s, t, moment)
                     * taken(r, &s, t, moment) * execute * INC_MALLET(r, 1);
+        if (!INC_OFF && r->glass) splash *= 1.15;
         add_src(&s, N_SPLASH, splash);
         for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
         dk_dealt(r, &s, moment, splash, (double)targets);
@@ -896,10 +917,10 @@ double fight(const Row* r, int* status) {
           note_damage_mana(r, &s, (double)targets);
         }
         /* DAMAGE_TYPE_ENHANCED: no DamageIncrease */
-        double echo = power * taken(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+        double echo = (INC_OFF ? power : dcs(r)) * taken(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
         inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-        inc_echo_curse(r, &s, moment);
+        inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);
         dk_dealt(r, &s, moment, echo, 0.10 * (1.0 + r->luck));
       }
       next_attack = moment + interval;
@@ -973,7 +994,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, armor_items = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -983,7 +1004,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -1007,7 +1028,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1094,7 +1115,9 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   /* incoming layer: regeneration stat (Primalist Ring: 0.4% Physical Type per point for Strength heroes),
    * hero armour for Dragon Figurine / Bloodforged healing (Marrowrend bone shield as in the damage formula) */
   r->armor_hero = r->armor + (TM(r, T_MARROW) ? 4.0 : 0.0);
+  if (GM(r, G_BEAST)) r->beast = 25.0;
   double regen_stat = inc_sheet_finish(r, hp);
+  if (r->pool_flat != 0.0) r->pool_on = 1;  /* Tiger's Visage */
   if (r->imask & I_PRIM) r->phys_add += 0.004 * regen_stat;
 }
 
@@ -1239,7 +1262,7 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Will of the Necropolis, Anti-Magic Zone only reduce damage taken)
     "I0G9": 21, "I03G": 22, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9, "I0OH": 10}
 NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
 SPECS = {"frost": 0, "blood": 1, "unholy": 2}
 
@@ -1291,7 +1314,7 @@ def death_knight_tables(space, items, sources) -> dict:
             fold[i, state, 6] = prim
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
         lucks = [shadow.item_luck(item)]
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pal[i] = [
             shadow.MAGICAL_ADDS.get(code, 0.0),
             shadow.PHYSICAL_ADDS.get(code, 0.0),

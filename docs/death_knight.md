@@ -1,5 +1,7 @@
 # Death Knight
 
+> 2026-12-23: правки по карте для всех классов (автоатаки без типа урона, Aruzal, предметы на атаках, предметы призванных, очки Escape) — `docs/defense-model.md`, раздел «Map audit of every GPU class». Таблицы сборок ниже посчитаны до этих правок.
+
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Death Knight карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` (DK-блок ~122749–123507, PreDamage_Increase, PreDamage_Heroes, OnDamage_Heroes, OnSpellcast_Heroes, Select_Str_Hero) и объектов `w3a/w3u/w3t` (парсер `/workspace/sunken-ref/rogue/dump_obj.py`).
 
 Сим — точное float64 OpenCL-ядро `farm/hybrid/death_knight_cl.py` (Python-модель `sunken_sim/death_knight.py` удалена 2026-11-27; до удаления 2760 боёв и 18 доводок заморожены бит-в-бит в `farm/hybrid/fixtures/death_knight.json`, проверка — `python3.11 -m unittest farm.hybrid.test_fixtures`). Ожидаемый урон за 30 секунд, 5 целей, броня 15. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py death_knight` (пишет `extract/death_knight-one-slot.json`). Ключ класса в `search.class_item_codes()` — `DeathKnight`.
@@ -39,7 +41,7 @@ Blood Tap I09T: `BloodTap_Bonus` 1,00 → 1,35 — множитель всех �
 
 | Источник | Формула | Тип |
 |---|---|---|
-| Автоатака | `DCS = 12 + 0,75 × STR + урон вещей` | Physical, крит героя |
+| Автоатака | `DCS = 12 + 0,75 × STR + урон вещей` | без типа, крит героя |
 | Death Grip | `20 + 10 × уровень героя + 0,10 × MaxHP × BT`; Obliterate `+0,75 × DCS` | Magical |
 | Blood Strike | `70 × ранг − 10 + 0,10 × MaxHP × BT`; Obliterate `+0,75 × DCS`; Maw of the Damned `+0,35 × лечение`, лечение = `20 + 0,10 × MaxHP × BT` (×2 Siphoning Sword) | Magical |
 | Unholy Fury | `50 + 0,05 × MaxHP × BT` по каждой цели; Obliterate `+0,50 × DCS` | Magical |

@@ -181,6 +181,7 @@ inline double armor_taken(const Row* r, double a) {
 }
 
 inline double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -213,7 +214,7 @@ void emit(const Row* sc, Sco* q, int name, double raw, int magical, double count
     amount = raw * q->taken * exec_factor(sc, when) * q->echo_ch;
   } else {
     amount = raw + sc->potency * pot_scale;
-    amount *= typed_bonus(sc, q, magical, when, mastery_now);
+    amount *= (auto_scale && !INC_OFF) ? (sc->glass ? 1.15 : 1.0) : typed_bonus(sc, q, magical, when, mastery_now);
     amount *= magical ? q->spell_c : q->attack_c;
     amount *= q->taken * exec_factor(sc, when);
     if (auto_scale) amount *= sc->auto_pct;
@@ -230,6 +231,7 @@ typedef struct {
 #if REPORT
   double act_t[MAXA]; int act_id[MAXA]; int nact;
 #endif
+  int armed;  /* Sulfuras B04S */
   /* Part B (2026-12-08): the direct path and the incoming layer */
   Sco* q;
   double lm; int direct, status, targets;
@@ -368,11 +370,12 @@ double pemit(const Row* sc, St* s, int name, double raw, double wt, int magical,
       d = raw * tkt(sc, s, P_PLAIN, t, when) * ex;
     } else {
       double amount = raw + sc->potency * pot_scale;
-      amount *= typed_bonus(sc, q, magical, when, mastery_now);
+      /* the auto attack has no damage type: Glass Cannon only (INC_OFF: Physical Type) */
+      amount *= (auto_scale && !INC_OFF) ? (sc->glass ? 1.15 : 1.0) : typed_bonus(sc, q, magical, when, mastery_now);
       amount *= magical ? q->spell_c : q->attack_c;
-      if (auto_scale) amount *= sc->auto_pct;
+      if (auto_scale) amount *= INC_OFF ? sc->auto_pct : 1.0 + atk_inc(sc, s, when);
       d = amount * INC_MALLET(sc, 0) * tkt(sc, s, pk, t, when) * pool_m(sc, s, t, when) * ex;
-      inc_apoc(sc, s, t, when, magical ? 1 : 0, c);
+      if (INC_OFF || !auto_scale) inc_apoc(sc, s, t, when, magical ? 1 : 0, c);
     }
     sum += d * c;
     inc_bv(s, t, when, c);
@@ -414,6 +417,11 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r;
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return 13.0 + 0.75 * r->str + r->damage; }
+double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+#define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -488,7 +496,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     double m0 = armor_taken(sc, 15.0), ma = armor_taken(sc, 15.0 - sc->armor_pen);
     s.tk[P_PLAIN] = m0;
     s.tk[P_MAG] = (sc->mask & S_VOID) ? m0 / m0 * armor_taken(sc, 15.0 - 2.0) : m0;
-    s.tk[P_ATK] = (sc->mask & S_ICLV) ? ma / m0 * armor_taken(sc, 15.0 - 3.0) : ma;
+    s.tk[P_ATK] = (INC_OFF && (sc->mask & S_ICLV)) ? ma / m0 * armor_taken(sc, 15.0 - 3.0) : ma;
     s.tk[P_PHYS] = (sc->mask & S_ICLV) ? m0 / m0 * armor_taken(sc, 15.0 - 3.0) : m0;
     for (int d = 1; d <= 2; d++) {
       double a = 15.0 - 2.0 * (double)d;
@@ -496,7 +504,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
       double* tk = (d == 1) ? s.tk2 : s.tk4;
       tk[P_PLAIN] = n0;
       tk[P_MAG] = (sc->mask & S_VOID) ? n0 / n0 * armor_taken(sc, a - 2.0) : n0;
-      tk[P_ATK] = (sc->mask & S_ICLV) ? na / n0 * armor_taken(sc, a - 3.0) : na;
+      tk[P_ATK] = (INC_OFF && (sc->mask & S_ICLV)) ? na / n0 * armor_taken(sc, a - 3.0) : na;
       tk[P_PHYS] = (sc->mask & S_ICLV) ? n0 / n0 * armor_taken(sc, a - 3.0) : n0;
     }
   }
@@ -514,7 +522,8 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
   double mastery_bonus = 0.0;
   int zeal_charges = 0;
   double zeal_until = -1.0, cs_until = -1.0, next_attack = 0.0, next_cs = 0.0, next_hammer = 0.0, next_hoj = 0.0, busy = 0.0;
-  int fury_attacks = 0, crusade = 0, armed = 0;
+  int fury_attacks = 0, crusade = 0;
+  s.armed = 0;
   s.nh = 0;
   double hammer_duration = TM(tl, T_DHAM) ? 12.0 : 9.0;
   s.mana = tl->mana_max; s.mana_time = 0.0;
@@ -665,14 +674,14 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
         damage_mana(&s, tl, tg);
       }
       if (sulf) {
-        if (armed) {
-          armed = 0;
+        if (s.armed) {
+          s.armed = 0;
           /* direct path: STR + Potency Magical Type per dummy (PreDamage_Increase), spell crit, the pool */
           pemit(sc, &s, N_SULF, tl->str, 1.0, 1, tg, moment, s.direct ? 1.0 : 0.0, mnow, 0, P_MAG, -1);
           damage_mana(&s, tl, tg);
         }
-        pemit(sc, &s, N_ECHO, 13.0 + 0.75 * tl->str + tl->damage, s.direct ? q.echo_ch : 1.0, 0, 1.0, moment, 0.0, mnow, 0, P_PLAIN, 0);
-        if (s.direct) inc_echo_curse(sc, &s, moment);
+        double echo = pemit(sc, &s, N_ECHO, 13.0 + 0.75 * tl->str + tl->damage, s.direct ? q.echo_ch : 1.0, 0, 1.0, moment, 0.0, mnow, 0, P_PLAIN, 0);
+        if (s.direct) inc_echo(sc, &s, moment, sc->crit, 2.0 + sc->rating, echo * q.echo_ch);
       }
       if (TM(tl, T_CRUS) && crusade < 20) {
         crusade = (20 < crusade + 2) ? 20 : crusade + 2;
@@ -693,7 +702,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
       act(&s, moment, 0);
       cast_heal(sc, &s, moment + CAST_POINT, 15.0);
       cs_until = moment + 4.0;
-      if (sulf) armed = 1;
+      if (sulf) s.armed = 1;
       if (zeal) { zeal_charges = 2; zeal_until = moment + 4.0; }
       busy = moment + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
       next_cs = moment + cooldown_of(6.0, haste, tl);
@@ -715,7 +724,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
         s.h_start[i] = starts[k]; s.h_end[i] = starts[k] + hammer_duration; s.h_idx[i] = 0;
         s.h_next[i] = starts[k] + first; s.h_w[i] = weights[k];
       }
-      if (sulf) armed = 1;
+      if (sulf) s.armed = 1;
       if (zeal) { zeal_charges = 2; zeal_until = moment + 4.0; }
       busy = moment + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
       next_hammer = moment + cooldown_of(4.5, haste, tl);
@@ -730,7 +739,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
       double mnow = tl->mastery + mastery_bonus;
       pemit(sc, &s, N_HOJ, raw, 1.0, 1, 1.0, moment, 1.0, mnow, 0, P_MAG, 0);
       if (tl->stun_hit != 0.0) pemit(sc, &s, N_STUN, tl->stun_hit, 1.0, 0, 1.0, moment, 0.0, mnow, 0, P_PHYS, 0);
-      if (sulf) armed = 1;
+      if (sulf) s.armed = 1;
       if (zeal) { zeal_charges = 2; zeal_until = moment + 4.0; }
       busy = moment + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
       next_hoj = moment + cooldown_of(18.0, haste, tl);
@@ -815,12 +824,12 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  double health_flat = 0.0;
-  inc_sheet_init(r);
+  double health_flat = INC_ESC_HP(pts);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     int f1 = 1;
     for (int j = 0; j < si; j++) if (chosen[j] == p) { f1 = 0; break; }
     first[si] = f1;
@@ -932,7 +941,9 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   if (!INC_OFF && (r->imask & I_PRIM)) r->phys_add += 0.004 * regen_stat;
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
   r->direct = (!INC_OFF && (r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
-               || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV))) ? 1 : 0;
+               || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV)
+               /* Divine Toll's second hammer (25% x Luck): Potency only with that chance */
+               || TM(r, T_TOLL) || (mask & S_BELL))) ? 1 : 0;
 }
 
 #if !REPORT
@@ -1165,7 +1176,7 @@ def paladin_tables(space, items, sources) -> dict:
             1.0 if (code in shadow.MAGICAL_ADDS or code in shadow.PHYSICAL_ADDS) else 0.0,
             *C.pad(lucks, 0.0, "luck", code),
             float(getattr(item, "stun_hit_damage", 0.0) or 0.0),
-            *C.pad([float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)], 0.0, "health", code),
+            *C.pad(C.health_lines(item.tip), 0.0, "health", code),
         ]
     orbit = np.zeros((2, MAXO), dtype=np.float64)
     olen = np.zeros(2, dtype=np.int32)

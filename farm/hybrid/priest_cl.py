@@ -108,6 +108,7 @@ KERNEL = r"""
 #define T_SPAN (1u<<10)
 
 /* glyphs */
+#define CLS_NO_AP 1  /* Battle Frenzy is an uptime in the sheet */
 #define G_FORT  (1u<<0)
 #define G_UNSL  (1u<<1)
 #define G_SUPR  (1u<<2)
@@ -287,6 +288,7 @@ inline double armor_taken(const Row* r, double a) {
 }
 
 inline double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -410,7 +412,7 @@ NI void score_ev(const St* s, const Row* sc, Sco* q, Comp* c, int comp, double w
   if (GM(sc, G_GLASS)) pbonus *= 1.15;
 
   double magical = (bonus + slope * sc->mastery) * amp;
-  double physical = pbonus * amp;
+  double physical = (INC_OFF ? pbonus : GM(sc, G_GLASS) ? 1.15 : 1.0) * amp;  /* the auto attack has no damage type */
   double pot = sc->potency;
   int blood = 1;
   switch (kind) {
@@ -449,7 +451,7 @@ NI void score_ev(const St* s, const Row* sc, Sco* q, Comp* c, int comp, double w
     double cs = slope * amp;
     switch (kind) {
       case K_AUTO: {
-        double w = execute * pbonus * amp * hits;
+        double w = execute * (INC_OFF ? pbonus : GM(sc, G_GLASS) ? 1.15 : 1.0) * amp * hits;
         c->auto_w += w;
         c->soul_w += w * hp;
       } break;
@@ -647,7 +649,7 @@ void swp_maybe(St* s, int i, double now, double p) {
  * (Voidseeker), 3 Physical Type (Iron Cleaver); Apocalypse's faerie fires mix -2 / -4 in */
 double p_pen(const Row* r, double a, int kind) {
   double p1 = (kind == 1) ? r->armor_pen : 0.0;
-  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double p2 = (kind == 3 || (INC_OFF && kind == 1)) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
   double m0 = armor_taken(r, a);
   double v = armor_taken(r, a - p1);
   if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
@@ -731,6 +733,13 @@ void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)t
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
+double cls_enh(const Row* r, St* s, int t, double when) { return p_armor(r, s, t, when, 0); }
+#define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
+#define N_SPLASH SRC_SPLASH
+#define N_SULF SRC_SULF
+#define N_ECHO SRC_ECHO
 double cls_primary(const Row* r) { return r->intel; }
 double swp_on(const St* s, int i, double now);
 /* Ancient Voodoo Doll: the priest's debuffs on dummy t (SW:P, Empyreal Blaze B007, Chill); the Mind Spike stun is not
@@ -752,11 +761,13 @@ void cls_chill(const Row* r, St* s, int t, double when, double p) {
   }
 }
 /* Summon items through the Naaru (o01O / o01P, 100 HP: in Summons_Group while it lives): Glass Cannon, untyped armour,
- * no Potency, no pool, the Mallet's x 0.5. Dinokeeper's Warmace: the Naaru attacks for 1.6 x the priest's DCS (a summon
+ * PreDamage_Increase of a summon (inc_summon_dmg), the Mallet's x 0.5. Dinokeeper's Warmace: the Naaru attacks for 1.6 x the priest's DCS (a summon
  * attack: it can proc the Swimsuit); Shugi's Swimsuit: it deals 75 more (not an attack). */
 void p_summon_hit(const Row* r, St* s, int id, double raw, int t, double when, double w, int attack) {
   double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  raw = inc_summon_dmg(r, s, raw, r->potency, attack, 0.0, 15.0, 0.0, 0);
   double amt = raw * glass * p_armor(r, s, t, when, 0) * INC_MALLET(r, 0);
+  inc_skyfeather(r, s, amt * w);
   if (amt * w != 0.0) dadd(s, id, amt * w);
   inc_bv_summon(s, t, when, w);
   if (s->hp_on) inc_dealt(r, s, when, amt, w);
@@ -808,8 +819,10 @@ void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, dou
     base = (raw + pot) * mag * spell_c * execute;
     if (kind == K_SWP) base *= aux;  /* Psychic Link */
   } else if (kind == K_AUTO) {
-    base = (r->ad + pot * r->attack_potency + r->soul_rate * 5300.0 * target_hp(when)) * phy * execute * r->auto_pct * attack_c;
-    id = SRC_AUTO; ak = 1; typedk = 0;
+    base = (r->ad + pot * r->attack_potency + r->soul_rate * 5300.0 * target_hp(when))
+           * (INC_OFF ? phy : glass) * execute
+           * (INC_OFF ? r->auto_pct : 1.0 + atk_inc(r, s, when)) * attack_c;
+    id = SRC_AUTO; ak = 1; typedk = INC_OFF ? 0 : -1;
   } else if (kind == K_SPLASH) {
     /* Fire Orb splash (map fix): 20 + 0.35 INT + Potency per dummy, Glass Cannon, the pool, no penetration */
     base = (20.0 + 0.35 * intel + pot) * glass * execute;
@@ -835,6 +848,7 @@ void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, dou
     if (magic) p_insanity(r, s, amt);
     if (s->hp_on && f > 0.0) inc_dealt(r, s, when, amt / f, f);
   }
+  if (kind == K_ECHO) inc_echo(r, s, when, r->crit, 2.0 + r->rating, dealt);
   if (kind == K_AUTO) {
     if (s->naaru_until > when) inc_dino(r, s, 0, when, hits);  /* Summons_Group not empty: the Naaru */
     inc_on_attack(r, s, 0, when, 1.0, r->crit, 2.0 + r->rating, intel, r->ad);
@@ -1257,7 +1271,7 @@ double exp_lookup(Tab* T, double x, int* status, ulong* miss) {
 /* shadow.character(build) with bake_timed_buffs=True; 0 or a status */
 NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group, ulong* miss) {
   int first[6];
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   double intel = T->base[0], strength = T->base[1], agility = T->base[2];
   /* ESC: health, mana, healing, haste, attack_speed, damage, crit, potency, mastery, luck, pet */
   double potency = 0.5 * (double)pts[7];
@@ -1294,7 +1308,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (f1) INC_FOLD(r, T->pinc + (long)p * NINC);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
@@ -1347,7 +1361,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   cd_temp *= cd_inc;
 
   double stun_ps = 0.0, cast_lock = 0.0, armor_pen = 0.0, crit_as = 0.0, crit_as_dur = 0.0;
-  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0, flat_h = 0.0;
+  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0, flat_h = INC_ESC_HP(pts);
   double keep = 1.0, rflat = 0.0, rmast = 0.0, persec = 0.0, aflat = 0.0, apct = 0.0, dpct = 0.0;
   int dap = 0, acrit = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
@@ -1664,7 +1678,7 @@ NP = 11
 MULTI = 4
 EXP_MISS = 7
 # ESC points that never reach shadow._timeline_key (the replayed fight of an ESC trial may come from other values)
-KEY_FREE = ("health", "healing_power", "damage", "mastery", "pet_damage")
+KEY_FREE = ("damage", "mastery", "pet_damage")
 NSRC_HOST = 32  # #define NSRC
 MAX_EXP_ROUNDS = 8
 

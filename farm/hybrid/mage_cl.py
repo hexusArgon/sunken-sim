@@ -144,6 +144,7 @@ KERNEL = r"""
 #define G_MIND  (1u<<9)
 #define G_REPL  (1u<<10)
 #define G_FORTUNE (1u<<11)
+#define G_BEAST (1u<<12)  /* Beastfury I0OH: summon crit + 25 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -241,7 +242,7 @@ typedef struct {
 typedef struct {
   double base[NB], slope[NB], pbase[NB], pslope[NB];
   double auto_w, soul_w, splash, hell_w, hell_raw, blood;
-  double pyro_b, pyro_s, pyro_pb, pyro_ps, pyro_mb, pyro_ms, pyro_raw, pyro_rawm;
+  double pyro_b, pyro_s, pyro_pb, pyro_ps, pyro_mb, pyro_ms, pyro_raw, pyro_rawm, pyro_plain;
   double hyd_b, hyd_p, clv_b, clv_p, sulf_b, sulf_s, echo;
 } Comp;
 
@@ -401,7 +402,11 @@ double phys(Row* r, double t) {
   return bonus;
 }
 
+/* the auto attack has no damage type: Glass Cannon only (INC_OFF: the Physical Type bonus) */
+double atk_type(Row* r, double t) { return INC_OFF ? phys(r, t) : (GM(r, G_GLASS) ? 1.15 : 1.0); }
+
 double exec_factor(Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -416,7 +421,7 @@ void compile_ev(Row* r, HP* h, Comp* c, double when, int kind, double hits, doub
   pot_w *= dealt;
   double b, s;
   if (kind == K_AUTO) {
-    double w = exec_factor(r, when) * phys(r, when) * raw_w;
+    double w = exec_factor(r, when) * atk_type(r, when) * raw_w;
     c->auto_w += w;
     c->soul_w += w * target_hp(when);
   } else if (kind == K_SPLASH) {
@@ -438,6 +443,7 @@ void compile_ev(Row* r, HP* h, Comp* c, double when, int kind, double hits, doub
     } else {
       c->pyro_raw += raw_w * coef;
       c->pyro_rawm += raw_w * fire_m;
+      c->pyro_plain += pot_w;
     }
   } else if (kind == K_HYDRA) {
     c->hyd_b += raw_w; c->hyd_p += pot_w;
@@ -471,7 +477,7 @@ void compile_ev(Row* r, HP* h, Comp* c, double when, int kind, double hits, doub
  * (Voidseeker), 3 Physical Type (Iron Cleaver); Apocalypse's faerie fires mix -2 / -4 in */
 double m_pen(const Row* r, double a, int kind) {
   double p1 = (kind == 1) ? r->armor_pen : 0.0;
-  double p2 = (kind == 1 || kind == 3) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
+  double p2 = (kind == 3 || (INC_OFF && kind == 1)) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : (kind == 2) ? ((r->mask & S_VOID) ? 2.0 : 0.0) : 0.0;
   double m0 = armor_taken(r, a);
   double v = armor_taken(r, a - p1);
   if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
@@ -526,6 +532,11 @@ void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)t
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
+double cls_enh(const Row* r, St* s, int t, double when) { return m_armor(r, s, t, when, 0); }
+#define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
+
 double cls_primary(const Row* r) { return r->intel; }
 /* Ancient Voodoo Doll: the Mage's debuffs on dummy t (Chill, Freeze, Living Bomb) */
 double cls_buffs(const Row* r, St* s, int t, double now) {
@@ -629,8 +640,9 @@ double current_as(St* s, Row* r, double now) {
 }
 
 double hydra_gap(St* s, Row* r, double now) {
-  if (!SP_FIRE) return 1.55;
-  return 1.55 / (1.0 + 0.75 * current_as(s, r, now));
+  double items = inc_summon_speed(r);
+  if (!SP_FIRE) return 1.55 / (1.0 + items);
+  return 1.55 / (1.0 + 0.75 * current_as(s, r, now) + items);
 }
 
 double swing_base(Row* r, HP* h, double now, int* status) {
@@ -729,10 +741,11 @@ void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, doub
   double b = 0.0, sl = 0.0, base = 0.0;
   int id = N_AUTO, ak = 0, plain = 0, summon = 0, typedk = -1, pooled = 1, mallet = 1;
   if (kind == K_AUTO) {
-    double W = exec_factor(r, when) * phys(r, when) * raw_w;
-    base = (r->ad + pot * r->attack_potency) * r->auto_pct * attack_crit * W
-           + r->soul_rate * 5300.0 * r->auto_pct * attack_crit * W * target_hp(when);
-    id = N_AUTO; ak = 1; typedk = 0;
+    double W = exec_factor(r, when) * atk_type(r, when) * raw_w;
+    double inc = INC_OFF ? r->auto_pct : 1.0 + atk_inc(r, s, when);
+    base = (r->ad + pot * r->attack_potency) * inc * attack_crit * W
+           + r->soul_rate * 5300.0 * inc * attack_crit * W * target_hp(when);
+    id = N_AUTO; ak = 1; typedk = INC_OFF ? 0 : -1;
   } else if (kind == K_SPLASH) {
     /* Fire Orb splash (map fix): 20 + 0.35 INT + Potency per dummy, Glass Cannon, the pool, no penetration */
     base = (20.0 + 0.35 * intel + pot) * glass * raw_w;
@@ -752,6 +765,7 @@ void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, doub
       ak = 2; typedk = 1;
     } else {
       base = raw_pyro * raw_w * (coef + fire_m * M);
+      if (!INC_OFF) base = (base + pot * pot_w) * glass;  /* DAMAGE_TYPE_DISEASE of the hero: Potency, Glass Cannon */
       plain = 1;
     }
     id = N_PYRO;
@@ -787,8 +801,10 @@ void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, doub
     if (summon) inc_bv_summon(s, t, when, n);
     else if (!disease) inc_bv(s, t, when, n);
     if (s->hp_on && n > 0.0) inc_dealt(r, s, when, amt / n, n);
+    if (summon) inc_skyfeather(r, s, amt);
     if (kind == K_HYDRA) inc_swim(r, s, t, when, n);  /* hydra attacks (the cleave is part of the same attack) */
   }
+  if (kind == K_ECHO) inc_echo(r, s, when, r->crit, 2.0 + r->rating, dealt);
   if (kind == K_AUTO) {
     if (r->imask & I_DINO) {
       double up = alive(s, when);  /* Summons_Group not empty (fractional Lava Spawn hydras: the expected share) */
@@ -799,13 +815,15 @@ void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, doub
   }
 }
 
-/* Summon items through a hydra (the only mage summon): its damage rules (Glass Cannon, untyped armour, no Potency,
- * no pool, the Mallet's x 0.5; the kernel models no summon crit or Pet Damage for hydras).
+/* Summon items through a hydra (the only mage summon): PreDamage_Increase of a summon (inc_summon_dmg), Glass Cannon,
+ * untyped armour, the Mallet's x 0.5.
  * Dinokeeper's Warmace: a hydra attacks for 1.6 x the mage's DCS (a summon attack: it can proc the Swimsuit);
  * Shugi's Swimsuit: the hydra deals 75 more (not an attack). */
 void m_summon_hit(const Row* r, St* s, int id, double raw, int t, double when, double w, int attack) {
   double glass = GM(r, G_GLASS) ? 1.15 : 1.0;
+  raw = inc_summon_dmg(r, s, raw, r->potency, attack, 0.0, 15.0, 0.0, 0);
   double amt = raw * glass * m_armor(r, s, t, when, 0) * INC_MALLET(r, 0);
+  inc_skyfeather(r, s, amt * w);
   if (amt * w != 0.0) dadd(s, id, amt * w);
   inc_bv_summon(s, t, when, w);
   if (s->hp_on) inc_dealt(r, s, when, amt, w);
@@ -894,7 +912,7 @@ void finish_blast(St* s, Row* r, HP* h, Comp* c, double now, __global const doub
   if (pyro_on && s->cinder >= (greater ? 50.0 : 30.0)) {
     double spent = s->cinder;
     s->cinder = 0.0;
-    add(s, r, h, c, now, K_PYRO, tg, tg * taken * spent, greater ? (tg * taken) : 0.0, 1, greater, -1);
+    add(s, r, h, c, now, K_PYRO, tg, tg * taken * spent, (greater || !INC_OFF) ? (tg * taken) : 0.0, 1, greater, -1);
   }
   if (TM(r, T_NOVA)) {
     double chance = (target_hp(now) > 0.90) ? 1.0 : 0.10;
@@ -1058,6 +1076,7 @@ double score(Row* r, Comp* c, int* status, St* q) {
   double p1 = spell_crit * (raw_pyro * pyro_mag + potency * pyro_pot);
   if (p1 != 0.0) { P = P + p1; pp = 1; }
   double p2 = raw_pyro * (c->pyro_raw + c->pyro_rawm * mastery);
+  if (!INC_OFF) p2 = (p2 + potency * c->pyro_plain) * (GM(r, G_GLASS) ? 1.15 : 1.0);  /* DISEASE of the hero */
   if (p2 != 0.0) { P = P + p2; pp = 1; }
   if (pp) { total += P * full; RPUT(q, N_PYRO, P * full); }
   double hy = glass * (raw_hydra * c->hyd_b + potency * r->attack_potency * c->hyd_p);
@@ -1138,7 +1157,7 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
   for (int k = 0; k < NB; k++) { c.base[k] = 0.0; c.slope[k] = 0.0; c.pbase[k] = 0.0; c.pslope[k] = 0.0; }
   c.auto_w = 0.0; c.soul_w = 0.0; c.splash = 0.0; c.hell_w = 0.0; c.hell_raw = 0.0; c.blood = 0.0;
   c.pyro_b = 0.0; c.pyro_s = 0.0; c.pyro_pb = 0.0; c.pyro_ps = 0.0; c.pyro_mb = 0.0; c.pyro_ms = 0.0;
-  c.pyro_raw = 0.0; c.pyro_rawm = 0.0;
+  c.pyro_raw = 0.0; c.pyro_rawm = 0.0; c.pyro_plain = 0.0;
   c.hyd_b = 0.0; c.hyd_p = 0.0; c.clv_b = 0.0; c.clv_p = 0.0; c.sulf_b = 0.0; c.sulf_s = 0.0; c.echo = 0.0;
   double tg = (double)r->targets;
 
@@ -1235,9 +1254,15 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
         s.hydra_ticking = 0;
       } else {
         double bitten = bite_all(&s, r, when);
-        double primary = count * bitten * (TM(r, T_BURNING) ? 1.20 : 1.0);
+        /* PreDamage_Increase of a summon's attack: Pet Damage, the summon items, the summon crit */
+        double pet = inc_summon_dmg(r, &s, 1.0, 0.0, 1, 0.0, 15.0, 0.0, 0);
+        const double again = INC_OFF ? 1.0 : 1.0 - 0.6 / 1.6;  /* armour 15 */
+        double primary = count * bitten * (1.0 + (TM(r, T_BURNING) ? 0.20 * again : 0.0)) * pet;
+        if (INC_OFF) primary = count * bitten * (TM(r, T_BURNING) ? 1.20 : 1.0);
         double others = (double)((r->targets - 1 > 0) ? r->targets - 1 : 0);
-        double cleave = count * 0.20 * others * bitten;
+        /* OnDamage_Heroes o00D: 0.20 of the dealt hit (after its armour), ENHANCED: the armour once more; Burning Fury:
+         * the attacked dummy takes that share too */
+        double cleave = count * 0.20 * others * bitten * pet * again;
         add(&s, r, &h, &c, when, K_HYDRA, count, primary, primary, 0, 0, 0);
         if (cleave != 0.0) add(&s, r, &h, &c, when, K_CLEAVE, count * others, cleave, cleave, 0, 0, -2);
         push(&s, when + hydra_gap(&s, r, when), E_HYDRA);
@@ -1347,7 +1372,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double aspd = 0.02 * (double)pts[4];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }  /* explicit pieces: empty slot */
@@ -1372,7 +1397,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (f1) INC_FOLD(r, T->pinc + (long)p * NINC);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
@@ -1410,7 +1435,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   cd_temp *= cd_inc;
 
   double stun_ps = 0.0, cast_lock = 0.0, armor_pen = 0.0, crit_as = 0.0, crit_as_dur = 0.0;
-  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, flat_h = 0.0, regen_rate = 0.0, mp5 = 0.0;
+  double stab_ch = 0.0, stab_ra = 0.0, auto_pct = 1.0, flat_h = INC_ESC_HP(pts), regen_rate = 0.0, mp5 = 0.0;
   double keep = 1.0, rflat = 0.0, rmast = 0.0, persec = 0.0, aflat = 0.0, apct = 0.0, dpct = 0.0;
   int dap = 0, acrit = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
@@ -1472,6 +1497,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   /* incoming layer: health 230 + 15 STR + item health lines (pressure.max_hp), armour 0.1 AGI + items */
   r->hp = (230.0 + 15.0 * strength) + flat_h;
   r->armor_hero = 0.1 * agility + r->item_armor;
+  if (GM(r, G_BEAST)) r->beast = 25.0;
   (void)inc_sheet_finish(r, r->hp);
   /* the direct path: anything of the incoming layer or a map fix in the build (docs/mage.md) */
   r->direct = !INC_OFF && (r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
@@ -1662,7 +1688,7 @@ TALENT_BITS = {
 }
 GLYPH_BITS = {
     "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
-    "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
+    "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11, "I0OH": 12,
 }
 # Part B (2026-12-07): the incoming layer runs on the direct (per event, per dummy) path, which every build with an
 # incoming-layer item, a pool / Voodoo item, armour penetration, Fire Orb, Sulfuras, Voidseeker, Iron Cleaver or the

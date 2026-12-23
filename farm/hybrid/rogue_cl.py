@@ -203,6 +203,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -438,18 +439,27 @@ void attack_direct(const Row* r, St* s, double now, double n, double dealt, doub
 }
 
 /* Attack_Increase: Phantom Assassin + 0.25 from behind, Dispatch B01Z + 0.40 + 0.01 x crit, Aruzal */
-double attack_inc(const Row* r, double when, int behind, int dispatch) {
-  double inc = 1.0;
+double attack_inc(const Row* r, const St* s, double when, int behind, int dispatch) {
+  double inc = 1.0 + atk_inc(r, s, when);
   if (behind && TM(r, T_PHANTOM)) inc += 0.25;
   if (dispatch) inc += 0.40 + 0.01 * r->crit;
-  if ((r->mask & S_ARUZ) && target_hp(when) <= 0.25) inc += 0.18;
+  if (INC_OFF && (r->mask & S_ARUZ) && target_hp(when) <= 0.25) inc += 0.18;
   return inc;
+}
+
+/* the Combat Rupture is a code attack: every on-attack item effect runs (inc_code_flush) */
+void rupture_direct(const Row* r, St* s, double now, double n, double dealt, double chance) {
+  if (!s->direct) { if (n == 1.0) ap_attack(&s->ap, now, chance); return; }
+  if (n <= 0.0) return;
+  inc_on_attack(r, s, 0, now, n, chance, 2.0 + r->rating, r->agi, dcs(r, s, now));
+  inc_code(r, s, 0, now, n, chance, 2.0 + r->rating, dealt * n, 0);
 }
 
 double rupture_raw(const Row* r, const St* s, double now) {
   double raw = 10.0 + 2.25 * dcs(r, s, now);
   if (TM(r, T_DANCE)) raw *= 1.15;
   if (r->mask & S_SHIV) raw *= 1.25;
+  if (SP_COMBAT && s->direct && (r->imask & I_SERA)) raw += 0.01 * s->hp_max;
   return raw;
 }
 
@@ -464,13 +474,12 @@ void rupture_leaf(const Row* r, St* s, double now, double count, int behind) {
   int dispatch = (now < s->strike_until) && (count == 1.0);
   if (dispatch) s->strike_until = -1.0;
   double chance = dispatch ? 100.0 : crit_of(r, s, now);
-  double inc = attack_inc(r, now, behind, dispatch);
+  double inc = attack_inc(r, s, now, behind, dispatch);
   int vend;
   double dealt = hit_pre(r, s, N_RUPT, K_ATTACK, raw, 1.0, now, 0, count, inc, chance, -1.0, &vend);
   feed_if(s, vend, dealt * count);
   damage_mana(r, s, count);
-  attack_direct(r, s, now, count, dealt, chance, dcs(r, s, now));
-  if (count == 1.0) ap_attack(&s->ap, now, chance);
+  rupture_direct(r, s, now, count, dealt, chance);
 }
 
 /* Rupture (A0JP trigger): 10 + 2.25 x DCS; Subtlety Physical Type, Combat a Pierce attack (it consumes Dispatch) */
@@ -484,7 +493,7 @@ void rupture(const Row* r, St* s, double now, double count, int behind) {
   int dispatch = (now < s->strike_until) && (count == 1.0);
   if (dispatch) s->strike_until = -1.0;
   double chance = dispatch ? 100.0 : crit_of(r, s, now);
-  double inc = attack_inc(r, now, behind, dispatch);
+  double inc = attack_inc(r, s, now, behind, dispatch);
   double c = (100.0 <= chance) ? 100.0 : chance;
   double share = ((0.0 >= c) ? 0.0 : c) / 100.0;
   int vend;
@@ -495,8 +504,7 @@ void rupture(const Row* r, St* s, double now, double count, int behind) {
   }
   feed_if(s, vend, dealt * count);
   damage_mana(r, s, count);
-  attack_direct(r, s, now, count, dealt, chance, dcs(r, s, now));
-  if (count == 1.0) ap_attack(&s->ap, now, chance);
+  rupture_direct(r, s, now, count, dealt, chance);
 }
 
 void fan(const Row* r, St* s, double now, int name, double scale, double count) {
@@ -623,6 +631,10 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
 }
 /* PreDamage_Reduce: Stealth A007 learned, the Rogue's hit chance x 0.70 */
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 0.70; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return taken_of(r, s, K_ENH, t, when); }
+
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -831,7 +843,7 @@ double fight(const Row* r, int* status) {
     int dispatch = SP_COMBAT && moment < s.strike_until;
     if (dispatch) s.strike_until = -1.0;  /* removed at the crit roll (a sure crit) */
     double chance = dispatch ? 100.0 : crit_of(r, &s, moment);
-    double inc = attack_inc(r, moment, behind, dispatch);
+    double inc = attack_inc(r, &s, moment, behind, dispatch);
     int auto_name = dispatch ? N_STRIKE : N_AUTO;
     int sinister = SP_SUB && moment < s.strike_until;
     if (sinister) s.strike_until = -1.0;
@@ -840,7 +852,7 @@ double fight(const Row* r, int* status) {
     double cc = (100.0 <= chance) ? 100.0 : chance;
     double share = ((0.0 >= cc) ? 0.0 : cc) / 100.0;
     int vend;
-    double dealt = hit_pre(r, &s, auto_name, K_ATTACK, raw, r->attack_potency, moment, 0, r->auto_pct, inc, chance, 1.0, &vend);
+    double dealt = hit_pre(r, &s, auto_name, K_ATTACK, raw, r->attack_potency, moment, 0, INC_AUTO(r), inc, chance, 1.0, &vend);
     /* PreDamage_Heroes: Sinister Strike's B01A strike lands inside the attack's damage event; OnDamage_Heroes: Rupture
      * (first time / Shadow Dance) or Combat Potency, before the attack's Vendetta feed */
     if (sinister) {
@@ -849,9 +861,9 @@ double fight(const Row* r, int* status) {
     }
     if (first_rupture) rupture(r, &s, moment, 1.0, behind);
     else if (TM(r, T_POT)) rupture_leaf(r, &s, moment, chance01(s.combat_p * (1.0 + 0.5 * share)), behind);
-    feed_if(&s, vend, dealt * r->auto_pct);
+    feed_if(&s, vend, dealt * INC_AUTO(r));
     if (s.direct) {
-      attack_direct(r, &s, moment, r->auto_pct, dealt, chance, power);
+      attack_direct(r, &s, moment, INC_AUTO(r), dealt, chance, power);
       if (r->imask & I_SERA) {
         if (s.hp_on) hp_add(&s, -0.01 * s.hp_max);
         taken_event(r, &s, moment, 1.0, 0.0);
@@ -889,8 +901,8 @@ double fight(const Row* r, int* status) {
         damage_mana(r, &s, (double)targets);
       }
       /* the echo: a copy of the white hit, DAMAGE_TYPE_ENHANCED (no Potency, pool, type or crit) */
-      hit(r, &s, N_ECHO, K_ENH, power * (0.10 * (1.0 + r->luck)), 0.0, moment, 0, 1.0);
-      if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo_curse(r, &s, moment); }
+      double echo = hit(r, &s, N_ECHO, K_ENH, dcs(r, &s, moment) * (0.10 * (1.0 + r->luck)), 0.0, moment, 0, 1.0);
+      if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo(r, &s, moment, chance, 2.0 + r->rating, echo); }
     }
     ap_attack(&s.ap, moment, chance);
     next_attack = moment + attack_interval(r, &s, moment);
@@ -961,7 +973,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -971,7 +983,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -995,7 +1007,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;

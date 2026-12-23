@@ -94,6 +94,7 @@ _BASE = r"""
 #define G_MIND  (1u<<9)
 #define G_REPL  (1u<<10)
 #define G_FORTUNE (1u<<11)
+#define G_BEAST (1u<<12)  /* Beastfury I0OH: summon crit + 25 */
 
 #define TM(r, x) (TALENTS && ((r)->tmask & (x)))
 #define GM(r, x) (TALENTS && ((r)->gmask & (x)))
@@ -168,6 +169,7 @@ inline double armor_taken(double armor, int* status) {
 }
 
 inline double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -565,7 +567,7 @@ void on_spirit(St* s, const Row* tl, const Row* sc, Sco* q, int i, double now) {
   double m2 = (b2 < 1.0) ? b2 : 1.0;
   double lesser_p = (1.0 - crit_p) * m1 + crit_p * m2;
   if (lesser_p > 0.0) chain_package(s, tl, sc, q, now, 0.50, s->lesser_count, N_LESSER, lesser_p);
-  s->sp_next[i] = now + 1.4 * blood_factor(s, now);
+  s->sp_next[i] = now + 1.4 * blood_factor(s, now) / (1.0 + inc_summon_speed(tl));
 }
 
 void on_bolt(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
@@ -1280,11 +1282,13 @@ double sdeal1(St* s, const Row* sc, int name, double raw, int t, double now, dou
   if (w <= 0.0 || now >= FIGHT) return 0.0;
   double cs = sc->crit + crit_bonus_of(s, sc, now);
   double crit = (cs < 100.0) ? cs : 100.0;
-  double amount = raw + sc->potency;
+  double amount = raw + sc->potency * inc_thorn(sc, attack);
+  if (attack) mag = 0;  /* an attack has no damage type */
   if (mag) amount *= magical(sc, now, mastery_of(s, sc, now));
+  else if (GM(sc, G_GLASS)) amount *= 1.15;
   if (attack) amount *= crit_factor(crit, 2.0 + sc->rating);
   else if (sc->spell_crit) amount *= crit_factor(crit, sc->spell_mult + sc->rating);
-  if (auto_scale) amount *= sc->auto_pct;
+  if (attack) amount *= 1.0 + atk_inc(sc, s, now);
   amount *= INC_MALLET(sc, 0) * tkt(sc, s, pk, t, now) * spool(sc, s, t, now) * exec_factor(sc, now);
   add_src(s->q, name, amount * w);
   if (procs) inc_bv(s, t, now, w);
@@ -1358,22 +1362,24 @@ KERNEL = _rep(KERNEL, "/* pending.sort() order of (time, name)", """inline int s
   for (int i = 0; i < s->nsp; i++) if (now < s->sp_exp[i]) return 1;
   return 0;
 }
-/* a summon's damage on dummy t (Feral Spirit, totem): no Potency, no item penetration, the DamageIncrease pool only
- * through Elemental Fusion (owner-based), Progenitor Mallet x 0.5, Thunderstorm; attack: Shugi's Swimsuit */
-void summon_hit(const Row* r, St* s, int name, double raw, int t, double when, double w, int attack) {
+/* a summon's damage on dummy t (Feral Spirit, totem): PreDamage_Increase of a summon (inc_summon_dmg) with Elemental
+ * Fusion + 0.25, no item penetration, Progenitor Mallet x 0.5, Thunderstorm; crit = its own chance (the spirits 10 + 8
+ * Totemic Wrath); attack: Shugi's Swimsuit */
+void summon_hit(const Row* r, St* s, int name, double raw, double crit, int t, double when, double w, int attack) {
   if (w <= 0.0 || when >= FIGHT) return;
-  double amount = raw * tkt(r, s, P_PLAIN, t, when) * (fusion_up(s, when) ? 1.25 : 1.0) * exec_factor(r, when)
-                  * INC_MALLET(r, 0) * w;
+  raw = inc_summon_dmg(r, s, raw, r->potency, attack, crit, 15.0, fusion_up(s, when) ? 0.25 : 0.0, GM(r, G_GLASS));
+  double amount = raw * tkt(r, s, P_PLAIN, t, when) * INC_MALLET(r, 0) * w;
   if (amount != 0.0) add_src(s->q, name, amount);
+  if (INC2(r, I2_SKYF)) { srecover(s, r, when); inc_skyfeather(r, s, amount); }
   inc_bv_summon(s, t, when, w);
   if (attack) inc_swim(r, s, t, when, w);
   sthunder(s, r, when, w);
 }
 /* Dinokeeper's Warmace: a spirit or the totem attacks for 1.6 x the shaman's DCS; Shugi's Swimsuit: the summon deals 75 */
 void cls_dino(const Row* r, St* s, int t, double when, double w) {
-  if (summon_up(s, when)) summon_hit(r, s, N_DINO, 1.6 * r->ad, t, when, w, 1);
+  if (summon_up(s, when)) summon_hit(r, s, N_DINO, 1.6 * r->ad, 0.0, t, when, w, 1);
 }
-void cls_swim(const Row* r, St* s, int t, double when, double w) { summon_hit(r, s, N_SWIM, 75.0, t, when, w, 0); }
+void cls_swim(const Row* r, St* s, int t, double when, double w) { summon_hit(r, s, N_SWIM, 75.0, 0.0, t, when, w, 0); }
 
 /* item_dmg of the incoming layer: a damage instance of the shaman per count on dummy t (Potency per instance;
  * magical 1: the Magical Type multiplier, spell crit; 2: Physical Type; else untyped; Glass Cannon on the last two) */
@@ -1413,6 +1419,11 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) {
 }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
+double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+#define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -1500,10 +1511,10 @@ KERNEL = _rep(KERNEL, """  if (tl->mask & S_ORB) {
       sthunder(s, sc, now, (double)s->targets);
     }
     /* the echo: DAMAGE_TYPE_ENHANCED code attack, no Potency, no penetration, no pool, no Mallet */
-    double amount = ad * tkt(sc, s, P_PLAIN, 0, now) * exec_factor(sc, now) * q->echo_ch;
+    double amount = tl->ad * tkt(sc, s, P_PLAIN, 0, now) * exec_factor(sc, now) * q->echo_ch;
     if (amount != 0.0) add_src(q, N_ECHO, amount);
     inc_bv(s, 0, now, q->echo_ch);
-    inc_echo_curse(sc, s, now);
+    inc_echo(sc, s, now, sc->crit + crit_bonus_of(s, sc, now), 2.0 + sc->rating, amount);
     sthunder(s, sc, now, q->echo_ch);
   } else if (tl->mask & S_SULF) {
     if (s->armed) {
@@ -1529,7 +1540,7 @@ KERNEL = _rep(KERNEL, """  double sp = ap_speed(tl->aspd + sa + ap_bonus(&s->ap,
 KERNEL = _rep(KERNEL, """  double crit = 10.0 + ((TM(tl, T_WRATH) && totem_up(s, now)) ? 8.0 : 0.0);
   /* score_events "spirit" */
   double amount""", """  double crit = 10.0 + ((TM(tl, T_WRATH) && totem_up(s, now)) ? 8.0 : 0.0);
-  if (s->direct) summon_hit(sc, s, N_SPIRIT, hit * crit_factor(crit, 2.0), 0, now, 1.0, 1);
+  if (s->direct) summon_hit(sc, s, N_SPIRIT, hit, crit, 0, now, 1.0, 1);
   /* score_events "spirit" */
   double amount""")
 KERNEL = _rep(KERNEL, """  amount *= q->taken * exec_factor(sc, now);
@@ -1551,7 +1562,7 @@ KERNEL = _rep(KERNEL, """  q.echo_ch = 0.10 * (1.0 + sc->luck);
     double m0 = armor_taken(sc, a), ma = armor_taken(sc, a - sc->armor_pen);
     q.tk[P_PLAIN][d] = m0;
     q.tk[P_MAG][d] = (sc->mask & S_VOID) ? m0 / m0 * armor_taken(sc, a - 2.0) : m0;
-    q.tk[P_ATK][d] = (sc->mask & S_ICLV) ? ma / m0 * armor_taken(sc, a - 3.0) : ma;
+    q.tk[P_ATK][d] = (INC_OFF && (sc->mask & S_ICLV)) ? ma / m0 * armor_taken(sc, a - 3.0) : ma;
     q.tk[P_PHYS][d] = (sc->mask & S_ICLV) ? m0 / m0 * armor_taken(sc, a - 3.0) : m0;
   }
   for (int t = 0; t < MAXT; t++) { s.ch_n[t] = 0; s.ch_t[t] = 0.0; s.ch_lo[t] = INFINITY; }
@@ -1599,8 +1610,8 @@ KERNEL = _rep(KERNEL, """  if (s.status) { *status_out = s.status; return 0.0; }
 KERNEL = _rep(KERNEL, "  __global const double* base; __global const double* negt;\n} Tab;",
               "  __global const double* base; __global const double* negt;\n"
               "  __global const ulong* pimask; __global const double* pinc; __global const double* phealth;\n} Tab;")
-KERNEL = _rep(KERNEL, "  ulong mask = 0;\n", "  ulong mask = 0;\n  inc_sheet_init(r);\n  double health_flat = 0.0;\n")
-KERNEL = _rep(KERNEL, "    ulong m = T->pmask[p];\n    mask |= m;\n", "    ulong m = T->pmask[p];\n    mask |= m;\n    r->imask |= T->pimask[p];\n")
+KERNEL = _rep(KERNEL, "  ulong mask = 0;\n", "  ulong mask = 0;\n  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);\n  double health_flat = INC_ESC_HP(pts);\n")
+KERNEL = _rep(KERNEL, "    ulong m = T->pmask[p];\n    mask |= m;\n", "    ulong m = T->pmask[p];\n    mask |= m;\n    INC_COPY(r, T, p);\n")
 KERNEL = _rep(KERNEL, "    cast_lock += u[1];\n", "    cast_lock += u[1];\n    health_flat += T->phealth[chosen[si]];\n"
               "    INC_FOLD(r, T->pinc + (long)chosen[si] * NINC);\n")
 KERNEL = _rep(KERNEL, "  r->spell_crit = sc; r->nexec = nexec; r->targets = targets;\n}",
@@ -1609,6 +1620,7 @@ KERNEL = _rep(KERNEL, "  r->spell_crit = sc; r->nexec = nexec; r->targets = targ
               "  double hp = (230.0 + 15.0 * strength) + health_flat;\n"
               "  r->hp = hp;\n"
               "  r->armor_hero = 0.1 * agility + r->item_armor;\n"
+              "  if (GM(r, G_BEAST)) r->beast = 25.0;\n"
               "  (void)inc_sheet_finish(r, hp);\n"
               "  r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0"
               " || r->voodoo != 0.0) ? 1 : 0;\n}")
@@ -1638,7 +1650,7 @@ TALENT_BITS = {
 }
 GLYPH_BITS = {
     "I07B": 0, "I0AV": 1, "I0EK": 2, "I0GZ": 3, "I0H3": 4, "I0H5": 5, "I0H6": 6, "I0HC": 7,
-    "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11,
+    "I0JA": 8, "I0OF": 9, "I0H0": 10, "I0EJ": 11, "I0OH": 12,
 }
 NO_EFFECT = {"I0EN"}
 # Part B (2026-12-14): every build runs the direct path (Lightning Shield answers the layer's dummy attacks); -DINC_OFF=1
@@ -1727,7 +1739,7 @@ class ShamanCL(C.ExactCL):
         t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
         # Part B: the incoming layer's item tables and flat item Health
         t.update(INC.inc_tables(space, items))
-        t["phealth"] = np.array([float(sum(int(v) for v in re.findall(r"\+(\d+) Health\b", items[p.code].tip)))
+        t["phealth"] = np.array([float(sum(C.health_lines(items[p.code].tip)))
                                  for p in space.pieces], dtype=np.float64)
         return t
 

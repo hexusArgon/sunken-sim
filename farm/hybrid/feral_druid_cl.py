@@ -125,6 +125,7 @@ KERNEL = r"""
 #define G_FORTUNE (1u<<6)
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
+#define CLS_TIGER_OWN 1
 #define G_BEAST (1u<<9)  /* Beastfury I0OH: summons +25% crit chance */
 #define G_BV (1u<<10)  /* Glyph of Blood Violence I0H6 */
 
@@ -152,8 +153,10 @@ KERNEL = r"""
 #define N_RAKE 3
 #define N_FRENZY 4
 #define N_FIRE 5
+#define N_SPLASH N_FIRE
 #define N_SULF 6
 #define N_SULF_ECHO 7
+#define N_ECHO N_SULF_ECHO
 /* incoming-hit sources (farm/hybrid/incoming_cl.py) */
 #define N_REFL 8
 #define N_SUNS 9
@@ -302,6 +305,7 @@ void bmaybe(double* e, double* m, int* n, double* tot, double* lo, double now, d
 #define CH_MASS(s, t, now) bmass((s)->ch_e[t], (s)->ch_m[t], (s)->ch_n[t], (s)->ch_t[t], (s)->ch_lo[t], now)
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -432,7 +436,7 @@ double crit_of(const Row* r, const St* s) {
 double srating(const Row* r) { return 2.0 + ((r->mask & S_PREDA) ? 0.20 : 0.0); }
 
 /* Primal Instinct: x (1 + Pet Damage) x 0.90 on every damage of the Feral Druid in form (PreDamage_Increase) */
-double pmul(const Row* r) { return r->prim ? (1.0 + r->pet_total) * 0.90 : 1.0; }
+double pmul(const Row* r, const St* s) { return r->prim ? (1.0 + r->pet_total + inc_pet_bonus(r, s)) * 0.90 : 1.0; }
 
 /* class DamageIncrease entries: Primal Instinct: Mark of the Wild + 0.18, Rexxar's Fury + 0.50 on attacks; else Tiger's
  * Visage + 50% of the item Pet Damage. afrac = attack share of the hit */
@@ -521,8 +525,8 @@ void attack_damage_heal(const Row* r, St* s, double now, double dealt, double co
 }
 
 /* Cat Form +5% + 0.5% Mastery, Shred +10% attack damage (Seal of the Black Empire Mastery counts) */
-double attack_inc(const Row* r, const St* s) {
-  double a = 0.0;
+double attack_inc(const Row* r, const St* s, double now) {
+  double a = atk_inc(r, s, now);
   if (SP_CAT) a += 0.05 + 0.005 * MAST(r, s);
   if (TM(r, T_SHRED)) a += 0.10;
   return a;
@@ -537,7 +541,7 @@ void sky_mana(const Row* r, St* s, double dealt) {
 
 /* the whole DamageIncrease factor on dummy t for a non-attack hit (item damage, splashes) */
 double pool_t2(const Row* r, St* s, int t, double now) {
-  return (pool_t(r, s, t, now) + pool_extra(r, 0.0)) * pmul(r);
+  return (pool_t(r, s, t, now) + pool_extra(r, 0.0)) * pmul(r, s);
 }
 
 /* magical: -1 = None (Lunar Inspiration decides), 0 = False, 1 = True */
@@ -546,11 +550,14 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   if (count <= 0.0 || now >= FIGHT) return;
   int is_magic = (magical_flag < 0) ? s->lunar : magical_flag;
   double mult = is_magic ? 1.0 : physical(r, s, now);
+  /* the attack share has no damage type: divide out what the hit gets as Magical / Physical Type, keep Glass Cannon */
+  double plain = 1.0;
+  if (!INC_OFF && !r->prim) plain = (s->glass ? 1.15 : 1.0) / (is_magic ? magical(r, s, now) : mult);
   double co = crit_of(r, s);
-  double attack_mult = (1.0 + attack_inc(r, s)) * crit_factor(co, 2.0 + r->rating + s->rating_bonus);
+  double attack_mult = plain * (1.0 + attack_inc(r, s, now)) * crit_factor(co, 2.0 + r->rating + s->rating_bonus);
   double spell_mult = r->spell_crit ? crit_factor(co, r->spell_mult + r->rating + s->rating_bonus) : 1.0;
   if (r->prim) {  /* summon crit: attacks, and Magical Type with I0TM / I04F (spell_crit) */
-    attack_mult = (1.0 + attack_inc(r, s)) * crit_factor(co, srating(r));
+    attack_mult = (1.0 + attack_inc(r, s, now)) * crit_factor(co, srating(r));
     spell_mult = (r->spell_crit && is_magic) ? crit_factor(co, srating(r)) : 1.0;
   }
   double share = (1.0 <= main_share) ? 1.0 : main_share;
@@ -559,6 +566,8 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   double ta = tkmix(s, P_ATK, share, now, others);
   double tx = tkmix(s, is_magic ? P_MAG : P_PHYS, share, now, others);
   double afrac = attack ? 1.0 : 0.0;
+  double fpot = 1.0;  /* Potency of the attack share: Predaplant Thorn x 2 */
+  double aw = attack ? 1.0 : 0.0;  /* the attack share of the multiplier (Blade of the Fallen Seraph) */
   if (attack) { mult *= attack_mult; mult *= ta; }
   else if (ta == tx) {
     mult *= attack_share * attack_mult + (1.0 - attack_share) * spell_mult;
@@ -569,12 +578,18 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     mult *= pa + px;
     afrac = (pa + px > 0.0) ? pa / (pa + px) : 0.0;
   }
+  if (!INC_OFF && !attack && attack_share > 0.0) {
+    double pa = attack_share * attack_mult * ta, px = (1.0 - attack_share) * spell_mult * tx;
+    aw = (pa + px > 0.0) ? pa / (pa + px) : 0.0;
+    fpot = 1.0 + aw * (r->attack_potency - 1.0);
+  }
   mult *= INC_MALLET(r, 0);  /* Progenitor Mallet: Magical / Physical Type and attacks x 0.5 */
   double weight = raw * mult * count;
-  double pc = potency_scale * mult * count;
+  if (!INC_OFF && !auto_hit && aw > 0.0 && (r->imask & I_SERA)) weight += 0.01 * s->hp_max * aw * mult * count;
+  double pc = potency_scale * mult * count * fpot;
   double dealt = 0.0;
   if (weight != 0.0 || pc != 0.0) {
-    if (auto_hit && r->auto_pct != 1.0) { weight = weight * r->auto_pct; pc = pc * r->auto_pct; }
+    if (auto_hit && INC_AUTO(r) != 1.0) { weight = weight * r->auto_pct; pc = pc * r->auto_pct; }
     double pool = r->pool_on ? pool_mix(r, s, now, share, others) : 1.0;
     if (r->pool_on && (r->prim || r->pool_base != 0.0)) {
       double fa = afrac;
@@ -582,11 +597,11 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
         double wa = attack_share * attack_mult, wx = (1.0 - attack_share) * spell_mult;
         fa = (wa + wx > 0.0) ? wa / (wa + wx) : 0.0;
       }
-      pool = (pool + pool_extra(r, fa)) * pmul(r);
+      pool = (pool + pool_extra(r, fa)) * pmul(r, s);
     }
     dealt = emit(r, s, q, name, now, weight, is_magic ? KD_MAG : KD_PHYS, pc, pool);
     if (r->prim && (r->mask & S_SKYF)) sky_mana(r, s, dealt);
-  } else if (auto_hit && r->auto_pct != 1.0) {
+  } else if (auto_hit && INC_AUTO(r) != 1.0) {
     s->status = 6;  /* Python would rescale the previous event */
   }
   if (r->damage_mana_pct != 0.0) {
@@ -595,8 +610,6 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
   }
   if (s->hp_on) {
     inc_dealt(r, s, now, dealt / count, count);
-    double ac = attack ? count : count * attack_share;
-    if (!auto_hit && ac > 0.0) attack_damage_heal(r, s, now, dealt * afrac, ac);
   }
   /* Dark Ranger's Longbow: the Razor Claws shares are code attacks (the melee auto attack is not) */
   if (!attack && attack_share > 0.0 && (r->imask & I_LBOW)) {
@@ -609,7 +622,7 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
       if (f > 0.0) inc_longbow(r, s, now, t, ac * f, ac * f * cc, dcs(r, s, now), s->targets);
     }
   }  /* Saberclaws, Apocalypse's cripple: the auto attack and the Razor Claws shares (IsDamageAttack) */
-  if (r->imask & (I_SABER | I_APOC | I_DINO | I_SWIM)) {
+  if ((attack || attack_share > 0.0) && (!INC_OFF || (r->imask & (I_SABER | I_APOC | I_DINO | I_SWIM)))) {
     double ac = attack ? count : count * attack_share;
     double cm = r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus;
     int n_others = 0;
@@ -618,6 +631,8 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
       if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi, dcs(r, s, now));
       /* Primal Instinct puts the hero into Summons_Group: Dinokeeper (the hero is the biggest summon), Swimsuit */
+      /* the code attacks (Razor Claws shares, the Dinokeeper strike): their item effects and lifesteal */
+      if (f > 0.0 && !auto_hit) inc_code(r, s, t, now, ac * f, co, cm, dealt * afrac * f, 0);
       if (f > 0.0 && r->prim) { inc_dino(r, s, t, now, ac * f); inc_swim(r, s, t, now, ac * f); }
     }
   }
@@ -629,7 +644,7 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     for (int t = 0; t < s->targets; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
       if (f <= 0.0) continue;
-      if (!r->prim) inc_apoc(r, s, t, now, is_magic ? 1 : 0, count * f);
+      if (!r->prim) inc_apoc(r, s, t, now, is_magic ? 1 : 0, count * f * (INC_OFF ? 1.0 : attack ? 0.0 : 1.0 - attack_share));
       inc_bv(s, t, now, count * f);
     }
   }
@@ -834,7 +849,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
     double echo_w = dcs(r, s, now) * tkt(s, P_PLAIN, 0, now, 0) * (0.10 * (1.0 + r->luck));
     if (echo_w != 0.0) emit(r, s, q, N_SULF_ECHO, now, echo_w, KD_EXEC, 0.0, 1.0);
     inc_bv(s, 0, now, 0.10 * (1.0 + r->luck));
-    inc_echo_curse(r, s, now);
+    inc_echo(r, s, now, crit_of(r, s), r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus, echo_w);
   }
   ap_attack(&s->ap, now, crit_of(r, s));
 }
@@ -869,7 +884,8 @@ void on_rake(St* s, const Row* r, Sco* q, double now) {
 /* Dinokeeper's Warmace (Primal Instinct): the hero, the only summon, attacks dummy t for 1.6 x DCS (a code attack);
  * Shugi's Swimsuit: the hero (a summon) deals 75 more, untyped */
 void cls_dino(const Row* r, St* s, int t, double when, double w) {
-  deal(s, r, s->q, N_DINO, 1.6 * dcs(r, s, when), when, w, 1, (t == 0) ? 1.0 : 0.0, 0.0, 0, 1.0, 0, (t == 0) ? 0u : (1u << t));
+  deal(s, r, s->q, N_DINO, 1.6 * dcs(r, s, when), when, w, 1, (t == 0) ? 1.0 : 0.0, 0.0, 0, INC_OFF ? 1.0 : r->attack_potency,
+       0, (t == 0) ? 0u : (1u << t));
 }
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count);
 void cls_swim(const Row* r, St* s, int t, double when, double w) {
@@ -919,6 +935,11 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
   double v = s->ready_si - evaded;
   s->ready_si = (v > now) ? v : now;
 }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return tkt(s, P_PLAIN, t, when, 0); }
+#define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
+
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -1007,7 +1028,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
     double a = 15.0 - ((w & 1) ? 4.0 : 0.0) - (double)(w >> 1) * 2.0;  /* Maim: -4 armour on the main target; Apocalypse */
     s.tk[P_PLAIN][w] = armor_taken(a, &st);
     s.tk[P_MAG][w] = (r->mask & S_VOID) ? pen_taken(a, 0.0, 2.0) : s.tk[P_PLAIN][w];
-    s.tk[P_ATK][w] = pen_taken(a, r->armor_pen, (r->mask & S_ICLV) ? 3.0 : 0.0);
+    s.tk[P_ATK][w] = pen_taken(a, r->armor_pen, (INC_OFF && (r->mask & S_ICLV)) ? 3.0 : 0.0);
     s.tk[P_PHYS][w] = (r->mask & S_ICLV) ? pen_taken(a, 0.0, 3.0) : s.tk[P_PLAIN][w];
     if (r->prim) {  /* ArmorDamage_Increase: Voidseeker / Iron Cleaver need PrimalInstincts == false; item penetration stays */
       s.tk[P_MAG][w] = s.tk[P_PLAIN][w];
@@ -1217,7 +1238,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double haste = 0.01 * (double)pts[3];
   double aspd = 0.02 * (double)pts[4];
   ulong mask = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, dap = 0, has_shop = 0, has_drop = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
@@ -1243,7 +1264,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     __global const double* u = T->uniq + (long)p * NU;
@@ -1280,7 +1301,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   cd_temp *= cd_inc;
   double cast_lock = 0.0, armor_pen = 0.0, auto_pct = 1.0, regen_rate = 0.0, mp5 = 0.0;
   double keep = 1.0, rflat = 0.0, rmast = 0.0, persec = 0.0, aflat = 0.0, apct = 0.0, dpct = 0.0;
-  double item_armor = 0.0, item_health = 0.0, pet_items = 0.0;
+  double item_armor = 0.0, item_health = INC_ESC_HP(pts), pet_items = 0.0;
   int acrit = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     if (!first[si]) continue;
@@ -1360,7 +1381,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->pool_base = 0.0;
   if (r->prim) {
     if (mask & S_MOTW) { r->pool_base += 0.18; r->mana_max += 40.0; }
-  } else if (mask & S_TIGER) r->pool_base += 0.50 * pet_items;
+  } else if (mask & S_TIGER) r->pool_base += 0.50 * (INC_OFF ? pet_items : r->pet_total);  /* PetDamage_Items has the ESC points */
   if (r->prim || r->pool_base != 0.0) r->pool_on = 1;
 }
 
@@ -1531,7 +1552,6 @@ TALENT_NAMES = {
 }
 IGNORED_TALENTS = frozenset({"I0KK", "I0A1"})
 DIAMOND = "I00D"
-HEALTH_RE = re.compile(r"\+(\d+) (?:Maximum )?(?:Health|HP)\b", re.I)
 PET_RE = re.compile(r"\+(\d+)% Pet Damage\b")
 
 
@@ -1565,7 +1585,7 @@ def feral_druid_tables(space, items, sources) -> dict:
         armor = item.armor
         if float(armor) != int(armor):
             raise ValueError(f"{code}: fractional item armour {armor}")
-        pal[i] = [float(armor), float(sum(float(v) for v in HEALTH_RE.findall(item.tip or ""))),
+        pal[i] = [float(armor), float(sum(C.health_lines(item.tip))),
                   sum(int(v) for v in PET_RE.findall(item.tip or "")) / 100.0]
     t["fold"] = np.ascontiguousarray(fold.reshape(-1))
     t["pal"] = np.ascontiguousarray(pal.reshape(-1))
@@ -1619,11 +1639,11 @@ class FeralDruidCL(C.ExactCL):
         return feral_druid_tables(space, items, sources)
 
     def timeline_key(self, build):
-        # feral_druid._timeline_key left out Potency / Health / Healing Power, which never change the fight;
+        # feral_druid._timeline_key left out Potency, which never changes the fight (health and healing points do since 2026-12-23);
         # the key is every other ESC point.
         from dataclasses import fields
 
-        free = {"potency_points", "health_points", "healing_power_points"}
+        free = {"potency_points"}
         return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points")
                      and f.name not in free)
 

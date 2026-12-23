@@ -163,6 +163,7 @@ KERNEL = r"""
 #define N_TRAP 5
 #define N_PET0 6   /* + pet kind: Spike, Huffer, Grylls */
 #define N_FIRE 9
+#define N_SPLASH N_FIRE
 #define N_HOWL 10
 #define N_MAUL 11
 #define N_SHRED 12
@@ -260,6 +261,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -505,6 +507,7 @@ void note_damage_mana(const Row* r, St* s, double count) {
 int pet_up(const St* s, double now);
 double hit(const Row* r, St* s, int name, double raw, double now, int index, double attack, int typed,
            double potency_scale, double count, int auto_hit) {
+  if (!INC_OFF && potency_scale == 0.0) potency_scale = 1.0;  /* PreDamage_Increase: + Potency on every damage */
   double amount = raw + potency_now(r, s, now) * potency_scale;
   amount *= 1.0 + ASPECT;
   /* the spell part: Iron Cleaver on Physical Type, nothing on untyped; the attack part (ATTACK_TYPE_PIERCE): the item
@@ -516,16 +519,25 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
   double pre = pre_plain;
   double afrac = 0.0;
   if (attack > 0.0) {
-    double inc = 1.0;
+    double inc = 1.0 + atk_inc(r, s, now);
     if (TM(r, T_MONG)) inc += 0.10;
     if (TM(r, T_FLANK) && index == 0) inc += 0.15;
     double chance = hero_crit(r, s, now);
     double mult = hero_rating(r, s, now);
+    if (!INC_OFF && !auto_hit) {  /* the attack part of a code attack: Predaplant Thorn, Blade of the Fallen Seraph */
+      amount += potency_now(r, s, now) * potency_scale * (r->attack_potency - 1.0) * (1.0 + ASPECT);
+      if (r->imask & I_SERA) amount += 0.01 * s->hp_max * (1.0 + ASPECT);
+    }
     double normal_pre = amount * inc * armor * crit_factor(chance, mult);
     double armed = TM(r, T_WIND) ? s->quiver * attack : 0.0;
     double boosted_pre = amount * inc * (1.0 + chance / 100.0) * armor * mult;
     double attack_pre = ((1.0 - armed / attack) * normal_pre + (armed / attack) * boosted_pre) * INC_MALLET(r, 0);
     share = attack * ((1.0 - armed / attack) * chance01(chance / 100.0) + armed / attack);
+    if (!INC_OFF && typed) {  /* emit_pool gives the hit the Physical Type bonus: an attack has no damage type */
+      double bonus = 1.0 + r->phys_add;
+      if (r->mask & S_SULG) bonus += 0.13 + 0.25 * target_hp(now);
+      attack_pre /= bonus;
+    }
     pre = (1.0 - attack) * pre_plain + attack * attack_pre;
     afrac = (pre != 0.0) ? attack * attack_pre / pre : 0.0;
     if (armed != 0.0) s->quiver -= armed * count;
@@ -535,27 +547,33 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi, dcs(r, s, now));
     if ((r->imask & I_DINO) && pet_up(s, now) >= 0) inc_dino(r, s, index, now, attack * count);
   }
+  if (!INC_OFF && !typed && r->glass) pre *= 1.15;  /* untyped damage: Glass Cannon */
   double w = pre * count;
   double dealt = 0.0;
   if (w != 0.0) {
-    if (auto_hit && r->auto_pct != 1.0) w = w * r->auto_pct;
+    if (auto_hit && INC_AUTO(r) != 1.0) w = w * r->auto_pct;
     dealt = emit_pool(r, s, name, now, w, typed ? KD_PHYS : KD_EXEC, index);
   }
-  if (typed) inc_apoc(r, s, index, now, 0, count);  /* the hero's Physical Type damage */
+  if (typed) inc_apoc(r, s, index, now, 0, INC_OFF ? count : (1.0 - attack) * count);  /* the hero's Physical Type damage */
   inc_bv(s, index, now, count);
   note_damage_mana(r, s, count);
   if (s->hp_on) {
     inc_dealt(r, s, now, dealt / count, count);
-    if (!auto_hit && attack > 0.0) attack_damage_heal(r, s, now, dealt * afrac, count * attack);
   }
+  /* a code attack (Split Shot, the Steel Arrowheads Multi-Shot): its on-attack item effects and lifesteal */
+  if (!auto_hit && attack > 0.0)
+    inc_code(r, s, index, now, count * attack, hero_crit(r, s, now), hero_rating(r, s, now), dealt * afrac, 0);
   return share;
 }
 
 /* pet damage: Pet Damage %, Scent of Blood, Aspect, summon crit on attacks */
 double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, int index, int attack, double weight) {
-  double amount = raw * (1.0 + r->pet_damage) * (1.0 + ASPECT);
+  if (!INC_OFF) raw += potency_now(r, s, now) * (attack ? r->attack_potency : 1.0);
+  double amount = raw * (1.0 + r->pet_damage + inc_pet_bonus(r, s)) * (1.0 + ASPECT);
   double increase = 1.0;
   if (TM(r, T_SCENT) && target_hp(now) < 0.40) increase += 0.28;
+  increase += inc_summon_pool(r, s, 15.0 - 4.0 * wmass(&s->stung[index], now) - 3.0 * wmass(&s->wound[index], now), attack);
+  if (!INC_OFF && r->glass) increase *= 1.15;
   amount *= increase;
   double armor = taken_for(s, index, now, P_PLAIN);  /* summons: no item penetration, no DamageIncrease items */
   double share = 0.0;
@@ -573,6 +591,7 @@ double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, 
   }
   double w = pre * weight * INC_MALLET(r, 0);
   if (w != 0.0) emit(r, s, name, now, w, KD_EXEC);
+  if (!INC_OFF && INC2(r, I2_SKYF)) { recover(r, s, now); inc_skyfeather(r, s, w); }
   inc_bv_summon(s, index, now, weight);  /* a pet's damage instance */
   if (attack) inc_swim(r, s, index, now, weight);
   return share;
@@ -649,6 +668,7 @@ double pet_interval(const Row* r, St* s, int i, double now) {
   if (kind == P_HUFFER && TM(r, T_DIRE)) {
     if (fmod(now - s->pstart[i], 20.0) < 12.0) speed += 0.40;
   }
+  speed += inc_summon_speed(r);
   speed = ap_speed(speed);
   return swing / (1.0 + speed);
 }
@@ -772,6 +792,10 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return taken_for(s, t, when, P_PLAIN); }
+
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
@@ -801,7 +825,7 @@ double fight(const Row* r, int* status_out) {
     double ma = hm(r, 15.0 - r->armor_pen - (double)sv * 4.0 - (double)wv * 3.0 - (double)d * 2.0);
     s.tk[P_PLAIN][k] = m0;
     s.tk[P_MAG][k] = (r->mask & S_VOID) ? m0 / m0 * hm(r, a - 2.0) : m0;
-    s.tk[P_ATK][k] = (r->mask & S_ICLV) ? ma / m0 * hm(r, a - 3.0) : ma;
+    s.tk[P_ATK][k] = (INC_OFF && (r->mask & S_ICLV)) ? ma / m0 * hm(r, a - 3.0) : ma;
     s.tk[P_PHYS][k] = (r->mask & S_ICLV) ? m0 / m0 * hm(r, a - 3.0) : m0;
   }
   s.np = 0; s.nd = 0;
@@ -1027,10 +1051,10 @@ double fight(const Row* r, int* status_out) {
         if (s.hp_on) inc_dealt(r, &s, moment, dealt / (double)s.targets, (double)s.targets);
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-      double echo_w = power * taken_for(&s, 0, moment, P_PLAIN) * (0.10 * (1.0 + r->luck));
+      double echo_w = dcs(r, &s, moment) * taken_for(&s, 0, moment, P_PLAIN) * (0.10 * (1.0 + r->luck));
       if (echo_w != 0.0) emit(r, &s, N_ECHO, moment, echo_w, KD_EXEC);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-      inc_echo_curse(r, &s, moment);
+      inc_echo(r, &s, moment, hero_crit(r, &s, moment), hero_rating(r, &s, moment), echo_w);
     }
     ap_attack(&s.ap, moment, hero_crit(r, &s, moment));
     next_attack = moment + hunter_interval(r, &s, moment);
@@ -1102,7 +1126,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, pet_damage = 0.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -1112,7 +1136,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
@@ -1137,7 +1161,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1432,7 +1456,7 @@ def hunter_tables(space, items, sources) -> dict:
             fold[i, state, 6] = prim
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
         lucks = [shadow.item_luck(item)]
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pets = [int(raw) / 100.0 for raw in re.findall(r"\+(\d+)% Pet Damage\b", item.tip)]
         pal[i] = [
             shadow.MAGICAL_ADDS.get(code, 0.0),
@@ -1484,12 +1508,10 @@ class HunterCL(C.ExactCL):
         return hunter_tables(space, items, sources)
 
     def timeline_key(self, build):
-        # hunter._timeline_key held every ESC point that changes the fight (all but Health / Healing Power)
+        # hunter._timeline_key held every ESC point that changes the fight (health and healing points change the hero's health since 2026-12-23)
         from dataclasses import fields
 
-        free = {"health_points", "healing_power_points"}
-        return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points")
-                     and f.name not in free)
+        return tuple((f.name, getattr(build, f.name)) for f in fields(build) if f.name.endswith("_points"))
 
 
 oracle = C.oracle

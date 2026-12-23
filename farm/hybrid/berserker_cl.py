@@ -85,6 +85,7 @@ KERNEL = r"""
 #define S_ICLV (1UL<<18)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour */
 @INC_HEAD@
 #define CLS_INT_HERO 0
+#define CLS_AXE(s) chance01(0.10 * (s)->lm)  /* Axe Mastery on self-damage */
 
 #define T_AXE (1u<<0)
 #define T_DAMBALA (1u<<1)
@@ -147,7 +148,7 @@ KERNEL = r"""
 #define PK_MAG 1
 #define PK_PHYS 2
 #define PK_ATK 3
-#define NCH 24
+#define NCH 40
 
 typedef struct {
   double str, agi, intel, potency, mastery, damage, crit, rating, haste, aspd;
@@ -200,6 +201,7 @@ double chance01(double v) {
 }
 
 double exec_factor(const Row* r, double t) {
+  if (!INC_OFF) return 1.0;  /* Aruzal I052 is an Attack_Increase entry: atk_inc */
   double hp = target_hp(t);
   double f = 1.0;
   for (int i = 0; i < r->nexec; i++)
@@ -259,7 +261,7 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 double taken_at(const Row* r, St* s, int i, double now, int kind, double armor) {
   double p1 = (kind == PK_ATK) ? r->armor_pen : 0.0;
   double p2 = (kind == PK_MAG) ? ((r->mask & S_VOID) ? 2.0 : 0.0)
-            : (kind >= PK_PHYS) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : 0.0;
+            : (kind == PK_PHYS || (INC_OFF && kind == PK_ATK)) ? ((r->mask & S_ICLV) ? 3.0 : 0.0) : 0.0;
   if (TM(r, T_WOUND)) {
     double p = va_mass(s, i, now);
     if (p > 0.0) {
@@ -320,11 +322,20 @@ double chill_mass(St* s, int i, double now) {
   return 1.0 - q;
 }
 
+/* untyped damage: Glass Cannon (The Staff of Galactic Fury I0QT raises only Magical / Physical Type damage; INC_OFF: all) */
 double gen_mult(const Row* r, double when) {
   double bonus = 1.0;
-  if (r->mask & S_SULG) bonus += 0.13 + 0.25 * target_hp(when);
+  if (INC_OFF && (r->mask & S_SULG)) bonus += 0.13 + 0.25 * target_hp(when);
   if (r->glass) bonus *= 1.15;
   return bonus;
+}
+
+/* Magical Type: one additive bonus (items + I0QT), Glass Cannon */
+double magic_mult(const Row* r, double when) {
+  if (INC_OFF) return (1.0 + r->magic_add) * gen_mult(r, when);
+  double bonus = 1.0 + r->magic_add;
+  if (r->mask & S_SULG) bonus += 0.13 + 0.25 * target_hp(when);
+  return r->glass ? bonus * 1.15 : bonus;
 }
 
 double physical(const Row* r, double when) {
@@ -341,7 +352,7 @@ void finish(const Row* r, St* s, int name, double raw, int index, double when, d
   double dealt = (weight + r->potency * coeff) * execute;
   add_src(s, name, dealt);
   inc_dealt(r, s, when, dealt, count);
-  if (kind >= PK_PHYS) inc_apoc(r, s, index, when, 0, count);  /* the hero's Physical Type damage (attacks too) */
+  if (kind == PK_PHYS || (INC_OFF && kind == PK_ATK)) inc_apoc(r, s, index, when, 0, count);  /* Physical Type damage */
   if (name != N_SURGE) inc_bv(s, index, when, count);  /* Surge of Toxins is DAMAGE_TYPE_DISEASE */
 }
 
@@ -385,6 +396,7 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   double increase = 1.0;
   if (SP_HEAD) increase += 0.12;
   if (TM(r, T_EXEC) && target_hp(when) <= 0.40) increase += 0.35;
+  increase += atk_inc(r, s, when);
   amount *= increase;
   double chance = attack_crit(r, s, when);
   double mult = 2.0 + r->rating;
@@ -398,8 +410,11 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
     double share = ((0.0 >= c1) ? 0.0 : c1) / 100.0;
     expected += share * (15.0 + 0.05 * r->hp) * mult;
   }
-  double ph = physical(r, when);
+  /* an attack has no damage type: no Physical Type bonus (INC_OFF: the removed model gave it) */
+  double ph = INC_OFF ? physical(r, when) : gen_mult(r, when);
+  double had = (s->seen & (1UL << name)) ? s->src[name] : 0.0;
   finish(r, s, name, expected * ph, index, when, count, pot_coeff * ph, PK_ATK);
+  if (name == N_AXE) inc_code(r, s, index, when, count, chance, mult, s->src[name] - had, 0);
   /* Dark Ranger's Longbow: the ranged auto attack (O005; Fury O01R is melee) and the throwing axes (code attacks) */
   if ((r->imask & I_LBOW) && (name == N_AXE || (name == N_AUTO && !SP_FURY))) {
     double c1 = (100.0 <= chance) ? 100.0 : chance;
@@ -490,7 +505,7 @@ double berserk_speed(const Row* r, St* s, double now) {
 }
 
 void axe_hit(const Row* r, St* s, double now, double count) {
-  attack_hit(r, s, N_AXE, 20.0 + 1.25 * dcs(r), now, r->attack_potency, 0, count);
+  attack_hit(r, s, N_AXE, 20.0 + 1.25 * dcs(r) + ((!INC_OFF && (r->imask & I_SERA)) ? 0.01 * r->hp : 0.0), now, r->attack_potency, 0, count);
 }
 
 /* Class effects of one damage instance taken (PreDamage_Enemies): Axe Mastery, Berserk. */
@@ -506,12 +521,12 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) {
  * Violence with Amplifying Bracers I0P1), else untyped. */
 void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int magical, double count) {
   /* PreDamage_Increase: + Potency per instance */
-  double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : gen_mult(r, when))
+  double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : (magical == 1 && !INC_OFF) ? magic_mult(r, when) : gen_mult(r, when))
              * taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE)
              * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0) * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name));
   if (INC_PROC_DMG(name)) inc_bv(s, i, when, count);  /* the hero's item damage */
   if (magical) {
-    if (magical == 1) v *= 1.0 + r->magic_add;
+    if (magical == 1 && INC_OFF) v *= 1.0 + r->magic_add;
     if (r->spell_crit) {
       double rating = r->spell_mult + r->rating;
       if (SP_HEAD) rating += 0.10 + 0.008 * MAST(r, s);
@@ -536,6 +551,10 @@ double cls_buffs(const Row* r, St* s, int i, double now) {
   if (now - s->surge_at[i] <= 5.0) buffs += s->surge_p[i];
   return buffs;
 }
+
+/* hooks of the code attacks' item effects (inc_code_flush) */
+double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r); }
+double cls_enh(const Row* r, St* s, int t, double when) { return armor_for(r, s, t, when) * (SP_FURY ? 0.85 : 1.0); }
 
 double cls_primary(const Row* r) { return r->agi; }
 
@@ -677,7 +696,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
       double had_va = va_mass(&s, 0, moment);
       surge_consume(r, &s, 0, moment);
       double auto_before = (s.seen & (1UL << N_AUTO)) ? s.src[N_AUTO] : 0.0;
-      attack_hit(r, &s, N_AUTO, power, moment, r->attack_potency, 0, r->auto_pct);
+      attack_hit(r, &s, N_AUTO, power, moment, r->attack_potency, 0, INC_AUTO(r));
       if (s.hp_on) attack_heal(r, &s, moment, s.src[N_AUTO] - auto_before);
       /* Frost Orb chills the attacked dummy; Ice Cleaver's Ice Nova (18% x Luck) chills every dummy: 4 s,
        * Ice Cleaver 3% max mana on every chill; the chill lands after this hit */
@@ -734,7 +753,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
         double splash = 0.0;
         for (int t = 0; t < targets; t++) splash += (20.0 + 0.35 * agi + r->potency) * INC_MALLET(r, 1) * taken_for(r, &s, t, moment, PK_NONE);
         for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
-        splash *= exec_factor(r, moment);
+        splash *= exec_factor(r, moment) * ((!INC_OFF && r->glass) ? 1.15 : 1.0);
         add_src(&s, N_SPLASH, splash * fury_mult);
         (void)ex;
         damage_mana(r, &s, (double)targets);
@@ -748,7 +767,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           for (int t = 0; t < targets; t++) splash += (agi + r->potency) * INC_MALLET(r, 0) * taken_for(r, &s, t, moment, PK_MAG);
           for (int t = 0; t < targets; t++) inc_apoc(r, &s, t, moment, 1, 1.0);  /* the hero's Magical Type splash */
           for (int t = 0; t < targets; t++) inc_bv(&s, t, moment, 1.0);
-          splash *= (1.0 + r->magic_add) * gen_mult(r, moment) * execute;
+          splash *= (INC_OFF ? (1.0 + r->magic_add) * gen_mult(r, moment) : magic_mult(r, moment)) * execute;
           if (r->spell_crit) {
             double rating = r->spell_mult + r->rating;
             if (SP_HEAD) rating += 0.10 + 0.008 * MAST(r, &s);
@@ -757,10 +776,10 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           add_src(&s, N_SULF, splash * fury_mult);
           damage_mana(r, &s, (double)targets);
         }
-        double echo = power * armor_for(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
+        double echo = (INC_OFF ? power : dcs(r)) * armor_for(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
         add_src(&s, N_ECHO, echo * fury_mult);
         inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
-        inc_echo_curse(r, &s, moment);
+        inc_echo(r, &s, moment, attack_crit(r, &s, moment), 2.0 + r->rating + (SP_HEAD ? 0.10 + 0.008 * MAST(r, &s) : 0.0), echo * fury_mult);
       }
       ap_attack(&s.ap, moment, attack_crit(r, &s, moment));
       double swing = 1.6 * ((r->mask & S_GALA) ? 1.20 : 1.0);
@@ -841,7 +860,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double mastery = (double)pts[8];
   double damage = 0.0;
   double crit = (double)pts[6];
-  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = 0.0;
+  double rating = 0.0, haste = 0.0, aspd = 0.0, magic_add = 0.0, phys_add = 0.0, mana_flat = 0.0, health_flat = INC_ESC_HP(pts);
   double armor_pen = 0.0, auto_pct = 1.0, attack_potency = 1.0, spell_mult = 1.50;
   int spell_crit = 0;
   double luck = 0.01 * (double)pts[9];
@@ -851,7 +870,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   mana_flat += 20.0 * (double)pts[1];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
-  inc_sheet_init(r);
+  inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   for (int si = 0; si < 6; si++) {
     int p = chosen[si];
     if (p < 0) { first[si] = 0; continue; }
@@ -875,7 +894,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     aspd += f[14];
     ulong m = T->pmask[p];
     mask |= m;
-    r->imask |= T->pimask[p];
+    INC_COPY(r, T, p);
     if (m & S_CORE) n_core++;
     if (m & S_SULG) n_sulg++;
     if (T->psrc[p] == 1) has_shop = 1;
@@ -1180,7 +1199,7 @@ def berserker_tables(space, items, sources) -> dict:
             fold[i, state, 6] = prim
             fold[i, state, 13] = cv(code, "haste", item.haste, first) / 100
         lucks = [shadow.item_luck(item)]
-        health = [float(int(raw)) for raw in re.findall(r"\+(\d+) Health\b", item.tip)]
+        health = C.health_lines(item.tip)
         pal[i] = [
             shadow.MAGICAL_ADDS.get(code, 0.0),
             shadow.PHYSICAL_ADDS.get(code, 0.0),
