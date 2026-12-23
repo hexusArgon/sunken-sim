@@ -800,6 +800,8 @@ void code_attack_heal(const Row* r, St* s, double now, double dealt, double q) {
 /* item_dmg of the incoming layer: a damage instance of the Monk per count on dummy t (Potency per instance;
  * magical: the Magical Type bonus, Voidseeker, spell crit, Fists of Fury; untyped: Glass Cannon) and the pool */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (magical_type) {
@@ -810,7 +812,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= pool_m(r, s, t, when);
   }
   double dealt = amount * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
-                 * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+                 * (na ? 1.0 : tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when))
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
@@ -881,7 +883,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
 }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
-double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(r, s, P_PLAIN, t, when)); }
 
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -1173,7 +1175,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
         if (s.hp_on) inc_dealt(r, &s, moment, total_s / (double)s.targets, (double)s.targets);
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-      double echo = dcs(r, &s) * tkt(r, &s, P_PLAIN, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+      double echo = dcs(r, &s) * INC_ENH(tkt(r, &s, P_PLAIN, 0, moment)) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo(r, &s, moment, red_crane ? 100.0 : r->crit, 2.0 + r->rating, echo);

@@ -39,11 +39,11 @@ Rogue E005 (ближний бой). Ловкость 30 + 3, сила 10 + 1, и
 | Shadowstep | `10 + 90 × ранг + 1,40 × DCS`; под Ambush ×1,20 (×1,50 с Nightstrike) и Ambush снимается | Physical, без крита |
 | Fan of Knives | `70 × ранг + 0,75 × DCS` по каждой цели | Physical, без крита |
 | Rupture | `10 + 2,25 × DCS`; первая атака или Shadowstep по цели | Subtlety: Physical без крита; Combat: Pierce-атака с критом |
-| Vendetta | копит `(50% + 1% × Mastery)` всего урона Rogue по цели за 4,45 с, затем бьёт накопленным | ENHANCED: без бонусов урона и крита, только броня |
+| Vendetta | копит `(50% + 1% × Mastery)` всего урона Rogue по цели за 4,45 с, затем бьёт накопленным | ENHANCED: без бонусов урона, крита и брони |
 
 Бонусы урона в PreDamage_Increase перемножаются: `DamageIncrease × Physical × Attack_Increase`, потом броня, потом крит (`2 + рейтинг`, только атаки). Пока выучен Sinister Strike (Subtlety), Physical +15%. Potency прибавляется к каждому экземпляру урона.
 
-Vendetta: накопление берёт уже нанесённый урон (после брони и крита). Сброс идёт как ATTACK_NORMAL / DAMAGE_TYPE_ENHANCED — Glass Cannon, Sulfuron, Physical, execute и пробивание брони к нему не применяются. Метка B04N снимается до сброса, поэтому −4 брони Marked for Death сброс не получает.
+Vendetta: накопление берёт уже нанесённый урон (после брони и крита). Сброс идёт как ATTACK_NORMAL / DAMAGE_TYPE_ENHANCED — Glass Cannon, Sulfuron, Physical, execute и пробивание брони к нему не применяются. Метка B04N снимается до сброса, а броня ENHANCED-урон не режет, поэтому Marked for Death на сброс не влияет.
 
 Предметы класса: Assassin's Shadowguise I0RA — Shadowstep ×1,25; Cutthroat's Shiv I0R9 — Rupture ×1,25; Shadowcraft Belt I0RB — Fan of Knives ×1,25; Bounty Hunter's Blades I0RC — на крите +15 (по цели Vendetta +40) до множителя крита.
 

@@ -405,7 +405,7 @@ double taken_at(const Row* r, St* s, int t, double now, int kind, double a) {
   double on = FO_MASS(s, t, now);
   return on * pen_taken(s, a - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, a, p1, p2);
 }
-/* armour only (the ENHANCED Sulfuras echo): A = 15 with Apocalypse's faerie fires */
+/* the plain armour: A = 15 with Apocalypse's faerie fires */
 double apoc_armor(const Row* r, St* s, int t, double now) {
   if (!(r->imask & I_APOC)) return armor_mult(s, 15.0);
   double w2, w4;
@@ -455,7 +455,7 @@ double deal_core(const Row* r, St* s, int name, double raw, int t, double now, i
       factor *= crit_factor(chance, r->spell_mult + r->rating);
     }
   } else if (!INC_OFF && r->glass) factor *= 1.15;  /* untyped: Glass Cannon */
-  factor *= taken(r, s, t, now, kind);
+  if (!s->noarm) factor *= taken(r, s, t, now, kind);  /* noarm: DAMAGE_TYPE_MAGIC (item_magic) */
   factor *= w * INC_MALLET(r, kind == 0 && INC_HERO_PLAIN(name));
   double weight_raw = raw * factor, coeff = scale * factor;
   double execute = exec_factor(r, now);
@@ -557,7 +557,7 @@ void cls_lifesteal(const Row* r, St* s, double amount) { self_heal(r, s, amount)
 
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return apoc_armor(r, s, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(apoc_armor(r, s, t, when)); }
 
 double cls_primary(const Row* r) { return r->agi; }
 
@@ -928,7 +928,7 @@ double fight(const Row* r, int* status_out) {
         for (int t = 0; t < s.targets; t++) deal(r, &s, N_SULF, r->agi, t, moment, 2, 0, 1.0, 1.0);
       }
       (void)armor;
-      double echo = (INC_OFF ? power : dcs(r, &s, moment)) * apoc_armor(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
+      double echo = (INC_OFF ? power : dcs(r, &s, moment)) * INC_ENH(apoc_armor(r, &s, 0, moment)) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pen / pool */
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo(r, &s, moment, crit_chance(r, &s), 2.0 + r->rating, echo);

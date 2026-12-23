@@ -708,6 +708,8 @@ inline void p_insanity(const Row* r, St* s, double amount) {
  * magical 1: the Magical Type bonus, spell crit, Voidseeker; 2: Physical Type, Iron Cleaver; else untyped: Glass
  * Cannon), the pool, Progenitor Mallet */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   double mag, phy;
@@ -716,7 +718,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   else if (magical == 2) amount *= phy;
   else if (GM(r, G_GLASS)) amount *= 1.15;
   if (magical && r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
-  amount *= p_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0) * p_pool(r, s, t, when)
+  amount *= (na ? 1.0 : p_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0)) * p_pool(r, s, t, when)
             * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name)) * count;
   if (amount != 0.0) dadd(s, name, amount);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
@@ -735,7 +737,7 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
-double cls_enh(const Row* r, St* s, int t, double when) { return p_armor(r, s, t, when, 0); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(p_armor(r, s, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
 #define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
 #define N_SPLASH SRC_SPLASH
@@ -839,7 +841,7 @@ void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, dou
   }
   double dealt = 0.0;
   for (int t = t0; t < t1; t++) {
-    double amt = base * f * p_armor(r, s, t, when, ak);
+    double amt = base * f * ((kind == K_ECHO) ? INC_ENH(p_armor(r, s, t, when, ak)) : p_armor(r, s, t, when, ak));
     if (pooled) amt *= p_pool(r, s, t, when);
     if (mallet) amt *= INC_MALLET(r, plain);
     if (amt != 0.0) dadd(s, id, amt);

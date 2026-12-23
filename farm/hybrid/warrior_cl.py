@@ -388,11 +388,11 @@ void attack_after(const Row* r, St* s, double dealt, double when) {
   if (s->targets > 1 && s->cleave_p > 0.0) {
     double ratio = 0.40 + ((s->ready[B_WW] > when) ? 0.10 : 0.0);
     if (!s->direct) {
-      double amount = s->cleave_p * ratio * dealt * s->plain;
+      double amount = s->cleave_p * ratio * dealt * INC_ENH(s->plain);
       add_src(s, N_CLEAVE, amount * (double)(s->targets - 1));
     } else {
       for (int t = 1; t < s->targets; t++) {
-        double amount = s->cleave_p * ratio * dealt * plain_of(r, s, t, when);
+        double amount = s->cleave_p * ratio * dealt * INC_ENH(plain_of(r, s, t, when));
         add_src(s, N_CLEAVE, amount);
         inc_bv(s, t, when, s->cleave_p);
       }
@@ -476,6 +476,8 @@ void enrage_regen(const Row* r, St* s, double t) {
 
 /* ---- incoming-layer hooks ---- */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   amount *= pool_at(r, s, t, when);
@@ -500,7 +502,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount = amount * (1.0 + c * (mult - 1.0)) + c * s->slaughter * mult;
   }
   int k = (magical_type == 1) ? K_MAGIC : (magical_type == 2) ? K_PHYS : K_PLAIN;
-  double tk = (magical_type == 0) ? plain_of(r, s, t, when) : taken_of(r, s, k, t, when);
+  double tk = na ? 1.0 : (magical_type == 0) ? plain_of(r, s, t, when) : taken_of(r, s, k, t, when);
   double dealt = amount * tk * exec_factor(r, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
@@ -531,7 +533,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return plain_of(r, s, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(plain_of(r, s, t, when)); }
 
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -555,7 +557,7 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
     double ratio = 0.40 + ((s->ready[B_WW] > when) ? 0.10 : 0.0);
     for (int u = 0; u < s->targets; u++) {
       if (u == t) continue;
-      add_src(s, N_CLEAVE, s->cleave_p * ratio * dealt * plain_of(r, s, u, when));
+      add_src(s, N_CLEAVE, s->cleave_p * ratio * dealt * INC_ENH(plain_of(r, s, u, when)));
       inc_bv(s, u, when, s->cleave_p * n);
     }
     damage_mana(r, s, s->cleave_p * n * (double)(s->targets - 1));
@@ -796,7 +798,7 @@ double fight(const Row* r, int* status) {
         }
         /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no pool, no type, no crit */
         double execute = exec_factor(r, moment);
-        double echo = dcs(r, &s, moment) * plain_of(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+        double echo = dcs(r, &s, moment) * INC_ENH(plain_of(r, &s, 0, moment)) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
         if (s.direct) { inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck)); inc_echo(r, &s, moment, crit_now, 2.0 + r->rating, echo); }
       }

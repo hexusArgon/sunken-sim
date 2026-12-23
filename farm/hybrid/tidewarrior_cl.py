@@ -161,7 +161,7 @@ KERNEL = r"""
 #define K_PHYS 1    /* Physical Type (items only) */
 #define K_MAGIC 2   /* Magical Type spell (ATTACK_TYPE_NORMAL = Spells) */
 #define K_PLAIN 3   /* untyped spell: the Fire Orb splash; summons */
-#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: armour only (the Sulfuras echo, Coastal Swing) */
+#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: no armour (INC_OFF: once more) (the Sulfuras echo, Coastal Swing) */
 
 /* buttons (host ACTION_NAMES) */
 #define B_CALL 0
@@ -371,7 +371,7 @@ double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale
            double inc, int forced) {
   if (now >= FIGHT) return 0.0;
   if (kind == K_ENH) {
-    double e = raw * taken_of(r, s, 0.0, 0.0, t, now);
+    double e = raw * INC_ENH(taken_of(r, s, 0.0, 0.0, t, now));
     add_src(s, name, e * count);
     return e;
   }
@@ -440,7 +440,7 @@ double summon_hit(const Row* r, St* s, int name, double raw, double now, int t, 
   return dealt;
 }
 
-/* Coastal Swing: the hero's ENHANCED 17% of an attack's damage on every other dummy, through the armour again */
+/* Coastal Swing: the hero's ENHANCED 17% of an attack's dealt damage on every other dummy (no armour of its own) */
 void cleave(const Row* r, St* s, double dealt, int t0, double now, double n) {
   if (!TM(r, T_COASTAL) || s->targets < 2 || now >= FIGHT) return;
   for (int t = 0; t < s->targets; t++) {
@@ -651,6 +651,8 @@ void hold_dummy(St* s, int j, double until) {
 
 /* ---- incoming-layer hooks ---- */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   amount *= pool_of(r, s, t, when, real_armor(s, t, when));
@@ -664,7 +666,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   amount *= pressure(r, s, t, when);
   if (magical_type == 1 && r->spell_crit) amount *= crit_mult(r, r->spell_mult + r->rating);
   double p2 = (magical_type == 1 && (r->mask & S_VOID)) ? 2.0 : (magical_type == 2 && (r->mask & S_ICLV)) ? 3.0 : 0.0;
-  double dealt = amount * taken_of(r, s, 0.0, p2, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
+  double dealt = amount * (na ? 1.0 : taken_of(r, s, 0.0, p2, t, when)) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
   damage_mana(r, s, count);
@@ -712,7 +714,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return s->power; }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken_of(r, s, 0.0, 0.0, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken_of(r, s, 0.0, 0.0, t, when)); }
 
 double cls_primary(const Row* r) { return r->str; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }

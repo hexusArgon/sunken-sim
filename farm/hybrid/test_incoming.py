@@ -59,20 +59,20 @@ class BerserkerIncoming(unittest.TestCase):
     def test_spiked_carapace(self) -> None:
         for t in (5, 1, 7):
             rep = self.engines[t].report(("stre",))
-            want = hits(t, True) * 0.10 * 0.05 * rep["stats"]["hp"] * ARMOR
+            want = hits(t, True) * 0.10 * 0.05 * rep["stats"]["hp"]  # native ability damage: no armour
             self.assertAlmostEqual(self.per(rep, "Отражение урона"), want, places=6, msg=t)
 
     def test_spiked_and_thorns_stack(self) -> None:
         rep = self.engines[5].report(("I0BC", "I0JK"))
-        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.20 * 0.05 * rep["stats"]["hp"] * ARMOR, places=6)
+        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.20 * 0.05 * rep["stats"]["hp"], places=6)
 
     def test_same_ability_does_not_stack(self) -> None:
         rep = self.engines[5].report(("I0BC", "stre"))
-        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.10 * 0.05 * rep["stats"]["hp"] * ARMOR, places=6)
+        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.10 * 0.05 * rep["stats"]["hp"], places=6)
 
     def test_evasion_scales_landed_hits(self) -> None:
         rep = self.engines[5].report(("I0DL", "I0JK"))
-        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.82 * 0.10 * 0.05 * rep["stats"]["hp"] * ARMOR, places=6)
+        self.assertAlmostEqual(self.per(rep, "Отражение урона"), hits(5, True) * 0.82 * 0.10 * 0.05 * rep["stats"]["hp"], places=6)
 
     def test_sunstrider_all_attacks_magical(self) -> None:
         rep = self.engines[5].report(("I04M",))
@@ -81,7 +81,7 @@ class BerserkerIncoming(unittest.TestCase):
 
     def test_shield_of_death(self) -> None:
         rep = self.engines[5].report(("I0B5",))
-        want = hits(5) * 125.0 * 0.08 * (1.0 + rep["stats"]["luck"]) * ARMOR
+        want = hits(5) * 125.0 * 0.08 * (1.0 + rep["stats"]["luck"])  # MAGIC: no armour
         self.assertAlmostEqual(self.per(rep, "Shield of Death"), want, places=6)
 
     def test_nerubian_stun_reduces_hits(self) -> None:
@@ -142,7 +142,7 @@ class DeathKnightIncoming(unittest.TestCase):
     def test_shield_of_death_on_every_attack(self) -> None:
         # 125 x 8% x Luck per attack started (before evasion); dummy 0 is the frozen target (+15%) at times
         rep = self.eng["blood", 5].report(("I0B5",))
-        base = hits(5) * 125.0 * 0.08 * (1.0 + rep["stats"]["luck"]) * ARMOR
+        base = hits(5) * 125.0 * 0.08 * (1.0 + rep["stats"]["luck"])  # MAGIC: no armour
         got = self.src(rep, "Shield of Death")
         self.assertGreaterEqual(got, base * (1.0 - 1e-12))
         self.assertLessEqual(got, base * (1.0 + 0.15 * 30 / hits(5)))
@@ -258,7 +258,7 @@ class DemonHunterIncoming(unittest.TestCase):
     def test_reflects_land_on_88_percent(self) -> None:
         # Devourer (no Potency bonus): The Blockade 10% of 5% max HP per melee attack that lands (Inner Demon 12% evasion)
         rep = self.eng["devourer", 5].report(("I0BC",))
-        want = hits(5, melee_only=True) * 0.10 * 0.05 * rep["stats"]["hp"] * 0.88 * ARMOR
+        want = hits(5, melee_only=True) * 0.10 * 0.05 * rep["stats"]["hp"] * 0.88
         self.assertAlmostEqual(rep["sources"]["Отражение урона"] / want, 1.0, places=9)
 
     def test_demonsurge_ends_metamorphosis(self) -> None:
@@ -452,11 +452,11 @@ class FeralDruidIncoming(unittest.TestCase):
         cls.off = Off(space, items, src, 5, None, "primal")
 
     def test_survival_instincts_evasion(self) -> None:
-        # Shado-Pan Faceguard: 100 untyped per evaded attack; hit chance 0.87 x (1 - (0.02 + 0.01 x 10% STR))
+        # Shado-Pan Faceguard: 100 spell damage (no armour) per evaded attack; hit chance 0.87 x (1 - (0.02 + 0.01 x 10% STR))
         for t in (1, 5):
             rep = self.engines["primal", t].report(("I07C",))
             hit = 0.87 * (1.0 - (0.02 * 1.0 + 0.01 * (0.10 * int(rep["stats"]["str"]))))
-            want = sum(100.0 * (1.0 - hit) * (1.0 - 0.6 / 1.6) for _ in attack_times(t)) / 30.0
+            want = sum(100.0 * (1.0 - hit) for _ in attack_times(t)) / 30.0
             self.assertAlmostEqual(rep["sources"]["Shado-Pan Faceguard"] / 30.0, want, places=9)
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -683,12 +683,12 @@ class MonkIncoming(unittest.TestCase):
                                    "mastery", "luck", "pet_damage")}
 
     def test_tigereye_counter_per_evade(self) -> None:
-        # every evaded attack: Faceguard 100 untyped; Tigereye 40% x Luck Fist of the White Tiger, 1 x AGI physical attack
-        # with the attack crit (x 2 + rating) on the same armour 15: the two sources keep the exact ratio
+        # every evaded attack: Faceguard 100 spell damage (no armour); Tigereye 40% x Luck Fist of the White Tiger, 1 x AGI physical attack
+        # with the attack crit (x 2 + rating) on armour 15: the two sources keep the exact ratio
         rep = self.engines["mistweaver"].report(("I07C",), ("I0KY",), points=self.zero)
         st = rep["stats"]
         crit = min(100.0, max(0.0, st["crit"])) / 100.0
-        want = 0.40 * (1.0 + st["luck"]) * int(st["agi"]) * (1.0 + crit * (2.0 + st["rating"] - 1.0)) / 100.0
+        want = 0.40 * (1.0 + st["luck"]) * int(st["agi"]) * (1.0 + crit * (2.0 + st["rating"] - 1.0)) * ARMOR / 100.0
         got = rep["sources"]["Tigereye Brew (контратака)"] / rep["sources"]["Shado-Pan Faceguard"]
         self.assertAlmostEqual(got, want, places=9)
 
@@ -1191,7 +1191,10 @@ class RogueIncoming(unittest.TestCase):
     def test_no_reader_keeps_the_fight(self) -> None:
         on = self.engines["combat"].report((), points=self.zero)
         off = self.off["combat"].report((), points=self.zero)
-        self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+        # only Vendetta (ENHANCED) differs: it lost its armour factor
+        for name in off["sources"]:
+            want = off["sources"][name] / (ARMOR if name == "Vendetta" else 1.0)
+            self.assertAlmostEqual(on["sources"].get(name, 0.0), want, delta=1e-9 * off["dps"] * 30.0, msg=name)
         self.assertEqual(on["actions"], off["actions"])
 
     def test_cases_without_layer_readers_replay(self) -> None:
@@ -1202,8 +1205,9 @@ class RogueIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "rogue.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "subtlety" and c["targets"] == 5
-                 and not c.get("incoming") and not c.get("model_fix")]
-        e = self.engines["subtlety"]
+                 and "ignores armour" in str(c.get("incoming"))]
+        # the fights only Vendetta's armour changed (2026-12-23): with it back they replay the Python == GPU values
+        e = _engine("rogue", "subtlety", 5, ArmourByDamageTypeTest.OLD)
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
         self.assertGreater(len(cases), 50)
@@ -1326,12 +1330,12 @@ class TidewarriorIncoming(unittest.TestCase):
         self.assertEqual(a["Amplify Damage"], b["Amplify Damage"])
 
     def test_coastal_swing_is_enhanced(self) -> None:
-        # ENHANCED: no crit bonus of its own, no Magical / Physical bonus, the armour twice: 0.17 x dealt x armour x 4 dummies
+        # ENHANCED: no crit bonus of its own, no Magical / Physical bonus, no armour of its own: 0.17 x dealt x 4 dummies
         rep = self.rep(self.on["myrmidon"], talents=("I0MO",))["sources"]
         attacks = rep["Автоатака"] + rep["Мурлоки"]
-        want = 0.17 * ARMOR * 4 * attacks
+        want = 0.17 * 4 * attacks
         self.assertGreater(rep["Coastal Swing"], want)  # + the passive Tidal Strike attacks (scaled apart)
-        self.assertLess(rep["Coastal Swing"], want + 0.17 * ARMOR * 4 * 1.5 * rep["Tidal Strike (доп. атака)"])
+        self.assertLess(rep["Coastal Swing"], want + 0.17 * 4 * 1.5 * rep["Tidal Strike (доп. атака)"])
 
     def test_health_and_hit_talents(self) -> None:
         for spec in self.on:
@@ -1656,7 +1660,10 @@ class WitchDoctorIncoming(unittest.TestCase):
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in self.SPECS:
             on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
-            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            # only Noxious Venom and Toxic Bite (MAGIC) differ: they lost their armour factor
+            for name in off["sources"]:
+                want = off["sources"][name] / (ARMOR if name in ("Noxious Venom", "Toxic Bite") else 1.0)
+                self.assertAlmostEqual(on["sources"].get(name, 0.0), want, delta=1e-9 * off["dps"] * 30.0, msg=name)
             self.assertEqual(on["actions"], off["actions"])
 
     def test_inc_off_replays_part_a_fixtures(self) -> None:
@@ -1935,6 +1942,32 @@ class MapItemFixes(unittest.TestCase):
             fast = _report(e, ("I0GQ",), talents)["sources"]  # + 15% Pet Damage, + 25% attack speed
             grew = max((fast[k] / base[k] for k in base if base[k] > 0.0 and k in fast), default=0.0)
             self.assertGreater(grew, 1.1, hero)
+
+
+class ArmourByDamageTypeTest(unittest.TestCase):
+    """The engine takes armour off DAMAGE_TYPE_NORMAL only, the map off DISEASE (docs/defense-model.md): every class
+    against the same kernel with the armour put back on ENHANCED and MAGIC damage."""
+
+    OLD = ("#define INC_NO_ARMOUR (!INC_OFF)", "#define INC_NO_ARMOUR 0")
+    # code -> its source; Black Raven, Shield of Death, the Sulfuras echo
+    FREE = (("I0HR", "Black Raven"), ("I0B5", "Shield of Death"), ("I0BR", "Sulfuras (удар)"))
+
+    def test_armour_free_sources(self) -> None:
+        # the kernels differ in how item_dmg reaches the armour; all 21 classes passed on 2026-12-23
+        for hero, spec in (("berserker", "fury"), ("demon_hunter", "havoc"), ("dragon_sentinel", "emerald"),
+                           ("druid", "balance"), ("mage", "arcane"), ("rogue", "combat"), ("witch_doctor", "poison")):
+            new, old = _engine(hero, spec, 1), _engine(hero, spec, 1, self.OLD)
+            for code, name in self.FREE:
+                a, b = (_report(e, (code,))["sources"].get(name, 0.0) for e in (new, old))
+                self.assertGreater(b, 0.0, (hero, name))
+                # 1 / m(15) = 1.6, a little less where the class lowers the armour itself
+                self.assertGreater(a / b, 1.35, (hero, name))
+                self.assertLess(a / b, 1.6 * (1.0 + 1e-9), (hero, name))
+            # NORMAL (the Fire Orb splash) and DISEASE (Sigil of Al'ar) damage keep the armour
+            a, b = (_report(e, ("I07O", "I09E"))["sources"] for e in (new, old))
+            for name in ("Всплеск огня", "Sigil of Al'ar"):
+                if b.get(name):
+                    self.assertAlmostEqual(a[name] / b[name], 1.0, delta=0.02, msg=(hero, name))
 
 
 if __name__ == "__main__":

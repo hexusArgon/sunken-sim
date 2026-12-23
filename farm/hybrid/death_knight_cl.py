@@ -415,6 +415,8 @@ void dk_dealt(const Row* r, St* s, double when, double amount, double count) {
 /* Damage of an incoming-hit effect on dummy t (source: the hero). magical = 1 Magical Type (Sunstrider), 2 Physical
  * Type (Blood Violence with Amplifying Bracers I0P1), else untyped. */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   double ty;
   if (magical == 2) ty = typed(r, s, 0, when) * s->spell_critf;
   else if (magical) ty = typed(r, s, 1, when) * s->spell_critf;
@@ -425,7 +427,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   }
   /* PreDamage_Increase: + Potency and the Blood Plague flat per instance */
   double flat = (potency_now(r, s, when) + plague_flat(r, s, t, when)) * count;
-  double v = (raw + flat) * ty * increase(r, s, t, when) * ((magical == 1) ? taken_magic(r, s, t, when) : (magical == 2) ? apoc_taken(r, s, t, when, 0.0, iclv_pen(r)) : taken(r, s, t, when))
+  double v = (raw + flat) * ty * increase(r, s, t, when) * (na ? 1.0 : (magical == 1) ? taken_magic(r, s, t, when) : (magical == 2) ? apoc_taken(r, s, t, when, 0.0, iclv_pen(r)) : taken(r, s, t, when))
              * exec_factor(r, when) * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name));
   add_src(s, name, v);
   dk_dealt(r, s, when, v, count);
@@ -453,7 +455,7 @@ double cls_heal_mod(const Row* r, St* s) {
 
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r); }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken(r, s, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken(r, s, t, when)); }
 
 double cls_primary(const Row* r) { return r->str; }
 
@@ -927,7 +929,7 @@ double fight(const Row* r, int* status) {
           note_damage_mana(r, &s, (double)targets);
         }
         /* DAMAGE_TYPE_ENHANCED: no DamageIncrease */
-        double echo = (INC_OFF ? power : dcs(r)) * taken(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));
+        double echo = (INC_OFF ? power : dcs(r)) * INC_ENH(taken(r, &s, 0, moment)) * execute * (0.10 * (1.0 + r->luck));
         add_src(&s, N_ECHO, echo);
         inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
         inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);

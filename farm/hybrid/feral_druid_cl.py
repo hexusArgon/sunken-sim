@@ -858,7 +858,7 @@ void on_attack(St* s, const Row* r, Sco* q, double now) {
       if (s->hp_on) inc_dealt(r, s, now, dealt / (double)tg, (double)tg);
     }
     /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-    double echo_w = dcs(r, s, now) * tkt(s, P_PLAIN, 0, now, 0) * (0.10 * (1.0 + r->luck));
+    double echo_w = dcs(r, s, now) * INC_ENH(tkt(s, P_PLAIN, 0, now, 0)) * (0.10 * (1.0 + r->luck));
     if (echo_w != 0.0) emit(r, s, q, N_SULF_ECHO, now, echo_w, KD_EXEC, 0.0, 1.0);
     inc_bv(s, 0, now, 0.10 * (1.0 + r->luck));
     inc_echo(r, s, now, crit_of(r, s), r->prim ? srating(r) : 2.0 + r->rating + s->rating_bonus, echo_w);
@@ -924,13 +924,15 @@ void cls_swim(const Row* r, St* s, int t, double when, double w) {
 /* item_dmg of the incoming layer: a damage instance of the hero per count on dummy t (Potency per instance;
  * magical: the Magical Type multiplier, Voidseeker, spell crit; else untyped: Glass Cannon only) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (magical_type) {  /* 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
     amount *= (magical_type == 1) ? magical(r, s, when) : physical(r, s, when);
     if (r->spell_crit) amount *= crit_factor(crit_of(r, s), r->prim ? srating(r) : r->spell_mult + r->rating + s->rating_bonus);
   } else if (s->glass) amount *= 1.15;
-  amount *= tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1) * exec_factor(r, when) * count
+  amount *= (na ? 1.0 : tkt(s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when, 1)) * exec_factor(r, when) * count
             * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name));
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
   if (r->pool_on) amount *= pool_t2(r, s, t, when);
@@ -966,7 +968,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
 }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return tkt(s, P_PLAIN, t, when, 0); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(s, P_PLAIN, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
 #define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 

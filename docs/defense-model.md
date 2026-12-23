@@ -17,7 +17,7 @@ Order of the map's damage pipeline for a hit on a hero (tools/jass_inline.py, to
 1. PreDamage_Reduce (PreDamageEvent 6), attacks only: evasion = 1 - product of hit-chance factors
    (items evtl/rwiz/rump/dust 0.95, I051 0.92, I0BM/I0U9 0.90, I07A 0.88, I07C 0.87, tcas 0.85 at <=30% mana,
    I0IS/I0SU 0.84, I0DL 0.82, I06J 0.82 at low HP, PoG evasion; class: Feral Druid A0C4, Rogue A007,
-   DH A0E4 and I04X, Monk Fortifying Brew A0IL, Windmaster B010). On evade: I0BM 50 magic damage back,
+   DH A0E4 and I04X, Monk Fortifying Brew A0IL, Windmaster B010). On evade: I0BM 50 spell damage back,
    mana/heal items, Monk counter (Fist of the White Tiger), DH Demon Spikes damage, etc.
 2. Engine: attack-type table vs Hero armor (war3mapMisc DamageBonus*: Normal 0.85, Magic 0.85, Pierce 0.85,
    Chaos 1.25, Hero 1.25, Siege 1.00), armor reduction 0.04*A/(1+0.04*A) (DefenseArmor=0.04, AGI 0.1 armor).
@@ -352,7 +352,7 @@ Brewmaster 8.7k -> 2.9k, Mistweaver 7.4k -> 3.3k rows/s (about half the rows wea
 
 ## Shared layer fix (2026-11-27, with Feral Druid / Hunter)
 
-On-evade damage (Shado-Pan Faceguard I07C 100 untyped, I0BM 50 magical) did not switch the hit stream on: classes without
+On-evade damage (Shado-Pan Faceguard I07C 100 untyped, I0BM 50 untyped) did not switch the hit stream on: classes without
 other hit effects (Death Knight, Druid, Berserker without its talents, Demon Hunter Havoc / Devourer) never counted it.
 `I_HIT_DEP` now includes them: Death Knight 19, Demon Hunter 13, Druid 8 frozen fights marked "incoming"; Shado-Pan
 Faceguard entered the one-slot top 150 of every spec except Vengeance (it already had hits).
@@ -709,7 +709,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   x (1 + Pet Damage), pool (Mark of the Wild + 0.18, Rexxar + 0.50 on attacks, Giantsbane, I024 / arsc at <= 40% hero
   health), Glass Cannon, crit 0 + Beastfury 25 + Mark of the Wild 7, x (2 + 0.20 Thorn), attack speed Packleader's
   + 25%, Huntmaster's + 15%; no item penetration.
-- **Hydra cleave / Burning Fury**: 20% of the damage dealt, ENHANCED (armour applies again).
+- **Hydra cleave / Burning Fury**: 20% of the damage dealt, ENHANCED (no armour of its own).
 - **Glass Cannon and Potency** on untyped damage (Marksmanship, Pyroblast, DH untyped, Plaguebearer, splashes).
 - **ESC points**: Health + 30 max health, Healing + 1% Healing Power, Pet Damage + 1% now reach the sheets.
 - **"+N Health per second"** is no longer read as max health (`class_cl.health_lines`).
@@ -728,10 +728,57 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
 - **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren, Tidewarrior, Tinker,
   Warlock and Witch Doctor (`farm/top.py` GLYPH_INCLUDE, user decision 2026-12-23).
 
-Not modelled yet: I0SV, flag, I09F, I0H7 / I0TY.
+Not modelled yet: see the audit at the end of this file.
 
 ## Open item gaps found 2026-12-04 (all classes)
 
 Item effects that no class kernel modelled (stats only), all done for the incoming-layer classes since: Progenitor
 Mallet I0HH, Saberclaws I06K, Dinokeeper's Warmace I0P2, Shugi's Swimsuit I0FF, Apocalypse I07U, Glyph of Blood
 Violence I0H6 (see the sections above). Mage, Necromancer, Paladin, Priest and Shaman get them with their Part B.
+
+## Armour by damage type (2026-12-23, all classes)
+
+The engine reduces only DAMAGE_TYPE_NORMAL by the armour value; every other type ignores it. The map agrees: its combat
+text legend says Spell Damage "ignores enemy Armor amount", the tooltip of Havoc says the same, and PreDamage_Increase
+Func041 multiplies DAMAGE_TYPE_DISEASE (Attrition) by the armour itself because the engine does not.
+
+| Damage type | Armour | Where |
+|---|---|---|
+| NORMAL | yes, with penetration | attacks, almost every ability, Fire Orb, Saberclaws, Longbow, Regalia, Ice Cleaver, Sunstrider, Dragonscale, the Swarm aura |
+| DISEASE | yes, the plain armour (the trigger), no penetration | Blood Violence, Sigil of Al'ar, Scourgelord, Deathblade, the Swarm proc, Plaguebearer, Burnout, Pyroblast, Corpse Explosion, Poison Dart |
+| ENHANCED | no (it copies damage that already lost armour, except the echo: 1.0 x DCS) | Sulfuras echo, Whirlwind cleave, Coastal Swing, hydra cleave, Havoc, Demon Rage, Vendetta, Coup de Grace |
+| MAGIC | no; Potency, the pool and Glass Cannon still apply | Black Raven, Shield of Death, Chaos Shard, evade damage (I07C, I0BM), Noxious Venom, Toxic Bite |
+| native Spiked Carapace / Thorns Aura | no | ability damage types other than NORMAL |
+
+Kernels: `INC_ENH(armour)` for ENHANCED, `item_magic` for the items' MAGIC damage. INC_OFF keeps the frozen Part A model.
+I0BM's 50 damage has no NextDamageType: untyped (it was Magical).
+
+## Items counted by their stats only (audit 2026-12-23)
+
+Every pool item whose code no kernel reads was checked against its tooltip and against the sheet the kernel builds. The
+stats of these items are right, the effect below is missing. Left out here: healing, defence, taunts, trophies on kills.
+
+- **The fourth talent of the Forbidden Seal** (shop, I056 / I04B / I04G / I04K / I06U / I0A5): HasForbiddenSeal treats it like
+  the Mind Amplifier (A0BE level 3 + 1), the search gives the fourth pick to I0IC only.
+- **Damage multipliers and auras**: Void Hunter I02N (+25% to the marked unit, -5% to the others), Unstable Energy Rod I0VD
+  (+12% Magical / Physical), War Drums I02O (+15% attack speed, +15% auto attacks), General's Warhelm nflg and Witchcraft
+  Relic I0TY (+12% attack speed), Soothing Harp I077 (+12% crit), Jade Forest Sabatons I0IF (+10% Luck), Staff of Dark
+  Rituals I0IG (+5 Potency), Belt of the Warchief I0UE (+12 Mastery), Archdruid's Cowl rej6 (+15% above 75% mana),
+  Progenitor Orb tmsc, Hand of Hatred sor3, Echo of the Night Forest I0T1, Soulcrown I0D5, Butterfly I0SP (Luck stacks),
+  Hammer of Twillight I0H8, Stormpike I0P0, Thorim's Hand I0IQ, Windseeker I0IJ, Runic Gauntlets I06R, Cenarion Helm I0IN,
+  Tribal Feather Crown I0VC.
+- **Armour of the target**: Phantom's Blade I007 (3), Claw of Soggoth I0DE (5), The Shadow Seal I0IA and Shroud of the
+  Nathrezim I0NF (2).
+- **On attack**: Emerald Sword I0D7, Cinderblade I00F, Stormforged Axe I0CX, Tidebringer I03O, Eredar's Grasp I072,
+  Armageddon's Blade I073, Aruthar's Warblade I0J2, Viper I026, Band of Flame I02A, Claw of N'zoth I03A, Darkflayer I0GJ,
+  Arcane Reaper sor7, the cleaves of Sunfire Sword I065 and Windcutter I0DJ, Beads of Madness I0VA, the stuns of I0D6,
+  I0ON, I0IW, war2.
+- **On cast**: Faerie Charm I0FE, Skull of Ravius I071, Staff of the Magister I0HK, Witchwood Sword I0ID / I0ST, Raging Core
+  Pendant I0SZ / I0T0, Darkflayer Skull shrs, Soulchain Talisman olig, The White Ram I0D2, Springheaven Wand I0QU, Eye of
+  Discord I0OO, Skyfeather Crown I01F, Serpent Staff I00O, The Hive Ring flag.
+- **On their own**: Arcane Ring I029, Vane's Fate I02M, Silver Bow I01Z, Deranged Cannon sor2, 20 damage per second auras
+  (sor8, I0IO, I0DR, I065), Radiation Gauntlets I039.
+- **Stores and cooldowns**: Sanguine Gaze I00N, Dinokeeper's Rod I0SV, Scepter of Tides I07S, Mok'Nathal Vestment I0NH,
+  Dragonscale Leggings pgin, Colossal Sledgehammer I0E4, Convergence of Fates I07L (-1.5 s on cooldowns of 10 s and more),
+  Vial of Arcpower uflg, summoning and nuking Use items.
+- **Class items**: Priest I0SE, I0SG, I0SH, I0SI; Feral Druid I0RX.

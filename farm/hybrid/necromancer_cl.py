@@ -616,6 +616,8 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
  * untyped: Glass Cannon), Blood Reaper x 0.88 on the hero's own, the pool, Progenitor Mallet; the Corpse Explosion
  * passive on non-DISEASE damage */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   int disease = (name == N_BV || name == N_SIGIL || name == N_SWARMD || name == N_SCOURGE || name == N_DBLADE);
   double amount = raw / count + r->potency + sacrifice(r, s, magical_type == 1, count, when);
@@ -625,7 +627,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   } else if (r->glass) amount *= 1.15;
   if (TM(r, T_BREAP) && name != N_SABER) amount *= 0.88;
   double dealt = amount * pool_m(r, s, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
-                 * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+                 * (na ? 1.0 : tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when))
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
@@ -659,7 +661,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
-double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(r, s, P_PLAIN, t, when)); }
 
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -1102,7 +1104,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no pool, no Mallet */
       double ew = 0.10 * (1.0 + r->luck);
-      double echo = dcs(r, &s) * tkt(r, &s, P_PLAIN, 0, moment) * execute * ew;
+      double echo = dcs(r, &s) * INC_ENH(tkt(r, &s, P_PLAIN, 0, moment)) * execute * ew;
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, ew);
       inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);

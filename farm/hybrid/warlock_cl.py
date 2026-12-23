@@ -172,7 +172,7 @@ KERNEL = r"""
 #define K_ATTACK 0  /* IsDamageAttack: the auto attack, Chaos Bolt; no damage type */
 #define K_MAGIC 2   /* Magical Type spell (ATTACK_TYPE_NORMAL = Spells) */
 #define K_PLAIN 3   /* untyped spell: Backdraft, the Fire Orb splash */
-#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: armour only (Havoc, Demon Rage, the Sulfuras echo) */
+#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: no armour (INC_OFF: once more) (Havoc, Demon Rage, the Sulfuras echo) */
 
 /* buttons (host ACTION_NAMES) */
 #define B_FELG 0
@@ -405,7 +405,7 @@ double mast_rate(const Row* r, St* s) { return (SP_AFFL || TM(r, T_ALLM)) ? 0.05
 double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale, double now, int t, double count, int chaos) {
   if (now >= FIGHT || count <= 0.0) return 0.0;
   if (kind == K_ENH) {
-    double e = raw * taken_of(r, s, 0.0, 0.0, t, now);
+    double e = raw * INC_ENH(taken_of(r, s, 0.0, 0.0, t, now));
     add_src(s, name, e * count);
     if (s->direct && name != N_ECHO) inc_bv(s, t, now, count);
     return e;
@@ -772,6 +772,8 @@ double attack_interval(const Row* r, St* s, double now) {
 
 /* ---- incoming-layer hooks ---- */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (SP_AFFL) amount += affli_flat(s, t, when);
@@ -785,7 +787,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   if (r->glass) amount *= 1.15;
   if (magical_type == 1 && r->spell_crit) amount *= crit_mult(r, s, r->spell_mult, when);
   double p2 = (magical_type == 1 && (r->mask & S_VOID)) ? 2.0 : (magical_type == 2 && (r->mask & S_ICLV)) ? 3.0 : 0.0;
-  double dealt = amount * taken_of(r, s, 0.0, p2, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
+  double dealt = amount * (na ? 1.0 : taken_of(r, s, 0.0, p2, t, when)) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
   damage_mana(r, s, count);
@@ -816,7 +818,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)r; return dcs(s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken_of(r, s, 0.0, 0.0, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken_of(r, s, 0.0, 0.0, t, when)); }
 
 double cls_primary(const Row* r) { return r->intel; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }

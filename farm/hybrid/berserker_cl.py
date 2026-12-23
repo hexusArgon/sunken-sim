@@ -303,7 +303,7 @@ double taken_for(const Row* r, St* s, int i, double now, int kind) {
          + w4 * taken_at(r, s, i, now, kind, 11.0);
 }
 
-/* armour only: DAMAGE_TYPE_ENHANCED damage (Sulfuras echo) skips PreDamage_Increase and the penetration */
+/* the plain armour (INC_OFF: also of the ENHANCED Sulfuras echo) */
 double armor_at(const Row* r, St* s, int i, double now, double armor) {
   if (TM(r, T_WOUND)) {
     double p = va_mass(s, i, now);
@@ -544,9 +544,11 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) {
 /* Damage of an incoming-hit effect on dummy i: magical = 1 Magical Type (Sunstrider), 2 Physical Type (Blood
  * Violence with Amplifying Bracers I0P1), else untyped. */
 void item_dmg(const Row* r, St* s, int name, double raw, int i, double when, int magical, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   /* PreDamage_Increase: + Potency per instance */
   double v = (raw + r->potency * count) * ((magical == 2) ? physical(r, when) : (magical == 1 && !INC_OFF) ? magic_mult(r, when) : gen_mult(r, when))
-             * taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE)
+             * (na ? 1.0 : taken_for(r, s, i, when, (magical == 1) ? PK_MAG : (magical == 2) ? PK_PHYS : PK_NONE))
              * exec_factor(r, when) * (SP_FURY ? 0.85 : 1.0) * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name));
   if (INC_PROC_DMG(name)) inc_bv(s, i, when, count);  /* the hero's item damage */
   if (magical) {
@@ -578,7 +580,7 @@ double cls_buffs(const Row* r, St* s, int i, double now) {
 
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r); }
-double cls_enh(const Row* r, St* s, int t, double when) { return armor_for(r, s, t, when) * (SP_FURY ? 0.85 : 1.0); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(armor_for(r, s, t, when)) * (SP_FURY ? 0.85 : 1.0); }
 
 double cls_primary(const Row* r) { return r->agi; }
 
@@ -836,7 +838,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
           add_src(&s, N_SULF, splash * fury_mult);
           damage_mana(r, &s, (double)targets);
         }
-        double echo = (INC_OFF ? power : dcs(r)) * armor_for(r, &s, 0, moment) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
+        double echo = (INC_OFF ? power : dcs(r)) * INC_ENH(armor_for(r, &s, 0, moment)) * execute * (0.10 * (1.0 + r->luck));  /* ENHANCED: no pool */
         add_src(&s, N_ECHO, echo * fury_mult);
         inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
         inc_echo(r, &s, moment, attack_crit(r, &s, moment), 2.0 + r->rating + (SP_HEAD ? 0.10 + 0.008 * MAST(r, &s) : 0.0), echo * fury_mult);

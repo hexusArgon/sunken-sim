@@ -1388,6 +1388,8 @@ void cls_swim(const Row* r, St* s, int t, double when, double w) { summon_hit(r,
 /* item_dmg of the incoming layer: a damage instance of the shaman per count on dummy t (Potency per instance;
  * magical 1: the Magical Type multiplier, spell crit; 2: Physical Type; else untyped; Glass Cannon on the last two) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (magical_type == 1) {
@@ -1397,7 +1399,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
       amount *= crit_factor((cs < 100.0) ? cs : 100.0, r->spell_mult + r->rating);
     }
   } else if (GM(r, G_GLASS)) amount *= 1.15;
-  double dealt = amount * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+  double dealt = amount * (na ? 1.0 : tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when))
                  * spool(r, s, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s->q, name, dealt);
@@ -1425,7 +1427,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
-double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(r, s, P_PLAIN, t, when)); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
 #define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
@@ -1536,7 +1538,7 @@ KERNEL = _rep(KERNEL, """  if (tl->mask & S_ORB) {
       sthunder(s, sc, now, (double)s->targets);
     }
     /* the echo: DAMAGE_TYPE_ENHANCED code attack, no Potency, no penetration, no pool, no Mallet */
-    double amount = tl->ad * tkt(sc, s, P_PLAIN, 0, now) * exec_factor(sc, now) * q->echo_ch;
+    double amount = tl->ad * INC_ENH(tkt(sc, s, P_PLAIN, 0, now)) * exec_factor(sc, now) * q->echo_ch;
     if (amount != 0.0) add_src(q, N_ECHO, amount);
     inc_bv(s, 0, now, q->echo_ch);
     inc_echo(sc, s, now, sc->crit + crit_bonus_of(s, sc, now), 2.0 + sc->rating, amount);

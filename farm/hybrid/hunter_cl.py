@@ -767,6 +767,8 @@ void cls_swim(const Row* r, St* s, int t, double when, double w) {
 /* item_dmg of the incoming layer: a damage instance of the hunter per count on dummy t (Potency per instance;
  * magical: the Magical Type bonus, Voidseeker, spell crit; else untyped: Glass Cannon only), Aspect of the Eagle */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = (raw / count + potency_now(r, s, when)) * (1.0 + ASPECT);
   if (magical_type && r->spell_crit) {
@@ -774,7 +776,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= crit_factor(hero_crit(r, s, when), r->spell_mult + r->rating + extra);
   } else if (!magical_type && r->glass) amount *= 1.15;  /* untyped: Glass Cannon only */
   /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1) */
-  amount *= taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN) * count
+  amount *= (na ? 1.0 : taken_for(s, t, when, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN)) * count
             * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name));
   double dealt = emit_pool(r, s, name, when, amount, (magical_type == 1) ? KD_MAG : (magical_type == 2) ? KD_PHYS : KD_EXEC, t);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);  /* the hero's item damage */
@@ -795,7 +797,7 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken_for(s, t, when, P_PLAIN); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken_for(s, t, when, P_PLAIN)); }
 
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -1065,7 +1067,7 @@ double fight(const Row* r, int* status_out) {
         if (s.hp_on) inc_dealt(r, &s, moment, dealt / (double)s.targets, (double)s.targets);
       }
       /* the echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no DamageIncrease pool */
-      double echo_w = dcs(r, &s, moment) * taken_for(&s, 0, moment, P_PLAIN) * (0.10 * (1.0 + r->luck));
+      double echo_w = dcs(r, &s, moment) * INC_ENH(taken_for(&s, 0, moment, P_PLAIN)) * (0.10 * (1.0 + r->luck));
       if (echo_w != 0.0) emit(r, &s, N_ECHO, moment, echo_w, KD_EXEC);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo(r, &s, moment, hero_crit(r, &s, moment), hero_rating(r, &s, moment), echo_w);

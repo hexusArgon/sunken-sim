@@ -505,6 +505,8 @@ void apply_chill_ex(St* s, Row* r, int idx, double now, double duration, double 
  * magical 1: the Magical Type bonus with Splinters, spell crit, Voidseeker; 2: Physical Type, Iron Cleaver;
  * else untyped: Glass Cannon), the pool, Progenitor Mallet */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   Row* rw = (Row*)r;
   double amount = raw / count + r->potency;
@@ -516,7 +518,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount *= phys(rw, when);
   } else if (GM(r, G_GLASS)) amount *= 1.15;
   if (magical && r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
-  amount *= m_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0) * pool_of(r, s, t, when, 15.0)
+  amount *= (na ? 1.0 : m_armor(r, s, t, when, (magical == 1) ? 2 : (magical == 2) ? 3 : 0)) * pool_of(r, s, t, when, 15.0)
             * INC_MALLET(r, magical == 0 && INC_HERO_PLAIN(name)) * count;
   if (amount != 0.0) dadd(s, name, amount);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
@@ -534,7 +536,7 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return r->ad; }
-double cls_enh(const Row* r, St* s, int t, double when) { return m_armor(r, s, t, when, 0); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(m_armor(r, s, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
 #define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
 
@@ -792,7 +794,7 @@ void mdeal(St* s, Row* r, double when, int kind, double hits, double raw_w, doub
   }
   double dealt = 0.0;
   for (int t = t0; t < t1; t++) {
-    double amt = base * f * m_armor(r, s, t, when, ak);
+    double amt = base * f * ((kind == K_ECHO) ? INC_ENH(m_armor(r, s, t, when, ak)) : m_armor(r, s, t, when, ak));
     if (pooled) amt *= pool_of(r, s, t, when, 15.0);
     if (mallet) amt *= INC_MALLET(r, plain);
     if (amt != 0.0) dadd(s, id, amt);
@@ -1257,13 +1259,12 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
         double bitten = bite_all(&s, r, when);
         /* PreDamage_Increase of a summon's attack: Pet Damage, the summon items, the summon crit */
         double pet = inc_summon_dmg(r, &s, 1.0, 0.0, 1, 0.0, 15.0, 0.0, 0);
-        const double again = INC_OFF ? 1.0 : 1.0 - 0.6 / 1.6;  /* armour 15 */
-        double primary = count * bitten * (1.0 + (TM(r, T_BURNING) ? 0.20 * again : 0.0)) * pet;
+        double primary = count * bitten * (1.0 + (TM(r, T_BURNING) ? 0.20 : 0.0)) * pet;
         if (INC_OFF) primary = count * bitten * (TM(r, T_BURNING) ? 1.20 : 1.0);
         double others = (double)((r->targets - 1 > 0) ? r->targets - 1 : 0);
-        /* OnDamage_Heroes o00D: 0.20 of the dealt hit (after its armour), ENHANCED: the armour once more; Burning Fury:
+        /* OnDamage_Heroes o00D: 0.20 of the dealt hit (after its armour), ENHANCED: no armour of its own; Burning Fury:
          * the attacked dummy takes that share too */
-        double cleave = count * 0.20 * others * bitten * pet * again;
+        double cleave = count * 0.20 * others * bitten * pet;
         add(&s, r, &h, &c, when, K_HYDRA, count, primary, primary, 0, 0, 0);
         if (cleave != 0.0) add(&s, r, &h, &c, when, K_CLEAVE, count * others, cleave, cleave, 0, 0, -2);
         push(&s, when + hydra_gap(&s, r, when), E_HYDRA);

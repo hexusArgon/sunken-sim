@@ -72,7 +72,7 @@ INC_BITS = {
     "I07N": 42,   # Holy Scepter: spellcasts restore 2% max HP
     "I0CZ": 43,   # Giantsbane: DamageIncrease + 0.75% per point of target armor
     "wneu": 44,   # Chaos Shard: 12 to every attacker
-    "I0BM": 45,   # Mantle of the Pathfinder-like (PreDamage_Reduce 0.90, 50 magic damage on evade)
+    "I0BM": 45,   # Mantle of the Pathfinder-like (PreDamage_Reduce 0.90, 50 spell damage on evade)
     "lgdh": 46,   # Ice Cleaver: 18% x Luck Ice Nova on attack; chilling 3% / freezing 6% max mana magical damage
     "I0NS": 47,   # Elemental Orb (Frost): attacks Chill the target 4 s (gg_trg_Chill)
     "I0SU": 48,   # Dark Veil Mantle: evading an attack restores 4% max mana
@@ -199,10 +199,16 @@ INC_ST_FIELDS = r"""
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
   double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
   double ax_n;  /* attacks of the hero so far (Dinokeeper's Axe) */
+  int noarm;  /* the next item_dmg is DAMAGE_TYPE_MAGIC (item_magic) */
   double ca_p[MAXT], ca_e[MAXT], ca_q[MAXT], ca_x[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
 """
 
 INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
+/* The engine takes armour off DAMAGE_TYPE_NORMAL only; DAMAGE_TYPE_DISEASE gets the plain armour from PreDamage_Increase
+ * (Func041). ENHANCED (the Sulfuras echo, cleaves), MAGIC ("Spell Damage" of the map's legend) and UNIVERSAL ignore it.
+ * INC_ENH(x): the armour factor x of ENHANCED / MAGIC damage (INC_OFF: the frozen Part A model kept it). */
+#define INC_NO_ARMOUR (!INC_OFF)
+#define INC_ENH(x) (INC_NO_ARMOUR ? 1.0 : (x))
 /* ESC points (map R004 / HealingPower_Items): + 30 max health and + 1% Healing Power each */
 #define INC_ESC_HP(pts) (INC_OFF ? 0.0 : 30.0 * (double)(pts)[0])
 #define INC_ESC_HEAL(pts) (INC_OFF ? 0.0 : 0.01 * (double)(pts)[2])
@@ -622,7 +628,7 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   for (int j = 0; j < MAXT; j++) { s->dn_p[j] = 0.0; s->sw_p[j] = 0.0; }
   s->dn_ready = 0.0;
   for (int j = 0; j < MAXT; j++) s->cold_p[j] = 0.0;
-  s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
+  s->noarm = 0; s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
   for (int j = 0; j < MAXT; j++) { s->ca_p[j] = 0.0; s->ca_e[j] = 0.0; s->ca_q[j] = 0.0; s->ca_x[j] = 0.0; s->ca_d[j] = 0.0; }
   s->ca_on = !INC_OFF; s->ax_n = 0.0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
@@ -665,6 +671,14 @@ INC_C2 = r"""
 #ifndef CLS_TAKEN_SCALE
 #define CLS_TAKEN_SCALE(r, s) 1.0
 #endif
+/* item damage of DAMAGE_TYPE_MAGIC: item_dmg without the armour factor (each class reads and clears s->noarm) */
+void item_magic(const Row* r, St* s, int name, double raw, int i, double when, double count) {
+  if (count <= 0.0) return;
+  s->noarm = INC_NO_ARMOUR;
+  item_dmg(r, s, name, raw, i, when, 0, count);
+  s->noarm = 0;
+}
+
 /* Ice Cleaver (OnChill / OnFreeze, CC_Hero = the hero): every chill 3%, every freeze 6% of max mana as magical
  * damage to the chilled / frozen unit; w = expected number of such applications. Classes call it for their own
  * chills and freezes (Frost Orb, Ice Nova, class spells); the Icecrown Ring freeze of an attacker is here. */
@@ -706,7 +720,7 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
  * Seraph's self-damage. The class calls inc_on_attack / inc_longbow / inc_dino at
  * its own code attacks; for the echo they are called here. */
 double cls_dcs(const Row* r, const St* s, double when);
-double cls_enh(const Row* r, St* s, int t, double when);  /* the plain armour factor (DAMAGE_TYPE_ENHANCED) */
+double cls_enh(const Row* r, St* s, int t, double when);  /* the factor of ENHANCED damage: INC_ENH(armour) */
 void attack_heal_n(const Row* r, St* s, double now, double dealt, double n);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
 #ifndef CLS_ADD_SRC
@@ -815,7 +829,7 @@ void inc_bv_flush(const Row* r, St* s, double primary, int final) {
   if ((r->imask & I_RAVEN) && s->rv_w >= 0.0 && s->rv_w >= s->rv_ready && s->rv_w < FIGHT) {
     double when = s->rv_w;
     s->rv_ready = when + 2.0;
-    item_dmg(r, s, N_RAVEN, 7.0 * 30.0, s->rv_t, when, 0, 7.0);
+    item_magic(r, s, N_RAVEN, 7.0 * 30.0, s->rv_t, when, 7.0);
   }
   double c = chance01(0.03 * s->lm);
   int kind = (r->imask & I_BRM) ? 1 : (r->imask & I_BRP) ? 2 : 0;
@@ -954,8 +968,8 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
   if (gain > 0.0) { double v = s->mana + m * gain; s->mana = (v < r->mana_max) ? v : r->mana_max; }
   if (r->imask & I_EVD) heal_plain(s, m * chance01(0.05 * s->lm) * 0.08 * r->mana_max);
   if (r->imask & I_MASO) heal_plain(s, m * 0.003 * s->hp_max);
-  if (r->imask & I_SOD) item_dmg(r, s, N_SOD, 125.0 * m * chance01(0.08 * s->lm), j, now, 0, m * chance01(0.08 * s->lm));
-  if (r->imask & I_CHAOS) item_dmg(r, s, N_REFL, 12.0 * m, j, now, 0, m);
+  if (r->imask & I_SOD) item_magic(r, s, N_SOD, 125.0 * m * chance01(0.08 * s->lm), j, now, m * chance01(0.08 * s->lm));
+  if (r->imask & I_CHAOS) item_magic(r, s, N_REFL, 12.0 * m, j, now, m);
   taken_event(r, s, now, m, chance01(0.05 * s->lm));
   cls_attacked(r, s, j, now, m);
   double land = m * hit_chance(r, s, now);
@@ -964,15 +978,15 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
     if (r->imask & I_DVEIL) { double v = s->mana + evaded * 0.04 * r->mana_max; s->mana = (v < r->mana_max) ? v : r->mana_max; }
     cls_evade(r, s, j, now, evaded);
   }
-  if ((r->imask & I_EV13) && evaded > 0.0) item_dmg(r, s, N_EVADE, 100.0 * evaded, j, now, 0, evaded);
-  if ((r->imask & I_PATH) && evaded > 0.0) item_dmg(r, s, N_EVADE, 50.0 * evaded, j, now, 1, evaded);
+  if ((r->imask & I_EV13) && evaded > 0.0) item_magic(r, s, N_EVADE, 100.0 * evaded, j, now, evaded);
+  if ((r->imask & I_PATH) && evaded > 0.0) item_magic(r, s, N_EVADE, 50.0 * evaded, j, now, evaded);
   if ((r->imask & I_EV16A) && evaded > 0.0) heal_ht(r, s, evaded * 0.025 * s->hp_max, 1);
   if (land > 0.0) {
     if (melee) {
       double back = 0.0, nb = 0.0;
       if (r->imask & I_SPIKE) { back += 0.10; nb += 1.0; }
       if (r->imask & I_THORN) { back += 0.10; nb += 1.0; }
-      if (back > 0.0) item_dmg(r, s, N_REFL, back * hit * land, j, now, 0, nb * land);
+      if (back > 0.0) item_magic(r, s, N_REFL, back * hit * land, j, now, nb * land);  /* native Spiked Carapace / Thorns: not NORMAL */
     }
     if (r->imask & I_DSCALE) item_dmg(r, s, N_REFL, 0.10 * hit * land, j, now, 0, land);
     if (r->imask & I_SUN) {

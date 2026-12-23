@@ -598,7 +598,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   for (int t = t0; t < t0 + n; t++) {
     double amount = base;
     if (melt) amount += melting(r, s, t, now) * per;
-    double tk = (SP_OBS || (r->imask & I_APOC)) ? taken(r, s, t, now, pk) : tk_all;
+    double tk = s->noarm ? 1.0 : (SP_OBS || (r->imask & I_APOC)) ? taken(r, s, t, now, pk) : tk_all;
     if (r->pool_on) amount *= 1.0 + pool_extra(r, s, t, now);
     total += amount * tk * execute * w;
     if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 1 : 0, w);  /* the DS's Magical / Physical Type damage */
@@ -724,7 +724,7 @@ void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)t
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s); }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken(r, s, t, when, P_PLAIN); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken(r, s, t, when, P_PLAIN)); }
 
 double cls_primary(const Row* r) { return r->str; }
 
@@ -1080,7 +1080,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
         hero_hit(r, &s, N_SULF, s.strength, moment, 0, s.targets, 1, 0, 1.0, 1.0, 1, 1, 1.0);
       }
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
-      double echo = (INC_OFF ? power : dcs(r, &s)) * taken(r, &s, 0, moment, P_PLAIN) * execute * (0.10 * (1.0 + r->luck));
+      double echo = (INC_OFF ? power : dcs(r, &s)) * INC_ENH(taken(r, &s, 0, moment, P_PLAIN)) * execute * (0.10 * (1.0 + r->luck));
       add_src(&s, N_ECHO, echo);
       inc_bv(&s, 0, moment, 0.10 * (1.0 + r->luck));
       inc_echo(r, &s, moment, r->crit, 2.0 + r->rating, echo);

@@ -78,7 +78,7 @@ ArmorDamage_Increase, OnDamage_Heroes, Double_Time, Leap_A для Bloodthirst):
 - **Пробивание**: предметы и Sunder Armor (или предмет I0NQ: +4 в Fury, +2 в остальных) — только на атаках; Sunder на
   Physical Type: +4 в Arms, +2 в остальных. Заклинания предметного пробивания не получают.
 - **Отсечка Whirlwind**: (30 + 5 × ранг)% × Luck на каждой атаке воина, 40% (50% пока Whirlwind на кулдауне)
-  итогового урона удара остальным манекенам, ENHANCED (только броня).
+  итогового урона удара остальным манекенам, ENHANCED (своей брони не берёт).
 - **Shockwave**: 0,15 урона Bloodthirst линией через цель — по всем манекенам (они стоят вместе).
 - **Fire Orb**: `20 + 0,35 × STR + Potency` по каждому манекену с Glass Cannon, Enrage и пулом; эхо Sulfuras — ENHANCED.
 - Battle Frenzy — проки скорости атаки (attack_procs), а не +10%; здоровье — с «+N Health» предметов (строкой);

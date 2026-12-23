@@ -369,7 +369,7 @@ double pemit(const Row* sc, St* s, int name, double raw, double wt, int magical,
           * pool_m(sc, s, t, when) * ex;
     } else if (name == N_ECHO) {
       /* the Sulfuras echo: DAMAGE_TYPE_ENHANCED, no Potency, no penetration, no pool, no Mallet */
-      d = raw * tkt(sc, s, P_PLAIN, t, when) * ex;
+      d = raw * INC_ENH(tkt(sc, s, P_PLAIN, t, when)) * ex;
     } else {
       double amount = raw + sc->potency * pot_scale;
       /* the auto attack has no damage type: Glass Cannon only (INC_OFF: Physical Type) */
@@ -391,6 +391,8 @@ double pemit(const Row* sc, St* s, int name, double raw, double wt, int magical,
  * magical 1: Magical Type, spell crit, Voidseeker; 2: Physical Type, Iron Cleaver; else untyped: Glass Cannon),
  * the pool, Progenitor Mallet */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   if (magical_type) {
@@ -403,7 +405,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     if (r->spell_crit) amount *= crit_factor(r->crit, r->spell_mult + r->rating);
   } else if (r->glass) amount *= 1.15;
   double dealt = amount * pool_m(r, s, t, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name))
-                 * tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when)
+                 * (na ? 1.0 : tkt(r, s, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, t, when))
                  * exec_factor(r, when) * count;
   if (dealt != 0.0) add_src(s->q, name, dealt);
   if (INC_PROC_DMG(name)) inc_bv(s, t, when, count);
@@ -428,7 +430,7 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
 }
 
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return 13.0 + 0.75 * r->str + r->damage; }
-double cls_enh(const Row* r, St* s, int t, double when) { return tkt(r, s, P_PLAIN, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(r, s, P_PLAIN, t, when)); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
 #define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 

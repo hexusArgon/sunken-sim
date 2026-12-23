@@ -554,6 +554,8 @@ void cls_swim(const Row* r, St* s, int t, double when, double w) { treant_hit(r,
 /* item_dmg of the incoming layer: a damage instance of the druid per count on dummy t (Potency per instance;
  * magical: the Magical Type multiplier, Voidseeker, spell crit; else untyped: Glass Cannon only) */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   const Row* sc = s->sc;
   double ws = (t == 0) ? main_wisp(s, when) : wisp_count(s, when) / (double)s->targets;
@@ -574,7 +576,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
       if (sc->spell_crit) amount *= crit_factor(sc->crit, sc->spell_mult + sc->rating);
     } else if (GM(sc, G_GLASS)) amount *= 1.15;
     /* magical_type 2: Physical Type (Blood Violence with Amplifying Bracers I0P1; the druid has no Physical bonus) */
-    amount *= dtk(s->q, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, k == 0, w2, w4)
+    amount *= (na ? 1.0 : dtk(s->q, (magical_type == 1) ? P_MAG : (magical_type == 2) ? P_PHYS : P_PLAIN, k == 0, w2, w4))
               * exec_factor(sc, when) * count * share * INC_MALLET(sc, magical_type == 0 && INC_HERO_PLAIN(name));
     if (sc->pool_on) amount *= pool_share(sc, s, when, k == 0);
     if (amount != 0.0) add_src(s->q, name, amount);
@@ -606,7 +608,7 @@ double cls_enh_(St* s, int t, double when) {
 }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return s->sc->ad; }
-double cls_enh(const Row* r, St* s, int t, double when) { return cls_enh_(s, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(cls_enh_(s, t, when)); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
 #define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
 
@@ -842,7 +844,7 @@ void on_attack(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
       /* DAMAGE_TYPE_ENHANCED: no penetration, no DamageIncrease pool */
       double w2, w4;
       dap_w(s, now, 0, &w2, &w4);
-      double amount = raw * 1.0 * dtk(q, P_PLAIN, 0, w2, w4) * exec_factor(sc, now) * q->echo_ch;
+      double amount = raw * 1.0 * INC_ENH(dtk(q, P_PLAIN, 0, w2, w4)) * exec_factor(sc, now) * q->echo_ch;
       if (amount != 0.0) add_src(q, N_SULF_ECHO, amount);
       inc_bv(s, 0, now, q->echo_ch);
       inc_echo(tl, s, now, sc->crit, 2.0 + sc->rating, amount);

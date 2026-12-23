@@ -152,7 +152,7 @@ KERNEL = r"""
 #define K_PHYS 1    /* Physical Type spell (ATTACK_TYPE_NORMAL = Spells) */
 #define K_MAGIC 2   /* Magical Type spell: the Sulfuras splash */
 #define K_PLAIN 3   /* untyped spell: the Fire Orb splash */
-#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: armour only (Vendetta, Coup de Grace, the Sulfuras echo) */
+#define K_ENH 4     /* DAMAGE_TYPE_ENHANCED: no armour (INC_OFF: once more) (Vendetta, Coup de Grace, the Sulfuras echo) */
 
 /* buttons (host ACTION_NAMES) */
 #define B_INSPECT 0
@@ -590,6 +590,8 @@ void release(const Row* r, St* s, double now) {
 
 /* ---- incoming-layer hooks ---- */
 void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int magical_type, double count) {
+  const int na = s->noarm;  /* DAMAGE_TYPE_MAGIC: no armour */
+  s->noarm = 0;
   if (count <= 0.0 || when >= FIGHT) return;
   double amount = raw / count + r->potency;
   amount *= pool_at(r, s, t, when);
@@ -612,7 +614,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
     amount = amount * (1.0 + c * (mult - 1.0));
   }
   int k = (magical_type == 1) ? K_MAGIC : (magical_type == 2) ? K_PHYS : K_PLAIN;
-  double tk = (magical_type == 0) ? plain_of(r, s, t, when) : taken_of(r, s, k, t, when);
+  double tk = na ? 1.0 : (magical_type == 0) ? plain_of(r, s, t, when) : taken_of(r, s, k, t, when);
   double dealt = amount * tk * exec_factor(r, when) * INC_MALLET(r, magical_type == 0 && INC_HERO_PLAIN(name)) * count;
   if (dealt != 0.0) add_src(s, name, dealt);
   if (t == 0 && vend_on(s, when)) s->vend_acc += s->feed * dealt;
@@ -644,7 +646,7 @@ void cls_evade(const Row* r, St* s, int j, double now, double evaded) {
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 0.70; }
 /* hooks of the code attacks' item effects (inc_code_flush) */
 double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; return dcs(r, s, when); }
-double cls_enh(const Row* r, St* s, int t, double when) { return taken_of(r, s, K_ENH, t, when); }
+double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(taken_of(r, s, K_ENH, t, when)); }
 
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
@@ -684,14 +686,14 @@ double fight(const Row* r, int* status) {
     }
     double t_mag = (!INC_OFF && (r->mask & S_VOID)) ? armor_mult(a) / armor_mult(a) * armor_mult(a - 2.0) : t2;
     double* tk = (d == 0) ? s.taken : (d == 1) ? s.tk2 : s.tk4;
-    tk[K_ATTACK] = t0; tk[K_PHYS] = t1; tk[K_MAGIC] = t_mag; tk[K_PLAIN] = t2; tk[K_ENH] = t2;
+    tk[K_ATTACK] = t0; tk[K_PHYS] = t1; tk[K_MAGIC] = t_mag; tk[K_PLAIN] = t2; tk[K_ENH] = INC_ENH(t2);
     if (d == 0) s.plain = t2; else if (d == 1) s.plain2 = t2; else s.plain4 = t2;
   }
   s.taken_m[K_ATTACK] = armor_mult(15.0 - pen - marked);
   s.taken_m[K_PHYS] = armor_mult(15.0 - marked);
   s.taken_m[K_MAGIC] = armor_mult(15.0 - marked);
   s.taken_m[K_PLAIN] = armor_mult(15.0 - marked);
-  s.taken_m[K_ENH] = armor_mult(15.0 - marked);
+  s.taken_m[K_ENH] = INC_ENH(armor_mult(15.0 - marked));
   if (!INC_OFF) {
     if (r->mask & S_ICLV) {
       s.taken_m[K_PHYS] = s.taken_m[K_PHYS] / armor_mult(15.0 - marked) * armor_mult(15.0 - marked - 3.0);
