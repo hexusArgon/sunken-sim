@@ -374,7 +374,7 @@ class DragonSentinelIncoming(unittest.TestCase):
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
-        self.assertGreater(len(cases), 100)
+        self.assertGreater(len(cases), 80)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
@@ -428,7 +428,7 @@ class DruidIncoming(unittest.TestCase):
         e = self.off
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
-        self.assertGreater(len(cases), 50)
+        self.assertGreater(len(cases), 20)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
@@ -782,8 +782,8 @@ class MageIncoming(unittest.TestCase):
 
     def test_compiled_path_without_triggers(self) -> None:
         # a build without a direct-path trigger and without hydras keeps the compiled score
-        on = self.engines["arcane"].report(("I026",), points=self.zero)
-        off = self.off["arcane"].report(("I026",), points=self.zero)
+        on = self.engines["arcane"].report(("I07R",), points=self.zero)
+        off = self.off["arcane"].report(("I07R",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -853,8 +853,8 @@ class NecromancerIncoming(unittest.TestCase):
                                    "mastery", "luck", "pet_damage")}
 
     def test_compiled_path_without_triggers(self) -> None:
-        on = self.engines["bone"].report(("I026",), ("I0LB",), points=self.zero)
-        off = self.off["bone"].report(("I026",), ("I0LB",), points=self.zero)
+        on = self.engines["bone"].report(("I07R",), ("I0LB",), points=self.zero)
+        off = self.off["bone"].report(("I07R",), ("I0LB",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -928,8 +928,8 @@ class PaladinIncoming(unittest.TestCase):
                                    "mastery", "luck", "pet_damage")}
 
     def test_compiled_path_without_triggers(self) -> None:
-        on = self.engines["retribution"].report(("I026",), ("I04C",), points=self.zero)
-        off = self.off["retribution"].report(("I026",), ("I04C",), points=self.zero)
+        on = self.engines["retribution"].report(("I07R",), ("I04C",), points=self.zero)
+        off = self.off["retribution"].report(("I07R",), ("I04C",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -998,8 +998,8 @@ class PriestIncoming(unittest.TestCase):
                                    "mastery", "luck", "pet_damage")}
 
     def test_score_events_without_triggers(self) -> None:
-        on = self.engines["shadow"].report(("I026",), ("I0HL",), points=self.zero)
-        off = self.off["shadow"].report(("I026",), ("I0HL",), points=self.zero)
+        on = self.engines["shadow"].report(("I07R",), ("I0HL",), points=self.zero)
+        off = self.off["shadow"].report(("I07R",), ("I0HL",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -1201,11 +1201,13 @@ class RogueIncoming(unittest.TestCase):
         import json
         from pathlib import Path
 
+        from farm.hybrid.incoming_cl import EX_ITEMS
         from sunken_sim.esc import ESC_ATTRS
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "rogue.json").read_text(encoding="utf-8"))
         cases = [c for c in data["cases"] if c["spec"] == "subtlety" and c["targets"] == 5
-                 and "ignores armour" in str(c.get("incoming"))]
+                 and "ignores armour" in str(c.get("incoming"))
+                 and not set(c["items"]) & EX_ITEMS and "I0H5" not in c["glyphs"]]
         # the fights only Vendetta's armour changed (2026-12-23): with it back they replay the Python == GPU values
         e = _engine("rogue", "subtlety", 5, ArmourByDamageTypeTest.OLD)
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
@@ -1968,6 +1970,101 @@ class ArmourByDamageTypeTest(unittest.TestCase):
             for name in ("Всплеск огня", "Sigil of Al'ar"):
                 if b.get(name):
                     self.assertAlmostEqual(a[name] / b[name], 1.0, delta=0.02, msg=(hero, name))
+
+
+
+class ItemEffectsTest(unittest.TestCase):
+    """2026-12-23: the item effects behind the stats (docs/defense-model.md, "Item effects") against the map's formulas.
+    Bare fights: no crit on spells, no pool, armour 15."""
+
+    def src(self, rep, key):
+        from farm.hybrid.incoming_cl import EX_SOURCES
+
+        return rep["sources"].get(EX_SOURCES["ACPSTUR".index(key)], 0.0)
+
+    def test_every_class_counts_a_periodic_item(self) -> None:
+        """Arcane Ring: 20 + Potency spell damage every 0.5 s (59 ticks in 30 s), no armour."""
+        from farm.hybrid.test_fixtures import ENGINES
+
+        for hero in ("tidewarrior", "druid", "monk"):
+            import importlib
+
+            spec = list(importlib.import_module(ENGINES[hero][1]).SPECS)[0]
+            rep = _report(_engine(hero, spec, 5), ["I029"])
+            self.assertAlmostEqual(self.src(rep, "P"), 59 * (20.0 + rep["stats"]["potency"]), places=6, msg=hero)
+
+    def test_immolation_is_one_ability(self) -> None:
+        """The four immolation items carry one ability A0KH: 20 per second to every dummy, whatever their number."""
+        e = _engine("tidewarrior", "myrmidon", 5)
+        for items in (["sor8"], ["sor8", "I0IO", "I0DR"]):
+            rep = _report(e, items)
+            self.assertAlmostEqual(self.src(rep, "P"), 29 * 5 * (20.0 + rep["stats"]["potency"]), places=6)
+
+    def test_dread_aura_and_claw_of_soggoth(self) -> None:
+        """- 2 armour around the hero (two auras do not stack), - 5 on the attacked dummy."""
+        one = _engine("tidewarrior", "myrmidon", 1)
+        off = _engine("tidewarrior", "myrmidon", 1, ("  r->x_arm_on = (r->x_arm0 + r->x_arm) > 0.0;", "  r->x_arm_on = 0;"))
+        m = lambda a: 1.0 / (1.0 + 0.04 * a)
+        for items, armour in ((["I0IA"], 13.0), (["I0IA", "I0NF"], 13.0), (["I0DE"], 10.0), (["I0DE", "I007", "I0IA"], 5.0)):
+            a, b = (_report(x, items)["sources"]["Tail Slam"] for x in (one, off))
+            self.assertAlmostEqual(a / b, m(armour) / m(15.0), places=9, msg=str(items))
+
+    def test_dread_aura_in_every_class(self) -> None:
+        """The armour debuff reaches the armour factor of every kernel: the auto attack grows by m(13) / m(15)."""
+        import importlib
+
+        from farm.hybrid.test_fixtures import ENGINES
+
+        for hero, (_n, modname, _c) in ENGINES.items():
+            spec = list(importlib.import_module(modname).SPECS)[0]
+            on = _engine(hero, spec, 5)
+            off = _engine(hero, spec, 5, ("  r->x_arm_on = (r->x_arm0 + r->x_arm) > 0.0;", "  r->x_arm_on = 0;"))
+            a, b = (_report(x, ["I0IA"])["sources"] for x in (on, off))
+            ratio = a["Автоатака"] / b["Автоатака"]
+            # more where the class lowers the armour itself (Wisp Guardian - 3, Serpent Sting - 4, Haunt - 2, ...)
+            self.assertGreater(ratio, 1.6 / 1.52 - 1e-9, hero)
+            self.assertLess(ratio, 1.32 / 1.24, hero)
+
+    def test_void_hunter(self) -> None:
+        """+ 25% on the marked dummy 0, x 0.95 on the others."""
+        for hero, spec, name in (("tidewarrior", "myrmidon", "Tail Slam"), ("warrior", "arms", "Whirlwind")):
+            edit = ("    if (X3(r, X3_I02N) && i == 0) d += 0.25;", "    if (0) d += 0.25;")
+            got = [_report(_engine(hero, spec, 1, x), ["I02N"])["sources"][name] for x in ((), edit)]
+            self.assertAlmostEqual(got[0] / got[1], 1.25, places=9)
+
+    def test_endurance_aura_does_not_stack(self) -> None:
+        e = _engine("tidewarrior", "myrmidon", 5)
+        base = _report(e, ["I0TY"])["stats"]["attack_speed"]
+        self.assertAlmostEqual(_report(e, ["I0TY", "nflg"])["stats"]["attack_speed"]
+                               - _report(e, ["nflg"])["stats"]["attack_speed"], base - _report(e, [])["stats"]["attack_speed"] - 0.12,
+                               places=9)
+
+    def test_thunder_glyph_and_mantle(self) -> None:
+        """18% x Luck per cast: 35 + 2 x primary to every dummy (untyped, armour); I08T and the glyph are one roll."""
+        e = _engine("tidewarrior", "myrmidon", 5)
+        rep = _report(e, (), (), ["I0H5"])
+        casts = len(rep["actions"])
+        self.assertAlmostEqual(self.src(rep, "C"), casts * 0.18 * 5 * (35.0 + 2.0 * rep["stats"]["str"]) * ARMOR, places=6)
+        a, b = self.src(_report(e, ["I08T"]), "C"), self.src(_report(e, ["I08T"], (), ["I0H5"]), "C")
+        self.assertAlmostEqual(a, b, places=9)
+
+    def test_thorims_hand_multiplies_for_intelligence_heroes(self) -> None:
+        """PreDamage_Dummies n06E: + 0.40 x DCS for Agility and Strength heroes, x (0.40 x DCS) for the Intelligence one."""
+        rep = _report(_engine("warlock", "destruction", 5), ["I0IQ"])
+        twin = _report(_engine("tidewarrior", "myrmidon", 5), ["I0IQ"])
+        self.assertGreater(self.src(rep, "A"), 5 * self.src(twin, "A"))
+
+    def test_convergence_of_fates(self) -> None:
+        """- 1.5 s on base cooldowns of 10 s and more only: Call of the Sea 10, Tail Slam 9."""
+        e = _engine("tidewarrior", "myrmidon", 1, ("  return (X4(r, X4_I07L) ? 1.5 : 0.0)", "  return (X4(r, X4_I07L) ? 9.4 : 0.0)"))
+        few = [n for _t, n in _report(_engine("tidewarrior", "myrmidon", 1), ["I07L"])["actions"]]
+        many = [n for _t, n in _report(e, ["I07L"])["actions"]]
+        self.assertGreater(many.count("The One From Below"), few.count("The One From Below"))
+
+    def test_ice_cold_builds_do_not_change(self) -> None:
+        """No item effect: the ledger has none of the new sources."""
+        rep = _report(_engine("tidewarrior", "myrmidon", 5), ["I0BB"])
+        self.assertFalse([k for k in rep["sources"] if k.startswith("Предметы:") and rep["sources"][k]])
 
 
 if __name__ == "__main__":

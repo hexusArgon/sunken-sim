@@ -75,8 +75,9 @@ KERNEL = r"""
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16
-#define NSRC 33
+#define NSRC 40
 #define CLS_SUMMONS 1  /* pets: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<6 | 1UL<<7 | 1UL<<8 | 1UL<<10 | 1UL<<11 | 1UL<<12 | 1UL<<27 | 1UL<<28)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define S_SULF (1UL<<0)
@@ -130,6 +131,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BEAST (1u<<9)
@@ -444,7 +446,7 @@ void recover(const Row* r, St* s, double now) {
 #define CLS_ON_CODE 1
 @INC_C1@
 /* the armour factor of kind k on dummy index: Sting / trap wound states, Apocalypse's faerie fires (-2 / -4) */
-double taken_for(St* s, int index, double now, int k) {
+double taken_for_a(St* s, int index, double now, int k) {
   const double* a = s->tk[k];
   double ps = wmass(&s->stung[index], now);
   double pw = wmass(&s->wound[index], now);
@@ -453,6 +455,7 @@ double taken_for(St* s, int index, double now, int k) {
   double w4 = ma * mb, w2 = ma + mb - 2.0 * ma * mb;
   return (1.0 - w2 - w4) * tk_mix(a, ps, pw) + w2 * tk_mix(a + 4, ps, pw) + w4 * tk_mix(a + 8, ps, pw);
 }
+double taken_for(St* s, int index, double now, int k) { return inc_arm(s->xr, index, taken_for_a(s, index, now, k)); }
 /* defined after the class hooks (INC_C2) */
 void attack_heal(const Row* r, St* s, double now, double dealt);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
@@ -545,7 +548,10 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
     if (TM(r, T_POISON)) wmaybe(&s->stung[index], now, 10.0, attack * count);
     /* ranged attacks (the auto attack, Split Shot, the Steel Arrowheads Multi-Shot): Dark Ranger's Longbow */
     if (r->imask & I_LBOW) inc_longbow(r, s, now, index, attack * count, share * count, dcs(r, s, now), s->targets);
+    int oc = s->code_at;
+    if (!auto_hit) s->code_at = 1;
     inc_on_attack(r, s, index, now, attack * count, chance, mult, r->agi, dcs(r, s, now));
+    s->code_at = oc;
     if ((r->imask & I_DINO) && pet_up(s, now) >= 0) inc_dino(r, s, index, now, attack * count);
   }
   if (!INC_OFF && !typed && r->glass) pre *= 1.15;  /* untyped damage: Glass Cannon */
@@ -569,6 +575,7 @@ double hit(const Row* r, St* s, int name, double raw, double now, int index, dou
 
 /* pet damage: Pet Damage %, Scent of Blood, Aspect, summon crit on attacks */
 double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, int index, int attack, double weight) {
+  raw *= inc_hive(r, s, now);
   if (!INC_OFF) raw += potency_now(r, s, now) * (attack ? r->attack_potency : 1.0);
   double amount = raw * (1.0 + r->pet_damage + inc_pet_bonus(r, s)) * (1.0 + ASPECT);
   double increase = 1.0;
@@ -590,7 +597,7 @@ double pet_hit(const Row* r, St* s, int name, double raw, double now, int kind, 
   } else {
     pre = amount * armor;
   }
-  double w = pre * weight * INC_MALLET(r, 0);
+  double w = pre * weight * INC_MALLET(r, 0) * inc_x_smul(r, attack);
   if (w != 0.0) emit(r, s, name, now, w, KD_EXEC);
   if (!INC_OFF && INC2(r, I2_SKYF)) { recover(r, s, now); inc_skyfeather(r, s, w); }
   inc_bv_summon(s, index, now, weight);  /* a pet's damage instance */
@@ -722,7 +729,7 @@ void pet_attack(const Row* r, St* s, int i, double now) {
 }
 
 double cooldown(const Row* r, double base, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (0.5 >= v) ? 0.5 : v;
 }
 
@@ -942,6 +949,7 @@ double fight(const Row* r, int* status_out) {
       double cost = (key == K_CALL) ? 30.0 : (key == K_WRATH) ? 20.0 : (key == K_STING) ? 15.0 : (key == K_MULTI) ? 10.0 : 20.0;
       if (!pay(r, &s, cost, moment)) { s.nxt[key] = moment + 0.25; continue; }
       act(&s, moment, key);
+      inc_cast(r, &s, moment, key);
       cast_heal(r, &s, moment, cost);
       double hit_at = moment + CAST_POINT;
       if ((r->mask & S_SULF) && !s.armed) s.armed = 1;
@@ -1109,7 +1117,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1273,6 +1280,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
    * regeneration for Agility heroes */
   r->armor_hero = 0.1 * agility + r->item_armor;
   double regen_stat = inc_sheet_finish(r, r->hp);
+  r->summon_crit += inc_x_scrit(r);
   if (r->imask & I_PRIM) r->phys_add += 0.005 * regen_stat;
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
 }
@@ -1403,7 +1411,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("hunter"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1419,9 +1427,9 @@ TALENT_BITS = {
     # talent pages: UI only
     "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"marksmanship": 0, "beast_mastery": 1, "survival": 2}
 
 # Level-15 Hunter H001 (map 2.5.2c), moved from the removed sunken_sim.hunter model
@@ -1500,13 +1508,13 @@ class HunterCL(C.ExactCL):
                     "Spike", "Huffer", "Grylls", "Всплеск огня", "Howl of the Packleader", "Maul", "Shred",
                     "Marksmanship", "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown",
                     "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Call Pet", "Bestial Wrath", "Serpent Sting", "Multi-Shot", "Steel Trap")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "pet_damage", "summon_crit", "luck",
                  "mana_max", "mana_regen", "hp", "galactic", "spell_crit")
     BOOL_STATS = ()  # hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 33, 160
+    NSRC, MAXA = 40, 160
     SPECS = SPECS
     TALENT_BITS = TALENT_BITS
     GLYPH_BITS = GLYPH_BITS

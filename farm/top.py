@@ -14,6 +14,9 @@ from farm.protocol import HERO_NAME, SPECS
 
 EXTRACT = Path(__file__).resolve().parents[1] / "extract"
 MIND_AMPLIFIER = "I0IC"
+# The Forbidden Seal (shop) gives the fourth talent like the Mind Amplifier: its damage modes are always in the pool
+# (attack speed, haste, Potency, Luck; user decision 2026-12-23)
+SEALS = ("I06U", "I04G", "I04K", "I0A5")
 RUNEMASTERY = "I0Q8"
 # one-slot-classes.json holds these three.
 CLASSES_BLOCK = {"priest": "Priest", "mage": "Mage", "paladin": "Paladin"}
@@ -136,7 +139,7 @@ def table(hero: str) -> dict:
 
 
 def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[str] | None = None) -> list[str]:
-    """Codes of the top-N items by DPS for this spec, then Mind Amplifier if it is not among them."""
+    """Codes of the top-N items by DPS for this spec, then the Forbidden Seals and Mind Amplifier if they are not among them."""
     data = table(hero)
     i = data["specs"].index(spec)
     allowed = {"mixed": {"shop", "drop", "legendary"}, "shop": {"shop", "legendary"}, "drop": {"drop", "legendary"}}[pool]
@@ -163,6 +166,8 @@ def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[st
         if code in by_code and code not in seen:
             seen.add(code)
             codes.append(code)
+    if pool != "drop":
+        codes += [code for code in SEALS if code not in seen and (known is None or code in known)]
     codes.append(MIND_AMPLIFIER)
     return codes
 

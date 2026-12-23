@@ -113,8 +113,143 @@ INC_BITS2 = {
     "I05W": 13,   # Predaplant Thorn: Potency x 2 on attacks of the hero and the summons, summon crit damage + 0.20
 }
 
+# Item effects of 2026-12-23 (docs/defense-model.md, "Item effects"): bits of Row.x3 (pinc column 18, first copy only).
+# The numbers are the map's (triggers and object data), not always the tooltip's.
+INC_BITS3 = {
+    # damage multipliers, auras and buffs
+    "I02N": 0,    # Void Hunter: the marked unit (last attacked / targeted: dummy 0) DamageIncrease + 0.25, the others x 0.95
+    "I0VD": 1,    # Unstable Energy Rod: + 0.12 Magical and Physical Type
+    "I06R": 2,    # Runic Gauntlets: the bound spell grants + 0.25 typed damage for 4 s (+ 0.15 when it is the Q)
+    "I02O": 3,    # War Drums: Endurance Aura + 0.12 attack speed and Attack_Increase + 0.15, hero and summons
+    "nflg": 4,    # General's Warhelm: Endurance Aura
+    "I0TY": 5,    # Witchcraft Relic: Endurance Aura
+    "I077": 6,    # Soothing Harp: + 12 crit chance (summons too), + 4 mana on a critical attack
+    "I0IF": 7,    # Jade Forest Sabatons: + 0.10 Luck
+    "I0IG": 8,    # Staff of Dark Rituals: + 5 Potency (+ 2 per allied hero with the buff: none in solo)
+    "I0UE": 9,    # Belt of the Warchief: + 12 Mastery
+    "I0IN": 10,   # Cenarion Helm: + 0.12 Haste, + 0.08 Luck with the Glyphs of Fortune, Thunder and Renewal (I08T has two)
+    "I08T": 11,   # gives Glyph of Thunder: a spellcast 18% x Luck: 35 + 2 x primary to every enemy in 600
+    "rej6": 12,   # Archdruid's Cowl: DamageIncrease + 0.15 at >= 75% mana (hero)
+    "tmsc": 13,   # Progenitor Orb: DamageIncrease + 0.0025 x the lowest attribute (hero and summons)
+    "sor3": 14,   # Hand of Hatred: DamageIncrease + 0.05 (the only player of the game)
+    "I0T1": 15,   # Echo of the Night Forest: attack speed + 0.15 x mana%, Magical Type + 0.06 x mana%
+    "I0D5": 16,   # Soulcrown: Haste + 0.10 at >= 75% mana
+    "I0SP": 17,   # Butterfly: + 0.01 Luck per hero attack, at most 17
+    "I0H8": 18,   # Hammer of Twillight: a sprite per cast (10 s), + 0.02 Haste each, at most 8
+    "I0P0": 19,   # Stormpike: an attack 20% x Luck: Haste + 0.05 / 0.10 / 0.15 for 8 s, attack speed + 0.15 at the third
+    "I0IQ": 20,   # Thorim's Hand: every 25 s 8 s of + 0.30 attack speed and Chain Lightnings on attacks
+    "I0IJ": 21,   # Windseeker: a cast 20% x Luck: + 0.18 attack speed 6 s
+    "I0H9": 22,   # Jade Wolf Statue: a Q cast 15% x Luck: + 8 Mastery 4 s
+    # armour of the target
+    "I0DE": 23,   # Claw of Soggoth: faerie fire A0PD - 5 (4 s) on every attack
+    "I007": 24,   # Phantom's Blade: Corruption AIcb - 3 on every attack
+    "I0IA": 25,   # The Shadow Seal: Dread Aura A071 - 2 in 400
+    "I0NF": 26,   # Shroud of the Nathrezim: Dread Aura A071 - 2 in 400
+    # attacks
+    "I0D7": 27,   # Emerald Sword: Luck x 100%: 150 MAGIC
+    "I00F": 28,   # Cinderblade: 10% x Luck: 174 - 192 MAGIC
+    "I072": 29,   # Eredar's Grasp: 25% x Luck: 75 + 4% max mana Magical
+    "I0J2": 30,   # Aruthar's Warblade: two hits of 5 + level
+    "I026": 31,   # Viper: a target under its slow (3 s) takes 0.25 x DCS
+    "I02A": 32,   # Band of Flame: 12 per negative buff of the target
+    "I03A": 33,   # Claw of N'zoth: the first attack on a unit + 250
+    "I073": 34,   # Armageddon's Blade: a critical attack: 175 Physical to the enemies within 200 of the target
+    "I065": 35,   # Sunfire Sword: cleave 0.15 (ENHANCED); immolation
+    "I0DJ": 36,   # Windcutter: cleave 0.10 (ENHANCED)
+    "I0D2": 37,   # The White Ram: the next attack within 4 s of a cast + 1.25 x DCS Physical
+    "I0CX": 38,   # Stormforged Axe: 20% native chain lightning 250 x 0.9^k on 4 units
+    "I03O": 39,   # Tidebringer: 20% native wave of 100
+    "sor7": 40,   # Arcane Reaper: native feedback, 8 mana x 5
+    "I0GJ": 41,   # Darkflayer: any damage 3% x Luck (0.2 s): 2 x DCS DISEASE as an attack
+    "I0D6": 42, "I0ON": 43, "I0IW": 44, "war2": 45,  # native bash 15%, 1 s
+}
+# bits of Row.x4 (pinc column 19)
+INC_BITS4 = {
+    # spellcasts
+    "I0FE": 0,    # Faerie Charm: 0.60 x primary MAGIC to every enemy in 500, each again on 25% x Luck
+    "I071": 1,    # Skull of Ravius: 0.35 x primary MAGIC to every enemy
+    "I0HK": 2,    # Staff of the Magister: a cast on an enemy: 40 + 8% max mana Magical
+    "I0ID": 3,    # Witchwood Sword: a cast on an enemy: (40 + 0.75 x all stats) x (1 + 0.01 x lowest attribute) Magical
+    "I0ST": 4,    # Witchwood Sword (Physical)
+    "I0SZ": 5,    # Raging Core Pendant (Physical): 25 + max(4.5% max HP, 6% max mana) to a random enemy; 25% x Luck both types
+    "I0T0": 6,    # Raging Core Pendant (Magical)
+    "shrs": 7,    # Darkflayer Skull: 10% max HP to a random enemy
+    "olig": 8,    # Soulchain Talisman: 50 x (1 + 0.10 x Mastery) to the bound enemy
+    "I0OO": 9,    # Eye of Discord: Insanity 8 s on the targeted enemy: its attacks deal 20 + 0.6 x primary around it
+    "I01F": 10,   # Skyfeather Crown: the spirit of the bound spell, 25 + 3 x level every 0.45 s, empowered by casts
+    "I00O": 11,   # Serpent Staff: (80 - 8 x wards)% x Luck: a ward (12 s) shooting 25 + 0.10 x DCS every 1.4 s
+    "flag": 12,   # The Hive Ring: 20% x Luck: the summons' base damage + 30% for 10 s
+    # on their own
+    "I029": 13,   # Arcane Ring: 20 spell damage every 0.5 s to a random enemy
+    "I02M": 14,   # Vane's Fate: 25 every 0.5 s
+    "sor2": 15,   # Deranged Cannon: 200 every 3 s
+    "I01Z": 16,   # Silver Bow: every 2.25 s an attack of 1.35 x DCS
+    "sor8": 17, "I0IO": 18, "I0DR": 19,  # permanent immolation A0KH: 20 per second (one ability: I065 has the same one)
+    "I039": 20,   # Radiation Gauntlets: 25 to every enemy every 1.25 s
+    # stores and cooldowns
+    "I00N": 21,   # Sanguine Gaze: every 6000 damage: 240 MAGIC to every enemy
+    "I0SV": 22,   # Dinokeeper's Rod: 25% of the summons' damage comes back on typed damage
+    "I0NH": 23,   # Mok'Nathal Vestment: an enemy attack 35% x Luck (0.2 s): 1.5 x DCS Physical
+    "pgin": 24,   # Dragonscale Leggings: a Healing Type cast: 4 s, attackers take 60
+    "I0E4": 25,   # Colossal Sledgehammer: a stun deals 100, stuns last 25% longer
+    "I07L": 26,   # Convergence of Fates: - 1.5 s on base cooldowns of 10 s and more
+    "I06Q": 27,   # Temporal Manipulator: - 0.5 s on them
+    "uflg": 28,   # Vial of Arcpower: resets the Q every 25 s (used as soon as the Q cools down)
+    "I09F": 29,   # Frostwolf Insignia: the summons' attacks Chill
+    "I0VA": 30,   # Beads of Madness: enemies attack 15% faster and take 15 with each attack
+    "I0GT": 31,   # Ocean Chestplate: + 0.5% max mana per second while mana% < health%
+    "I0D9": 32,   # Robes of Azshara: mana 1% of the damage dealt
+    # class items
+    "I0SE": 33,   # Priest: a tick of Shadow Word: Pain 12% x Luck applies it again
+    "I0SG": 34,   # Priest: the Naaru 4 s longer
+    "I0SH": 35,   # Priest: Radiance - 2 s
+    "I0SI": 36,   # Priest: Mind Spike x 1.25
+    "I0RX": 37,   # Feral Druid: entering a form + 20 Mastery 10 s, leaving it restores 20% max mana
+}
+EX_ITEMS = frozenset(INC_BITS3) | frozenset(INC_BITS4)
+EX_SOURCES = ("Предметы: проки с атак", "Предметы: урон с каста", "Предметы: периодический урон", "Предметы: накопители",
+              "Предметы: дополнительные атаки", "Предметы: призванные помощники", "Предметы: удары без проков")
+
+# Buttons of every class (the kernel's cast ids, host ACTION_NAMES): what the map's spellcast triggers see.
+# Q: the class's Q ability; T: cast on an enemy unit; M / P / H: Magical / Physical / Healing Type (CDR_Cast_And_Spell_
+# Types); B: the spell bound to Runic Gauntlets and Skyfeather Crown (the better of the Q at 0.15 / cooldown and the
+# shortest other cooldown at 0.25 / cooldown; several candidates: the first one the rotation casts); then the base cooldown.
+SPELLS = {
+    "berserker": ("QPB 10", "TP 20"),
+    "death_knight": ("M 12", "TMB 8", "QTMH 7", "TM 10", " 14"),
+    "demon_hunter": (" 10", " 10", " 10", " 10", "QTM 10", "MB 10", " 12"),
+    "dragon_sentinel": (" 0", "HB 7", "MB 8", "B 8", "QTMH 7", "TMB 8"),
+    "druid": ("QTM 8", "M 14", "MB 10", "MH 12"),
+    "feral_druid": ("PB 6", "TP 10", " 12", "QH 9"),
+    "hunter": (" 30", " 15", "QTP 8", "PB 7", "P 7"),
+    "mage": ("QTM 8", " 13", "TMB 8", "M 13"),
+    "monk": ("QM 6", "MB 6", " 6", "H 6"),
+    "necromancer": ("QM 6", "TM 12", " 13", "HB 5", "TH 6"),
+    "paladin": ("QMH 6", "MB 4.5", "TM 18"),
+    "priest": ("TMB 6", "TM 8", "M 10", "MH 16", "H 8", "QH 6"),
+    "rogue": (" 5", "T 25", "QTP 9", " 10", "P 9", "PB 7"),
+    "shaman": ("QM 7", "MB 13", "B 15", "TMB 8", "B 16"),
+    "siren": (" 25", " 10", "QMB 5", "H 10", "M 15"),
+    "tidewarrior": (" 10", " 18", "MB 9", "Q 6", " 12"),
+    "tinker": (" 5", " 21", "B 5", "M 15", "QTP 4", "H 10"),
+    "warlock": ("M 12", "HB 6", "QTM 7", " 12", "TMH 3", " 4"),
+    "warrior": (" 10", "PB 8", "QTPH 6", " 10"),
+    "windmaster": (" 35", "P 12", "Q 6", "TP 9", " 12", "B 3"),
+    "witch_doctor": (" 12", " 12", "QMB 5.5", "T 25", "H 12"),
+}
+_FLAG = {"Q": 1, "T": 2, "M": 4, "P": 8, "H": 16, "B": 32}
+
+
+def spell_code(hero: str) -> str:
+    flags = [sum(_FLAG[c] for c in v.split(" ")[0]) for v in SPELLS[hero]]
+    cds = [float(v.split(" ")[1]) for v in SPELLS[hero]]
+    n = len(flags)
+    return (f"__constant int INC_SPELL_F[{n}] = {{{', '.join(map(str, flags))}}};\n"
+            f"__constant double INC_SPELL_CD[{n}] = {{{', '.join(map(str, cds))}}};\n")
+
+
 # per-piece doubles (pinc), first copy only
-NINC = 18
+NINC = 20
 # evasion hit-chance factors of PreDamage_Reduce (multiplicative)
 HIT_FACTOR = {"I07A": 0.88, "I07C": 0.87, "I0IS": 0.84, "I0SU": 0.84, "I0DL": 0.82, "evtl": 0.95, "rwiz": 0.95,
               "rump": 0.95, "dust": 0.95, "I051": 0.92, "I0BM": 0.90, "I0U9": 0.90}
@@ -130,7 +265,7 @@ VOODOO = {"spsh": 1.0}                # Ancient Voodoo Doll
 
 # Builds with any of these items depend on the incoming-hit model.
 INCOMING_ITEMS = frozenset(INC_BITS) | set(INC_BITS2) | set(HIT_FACTOR) | set(RECV_MOD) | set(HT_ATTACK) | set(REGEN_MAXHP) \
-    | set(HEAL_FLAT) | set(HEAL_POT) | set(POOL_FLAT) | set(VOODOO)
+    | set(HEAL_FLAT) | set(HEAL_POT) | set(POOL_FLAT) | set(VOODOO) | EX_ITEMS
 
 
 def inc_columns(item) -> list:
@@ -145,7 +280,8 @@ def inc_columns(item) -> list:
             REGEN_MAXHP.get(code, 0.0), HEAL_FLAT.get(code, 0.0), HEAL_FLAT_INT.get(code, 0.0), HEAL_POT.get(code, 0.0),
             POOL_FLAT.get(code, 0.0), VOODOO.get(code, 0.0), HIT_FACTOR.get(code, 1.0),
             float(getattr(item, "armor", 0) or 0), float(1 << INC_BITS2[code]) if code in INC_BITS2 else 0.0,
-            sum(int(v) for v in re.findall(r"\+(\d+)% Pet Damage\b", tip)) / 100.0]  # Pet Damage: every copy (INC_COPY)
+            sum(int(v) for v in re.findall(r"\+(\d+)% Pet Damage\b", tip)) / 100.0,  # Pet Damage: every copy (INC_COPY)
+            float(1 << INC_BITS3[code]) if code in INC_BITS3 else 0.0, float(1 << INC_BITS4[code]) if code in INC_BITS4 else 0.0]
 
 
 def inc_tables(space, items) -> dict:
@@ -173,13 +309,20 @@ def _defines() -> str:
            6: "MOTW", 7: "REXX", 8: "PACK", 9: "HUNTM", 10: "SKYF", 11: "DAXE", 12: "TIGER", 13: "THORN"}
     return ("\n".join(f"#define I_{name} (1UL<<{bit})" for bit, name in sorted(names.items())) + "\n"
             + "\n".join(f"#define I2_{name} (1UL<<{bit})" for bit, name in sorted(two.items())) + "\n"
-            + "#define INC2(r, x) ((((ulong)(r)->im2) & (x)) != 0)\n")
+            + "#define INC2(r, x) ((((ulong)(r)->im2) & (x)) != 0)\n"
+            + "\n".join(f"#define X3_{code} (1UL<<{bit})" for code, bit in INC_BITS3.items()) + "\n"
+            + "\n".join(f"#define X4_{code} (1UL<<{bit})" for code, bit in INC_BITS4.items()) + "\n"
+            + "\n".join(f"#define N_X{k} (NSRC - {len(EX_SOURCES) - i})" for i, k in enumerate("ACPSTUR")) + "\n")
 
 
 INC_ROW_FIELDS = r"""
   ulong imask;
   double regen, regen_pct, heal_power, lifesteal, recv_mod, own_extra, ht_atk_pct, ht_atk_flat, heal_flat, heal_flat_int;
   double heal_pot, pool_flat, voodoo, armor_hero, regen_hp, hitmul, item_armor, im2;
+  double im3, im4; ulong x3, x4;  /* item effects (INC_BITS3 / INC_BITS4) */
+  double b_haste, b_aspd, b_mast, b_mag, b_phys, b_luck;  /* the sheet before the timed buffs (inc_dyn) */
+  double x_phys0;  /* CLS_PHY of the classes without Physical Type */
+  double x_low, x_pool, x_sum, x_arm0, x_arm; int x_any, x_dyn, x_hits, x_arm_on;
   double pet_sum, beast;  /* Pet Damage of items and ESC points; the Beastfury glyph (summon crit chance + 25) */
 """
 
@@ -199,11 +342,19 @@ INC_ST_FIELDS = r"""
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
   double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
   double ax_n;  /* attacks of the hero so far (Dinokeeper's Axe) */
+  double xb_e[4][INC_XB], xb_q[4][INC_XB]; int xb_n[4];  /* timed buffs: sprites I0H8, I0IJ, I0H9, the Hive Ring */
+  double sk_e[INC_XB], sk_m[INC_XB][3]; int sk_n;  /* Stormpike stages: windows of 8 s */
+  double iq_ready, iq_until, rg_until, ram_until, vip_e[MAXT], first_n[MAXT], uf_ready, gj_ready, nh_ready, nh_p, pg_until;
+  double x_now, x_mana_t, x_seen, x_chance, x_mult, sg_base, rod_seen, rod_store, rod_c[MAXT][2], cl_acc, cl_seen;
+  double xp_next[7]; int cq_i[INC_CQ], cq_n; double cq_t[INC_CQ];
+  double ins_until, avi_until, avi_next, avi_emp[3], wd_e[INC_WD], wd_next[INC_WD], wd_m[INC_WD]; int wd_n, code_at, sch_on, bound_x, x_on;
+  double sch_t[MAXT];
+  const Row* xr;  /* the row of this fight */
   int noarm;  /* the next item_dmg is DAMAGE_TYPE_MAGIC (item_magic) */
   double ca_p[MAXT], ca_e[MAXT], ca_q[MAXT], ca_x[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
 """
 
-INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n" + _defines() + r"""
+INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n#define INC_XB 40\n#define INC_CQ 12\n#define INC_WD 24\n" + _defines() + r"""
 /* The engine takes armour off DAMAGE_TYPE_NORMAL only; DAMAGE_TYPE_DISEASE gets the plain armour from PreDamage_Increase
  * (Func041). ENHANCED (the Sulfuras echo, cleaves), MAGIC ("Spell Damage" of the map's legend) and UNIVERSAL ignore it.
  * INC_ENH(x): the armour factor x of ENHANCED / MAGIC damage (INC_OFF: the frozen Part A model kept it). */
@@ -223,10 +374,31 @@ INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define INC_NG 8\n#defin
     (r)->lifesteal += (a)[3]; (r)->recv_mod += (a)[4]; (r)->own_extra += (a)[5]; (r)->ht_atk_pct += (a)[6]; \
     (r)->ht_atk_flat += (a)[7]; (r)->regen_hp += (a)[8]; (r)->heal_flat += (a)[9]; (r)->heal_flat_int += (a)[10]; \
     (r)->heal_pot += (a)[11]; (r)->pool_flat += (a)[12]; (r)->voodoo += (a)[13]; (r)->hitmul *= (a)[14]; \
-    (r)->item_armor += (a)[15]; (r)->im2 += (a)[16]; } while (0)
+    (r)->item_armor += (a)[15]; (r)->im2 += (a)[16]; (r)->im3 += (a)[18]; (r)->im4 += (a)[19]; } while (0)
 """
 
 INC_C1 = r"""
+/* exp / log / pow by plain sums: the same bits on every OpenCL device (the frozen fights are compared by bits) */
+double inc_exp(double x) {
+  int k = 0;
+  while (fabs(x) > 0.5) { x *= 0.5; k++; }
+  double v = 1.0;
+  for (int i = 16; i > 0; i--) v = 1.0 + v * x / (double)i;
+  while (k-- > 0) v *= v;
+  return v;
+}
+double inc_ln(double y) {  /* y > 0 */
+  int k = 0;
+  while (y < 0.75) { y *= 2.0; k--; }
+  while (y > 1.5) { y *= 0.5; k++; }
+  double z = (y - 1.0) / (y + 1.0), q = z * z, v = 0.0;
+  for (int i = 25; i > 0; i -= 2) v = v * q + 1.0 / (double)i;
+  return 2.0 * z * v + (double)k * 0.6931471805599453;
+}
+double inc_pow(double x, double y) {
+  if (y == 0.0 || x == 1.0) return 1.0;
+  return (x > 0.0) ? inc_exp(y * inc_ln(x)) : 0.0;
+}
 /* ---- incoming hits (docs/defense-model.md; user model 2026-11-17/20/21/27) ----------------------------
  * Dummy j (0..targets-1) attacks the hero every 1 s, first at 0.2 * (j % 5 + 1) s; dummies 0 .. melee-1
  * are melee, melee = round(targets * 122 / 176). A hit is 5% of max HP (no damage reduction). The hero
@@ -239,10 +411,80 @@ void inc_sheet_init(Row* r) {
   r->own_extra = 0.0; r->ht_atk_pct = 0.0; r->ht_atk_flat = 0.0; r->heal_flat = 0.0; r->heal_flat_int = 0.0;
   r->heal_pot = 0.0; r->pool_flat = 0.0; r->voodoo = 0.0; r->armor_hero = 0.0; r->regen_hp = 0.0; r->hitmul = 1.0;
   r->item_armor = 0.0; r->im2 = 0.0; r->pet_sum = 0.0; r->beast = 0.0;
+  r->im3 = 0.0; r->im4 = 0.0; r->x3 = 0UL; r->x4 = 0UL; r->x_any = 0; r->x_dyn = 0; r->x_hits = 0; r->x_arm_on = 0;
+  r->x_pool = 0.0; r->x_sum = 0.0; r->x_arm = 0.0; r->x_arm0 = 0.0; r->x_low = 0.0; r->x_phys0 = 0.0;
 }
+#ifndef CLS_MAG  /* the Row fields of the Magical / Physical Type bonus */
+#define CLS_MAG magic_add
+#define CLS_PHY phys_add
+#endif
+#define X3(r, b) (((r)->x3 & (b)) != 0)
+#define X4(r, b) (((r)->x4 & (b)) != 0)
+#define X3_ENDUR (X3_I02O | X3_nflg | X3_I0TY)
+#define X3_DYN (X3_I06R | X3_I0T1 | X3_I0D5 | X3_I0SP | X3_I0H8 | X3_I0P0 | X3_I0IQ | X3_I0IJ | X3_I0H9)
+
+/* the constant part of the item effects; every class sheet has its r->... fields filled by now */
+void inc_sheet_ex(Row* r) {
+  if (INC_OFF) return;  /* the frozen model: x3 = x4 = 0 */
+  r->x3 = (ulong)r->im3; r->x4 = (ulong)r->im4;
+  const int thunder = !INC_OFF && GM(r, G_THUN);  /* the glyph itself (I0H5): one roll with I08T */
+  if (INC_OFF || !((r->x3 | r->x4) != 0 || thunder)) return;
+  r->x_any = 1;
+  r->x_low = (r->str < r->agi) ? r->str : r->agi;
+  if (r->intel < r->x_low) r->x_low = r->intel;
+  if (X3(r, X3_I0VD)) { r->CLS_MAG += 0.12; r->CLS_PHY += 0.12; }
+  if (X3(r, X3_ENDUR)) r->aspd += 0.12;
+  if (X3(r, X3_I077)) {
+    double c = r->crit + 12.0;
+    r->crit = (r->crit <= 100.0 && c > 100.0) ? 100.0 : c;
+#ifdef CLS_CRIT_RAW
+    r->crit_raw += 12.0;
+#endif
+  }
+  if (X3(r, X3_I0IF)) r->luck += 0.10;
+  if (X3(r, X3_I0IG)) r->potency += 5.0;
+  if (X3(r, X3_I0UE)) r->mastery += 12.0;
+  if (X3(r, X3_I0IN) && X3(r, X3_I08T) && GM(r, G_FORTUNE)) { r->haste += 0.12; r->luck += 0.08; }
+  if (thunder) r->x3 |= X3_I08T;
+  /* DamageIncrease entries: x_sum = those of the summons too */
+  if (X3(r, X3_tmsc)) r->x_sum += 0.0025 * r->x_low;
+  r->x_pool = r->x_sum + (X3(r, X3_sor3) ? 0.05 : 0.0);
+  if (X3(r, X3_I02N)) r->x_sum += 0.25;  /* the summons attack the marked unit */
+  if (X3(r, X3_I02N | X3_rej6) || r->x_pool != 0.0) r->pool_flat += 1.0e-300;  /* the classes' pool_on */
+  r->x_arm0 = X3(r, X3_I0IA | X3_I0NF) ? 2.0 : 0.0;
+  r->x_arm = (X3(r, X3_I0DE) ? 5.0 : 0.0) + (X3(r, X3_I007) ? 3.0 : 0.0);
+  r->x_arm_on = (r->x_arm0 + r->x_arm) > 0.0;
+  r->x_hits = X4(r, X4_I0NH | X4_pgin | X4_I0VA | X4_I0OO) ? 1 : 0;
+  r->x_dyn = (X3(r, X3_DYN) || X4(r, X4_I0RX)) ? 1 : 0;
+  r->b_haste = r->haste; r->b_aspd = r->aspd; r->b_mast = r->mastery; r->b_mag = r->CLS_MAG; r->b_phys = r->CLS_PHY;
+  r->b_luck = r->luck;
+}
+
+/* the armour debuffs of the items on dummy t: Dread Aura everywhere; Claw of Soggoth (4 s) and Phantom's Blade on the
+ * attacked dummy 0, refreshed by every attack (ASSUMPTION: always on). inc_arm: the armour factor f of an armour value a
+ * (f = 1 / (1 + 0.04 a), 2 - 0.96^-a below 0) at a - the debuffs. Exact for one armour value; for a mixture
+ * (Apocalypse's faerie fires) at its mean factor. */
+double inc_arm_of(const Row* r, int t) { return r->x_arm0 + ((t == 0) ? r->x_arm : 0.0); }
+double inc_arm(const Row* r, int t, double f) {
+  if (!r->x_arm_on || f <= 0.0) return f;
+  double x = inc_arm_of(r, t);
+  if (x == 0.0) return f;
+  double a = (f <= 1.0) ? (1.0 / f - 1.0) / 0.04 : inc_ln(2.0 - f) / 0.040821994520255166;
+  a -= x;
+  return (a >= 0.0) ? 1.0 / (1.0 + 0.04 * a) : 2.0 - inc_exp(0.040821994520255166 * a);
+}
+
+/* "Reduces the cooldown of abilities with base cooldown of 10 seconds or higher" */
+double inc_flat(const Row* r, double base) {
+  if (INC_OFF || base < 10.0) return 0.0;
+  return (X4(r, X4_I07L) ? 1.5 : 0.0) + (X4(r, X4_I06Q) ? 0.5 : 0.0);
+}
+/* cooldowns computed once at the start: the factor of the timed Haste */
+double inc_hratio(const Row* r) { return r->x_dyn ? (1.0 + r->b_haste) / (1.0 + r->haste) : 1.0; }
 
 /* after the class folded hp: auras, % max HP regeneration; returns the HP regeneration stat */
 double inc_sheet_finish(Row* r, double hp) {
+  inc_sheet_ex(r);
   r->regen += ((r->imask & (I_HAURA | I_TRIBAL)) ? 10.0 : 0.0) + ((r->imask & I_UNHOLY) ? 5.0 : 0.0);
   r->regen_hp = r->regen_hp * hp;
 #ifndef CLS_TIGER_OWN  /* the Feral Druid folds it itself (not with Primal Instinct) */
@@ -296,6 +538,107 @@ double bm_active(St* s, double t) {
   }
   s->bm_n = w;
   return 1.0 - q;
+}
+
+/* ---- timed buffs of the items ---- b: 0 sprites (count), 1 Windseeker, 2 Jade Wolf, 3 the Hive Ring */
+void xb_add(St* s, int b, double now, double until, double q) {
+  if (q <= 0.0) return;
+  int c = 0;
+  for (int k = 0; k < s->xb_n[b]; k++)
+    if (now < s->xb_e[b][k]) { s->xb_e[b][c] = s->xb_e[b][k]; s->xb_q[b][c] = s->xb_q[b][k]; c++; }
+  if (c >= INC_XB) { s->xb_e[b][c - 1] = until; s->xb_q[b][c - 1] = 1.0 - (1.0 - s->xb_q[b][c - 1]) * (1.0 - q); }
+  else { s->xb_e[b][c] = until; s->xb_q[b][c] = q; c++; }
+  s->xb_n[b] = c;
+}
+double xb_on(const St* s, int b, double now) {  /* P(the buff is up): any proc within its window */
+  double off = 1.0;
+  for (int k = 0; k < s->xb_n[b]; k++) if (now < s->xb_e[b][k]) off *= 1.0 - s->xb_q[b][k];
+  return 1.0 - off;
+}
+double xb_count(const St* s, int b, double now) {
+  double n = 0.0;
+  for (int k = 0; k < s->xb_n[b]; k++) if (now < s->xb_e[b][k]) n += s->xb_q[b][k];
+  return n;
+}
+/* Stormpike: P(stage 1, 2, 3); a proc (probability q) lifts every stage and starts 8 s again */
+void sk_mass(const St* s, double now, double* m) {
+  m[0] = 0.0; m[1] = 0.0; m[2] = 0.0;
+  for (int k = 0; k < s->sk_n; k++) if (now < s->sk_e[k]) for (int i = 0; i < 3; i++) m[i] += s->sk_m[k][i];
+}
+void sk_attack(St* s, double now, double q) {
+  double m[3];
+  sk_mass(s, now, m);
+  double none = 1.0 - m[0] - m[1] - m[2];
+  if (none < 0.0) none = 0.0;
+  int c = 0;
+  for (int k = 0; k < s->sk_n; k++)
+    if (now < s->sk_e[k]) {
+      s->sk_e[c] = s->sk_e[k];
+      for (int i = 0; i < 3; i++) s->sk_m[c][i] = s->sk_m[k][i] * (1.0 - q);
+      c++;
+    }
+  if (c >= INC_XB) { c = INC_XB - 1; for (int i = 0; i < 3; i++) s->sk_m[c - 1][i] += s->sk_m[c][i]; }
+  s->sk_e[c] = now + 8.0;
+  s->sk_m[c][0] = q * none; s->sk_m[c][1] = q * m[0]; s->sk_m[c][2] = q * (m[1] + m[2]);
+  s->sk_n = c + 1;
+}
+double inc_frac(const Row* r, const St* s) { return (s->mana < r->mana_max) ? s->mana / r->mana_max : 1.0; }
+/* the row's Haste, attack speed, Mastery, typed damage and Luck with the timed buffs of `now` (the Row is the work
+ * item's own copy; inc_init puts the sheet back before every fight) */
+void inc_dyn(const Row* rc, St* s, double now) {
+  if (INC_OFF || !rc->x_dyn) return;
+  Row* r = (Row*)rc;
+  double h = r->b_haste, a = r->b_aspd, m = r->b_mast, mg = r->b_mag, ph = r->b_phys, lk = r->b_luck;
+  double part = inc_frac(r, s);
+  if (X3(r, X3_I0T1)) { a += 0.15 * part; mg += 0.06 * part; }
+  if (X3(r, X3_I0D5) && part >= 0.75) h += 0.10;
+  if (X3(r, X3_I0SP)) lk += 0.01 * ((s->ax_n < 17.0) ? s->ax_n : 17.0);
+  if (X3(r, X3_I0H8)) { double n = xb_count(s, 0, now); h += 0.02 * ((n < 8.0) ? n : 8.0); }
+  if (X3(r, X3_I0P0)) {
+    double w[3];
+    sk_mass(s, now, w);
+    h += 0.05 * w[0] + 0.10 * w[1] + 0.15 * w[2];
+    a += 0.15 * w[2];
+  }
+  if (X3(r, X3_I0IQ) && now < s->iq_until) a += 0.30;
+  if (X3(r, X3_I0IJ)) a += 0.18 * xb_on(s, 1, now);
+  if (X4(r, X4_I0RX) && now < 10.0) m += 20.0;  /* ASSUMPTION: the druid enters its form as the fight begins */
+  if (X3(r, X3_I0H9)) m += 8.0 * xb_on(s, 2, now);
+  if (X3(r, X3_I06R) && s->rg_until != 0.0) {
+    double v = (now < fabs(s->rg_until)) ? ((s->rg_until < 0.0) ? 0.15 : 0.25) : 0.0;  /* < 0: the Q's weaker charge */
+    mg += v; ph += v;
+  }
+  r->haste = h; r->aspd = a; r->mastery = m; r->CLS_MAG = mg; r->CLS_PHY = ph; r->luck = lk;
+  s->lm = 1.0 + lk;
+}
+void inc_dyn_init(const Row* rc, St* s) {
+  if (!INC_OFF && rc->x_dyn) {
+    Row* r = (Row*)rc;
+    r->haste = r->b_haste; r->aspd = r->b_aspd; r->mastery = r->b_mast; r->CLS_MAG = r->b_mag; r->CLS_PHY = r->b_phys;
+    r->luck = r->b_luck;
+  }
+  for (int b = 0; b < 4; b++) s->xb_n[b] = 0;
+  s->sk_n = 0; s->iq_ready = 0.0; s->iq_until = -1.0; s->rg_until = 0.0; s->ram_until = -1.0; s->uf_ready = 0.0;
+  s->gj_ready = 0.0; s->nh_ready = 0.0; s->nh_p = 0.0; s->pg_until = -1.0; s->x_now = 0.0; s->x_mana_t = 0.0; s->x_seen = 0.0;
+  s->x_chance = rc->crit; s->x_mult = 2.0 + rc->rating; s->sg_base = 0.0; s->rod_seen = 0.0; s->rod_store = 0.0;
+  s->cl_acc = 0.0; s->cl_seen = 0.0; s->cq_n = 0; s->ins_until = -1.0; s->avi_until = -1.0; s->avi_next = 0.0;
+  s->avi_emp[0] = 0.0; s->avi_emp[1] = 0.0; s->avi_emp[2] = 0.0; s->wd_n = 0; s->code_at = 0; s->bound_x = -1; s->x_on = 0; s->sch_on = 0;
+  for (int k = 0; k < 7; k++) s->xp_next[k] = 1.0e9;
+  if (rc->x_any) {
+    const double first[7] = {0.5, 0.5, 3.0, 2.25, 1.0, 1.25, 0.0};
+    const ulong bit[6] = {X4_I029, X4_I02M, X4_sor2, X4_I01Z, X4_sor8 | X4_I0IO | X4_I0DR, X4_I039};
+    for (int k = 0; k < 6; k++) if (X4(rc, bit[k]) || (k == 4 && X3(rc, X3_I065))) s->xp_next[k] = first[k];
+  }
+  for (int t = 0; t < MAXT; t++) { s->vip_e[t] = -1.0; s->first_n[t] = 0.0; s->rod_c[t][0] = 0.0; s->rod_c[t][1] = 0.0; s->sch_t[t] = -1.0; }
+}
+/* the DamageIncrease entries of the items for the hero's damage on dummy i (Void Hunter's x 0.95 on the unmarked
+ * dummies: ArmorDamage_Reduce_Enemies, a factor; the classes that add to a sum of their own get - 0.05) */
+double inc_xp(const Row* r, const St* s, int i) {
+  if (!r->x_any) return 0.0;
+  double d = r->x_pool;
+  if (X3(r, X3_rej6) && inc_frac(r, s) >= 0.75) d += 0.15;
+  if (X3(r, X3_I02N)) d += (i == 0) ? 0.25 : -0.05;
+  return d;
 }
 
 /* DamageIncrease_Amount by hero health (PreDamage_Increase): Crimson Fury / Immortal Gladiator's Mask
@@ -384,6 +727,7 @@ double inc_apoc_mass(const St* s, int t, int k, double now) {
 }
 
 void inc_apoc(const Row* r, St* s, int t, double now, int k, double p) {
+  if (r->x_any && k <= 1 && now < FIGHT) s->rod_c[t][k] += p;  /* Dinokeeper's Rod: the hero's typed damage instances */
   /* Coldspine Rod: every Magical Type damage instance of the hero (the kernels call inc_apoc for them) */
   if (k == 1 && s->bv_on && p > 0.0 && now < FIGHT && INC2(r, I2_COLD)) { s->cold_p[t] += p; s->bv_w[t] = now; }
   if (!(r->imask & I_APOC) || p <= 0.0 || now >= FIGHT) return;
@@ -425,6 +769,7 @@ double atk_inc(const Row* r, const St* s, double now) {
   double d = r->auto_pct - 1.0;
   if ((r->imask & I_ARUZ) && target_hp(now) <= 0.25) d += 0.18;
   if (r->imask & I_STILL) d += 0.15;
+  if (X3(r, X3_I02O)) d += 0.15;  /* War Drums */
   if (r->imask & I_SHIV) d += 0.12 * ((s->mana < r->mana_max) ? s->mana / r->mana_max : 1.0);
   return d;
 }
@@ -436,6 +781,7 @@ double atk_inc(const Row* r, const St* s, double now) {
  * again, Sulfuras_Boo; ENHANCED: it never crits), 2 for the Sinister Deathblade's stab. */
 void inc_code(const Row* r, St* s, int t, double when, double n, double chance, double mult, double dealt, int echo) {
   if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;
+  if (r->x_any) s->cl_acc += dealt;  /* the cleaves of Sunfire Sword and Windcutter */
   if (echo == 1) s->ca_e[t] += n; else s->ca_p[t] += n;
   if (echo == 2) s->ca_q[t] += n;
   if (echo) s->ca_x[t] += dealt;
@@ -455,6 +801,14 @@ double inc_pet_bonus(const Row* r, const St* s) {
 }
 double inc_thorn(const Row* r, int attack) { return (!INC_OFF && attack && INC2(r, I2_THORN)) ? 2.0 : 1.0; }
 
+/* summons: The Hive Ring (base damage x 1.3), War Drums (Attack_Increase of the attackers with Endurance Aura), the crit of
+ * Soothing Harp's aura */
+double inc_hive(const Row* r, const St* s, double now) {
+  return X4(r, X4_flag) ? 1.0 + 0.30 * xb_on(s, 3, now) : 1.0;
+}
+double inc_x_smul(const Row* r, int attack) { return (attack && X3(r, X3_I02O)) ? 1.15 : 1.0; }
+double inc_x_scrit(const Row* r) { return X3(r, X3_I077) ? 12.0 : 0.0; }
+double inc_x_sspeed(const Row* r) { return X3(r, X3_ENDUR) ? 0.12 : 0.0; }
 #ifdef CLS_SUMMONS
 /* DamageIncrease entries of a summon's damage (non-hero unit of the player, PreDamage_Increase): Mark of the Wild
  * + 0.18, on attacks Rexxar's Fury + 0.50, and the entries read from the owner's items: Giantsbane, Crimson Fury and
@@ -464,6 +818,7 @@ double inc_summon_pool(const Row* r, St* s, double armor, int attack) {
   double d = 0.0;
   if (INC2(r, I2_MOTW)) d += 0.18;
   if (attack && INC2(r, I2_REXX)) d += 0.50;
+  d += r->x_sum;  /* Progenitor Orb, Void Hunter */
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * armor;
   if ((r->imask & (I_CRIM | I_IGM)) && s->hp_on && 100.0 * hero_ratio(s, 0.0) <= 40.0) {
     if (r->imask & I_CRIM) d += 0.15;
@@ -477,11 +832,13 @@ double inc_summon_pool(const Row* r, St* s, double armor, int attack) {
 double inc_summon_dmg(const Row* r, St* s, double raw, double potency, int attack, double crit, double armor, double extra,
                       int glass) {
   if (INC_OFF) return raw;
+  raw *= inc_hive(r, s, s->x_now);
   double a = (raw + potency * inc_thorn(r, attack)) * (1.0 + r->pet_sum + inc_pet_bonus(r, s));
   a *= 1.0 + inc_summon_pool(r, s, armor, attack) + extra;
   if (glass) a *= 1.15;
+  a *= inc_x_smul(r, attack);
   if (attack) {
-    double c = (r->beast + (INC2(r, I2_MOTW) ? 7.0 : 0.0) + crit) / 100.0;
+    double c = (r->beast + inc_x_scrit(r) + (INC2(r, I2_MOTW) ? 7.0 : 0.0) + crit) / 100.0;
     if (c > 1.0) c = 1.0;
     a *= 1.0 + c * (1.0 + (INC2(r, I2_THORN) ? 0.20 : 0.0));
   }
@@ -490,7 +847,7 @@ double inc_summon_dmg(const Row* r, St* s, double raw, double potency, int attac
 /* Attack_Speed_Tooltip of a summon (Summons_AS A0QG): Packleader's Talisman + 25%, Huntmaster's Sigil + 15% */
 double inc_summon_speed(const Row* r) {
   if (INC_OFF) return 0.0;
-  return (INC2(r, I2_PACK) ? 0.25 : 0.0) + (INC2(r, I2_HUNTM) ? 0.15 : 0.0);
+  return (INC2(r, I2_PACK) ? 0.25 : 0.0) + (INC2(r, I2_HUNTM) ? 0.15 : 0.0) + inc_x_sspeed(r);
 }
 /* Skyfeather Gloves: the hero restores 1% of summon damage x (1 + 1% per 25 max mana) */
 void inc_skyfeather(const Row* r, St* s, double dealt) {
@@ -513,17 +870,17 @@ void inc_skyfeather(const Row* r, St* s, double dealt) {
  * function would be call-graph recursion). INC_OFF (the kernel before the incoming layer): none of them. */
 /* item_dmg names that are not non-DISEASE damage of the hero (no per-damage procs: the Saberclaws dummy, the DISEASE
  * procs) and names that are not the hero's untyped non-attack damage for Progenitor Mallet */
-#define INC_PROC_DMG(name) ((name) != N_BV && (name) != N_SIGIL && (name) != N_SABER && (name) != N_SWARMD \
+#define INC_PROC_DMG(name) ((name) != N_XR && (name) != N_BV && (name) != N_SIGIL && (name) != N_SABER && (name) != N_SWARMD \
                             && (name) != N_SCOURGE && (name) != N_DBLADE)
-#define INC_HERO_PLAIN(name) ((name) != N_SABER && (name) != N_DBLADE)
+#define INC_HERO_PLAIN(name) ((name) != N_XR && (name) != N_XT && (name) != N_XU && (name) != N_SABER && (name) != N_DBLADE)
 #if INC_OFF
 #define INC_BV_ON(r, g) 0
 #else
 #define INC_BV2 (I2_SWARM | I2_COLD | I2_HOURG | I2_SCOURGE | I2_HANGED)
 #ifdef CLS_SUMMONS
-#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM)) || INC2(r, INC_BV2)) ? 1 : 0)
+#define INC_BV_ON(r, g) (((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM)) || INC2(r, INC_BV2)) ? 1 : 0)
 #else
-#define INC_BV_ON(r, g) (((g) || ((r)->imask & (I_SIGIL | I_RAVEN)) || INC2(r, INC_BV2)) ? 1 : 0)
+#define INC_BV_ON(r, g) (((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN)) || INC2(r, INC_BV2)) ? 1 : 0)
 #endif
 #endif
 /* Summon items (classes with summons define CLS_SUMMONS and cls_dino / cls_swim; the procs wait like the ones above):
@@ -545,12 +902,15 @@ void inc_swim(const Row* r, St* s, int t, double when, double n) {
 }
 
 void inc_bv_summon(St* s, int t, double when, double n) {
+  if (when > s->x_now && when < FIGHT) s->x_now = when;
+  if (s->sch_on && n > 0.0) s->sch_t[t] = when;  /* Frostwolf Insignia */
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
   s->bv_p[t] += n;
   s->bv_w[t] = when;
   if (when > s->last_w) s->last_w = when;
 }
 void inc_bv(St* s, int t, double when, double n) {
+  if (when > s->x_now && when < FIGHT) s->x_now = when;
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
   s->bv_p[t] += n;
   s->bv_w[t] = when;
@@ -560,10 +920,10 @@ void inc_bv(St* s, int t, double when, double n) {
 
 /* Legacy of the Hanged (stun 1.5 s) with probability p on dummy j at now: that share of its attacks before
  * now + 1.5 s waits until then (the half-second grid of the incoming hits) */
-void inc_stun(St* s, int j, double now, double p) {
+void inc_stun_for(St* s, int j, double now, double p, double dur) {
   if (!s->hits_on || p <= 0.0) return;
   if (p > 1.0) p = 1.0;
-  double until = now + 1.5;
+  double until = now + dur;
   int kn = (int)ceil((until - s->db[j]) / 0.5 - 1e-9);
   if (kn >= INC_NG) kn = INC_NG - 1;
   if (kn <= 0) return;
@@ -574,6 +934,8 @@ void inc_stun(St* s, int j, double now, double p) {
     s->dm[j][kn] += moved;
   }
 }
+
+void inc_stun(St* s, int j, double now, double p) { inc_stun_for(s, j, now, p, 1.5); }
 
 /* a Curse with probability p at `now` (3 s): the older windows keep (1 - p) of their mass */
 void inc_curse(St* s, int t, double now, double p) {
@@ -595,14 +957,22 @@ void inc_echo(const Row* r, St* s, double now, double chance, double mult, doubl
 double pool_of(const Row* r, St* s, int i, double now, double armor) {
   if (!(r->imask & I_GIANT) && r->pool_flat == 0.0 && r->voodoo == 0.0 && s->dinc == 0.0) return 1.0;
   double d = 1.0 + s->dinc + r->pool_flat;
+  if (r->x_any) {
+    d += r->x_pool;
+    if (X3(r, X3_rej6) && inc_frac(r, s) >= 0.75) d += 0.15;
+    if (X3(r, X3_I02N) && i == 0) d += 0.25;
+    if (r->x_arm_on) armor -= inc_arm_of(r, i);
+  }
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * armor;
   if (r->voodoo != 0.0) {
     double buffs = cls_buffs(r, s, i, now);
     if (r->imask & I_LBOW) buffs += inc_curse_mass(s, i, now);
     if (r->imask & I_APOC) buffs += inc_apoc_mass(s, i, 0, now) + inc_apoc_mass(s, i, 1, now) + inc_apoc_mass(s, i, 2, now);
+    if (r->x_any) buffs += (X3(r, X3_I0IA | X3_I0NF) ? 1.0 : 0.0) + ((i == 0 && X3(r, X3_I0DE)) ? 1.0 : 0.0)
+                           + ((i == 0 && X3(r, X3_I007)) ? 1.0 : 0.0);
     d += 0.04 + 0.02 * buffs;
   }
-  return d;
+  return (r->x_any && i != 0 && X3(r, X3_I02N)) ? 0.95 * d : d;
 }
 
 /* Sanguine Aura / Seal of Vampirism on damage dealt (call with the damage of one hit and its expected count) */
@@ -617,7 +987,12 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->rg_t = 0.0; s->bl_store = 0.0; s->ida_end = -1.0; s->ida_next = 1.0e9;
   s->hp_max = r->hp; s->hp_health = r->hp; s->hp_cap = (r->imask & I_CRIM) ? 0.38 : 1.0;
   s->hp_on = (r->hp > 1.0) && ((r->imask & I_HP_DEP) || cls_hp);
-  s->hits_on = s->hp_on || (r->imask & I_HIT_DEP) || cls_hits;
+  s->hits_on = s->hp_on || (r->imask & I_HIT_DEP) || cls_hits || r->x_hits;
+  s->xr = r;
+  inc_dyn_init(r, s);
+#ifdef CLS_SUMMONS
+  s->sch_on = X4(r, X4_I09F) ? 1 : 0;
+#endif
   s->hp_next_heal = 3.0;
   s->bm_n = 0; s->ice_ready = 0.0;
   for (int j = 0; j < MAXT; j++) { s->cu_n[j] = 0; s->ap_n[j][0] = 0; s->ap_n[j][1] = 0; s->ap_n[j][2] = 0; }
@@ -653,6 +1028,11 @@ void cls_chill(const Row* r, St* s, int t, double when, double p);
 double inc_hourglass(const Row* r, St* s, double now, double ready, double cd) {
   double n = s->hg_n;
   s->hg_n = 0.0;
+  if (now < s->x_now) now = s->x_now;
+  if (X4(r, X4_uflg) && ready > now + 0.5 * cd && now >= s->uf_ready) {  /* Vial of Arcpower */
+    s->uf_ready = now + 25.0;
+    return now;
+  }
   if (!INC2(r, I2_HOURG) || n <= 0.0 || ready <= now) return ready;
   double v = ready - 0.20 * cd * n;
   return (v > now) ? v : now;
@@ -677,6 +1057,310 @@ void item_magic(const Row* r, St* s, int name, double raw, int i, double when, d
   s->noarm = INC_NO_ARMOUR;
   item_dmg(r, s, name, raw, i, when, 0, count);
   s->noarm = 0;
+}
+
+/* ---- item effects (2026-12-23, docs/defense-model.md) ---- */
+double cls_dcs(const Row* r, const St* s, double when);
+double cls_enh(const Row* r, St* s, int t, double when);  /* the factor of ENHANCED damage: INC_ENH(armour) */
+void attack_heal_n(const Row* r, St* s, double now, double dealt, double n);
+void taken_event(const Row* r, St* s, double now, double m, double axe);
+#ifndef CLS_ADD_SRC
+#define CLS_ADD_SRC(s, id, v) add_src(s, id, v)
+#endif
+#ifndef CLS_SRC
+#define CLS_SRC(s, id) (((s)->seen & (1UL << (id))) ? (s)->src[id] : 0.0)
+#endif
+#ifndef CLS_AXE
+#define CLS_AXE(s) 0.0
+#endif
+/* a stun of the hero on dummy t (w expected ones): Colossal Sledgehammer deals 100 (untyped) */
+void inc_sledge(const Row* r, St* s, int t, double now, double w) {
+  if (X4(r, X4_I0E4) && w > 0.0) item_dmg(r, s, N_XA, 100.0 * w, t, now, 0, w);
+}
+/* damage of a helper (not the hero): Pet Damage on (raw + Potency), the target's armour, the hero's pool */
+void inc_helper(const Row* r, St* s, double raw, int t, double now, double w) {
+  double pet = r->pet_sum + inc_pet_bonus(r, s);
+  item_dmg(r, s, N_XU, (raw + pet * (raw + r->potency)) * w, t, now, 0, w);
+}
+/* a spellcast of the hero: `spell` = the class's button (INC_SPELL_F / INC_SPELL_CD). The buffs start at once, the damage
+ * waits for the next flush. */
+void inc_cast(const Row* r, St* s, double now, int spell) {
+  if (INC_OFF || !r->x_any || now >= FIGHT) return;
+  int f = INC_SPELL_F[spell];
+  if (now > s->x_now) s->x_now = now;
+  if (s->bound_x < 0 && (f & 32)) s->bound_x = spell;
+  if (s->cq_n < INC_CQ) { s->cq_t[s->cq_n] = now; s->cq_i[s->cq_n] = spell; s->cq_n++; }
+  if (X3(r, X3_I0D2)) s->ram_until = now + 4.0;
+  if (X3(r, X3_I0H8)) xb_add(s, 0, now, now + 10.0, 1.0);
+  if (X3(r, X3_I0IJ)) xb_add(s, 1, now, now + 6.0, chance01(0.20 * s->lm));
+  if (X3(r, X3_I0H9) && (f & 1)) xb_add(s, 2, now, now + 4.0, chance01(0.15 * s->lm));
+  if (X4(r, X4_flag)) xb_add(s, 3, now, now + 10.0, chance01(0.20 * s->lm));
+  if (X3(r, X3_I06R) && spell == s->bound_x) s->rg_until = (f & 1) ? -(now + 4.0) : now + 4.0;
+  if (X4(r, X4_pgin) && (f & 16)) s->pg_until = now + 4.0;
+  if (X4(r, X4_I0OO) && (f & 2)) s->ins_until = now + 8.0;
+  inc_dyn(r, s, now);
+}
+void inc_all(const Row* r, St* s, int name, double raw, double now, int kind, double w) {
+  for (int u = 0; u < r->targets; u++) {
+    item_dmg(r, s, name, raw * w, u, now, kind, w);
+    if (kind) inc_apoc(r, s, u, now, (kind == 1) ? 1 : 0, w);
+  }
+}
+void inc_one(const Row* r, St* s, int name, double raw, int t, double now, int kind, double w) {
+  if (w <= 0.0) return;
+  item_dmg(r, s, name, raw * w, t, now, kind, w);
+  if (kind) inc_apoc(r, s, t, now, (kind == 1) ? 1 : 0, w);
+}
+/* the damage of the queued casts */
+void inc_cast_flush(const Row* r, St* s, double primary) {
+  int n = s->cq_n;
+  s->cq_n = 0;
+  const int targets = r->targets;
+  const double each = 1.0 / (double)targets;
+  for (int q = 0; q < n; q++) {
+    int f = INC_SPELL_F[s->cq_i[q]];
+    double cd = INC_SPELL_CD[s->cq_i[q]], now = s->cq_t[q];
+    if (X3(r, X3_I08T)) {
+      int kind = (r->imask & I_BRM) ? 1 : (r->imask & I_BRP) ? 2 : 0;
+      inc_all(r, s, N_XC, (35.0 + 2.0 * primary) * ((kind == 1) ? 1.5 : 1.0), now, kind, chance01(0.18 * s->lm));
+    }
+    if (X4(r, X4_I0FE)) {
+      double w = 1.0 + chance01(0.25 * s->lm);
+      for (int u = 0; u < targets; u++) item_magic(r, s, N_XC, 0.60 * primary * w, u, now, w);
+    }
+    if (X4(r, X4_I071)) for (int u = 0; u < targets; u++) item_magic(r, s, N_XC, 0.35 * primary, u, now, 1.0);
+    if (f & 2) {
+      if (X4(r, X4_I0HK)) inc_one(r, s, N_XC, 40.0 + 0.08 * r->mana_max, 0, now, 1, 1.0);
+      double v = (40.0 + 0.75 * (r->str + r->agi + r->intel)) * (1.0 + 0.01 * r->x_low);
+      if (X4(r, X4_I0ID)) inc_one(r, s, N_XC, v, 0, now, 1, 1.0);
+      if (X4(r, X4_I0ST)) inc_one(r, s, N_XC, v, 0, now, 2, 1.0);
+    }
+    if (X4(r, X4_I0SZ | X4_I0T0)) {
+      double a = 0.045 * r->hp, b = 0.06 * r->mana_max, v = 25.0 + ((a > b) ? a : b), p = chance01(0.25 * s->lm);
+      double mg = (X4(r, X4_I0T0) ? 1.0 : 0.0) + (X4(r, X4_I0SZ) ? p : 0.0);
+      double ph = (X4(r, X4_I0SZ) ? 1.0 : 0.0) + (X4(r, X4_I0T0) ? p : 0.0);
+      for (int u = 0; u < targets; u++) {
+        inc_one(r, s, N_XC, v, u, now, 1, mg * each);
+        inc_one(r, s, N_XC, v, u, now, 2, ph * each);
+      }
+    }
+    if (X4(r, X4_shrs)) for (int u = 0; u < targets; u++) inc_one(r, s, N_XC, 0.10 * r->hp, u, now, 0, each);
+    if (X4(r, X4_olig)) inc_one(r, s, N_XC, 50.0 * (1.0 + 0.10 * MAST(r, s)), 0, now, 0, 1.0);
+    if (X4(r, X4_I01F)) {
+      if (s->cq_i[q] == s->bound_x && now >= s->avi_until) { s->avi_until = now + cd; s->avi_next = now + 0.45; }
+      if (now < s->avi_until) s->avi_emp[(f & 4) ? 1 : (f & 8) ? 2 : 0] += chance01(0.50 * s->lm);
+    }
+    if (X4(r, X4_I00O)) {
+      double up = 0.0;
+      int c = 0;
+      for (int k = 0; k < s->wd_n; k++)
+        if (s->wd_next[k] < s->wd_e[k]) {
+          s->wd_e[c] = s->wd_e[k]; s->wd_next[c] = s->wd_next[k]; s->wd_m[c] = s->wd_m[k]; up += s->wd_m[k]; c++;
+        }
+      s->wd_n = c;
+      double w = chance01((0.80 - 0.08 * up) * s->lm);
+      if (c < INC_WD && w > 0.0) { s->wd_e[c] = now + 12.0; s->wd_next[c] = now + 1.4; s->wd_m[c] = w; s->wd_n++; }
+    }
+  }
+}
+/* what the items deal on their own up to the time `upto` */
+void inc_periodic(const Row* r, St* s, double primary, double upto) {
+  const int targets = r->targets;
+  const double each = 1.0 / (double)targets;
+  const double gap[6] = {0.5, 0.5, 3.0, 2.25, 1.0, 1.25};
+  for (int k = 0; k < 6; k++) {
+    while (s->xp_next[k] <= upto && s->xp_next[k] < FIGHT) {
+      double tk = s->xp_next[k];
+      s->xp_next[k] += gap[k];
+      for (int u = 0; u < targets; u++) {
+        if (k == 0) item_magic(r, s, N_XP, 20.0 * each, u, tk, each);
+        else if (k == 1) item_magic(r, s, N_XP, 25.0 * each, u, tk, each);
+        else if (k == 2) item_magic(r, s, N_XP, 200.0 * each, u, tk, each);
+        else if (k == 4) item_magic(r, s, N_XP, 20.0, u, tk, 1.0);
+        else if (k == 5) item_dmg(r, s, N_XP, 25.0, u, tk, 0, 1.0);
+        else {
+          /* Silver Bow: 1.35 x DCS as an attack: its crit, Attack_Increase, penetration and every effect of an attack */
+          double cd = (100.0 <= s->x_chance) ? 100.0 : s->x_chance;
+          cd = ((0.0 >= cd) ? 0.0 : cd) / 100.0;
+          double pen = (15.0 - r->armor_pen > 0.0) ? (1.0 + 0.04 * 15.0) / (1.0 + 0.04 * (15.0 - r->armor_pen)) : 1.6;
+          double hit = (1.35 * cls_dcs(r, s, tk) + r->potency * inc_thorn(r, 1)) * (1.0 + cd * (s->x_mult - 1.0))
+                       * (1.0 + atk_inc(r, s, tk)) * pen - r->potency;
+          double had = CLS_SRC(s, N_XT);
+          item_dmg(r, s, N_XT, hit * each, u, tk, 0, each);
+          inc_code(r, s, u, tk, each, s->x_chance, s->x_mult, CLS_SRC(s, N_XT) - had, 2);
+        }
+      }
+    }
+  }
+  /* the Spirit of Aviana: 25 + 3 x level every 0.45 s; an empowered attack: 35 x level more by the hero */
+  while (X4(r, X4_I01F) && s->avi_next < s->avi_until && s->avi_next <= upto && s->avi_next < FIGHT) {
+    double tk = s->avi_next;
+    s->avi_next += 0.45;
+    inc_helper(r, s, 25.0 + 3.0 * LEVEL, 0, tk, 1.0);
+    for (int k = 0; k < 3; k++) {
+      double w = (s->avi_emp[k] < 1.0) ? s->avi_emp[k] : 1.0;
+      s->avi_emp[k] -= w;
+      inc_one(r, s, N_XC, 35.0 * LEVEL, 0, tk, k, w);
+    }
+  }
+  for (int k = 0; k < s->wd_n; k++)  /* Serpent Staff wards */
+    while (s->wd_next[k] < s->wd_e[k] && s->wd_next[k] <= upto && s->wd_next[k] < FIGHT) {
+      double tk = s->wd_next[k];
+      s->wd_next[k] += 1.4;
+      inc_helper(r, s, 25.0 + floor(0.10 * cls_dcs(r, s, tk)), 0, tk, s->wd_m[k]);
+    }
+}
+double inc_total(const St* s, ulong mask) {
+  double v = 0.0;
+  for (int id = 0; id < NSRC; id++) if (mask & (1UL << id)) v += CLS_SRC(s, id);
+  return v;
+}
+#ifndef CLS_SUMMON_SRC
+#define CLS_SUMMON_SRC 0UL
+#endif
+#define INC_SRC_ALL ((NSRC >= 64) ? ~0UL : ((1UL << NSRC) - 1UL))
+/* once per event, after the code attacks and before the per-damage procs */
+void inc_x_flush(const Row* r, St* s, double primary, int final) {
+  double now = final ? FIGHT - 1e-6 : s->x_now;
+  inc_dyn(r, s, now);
+  if (!s->x_on) {  /* the first event: a ledger may go on over several runs (Windmaster) */
+    s->x_on = 1;
+    s->cl_seen = CLS_SRC(s, N_AUTO);
+    s->sg_base = s->x_seen = inc_total(s, INC_SRC_ALL & ~(1UL << N_XS));
+    s->rod_seen = inc_total(s, CLS_SUMMON_SRC | (1UL << N_XU));
+  }
+  if (s->cq_n) inc_cast_flush(r, s, primary);
+  inc_periodic(r, s, primary, now);
+  /* the cleaves: a share of the damage an attack dealt (auto attacks by their ledger, code attacks by inc_code), ENHANCED,
+   * to the other dummies */
+  if (X3(r, X3_I065 | X3_I0DJ)) {
+    double a = CLS_SRC(s, N_AUTO), d = a - s->cl_seen + s->cl_acc;
+    s->cl_seen = a; s->cl_acc = 0.0;
+    double k = (X3(r, X3_I065) ? 0.15 : 0.0) + (X3(r, X3_I0DJ) ? 0.10 : 0.0);
+    if (r->targets > 1 && d > 0.0) CLS_ADD_SRC(s, N_XR, k * d * (double)(r->targets - 1));
+  }
+  /* Darkflayer: any non-DISEASE damage of the player 3% x Luck (0.2 s): 2 x DCS DISEASE, an attack */
+  if (X3(r, X3_I0GJ) && now >= s->gj_ready) {
+    double n = 0.0;
+    for (int t = 0; t < r->targets; t++) n += s->bv_p[t];
+    if (n > 0.0) {
+      double p = 1.0 - inc_pow(1.0 - chance01(0.03 * s->lm), n);  /* one proc per event: the 0.2 s timer */
+      double cd = (100.0 <= s->x_chance) ? 100.0 : s->x_chance;
+      cd = ((0.0 >= cd) ? 0.0 : cd) / 100.0;
+      for (int t = 0; t < r->targets; t++) {
+        double w = p * s->bv_p[t] / n;
+        if (w <= 0.0) continue;
+        double hit = (2.0 * cls_dcs(r, s, now) + r->potency * inc_thorn(r, 1)) * (1.0 + cd * (s->x_mult - 1.0))
+                     * (1.0 + atk_inc(r, s, now)) - r->potency;
+        double had = CLS_SRC(s, N_XR);
+        item_dmg(r, s, N_XR, hit * w, t, now, 0, w);
+        inc_code(r, s, t, now, w, s->x_chance, s->x_mult, CLS_SRC(s, N_XR) - had, 2);
+      }
+    }
+  }
+  /* Dinokeeper's Rod: 25% of the summons' damage is stored (at most 100 x level) and added to the hero's typed damage, at
+   * most the amount of each instance (ASSUMPTION: an instance is worth at least the hero's DCS) */
+  if (X4(r, X4_I0SV)) {
+    double a = inc_total(s, CLS_SUMMON_SRC | (1UL << N_XU)), n = 0.0;
+    s->rod_store += 0.25 * (a - s->rod_seen);
+    s->rod_seen = a;
+    if (s->rod_store > 100.0 * LEVEL) s->rod_store = 100.0 * LEVEL;
+    for (int t = 0; t < r->targets; t++) n += s->rod_c[t][0] + s->rod_c[t][1];
+    if (n > 0.0) {
+      double cap = n * cls_dcs(r, s, now), use = (s->rod_store < cap) ? s->rod_store : cap;
+      s->rod_store -= use;
+      for (int t = 0; t < r->targets; t++)
+        for (int k = 0; k < 2; k++) {
+          double c = s->rod_c[t][k];
+          s->rod_c[t][k] = 0.0;
+          if (c > 0.0 && use > 0.0) item_dmg(r, s, N_XR, use * c / n - r->potency * c, t, now, k ? 1 : 2, c);
+        }
+    }
+  }
+  /* Sanguine Gaze: all damage of the player but its own; at 6000 the next hit releases 4% of it */
+  if (X4(r, X4_I00N | X4_I0D9)) {
+    double a = inc_total(s, INC_SRC_ALL & ~(1UL << N_XS));
+    while (X4(r, X4_I00N) && a - s->sg_base >= 6000.0) {
+      s->sg_base += 6000.0;
+      for (int u = 0; u < r->targets; u++) item_magic(r, s, N_XS, 0.04 * 6000.0, u, now, 1.0);
+    }
+    if (X4(r, X4_I0D9) && a > s->x_seen) {  /* Robes of Azshara */
+      double v = s->mana + 0.01 * (a - s->x_seen);
+      s->mana = (v < r->mana_max) ? v : r->mana_max;
+    }
+    s->x_seen = a;
+  }
+  if (X4(r, X4_I0GT) && now > s->x_mana_t) {  /* Ocean Chestplate */
+    if (inc_frac(r, s) < hero_ratio(s, now) && !final) {
+      double v = s->mana + 0.005 * r->mana_max * (now - s->x_mana_t);
+      s->mana = (v < r->mana_max) ? v : r->mana_max;
+    }
+    s->x_mana_t = now;
+  }
+  if (s->sch_on)
+    for (int t = 0; t < r->targets; t++) if (s->sch_t[t] >= 0.0) { cls_chill(r, s, t, s->sch_t[t], 1.0); s->sch_t[t] = -1.0; }
+  if (final && r->x_dyn) {  /* the report shows the sheet without the timed buffs */
+    Row* w = (Row*)r;
+    w->haste = r->b_haste; w->aspd = r->b_aspd; w->mastery = r->b_mast; w->CLS_MAG = r->b_mag; w->CLS_PHY = r->b_phys;
+    w->luck = r->b_luck;
+  }
+}
+/* the item effects of a hero attack instance (IsDamageAttack) on dummy t; code = a code attack: the native orbs and
+ * bashes need a real one */
+void inc_x_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs) {
+  const int targets = r->targets;
+  double c = (100.0 <= chance) ? 100.0 : chance;
+  c = ((0.0 >= c) ? 0.0 : c) / 100.0;
+  s->x_chance = chance; s->x_mult = mult;
+  if (now > s->x_now) s->x_now = now;
+  if (X3(r, X3_I0P0)) sk_attack(s, now, chance01(0.20 * s->lm) * ((n < 1.0) ? n : 1.0));
+  if (X3(r, X3_I077) && c > 0.0) { double v = s->mana + 4.0 * n * c; s->mana = (v < r->mana_max) ? v : r->mana_max; }
+  if (X3(r, X3_I0IQ)) {
+    if (now < s->iq_until) {
+      double w = n * chance01((50.0 + 0.5 * r->crit) / 100.0), base = 10.0 + 0.20 * (r->agi + r->str + r->intel);
+      /* PreDamage_Dummies n06E: + 0.40 x DCS for the Agility and Strength heroes, x (0.40 x DCS) for the Intelligence hero */
+      double raw = (cls_primary(r) == r->intel) ? base * (0.40 * dcs) : base + 0.40 * dcs;
+      for (int k = 0; k < 4 && k < targets; k++) inc_one(r, s, N_XA, raw, (t + k) % targets, now, 1, w);
+    } else if (now >= s->iq_ready) { s->iq_ready = now + 25.0; s->iq_until = now + 8.0; }
+  }
+  if (X3(r, X3_I0D7)) item_magic(r, s, N_XA, 150.0 * n * chance01(s->lm - 1.0), t, now, n * chance01(s->lm - 1.0));
+  if (X3(r, X3_I00F)) item_magic(r, s, N_XA, 183.0 * n * chance01(0.10 * s->lm), t, now, n * chance01(0.10 * s->lm));
+  if (X3(r, X3_I072)) inc_one(r, s, N_XA, 75.0 + 0.04 * r->mana_max, t, now, 1, n * chance01(0.25 * s->lm));
+  if (X3(r, X3_I0J2)) inc_one(r, s, N_XA, 5.0 + LEVEL, t, now, 0, 2.0 * n);
+  if (X3(r, X3_I026)) {
+    if (now <= s->vip_e[t]) inc_one(r, s, N_XA, 0.25 * dcs, t, now, 0, n);
+    s->vip_e[t] = now + 3.0;
+  }
+  if (X3(r, X3_I02A)) {
+    double b = cls_buffs(r, s, t, now) + inc_apoc_mass(s, t, 0, now) + inc_apoc_mass(s, t, 1, now) + inc_apoc_mass(s, t, 2, now)
+               + (X3(r, X3_I0IA | X3_I0NF) ? 1.0 : 0.0) + (X3(r, X3_I0DE) ? 1.0 : 0.0) + (X3(r, X3_I007) ? 1.0 : 0.0);
+    if (r->imask & I_LBOW) b += inc_curse_mass(s, t, now);
+    if (b > 0.0) inc_one(r, s, N_XA, 12.0 * b, t, now, 0, n);
+  }
+  if (X3(r, X3_I03A) && s->first_n[t] < 1.0) {
+    double w = (n < 1.0 - s->first_n[t]) ? n : 1.0 - s->first_n[t];
+    s->first_n[t] += w;
+    item_dmg(r, s, N_XR, (250.0 * (1.0 + c * (mult - 1.0)) * (1.0 + atk_inc(r, s, now)) - r->potency) * w, t, now, 0, w);
+  }
+  if (X3(r, X3_I073) && c > 0.0) for (int u = 0; u < targets; u++) if (u != t) inc_one(r, s, N_XA, 175.0, u, now, 2, n * c);
+  if (X3(r, X3_I0D2) && now <= s->ram_until) {
+    s->ram_until = -1.0;
+    inc_one(r, s, N_XA, 1.25 * dcs, t, now, 2, (n < 1.0) ? n : 1.0);
+  }
+  if (!s->code_at) {
+    if (X3(r, X3_I0CX)) {
+      double v = 250.0;
+      for (int k = 0; k < 4 && k < targets; k++, v *= 0.9) item_magic(r, s, N_XA, v * 0.20 * n, (t + k) % targets, now, 0.20 * n);
+    }
+    if (X3(r, X3_I03O)) for (int u = 0; u < targets; u++) item_magic(r, s, N_XA, 100.0 * 0.20 * n, u, now, 0.20 * n);
+    if (X3(r, X3_sor7)) item_magic(r, s, N_XA, 40.0 * n, t, now, n);  /* ASSUMPTION: the dummies have mana */
+    if (X3(r, X3_I0D6 | X3_I0ON | X3_I0IW | X3_war2)) {
+      double w = 0.15 * n;
+      inc_stun_for(s, t, now, w, X4(r, X4_I0E4) ? 1.25 : 1.0);
+      inc_sledge(r, s, t, now, w);
+    }
+  }
+  inc_dyn(r, s, now);
 }
 
 /* Ice Cleaver (OnChill / OnFreeze, CC_Hero = the hero): every chill 3%, every freeze 6% of max mana as magical
@@ -719,19 +1403,6 @@ void inc_longbow(const Row* r, St* s, double now, int t, double hit_n, double cr
  * splash (a whole attack only: a share of an attack leaves it to the next one) and echo, the Blade of the Fallen
  * Seraph's self-damage. The class calls inc_on_attack / inc_longbow / inc_dino at
  * its own code attacks; for the echo they are called here. */
-double cls_dcs(const Row* r, const St* s, double when);
-double cls_enh(const Row* r, St* s, int t, double when);  /* the factor of ENHANCED damage: INC_ENH(armour) */
-void attack_heal_n(const Row* r, St* s, double now, double dealt, double n);
-void taken_event(const Row* r, St* s, double now, double m, double axe);
-#ifndef CLS_ADD_SRC
-#define CLS_ADD_SRC(s, id, v) add_src(s, id, v)
-#endif
-#ifndef CLS_SRC
-#define CLS_SRC(s, id) (((s)->seen & (1UL << (id))) ? (s)->src[id] : 0.0)
-#endif
-#ifndef CLS_AXE
-#define CLS_AXE(s) 0.0
-#endif
 #ifdef N_SABER
 void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chance, double mult, double primary, double dcs);
 #endif
@@ -749,6 +1420,7 @@ void inc_code_flush(const Row* r, St* s, double primary) {
   for (int t = 0; t < r->targets; t++) {
     double p = s->ca_p[t], e = s->ca_e[t], n = p + e;
     if (n <= 0.0) continue;
+    s->code_at = 1;
     double when = s->ca_w[t], chance = s->ca_c[t], mult = s->ca_m[t], dealt = s->ca_d[t];
     double stab = s->ca_q[t], extra = s->ca_x[t];
     s->ca_p[t] = 0.0; s->ca_e[t] = 0.0; s->ca_d[t] = 0.0; s->ca_q[t] = 0.0; s->ca_x[t] = 0.0;
@@ -802,6 +1474,7 @@ void inc_code_flush(const Row* r, St* s, double primary) {
         inc_code(r, s, t, when, w, chance, mult, hit, 1);
       }
     }
+    s->code_at = 0;
   }
 }
 
@@ -809,6 +1482,7 @@ void inc_code_flush(const Row* r, St* s, double primary) {
 /* deal the pending per-damage procs (primary: the hero's primary attribute now) */
 void inc_bv_flush(const Row* r, St* s, double primary, int final) {
   inc_code_flush(r, s, primary);
+  if (r->x_any) inc_x_flush(r, s, primary, final);
   if (final) inc_code_flush(r, s, primary);  /* the echoes of the last code attacks */
   if (!s->bv_on) return;
   /* Signet of the Swarm: the 1.25 s periodic (every dummy has the B00S aura buff and stands within 500 of the hero:
@@ -845,7 +1519,11 @@ void inc_bv_flush(const Row* r, St* s, double primary, int final) {
     /* Crown of the Scourgelord: 2.5% x Luck, Carrion Swarm over the dummies */
     if (INC2(r, I2_SCOURGE)) { scourge += n * chance01(0.025 * s->lm); scourge_when = when; }
     /* Legacy of the Hanged: 2% x Luck, stun 1.5 s */
-    if (INC2(r, I2_HANGED)) inc_stun(s, t, when, 1.0 - pow(1.0 - chance01(0.02 * s->lm), n));
+    if (INC2(r, I2_HANGED)) {
+      double st = 1.0 - inc_pow(1.0 - chance01(0.02 * s->lm), n);
+      inc_stun_for(s, t, when, st, X4(r, X4_I0E4) ? 1.875 : 1.5);
+      inc_sledge(r, s, t, when, st);
+    }
     /* Chromatic Hourglass: 6% x Luck per damage instance, the class cuts its Q cooldown (inc_hourglass) */
     if (INC2(r, I2_HOURG)) s->hg_n += n * chance01(0.06 * s->lm);
     if (s->bv_g) {
@@ -873,7 +1551,7 @@ void inc_bv_flush(const Row* r, St* s, double primary, int final) {
   for (int t = 0; t < MAXT; t++) if (s->dn_p[t] > 0.0) { dn += s->dn_p[t]; dn_when = s->bv_w[t]; }
   if (dn > 0.0) {
     double c = chance01(0.25 * s->lm);
-    double p = 1.0 - pow(1.0 - c, dn);  /* the 0.2 s cooldown: one proc per damage event (attacks are slower) */
+    double p = 1.0 - inc_pow(1.0 - c, dn);  /* the 0.2 s cooldown: one proc per damage event (attacks are slower) */
     for (int t = 0; t < MAXT; t++) {
       if (s->dn_p[t] <= 0.0) continue;
       double w = p * s->dn_p[t] / dn;
@@ -905,6 +1583,7 @@ void inc_on_attack(const Row* r, St* s, int t, double now, double n, double chan
   if (n <= 0.0 || now >= FIGHT) return;
   inc_apoc(r, s, t, now, 2, n);  /* Apocalypse cripple B08C */
   s->ax_n += n;
+  if (r->x_any) inc_x_attack(r, s, t, now, n, chance, mult, primary, dcs);
   /* Sinister Deathblade ram1 (Func002Func005Func016Func002: a non-DISEASE attack of the holder, 6% x Luck): the hero
    * deals 1.5 x DCS, ATTACK_TYPE_CHAOS / DAMAGE_TYPE_DISEASE with NextDamageIsAttack: an attack, so it crits like
    * one (the attack's chance and multiplier); DISEASE: the plain armour, no penetration, no type, no Blood Violence. */
@@ -970,6 +1649,22 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
   if (r->imask & I_MASO) heal_plain(s, m * 0.003 * s->hp_max);
   if (r->imask & I_SOD) item_magic(r, s, N_SOD, 125.0 * m * chance01(0.08 * s->lm), j, now, m * chance01(0.08 * s->lm));
   if (r->imask & I_CHAOS) item_magic(r, s, N_REFL, 12.0 * m, j, now, m);
+  if (r->x_hits) {
+    double prim = cls_primary(r);
+    if (now > s->x_now) s->x_now = now;
+    if (X4(r, X4_I0VA)) inc_one(r, s, N_XP, 15.0, j, now, 0, 1.15 * m);  /* 15 per attack, 15% more attacks */
+    if (X4(r, X4_pgin) && now < s->pg_until) inc_one(r, s, N_XP, 60.0, j, now, 0, m);
+    if (X4(r, X4_I0NH)) {
+      double w = m * chance01(0.35 * s->lm);
+      if (now < s->nh_ready - 1e-9) w *= 1.0 - s->nh_p;  /* the 0.2 s timer: two dummies at one moment */
+      else s->nh_p = w;
+      s->nh_ready = now + 0.2;
+      inc_one(r, s, N_XS, 1.5 * cls_dcs(r, s, now), j, now, 2, w);
+    }
+    /* Insanity: the marked dummy's attacks (25% faster) deal 20 + 0.6 x primary around it, twice on 40% x Luck */
+    if (X4(r, X4_I0OO) && j == 0 && now < s->ins_until)
+      for (int u = 0; u < r->targets; u++) inc_helper(r, s, 20.0 + 0.60 * prim, u, now, 1.25 * m * (1.0 + chance01(0.40 * s->lm)));
+  }
   taken_event(r, s, now, m, chance01(0.05 * s->lm));
   cls_attacked(r, s, j, now, m);
   double land = m * hit_chance(r, s, now);

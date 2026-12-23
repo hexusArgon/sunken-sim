@@ -42,6 +42,7 @@ KERNEL = r"""
 #define LEVEL 15
 #define CLS_INT_HERO 1   /* the model heal is the Necromancer's own (Intelligence hero) */
 #define CLS_SUMMONS 1    /* skeletons: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<6 | 1UL<<7 | 1UL<<8 | 1UL<<9 | 1UL<<10 | 1UL<<11 | 1UL<<12 | 1UL<<13 | 1UL<<14 | 1UL<<34 | 1UL<<35)  /* the summons' ledger ids (Dinokeeper's Rod) */
 @INC_HEAD@
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-12-08 */
 #ifndef INC_OFF
@@ -65,7 +66,7 @@ KERNEL = r"""
 #define NP 11
 #define NPAL 14
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
-#define NSRC 36
+#define NSRC 43
 #define MAXT 8
 #define MAXQ 16
 #define MAXS 64
@@ -124,6 +125,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BFURY (1u<<9)
@@ -405,14 +407,15 @@ double pool_m(const Row* r, St* s, int t, double now) {
   return pool_of(r, s, t, now, 15.0);
 }
 /* the armour factor of the hero's damage kind k on dummy t: Apocalypse's faerie fires mix armour 13 / 11 in */
-double tkt(const Row* r, const St* s, int k, int t, double now) {
+double tkt_a(const Row* r, const St* s, int k, int t, double now) {
   if (!(r->imask & I_APOC)) return s->tk[k];
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->tk[k] + w2 * s->tk2[k] + w4 * s->tk4[k];
 }
+double tkt(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, tkt_a(r, s, k, t, now)); }
 /* summons: armour 15, the Bone skeleton share with A042 (8 penetration); no items */
-double skt(const Row* r, const St* s, double pen_share, int t, double now) {
+double skt_a(const Row* r, const St* s, double pen_share, int t, double now) {
   double a = pen_share * s->pen_taken + (1.0 - pen_share) * s->summon_taken;
   if (!(r->imask & I_APOC)) return a;
   double w2, w4;
@@ -421,6 +424,7 @@ double skt(const Row* r, const St* s, double pen_share, int t, double now) {
   double c = pen_share * s->sk4[1] + (1.0 - pen_share) * s->sk4[0];
   return (1.0 - w2 - w4) * a + w2 * b + w4 * c;
 }
+double skt(const Row* r, const St* s, double pen_share, int t, double now) { return inc_arm(r, t, skt_a(r, s, pen_share, t, now)); }
 int summons_up(const St* s, double now) {
   for (int i = 0; i < s->kn; i++) if (s->k_end[i] > now) return 1;
   return 0;
@@ -505,7 +509,7 @@ double hero_core(const Row* r, St* s, int name, double raw, double now, int magi
 /* one summon_hit level without the passive and without Serration */
 double summon_core(const Row* r, St* s, int name, double raw, double now, int magical, int attack, double count,
                    double crit_bonus, double pen_share, int tsel) {
-  double amount = raw + r->potency * ((attack && !INC_OFF) ? r->attack_potency : 1.0) + sacrifice(r, s, magical, count, now);
+  double amount = raw * inc_hive(r, s, now) + r->potency * ((attack && !INC_OFF) ? r->attack_potency : 1.0) + sacrifice(r, s, magical, count, now);
   amount *= 1.0 + r->pet_damage + inc_pet_bonus(r, s);
   if (!INC_OFF && r->glass) amount *= 1.15;  /* Glass Cannon: all damage of the player */
   if (attack) amount *= crit_factor(r->summon_crit + crit_bonus, 2.0 + r->summon_rating);
@@ -522,7 +526,7 @@ double summon_core(const Row* r, St* s, int name, double raw, double now, int ma
   double c = (tsel >= 0) ? count : count / (double)s->targets;
   double sum = 0.0;
   for (int t = lo; t < hi; t++) {
-    double d = amount * INC_MALLET(r, 0) * skt(r, s, pen_share, t, now) * ex;
+    double d = amount * INC_MALLET(r, 0) * inc_x_smul(r, attack) * skt(r, s, pen_share, t, now) * ex;
     sum += d * c;
     inc_bv_summon(s, t, now, c);
     if (attack) inc_swim(r, s, t, now, c);
@@ -677,7 +681,9 @@ void attack_fx(const Row* r, St* s, int t, double now, double q, double dealt, d
   if (code) inc_code(r, s, t, now, q, r->crit, 2.0 + r->rating, dealt * q, 0);  /* the item effects, lifesteal */
   if (!s->direct || q <= 0.0) return;
   if (s->hp_on && !code) attack_heal(r, s, now, dealt * q);
+  { int oc = s->code_at; if (code) s->code_at = 1;
   inc_on_attack(r, s, t, now, q, r->crit, 2.0 + r->rating, r->intel, power);
+  s->code_at = oc; }
   if (r->imask & I_LBOW) inc_longbow(r, s, now, t, q, q * chance01(r->crit / 100.0), power, s->targets);
   if ((r->imask & I_DINO) && summons_up(s, now)) inc_dino(r, s, t, now, q);
 }
@@ -732,7 +738,7 @@ double tomb_period(const Row* r, int count) {
 }
 
 double cooldown_of(double base, double haste, const Row* r, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -814,6 +820,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
     if (loops > 400000) break;
     if (s.status) break;
     inc_bv_flush(r, &s, r->intel, 0);
+    if (r->x_dyn) s.mastery_i = (double)(int)r->mastery;
     /* Chromatic Hourglass: Q = Grim Scythe A0I6 */
     s.nxt[K_GS] = inc_hourglass(r, &s, s.last_w, s.nxt[K_GS], s.full_cd[K_GS]);
     double attack_at = max3(next_attack, busy, clock);
@@ -936,6 +943,7 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
       if (!pay(r, &s, cost, moment, 1)) { s.nxt[key] = moment + 0.25; continue; }
       double hit_at = moment + CAST_POINT;
       act(&s, moment, key);
+      inc_cast(r, &s, hit_at, key);
       cast_heal(r, &s, hit_at, cost);
       busy = moment + cast_time + r->cast_lock;
       if (r->mask & S_SULF) { if (!s.armed) s.armed = 1; }
@@ -1184,7 +1192,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1344,8 +1351,9 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
    * the map files: 0, only Dragon Figurine reads it) */
   r->armor_hero = 0.1 * agility + r->item_armor;
   inc_sheet_finish(r, r->hp);
+  r->summon_crit += inc_x_scrit(r);
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
-  r->direct = (!INC_OFF && (r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
+  r->direct = (!INC_OFF && (r->x_any || r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
                || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV)
                /* the hero's health decides these talents: the incoming layer */
                || TM(r, T_BSAC) || TM(r, T_DARK) || TM(r, T_BREAP))) ? 1 : 0;
@@ -1479,7 +1487,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 #endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("necromancer"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 
@@ -1494,9 +1502,9 @@ TALENT_BITS = {
     # IGNORED_TALENTS (talent pages, Blood Rush): no effect on the fight
     "I078": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"bone": 0, "blood": 1, "essence": 2}
 NNEG = 32
 
@@ -1595,14 +1603,14 @@ class NecromancerCL(C.ExactCL):
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia",
                     "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar",
                     "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord",
-                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit") + INC.EX_SOURCES
     ACTION_NAMES = ("Grim Scythe", "Corpse Explosion", "Tombstone", "Transfusion", "Teeth")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
                  "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass", "cast_stun_lock", "hp",
                  "pet_damage", "summon_crit", "summon_rating")
     BOOL_STATS = ()  # necromancer.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 36, 160
+    NSRC, MAXA = 43, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "negt", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}

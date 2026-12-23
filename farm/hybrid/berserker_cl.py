@@ -60,7 +60,7 @@ KERNEL = r"""
 #define MAXT 8
 #define MAXP 16
 #define VK 24
-#define NSRC 25
+#define NSRC 32
 #define LEVEL 15.0
 #define TROPHIES 200.0
 
@@ -110,6 +110,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -217,7 +218,9 @@ void add_src(St* s, int id, double amount) {
 }
 
 /* host-Python x ** y, looked up by the exact bits of (x, y) */
+double inc_pow(double x, double y);
 double pow_lookup(const PowT* P, St* s, double x, double y) {
+  if (s->xr->x_any) return inc_pow(x, y);  /* the timed item buffs make too many exponents for the host's table */
   ulong kb = as_ulong(x), ke = as_ulong(y);
   int lo = 0, hi = P->np;
   while (lo < hi) {
@@ -284,14 +287,14 @@ double taken_at(const Row* r, St* s, int i, double now, int kind, double armor) 
   if (TM(r, T_WOUND)) {
     double p = va_mass(s, i, now);
     if (p > 0.0) {
-      double base = pen_taken(s, armor, p1, p2) * pool_of(r, s, i, now, armor);
-      double low = pen_taken(s, armor - 3.0, p1, p2) * pool_of(r, s, i, now, armor - 3.0);
+      double base = inc_arm(r, i, pen_taken(s, armor, p1, p2)) * pool_of(r, s, i, now, armor);
+      double low = inc_arm(r, i, pen_taken(s, armor - 3.0, p1, p2)) * pool_of(r, s, i, now, armor - 3.0);
       return (1.0 - p) * base + p * low;
     }
   }
   double pool = pool_of(r, s, i, now, armor);
-  if (pool == 1.0) return pen_taken(s, armor, p1, p2);
-  return pen_taken(s, armor, p1, p2) * pool;
+  if (pool == 1.0) return inc_arm(r, i, pen_taken(s, armor, p1, p2));
+  return inc_arm(r, i, pen_taken(s, armor, p1, p2)) * pool;
 }
 
 /* real armour 15; Apocalypse's faerie fires mix the -2 / -4 armour states in */
@@ -316,13 +319,14 @@ double armor_at(const Row* r, St* s, int i, double now, double armor) {
   return armor_mult(s, armor);
 }
 
-double armor_for(const Row* r, St* s, int i, double now) {
+double armor_for_a(const Row* r, St* s, int i, double now) {
   if (!(r->imask & I_APOC)) return armor_at(r, s, i, now, 15.0);
   double w2, w4;
   inc_apoc_w(r, s, i, now, &w2, &w4);
   return (1.0 - w2 - w4) * armor_at(r, s, i, now, 15.0) + w2 * armor_at(r, s, i, now, 13.0)
          + w4 * armor_at(r, s, i, now, 11.0);
 }
+double armor_for(const Row* r, St* s, int i, double now) { return inc_arm(r, i, armor_for_a(r, s, i, now)); }
 
 /* Chill (buff Bfro, 4 s) per dummy from Frost Orb / Ice Nova: only the Ancient Voodoo Doll counts it */
 void chill_add(St* s, int i, double now, double p) {
@@ -423,7 +427,9 @@ double attack_hit(const Row* r, St* s, int name, double raw, double when, double
   double cf = crit_factor(chance, mult);
   double expected = amount * cf;
   double pot_coeff = potency_scale * increase * cf;
+  { int oc = s->code_at; if (name == N_AXE) s->code_at = 1;
   inc_on_attack(r, s, index, when, count, chance, mult, r->agi, dcs(r));
+  s->code_at = oc; }
   if (TM(r, T_BHUNT)) {
     double c1 = (100.0 <= chance) ? 100.0 : chance;
     double share = ((0.0 >= c1) ? 0.0 : c1) / 100.0;
@@ -516,7 +522,7 @@ void damage_mana(const Row* r, St* s, double count) {
 }
 
 double cooldown_of(double base, const Row* r) {
-  double v = (base * r->cd_temp - r->flat_cdr) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base))) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -720,6 +726,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
 #if REPORT
       if (s.nact < MAXA) { s.act_t[s.nact] = moment; s.act_id[s.nact] = 0; s.nact++; }
 #endif
+      inc_cast(r, &s, moment, 0);
       cast_heal(r, &s, moment, 30.0);
       if (s.npend >= MAXP) { s.status = 2; break; }
       double t = moment + CAST_POINT + 0.75;
@@ -737,6 +744,7 @@ double fight(const Row* r, const PowT* P, int* status, ulong* miss_b, ulong* mis
 #if REPORT
       if (s.nact < MAXA) { s.act_t[s.nact] = moment; s.act_id[s.nact] = 1; s.nact++; }
 #endif
+      inc_cast(r, &s, moment, 1);
       cast_heal(r, &s, moment, 25.0);
       double hit = moment + CAST_POINT;
       double raw = 150.0 * 1.0 + 2.0 * dcs(r) + 0.05 * 5300.0;
@@ -889,7 +897,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1181,7 +1188,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("berserker"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1198,8 +1205,8 @@ TALENT_BITS = {
     # berserker.IGNORED_TALENTS: no effect on the fight
     "I0MD": 20, "I0MC": 21, "I0LP": 22, "I0PH": 23, "I0U0": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"headhunter": 0, "poison": 1, "fury": 2}
 
 # Level-15 Berserker O005 (map 2.5.2c): base attributes int(base + 14 * per-level), base health.
@@ -1476,11 +1483,11 @@ class BerserkerCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Toxic Sack", "Skull Split", "Venomous Axes", "Surge of Toxins", "Way of the Snake",
                     "Axe Mastery", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Toxic Sack", "Skull Split")
     STAT_KEYS = ("agi", "str", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
-    NSRC, MAXA = 25, 64
+    NSRC, MAXA = 32, 64
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""

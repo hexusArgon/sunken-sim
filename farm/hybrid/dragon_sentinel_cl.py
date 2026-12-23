@@ -55,7 +55,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 32
+#define NSRC 39
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -113,6 +113,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -354,7 +355,7 @@ double attack_mana_gain(const Row* r) {
 }
 
 double cooldown_of(double base, const Row* r, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -438,7 +439,7 @@ double pen_taken(St* s, double armor, double p1, double p2) {
 }
 
 #if SPEC == 1
-double taken(const Row* r, St* s, int t, double now, int pk) {
+double taken_a(const Row* r, St* s, int t, double now, int pk) {
   double off = 1.0, total = 0.0;
   if (r->imask & I_APOC) {
     double w2, w4;
@@ -459,6 +460,7 @@ double taken(const Row* r, St* s, int t, double now, int pk) {
   }
   return total + off * am_of(s, pk, 0);
 }
+double taken(const Row* r, St* s, int t, double now, int pk) { return inc_arm(r, t, taken_a(r, s, t, now, pk)); }
 
 /* the target's expected armour (Giantsbane reads the real armour) */
 double real_armor(const St* s, int t, double now) {
@@ -493,7 +495,7 @@ void brand_apply(St* s, int t, double now, double w, double value) {
 }
 #else
 /* no Branded outside Obsidian: the loop above with br_n == 0 */
-double taken(const Row* r, St* s, int t, double now, int pk) {
+double taken_a(const Row* r, St* s, int t, double now, int pk) {
   if (r->imask & I_APOC) {
     double w2, w4;
     inc_apoc_w(r, s, t, now, &w2, &w4);
@@ -501,6 +503,7 @@ double taken(const Row* r, St* s, int t, double now, int pk) {
   }
   return 0.0 + 1.0 * am_of(s, pk, 0);
 }
+double taken(const Row* r, St* s, int t, double now, int pk) { return inc_arm(r, t, taken_a(r, s, t, now, pk)); }
 double brand_mass(const St* s, int t, double now) { return 0.0; }
 void brand_apply(St* s, int t, double now, double w, double value) {}
 double real_armor(const St* s, int t, double now) { return 15.0; }
@@ -525,7 +528,7 @@ double cls_buffs(const Row* r, St* s, int t, double now) {
 /* DamageIncrease_Amount entries of the incoming layer (hero health, Voodoo Dolls, Giantsbane on the real armour) */
 double pool_extra(const Row* r, St* s, int t, double now) {
   if (!r->pool_on) return 0.0;
-  double d = s->dinc + r->pool_flat;
+  double d = s->dinc + r->pool_flat + inc_xp(r, s, t);
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * real_armor(s, t, now);
   if (r->voodoo != 0.0) d += 0.04 + 0.02 * cls_buffs(r, s, t, now);
   return d;
@@ -598,7 +601,7 @@ double hero_hit(const Row* r, St* s, int name, double raw, double now, int t0, i
   for (int t = t0; t < t0 + n; t++) {
     double amount = base;
     if (melt) amount += melting(r, s, t, now) * per;
-    double tk = s->noarm ? 1.0 : (SP_OBS || (r->imask & I_APOC)) ? taken(r, s, t, now, pk) : tk_all;
+    double tk = s->noarm ? 1.0 : (SP_OBS || (r->imask & I_APOC) || r->x_arm_on) ? taken(r, s, t, now, pk) : tk_all;
     if (r->pool_on) amount *= 1.0 + pool_extra(r, s, t, now);
     total += amount * tk * execute * w;
     if (kind != 0) inc_apoc(r, s, t, now, (kind == 1) ? 1 : 0, w);  /* the DS's Magical / Physical Type damage */
@@ -1019,6 +1022,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
         if (TM(r, T_EXPL)) flat = 1.0;
       }
       s.tnow = hit_at;
+      inc_cast(r, &s, hit_at, key);
       cast_heal(r, &s, hit_at, cost);
       if (key != K_FORM) {
         double base = (key == K_BURN || key == K_CLEANSE || key == K_SHIELD) ? 8.0 : 7.0;
@@ -1152,7 +1156,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1441,7 +1444,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("dragon_sentinel"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1457,8 +1460,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight
     "I0MF": 21, "I0MQ": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0EN", "I0OH"}
 SPECS = {"ruby": 0, "obsidian": 1, "emerald": 2}
 
 # Level-15 Dragon Sentinel (map 2.5.2c), moved from the removed sunken_sim.dragon_sentinel model
@@ -1555,13 +1558,13 @@ class DragonSentinelCL(C.ExactCL):
                     "Engulfing Flames", "Cleansing Fire", "Cleansing Fire (от лечения)", "Burning Heart",
                     "Ruby Dragon Form (огненные снаряды)", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Blazing Shield (отражение)", "Backfire", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Dragon Form", "Lifebinder", "Burnout", "Cleansing Fire", "Dragon Strike", "Blazing Shield")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen", "spell_crit")
     BOOL_STATS = ()  # dragon_sentinel.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 32, 160
+    NSRC, MAXA = 39, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}

@@ -50,8 +50,9 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 16
-#define NSRC 30
+#define NSRC 37
 #define CLS_SUMMONS 1  /* ghouls, Bloodworms: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<9 | 1UL<<10 | 1UL<<24 | 1UL<<25)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 #define MAXT 8
 #define BS 8
@@ -108,6 +109,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -325,7 +327,7 @@ double iclv_pen(const Row* r) { return (r->mask & S_ICLV) ? 3.0 : 0.0; }
 /* DamageIncrease_Amount entries of the incoming layer (hero health, Voodoo Dolls, Giantsbane): same pool */
 double pool_extra(const Row* r, St* s, int t, double now) {
   if (!r->pool_on) return 0.0;
-  double d = s->dinc + r->pool_flat;
+  double d = s->dinc + r->pool_flat + inc_xp(r, s, t);
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * dk_armor(r, s, t, now);
   if (r->voodoo != 0.0) d += 0.04 + 0.02 * cls_buffs(r, s, t, now);
   return d;
@@ -371,20 +373,23 @@ double apoc_taken(const Row* r, St* s, int t, double now, double p1, double p2) 
     return (1.0 - w2 - w4) * armor_mult(s, a) + w2 * armor_mult(s, a - 2.0) + w4 * armor_mult(s, a - 4.0);
   return (1.0 - w2 - w4) * pen_taken(s, a, p1, p2) + w2 * pen_taken(s, a - 2.0, p1, p2) + w4 * pen_taken(s, a - 4.0, p1, p2);
 }
-double taken(const Row* r, St* s, int t, double now) {
+double taken_a(const Row* r, St* s, int t, double now) {
   if (r->imask & I_APOC) return apoc_taken(r, s, t, now, -1.0, 0.0);
   return armor_mult(s, dk_armor(r, s, t, now));
 }
+double taken(const Row* r, St* s, int t, double now) { return inc_arm(r, t, taken_a(r, s, t, now)); }
 /* the hero's auto attack: item penetration + Iron Cleaver (Physical Type) */
-double taken_attack(const Row* r, St* s, int t, double now) {
+double taken_attack_a(const Row* r, St* s, int t, double now) {
   if (r->imask & I_APOC) return apoc_taken(r, s, t, now, r->armor_pen, (INC_OFF ? iclv_pen(r) : 0.0));
   return pen_taken(s, dk_armor(r, s, t, now), r->armor_pen, (INC_OFF ? iclv_pen(r) : 0.0));
 }
+double taken_attack(const Row* r, St* s, int t, double now) { return inc_arm(r, t, taken_attack_a(r, s, t, now)); }
 /* Magical Type hero damage (spells): Voidseeker Hood only */
-double taken_magic(const Row* r, St* s, int t, double now) {
+double taken_magic_a(const Row* r, St* s, int t, double now) {
   if (r->imask & I_APOC) return apoc_taken(r, s, t, now, 0.0, void_pen(r));
   return pen_taken(s, dk_armor(r, s, t, now), 0.0, void_pen(r));
 }
+double taken_magic(const Row* r, St* s, int t, double now) { return inc_arm(r, t, taken_magic_a(r, s, t, now)); }
 
 double plague_flat(const Row* r, St* s, int t, double now) {
   double on = PL_MASS(s, t, now);
@@ -598,7 +603,7 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
 }
 
 double cooldown_of(double base, const Row* r, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -624,6 +629,7 @@ void cast_spell(const Row* r, St* s, int key, double now) {
     if (SP_BLOOD && s->hp_on) heal_ht(r, s, 20.0 + 0.03 * life * s->bt, 1);
     if (s->hp_on) dinc_update(r, s);
   }
+  inc_cast(r, s, hit, key);
   cast_heal(r, s, hit, 0.0);
   if (key == K_DG) {
     double raw = 20.0 + 10.0 * LEVEL + 0.10 * life * s->bt;
@@ -973,7 +979,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1258,7 +1263,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("death_knight"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1274,8 +1279,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Will of the Necropolis, Anti-Magic Zone only reduce damage taken)
     "I0G9": 21, "I03G": 22, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9, "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9, "I0OH": 10}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"frost": 0, "blood": 1, "unholy": 2}
 
 # Level-15 Death Knight U002 (map 2.5.2c), moved from the removed sunken_sim.death_knight model:
@@ -1361,12 +1366,12 @@ class DeathKnightCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Death Grip", "Blood Strike", "Unholy Fury", "Frost Strike", "Outbreak", "Plaguebearer",
                     "Unholy Strikes", "Breath of Sindragosa", "Army of the Dead", "Bloodworms", "Всплеск огня",
                     "Sulfuras", "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death",
-                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Unholy Fury", "Frost Strike", "Blood Strike", "Death Grip", "Empower Rune Weapon")
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "armor", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr",
                  "armor_pen")
-    NSRC, MAXA = 30, 160
+    NSRC, MAXA = 37, 160
 
     @staticmethod
     def module():

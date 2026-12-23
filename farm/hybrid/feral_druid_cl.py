@@ -64,7 +64,7 @@ KERNEL = r"""
 #define NPAL 3
 #define MAXT 8
 #define MAXQ 32
-#define NSRC 25
+#define NSRC 32
 #define CLS_SUMMONS 1  /* Primal Instinct: the hero is in Summons_Group (Dinokeeper, Swimsuit) */
 #define BS 8
 
@@ -123,6 +123,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define CLS_TIGER_OWN 1
@@ -390,8 +391,13 @@ double fer_cap(const Row* r, const St* s) {
   return 100.0 + MAST(r, s) + (TM(r, T_PFURY) ? 25.0 : 0.0);
 }
 
+/* Rake's period with the timed Haste of the items */
+double rake_gap(const St* s) {
+  const Row* r = s->xr;
+  return r->x_dyn ? 1.0 / (1.0 + r->haste + (TM(r, T_OPEN) ? 0.25 : 0.0)) : s->rake_period;
+}
 double fer_rate(const Row* r, const St* s) {
-  if (!(r->imask & I_SEAL)) return s->fer_rate;
+  if (!(r->imask & I_SEAL) && !r->x_dyn) return s->fer_rate;
   return 12.0 * (1.0 + r->haste) * (1.0 + 0.01 * MAST(r, s));
 }
 
@@ -462,17 +468,18 @@ double physical(const Row* r, const St* s, double now) {
 /* armour factor of kind k for a hit with main_share on the main target (Maim: real armour 11) */
 /* the armour factor of kind k on dummy t (Maim on the main target; Apocalypse's faerie fires mix -2 / -4 in);
  * maim = 0: the main target without Maim (the Sulfuras echo) */
-double tkt(const St* s, int k, int t, double now, int maim) {
+double tkt_a(const St* s, int k, int t, double now, int maim) {
   int w = (maim && t == 0 && now < s->maim_until) ? 1 : 0;
   if (!s->ap_on) return s->tk[k][w];
   double ma = inc_apoc_mass(s, t, 0, now), mb = inc_apoc_mass(s, t, 1, now);
   double w4 = ma * mb, w2 = ma + mb - 2.0 * ma * mb;
   return (1.0 - w2 - w4) * s->tk[k][w] + w2 * s->tk[k][w + 2] + w4 * s->tk[k][w + 4];
 }
+double tkt(const St* s, int k, int t, double now, int maim) { return inc_arm(s->xr, t, tkt_a(s, k, t, now, maim)); }
 
 /* main_share on dummy 0, the rest spread evenly over the dummies in `others` */
 double tkmix(const St* s, int k, double share, double now, uint others) {
-  if (!s->ap_on) return share * s->tk[k][(now < s->maim_until) ? 1 : 0] + (1.0 - share) * s->tk[k][0];
+  if (!s->ap_on && !s->xr->x_arm_on) return share * s->tk[k][(now < s->maim_until) ? 1 : 0] + (1.0 - share) * s->tk[k][0];
   double v = share * tkt(s, k, 0, now, 1), o = 0.0;
   int n = 0;
   for (int t = 1; t < s->targets; t++) if (others & (1u << t)) { o += tkt(s, k, t, now, 1); n++; }
@@ -641,7 +648,10 @@ void deal(St* s, const Row* r, Sco* q, int name, double raw, double now, double 
     for (int t = 1; t < s->targets; t++) if (others & (1u << t)) n_others++;
     for (int t = 0; t < s->targets && ac > 0.0; t++) {
       double f = (t == 0) ? share : ((others & (1u << t)) && n_others > 0 ? (1.0 - share) / (double)n_others : 0.0);
+      int oc = s->code_at;
+      if (!auto_hit) s->code_at = 1;
       if (f > 0.0) inc_on_attack(r, s, t, now, ac * f, co, cm, r->agi, dcs(r, s, now));
+      s->code_at = oc;
       /* Primal Instinct puts the hero into Summons_Group: Dinokeeper (the hero is the biggest summon), Swimsuit */
       /* the code attacks (Razor Claws shares, the Dinokeeper strike): their item effects and lifesteal */
       if (f > 0.0 && !auto_hit) inc_code(r, s, t, now, ac * f, co, cm, dealt * afrac * f, 0);
@@ -666,7 +676,7 @@ void apply_rake(St* s, double now, int first, int n) {
   for (int i = first; i < first + n; i++) s->rake[i] = now + 4.0;
   if (!s->rake_clock) {
     s->rake_clock = 1;
-    push(s, now + s->rake_period, K_RAKE, 0);
+    push(s, now + rake_gap(s), K_RAKE, 0);
   }
 }
 
@@ -695,7 +705,7 @@ void swipe_hit(St* s, const Row* r, Sco* q, double now, double raw, int name, do
 
 double cooldown(const Row* r, const St* s, double base, int key, double flat) {
   double temp = r->cd_temp * ((s->bound == key) ? 0.70 : 1.0);
-  double v = (base * temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (0.5 >= v) ? 0.5 : v;
 }
 
@@ -907,7 +917,7 @@ void on_rake(St* s, const Row* r, Sco* q, double now) {
   deal(s, r, q, N_RAKE, raw, now, (double)nl, 0, main, share, -1, 1.0, 0, others);
   /* Bear Form (Guardian): every Rake tick heals 3 x level(A0MN) + 0.3% max HP (own Healing Type) per target */
   if (SP_BEAR && s->hp_on) { s->tnow = now; heal_mod(r, s, 3.0 * 1.0 + (0.03 / 10.0) * s->hp_max, (double)nl, 1, 1, 1); }
-  push(s, now + s->rake_period, K_RAKE, 0);
+  push(s, now + rake_gap(s), K_RAKE, 0);
 }
 
 /* Dinokeeper's Warmace (Primal Instinct): the hero, the only summon, attacks dummy t for 1.6 x DCS (a code attack);
@@ -1007,6 +1017,7 @@ void cast_si(const Row* r, St* s, double t) {
   if (!pay(s, r, 15.0, t)) { s->ready_si = t + 0.25; return; }
   act(s, t, 3);
   s->tnow = t;
+  inc_cast(r, s, t, 3);
   cast_heal(r, s, t, 15.0);
   s->ready_si = t + cooldown(r, s, 9.0, 3, s->wild ? 1.0 : 0.0);
   s->next_hit_bonus = si_bonus(r, s);
@@ -1116,6 +1127,7 @@ double sim_bound(const Row* r, int bound, int si, int* status_out) {
         if (!pay(&s, r, cast_cost(spell), hero_ready)) { s.ready[spell] = hero_ready + 0.25; continue; }
         act(&s, hero_ready, spell);
         s.tnow = hero_ready;
+        inc_cast(r, &s, hero_ready, spell);
         cast_heal(r, &s, hero_ready, cast_cost(spell));
         s.ready[spell] = hero_ready + cast_cd(r, &s, spell);
         on_cast(&s, r, spell, hero_ready);
@@ -1226,7 +1238,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1546,7 +1557,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("feral_druid") + "#define CLS_MAG mag_sum\n#define CLS_PHY phy_sum\n")
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1564,9 +1575,9 @@ TALENT_BITS = {
     # IGNORED_TALENTS and the talent pages: no effect on the fight
     "I0KK": 21, "I0A1": 22, "I0RS": 23, "I0MD": 24, "I0MC": 25,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8,
               "I0OH": 9, "I0H6": 10}  # I0OH Beastfury: summons +25% crit (Primal Instinct)
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"primal": 0, "guardian": 1, "savage": 2}
 
 # Level-15 Feral Druid O00R (map 2.5.2c), moved from the removed sunken_sim.feral_druid model
@@ -1632,13 +1643,13 @@ class FeralDruidCL(C.ExactCL):
     KERNEL = KERNEL
     SOURCE_NAMES = ("Автоатака", "Swipe", "Savage Bite", "Rake", "Feral Frenzy", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Swipe", "Savage Bite", "Stampeding Roar", "Survival Instincts")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "max_hp", "armor", "bound",
                  "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 25, 160
+    NSRC, MAXA = 32, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""

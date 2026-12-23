@@ -20,7 +20,7 @@ from sunken_sim.stacking import ORBS, UNIQUE_ONCE, allows_copies
 from sunken_sim.shadow import (
     FIGHT,
     SKILL_POINTS,
-    MIND_AMPLIFIER,
+    TALENT_SLOT_ITEMS,
     Build,
     character,
     compile_events,
@@ -201,7 +201,7 @@ def _search_options(
 
 
 def _talent_picks(items: tuple[Item, ...] | list[Item]) -> int:
-    if any(item.rawcode == MIND_AMPLIFIER for item in items):
+    if any(item.rawcode in TALENT_SLOT_ITEMS for item in items):
         return 4
     return 3
 

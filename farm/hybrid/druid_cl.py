@@ -105,8 +105,9 @@ KERNEL = r"""
 #define MAXQ 256
 #define MAXF 160
 #define MAXW 200
-#define NSRC 27
+#define NSRC 34
 #define CLS_SUMMONS 1  /* treants: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<5 | 1UL<<6 | 1UL<<21 | 1UL<<22)  /* the summons' ledger ids (Dinokeeper's Rod) */
 
 #define S_RING (1UL<<0)
 #define S_SULF (1UL<<1)
@@ -220,6 +221,7 @@ KERNEL = r"""
 typedef struct {
   double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double tk[4][6], echo_ch;  /* armour factor by kind, [0] armour 15, [1] Wisp Guardian armour 12; + 2 / + 4: Apocalypse -2 / -4 */
+  const Row* xr; double xp;  /* item armour debuffs: the row, the main dummy's share */
 } Sco;
 
 typedef struct {
@@ -444,6 +446,7 @@ double cls_buffs(const Row* r, St* s, int t, double now) {
 double pool_share(const Row* r, St* s, double now, int has_wisp) {
   if (!r->pool_on) return 1.0;
   double d = s->dinc + r->pool_flat;
+  if (r->x_any) d += s->q->xp * inc_xp(r, s, 0) + (1.0 - s->q->xp) * inc_xp(r, s, 1);
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * (has_wisp ? 12.0 : 15.0);
   if (r->voodoo != 0.0) d += 0.04 + 0.02 * ((has_wisp ? 1.0 : 0.0) + (rooted(s, now) ? 1.0 : 0.0) + CH_MASS(s, 0, now));
   return 1.0 + d;
@@ -453,6 +456,7 @@ double pool_share(const Row* r, St* s, double now, int has_wisp) {
  * w2 / w4 = P(-2) / P(-4) armour */
 void dap_w(const St* s, double now, int all, double* w2, double* w4) {
   *w2 = 0.0; *w4 = 0.0;
+  s->q->xp = all ? 1.0 / (double)s->targets : 1.0;  /* the main dummy's share of the hit */
   if (!s->ap_on) return;
   int n = all ? s->targets : 1;
   for (int t = 0; t < n; t++) {
@@ -462,8 +466,10 @@ void dap_w(const St* s, double now, int all, double* w2, double* w4) {
   }
 }
 double dtk(const Sco* q, int k, int w, double w2, double w4) {
-  if (w2 == 0.0 && w4 == 0.0) return q->tk[k][w];
-  return (1.0 - w2 - w4) * q->tk[k][w] + w2 * q->tk[k][w + 2] + w4 * q->tk[k][w + 4];
+  double f = (w2 == 0.0 && w4 == 0.0) ? q->tk[k][w]
+             : (1.0 - w2 - w4) * q->tk[k][w] + w2 * q->tk[k][w + 2] + w4 * q->tk[k][w + 4];
+  if (!q->xr->x_arm_on) return f;
+  return q->xp * inc_arm(q->xr, 0, f) + (1.0 - q->xp) * inc_arm(q->xr, 1, f);
 }
 /* the druid's Magical Type damage of a deal: every dummy when it hits all of them, else the main one */
 void dap_hit(const Row* tl, St* s, double now, int all, double count, int magic) {
@@ -530,6 +536,7 @@ void deal(St* s, const Row* tl, const Row* sc, Sco* q, int name, double raw, dou
 void treant_hit(const Row* r, St* s, int name, double raw, int t, double when, double w, int attack) {
   const Row* sc = s->sc;
   double w2 = 0.0, w4 = 0.0;
+  s->q->xp = (t == 0) ? 1.0 : 0.0;
   if (s->ap_on) {
     double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
     w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
@@ -561,6 +568,7 @@ void item_dmg(const Row* r, St* s, int name, double raw, int t, double when, int
   double ws = (t == 0) ? main_wisp(s, when) : wisp_count(s, when) / (double)s->targets;
   double dealt = 0.0;
   double w2 = 0.0, w4 = 0.0;
+  s->q->xp = (t == 0) ? 1.0 : 0.0;
   if (s->ap_on) {
     double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
     w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
@@ -600,6 +608,7 @@ void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (
 void cls_evade(const Row* r, St* s, int j, double now, double evaded) { (void)r; (void)s; (void)j; (void)now; (void)evaded; }
 double cls_enh_(St* s, int t, double when) {
   double w2 = 0.0, w4 = 0.0;
+  s->q->xp = (t == 0) ? 1.0 : 0.0;
   if (s->ap_on) {
     double ma = inc_apoc_mass(s, t, 0, when), mb = inc_apoc_mass(s, t, 1, when);
     w4 = ma * mb; w2 = ma + mb - 2.0 * ma * mb;
@@ -694,7 +703,7 @@ void on_spellcast(St* s, const Row* tl, const Row* sc, Sco* q, double now) {
 
 inline double cooldown(const St* s, const Row* tl, double base, int key) {
   double temp = tl->cd_temp * ((s->bound == key) ? 0.70 : 1.0);
-  double v = (base * temp - tl->flat_cdr - 0.0) / (1.0 + tl->haste);
+  double v = (base * temp - (tl->flat_cdr + inc_flat(tl, base)) - 0.0) / (1.0 + tl->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -859,6 +868,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out, St* keep_
 double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
 #endif
   St s; Sco q;
+  if (sc->x_any) tl = sc;  /* the timed item buffs change the row: one row */
 #if REPORT
   s.nact = 0;
 #endif
@@ -871,7 +881,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
     q.tk[P_PHYS][w] = (sc->mask & S_ICLV) ? pen_taken(a, 0.0, 3.0) : q.tk[P_PLAIN][w];
   }
   if (st) { *status_out = st; return 0.0; }
-  q.echo_ch = 0.10 * (1.0 + sc->luck);
+  q.echo_ch = 0.10 * (1.0 + sc->luck); q.xr = sc; q.xp = 1.0;
   q.nord = 0; q.seen = 0u;
   s.status = 0; s.bound = bound; s.targets = tl->targets; s.armed = 0;
   s.qn = 0; s.seq = 0u; s.nf = 0; s.nw = 0;
@@ -911,6 +921,7 @@ double fight(const Row* tl, const Row* sc, int bound, int* status_out) {
         if (!pay(&s, tl, cast_cost(spell), hero_ready)) { s.ready[spell] = hero_ready + 0.25; continue; }
         act(&s, hero_ready, spell);
         s.tnow = hero_ready;
+        inc_cast(tl, &s, hero_ready, spell);
         cast_heal(tl, &s, hero_ready, cast_cost(spell));
         s.ready[spell] = hero_ready + cast_cd(&s, tl, spell);
         if (tl->mask & S_SULF) s.armed = 1;
@@ -1139,7 +1150,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("druid") + "#define CLS_MAG mag_sum\n#define CLS_PHY x_phys0\n")
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1197,12 +1208,12 @@ class DruidCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Starfire", "Starfire (эхо)", "Starfall", "Mass Entanglement", "Treants",
                     "Wisp Guardian", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 27, 160
+    NSRC, MAXA = 34, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""

@@ -69,6 +69,10 @@ BASE_AGI = int(8 + (LEVEL - 1) * 0.8)
 BASE_INT = int(27 + (LEVEL - 1) * 2.7)
 SKILL_POINTS = 30  # ESC total from user; map cap 20 per attr (udg_ESC_Points_Cap)
 MIND_AMPLIFIER = "I0IC"
+# The Forbidden Seal: one shop item, its Use switches the bonus stat (each mode is an item of its own): none, attack speed,
+# armour, haste, Potency, Luck. HasForbiddenSeal: any of them or the Mind Amplifier = the fourth talent, at most one more.
+SEALS = ("I056", "I06U", "I04B", "I04G", "I04K", "I0A5")
+TALENT_SLOT_ITEMS = frozenset((MIND_AMPLIFIER, *SEALS))
 
 TALENTS = {
     "I0KF": "Dark Torment",

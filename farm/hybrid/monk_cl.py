@@ -63,7 +63,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 10
-#define NSRC 26
+#define NSRC 33
 #define MAXT 8
 #define MAXQ 8
 #define RANK 1.0
@@ -119,6 +119,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -371,7 +372,7 @@ double haste_at(const Row* r, const St* s, double now) {
 }
 
 double cooldown_of(double base, double haste, const Row* r) {
-  double v = (base * r->cd_temp - r->flat_cdr - 0.0) / (1.0 + haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - 0.0) / (1.0 + haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -407,12 +408,13 @@ void fof_gain(const Row* r, St* s, double amount) {
 
 /* magical spell damage from the Monk on dummy t; returns dealt per hit */
 /* the armour factor of kind k on dummy t: Apocalypse's faerie fires mix the -2 / -4 armour states in */
-double tkt(const Row* r, const St* s, int k, int t, double now) {
+double tkt_a(const Row* r, const St* s, int k, int t, double now) {
   if (!(r->imask & I_APOC)) return s->tk[k];
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->tk[k] + w2 * s->tk2[k] + w4 * s->tk4[k];
 }
+double tkt(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, tkt_a(r, s, k, t, now)); }
 
 double magic_on(const Row* r, St* s, int name, double raw, double now, double count, int t) {
   double amount = (raw + r->potency) * typed(r, s, 1, now, t);
@@ -441,7 +443,7 @@ double magic(const Row* r, St* s, int name, double raw, double now, double count
 
 /* the same spell on every dummy: one product when no pool entry reads the dummy, else dummy by dummy */
 void magic_all(const Row* r, St* s, int name, double raw, double now) {
-  if (!r->pool_on && !(r->imask & I_APOC)) { magic_on(r, s, name, raw, now, (double)s->targets, 0); return; }
+  if (!r->pool_on && !(r->imask & I_APOC) && !r->x_arm_on) { magic_on(r, s, name, raw, now, (double)s->targets, 0); return; }
   for (int t = 0; t < s->targets; t++) magic_on(r, s, name, raw, now, 1.0, t);
 }
 
@@ -473,7 +475,9 @@ double attack_hit(const Row* r, St* s, int name, double raw, double now, int red
   cut_wrath(r, s, crits, now);
   s->last_crits = crits;
   if (s->hp_on) inc_dealt(r, s, now, dealt, 1.0);
+  { int oc = s->code_at; if (name != N_AUTO) s->code_at = 1;
   inc_on_attack(r, s, t, now, 1.0, red_crane ? 100.0 : chance, rating, s->strength, dcs(r, s));
+  s->code_at = oc; }
   if (name != N_AUTO) inc_code(r, s, t, now, 1.0, chance, rating, dealt, 0);
   return dealt;
 }
@@ -854,7 +858,9 @@ void tiger_counter(const Row* r, St* s, int j, double now, double q) {
   if (s->hp_on) { inc_dealt(r, s, now, dealt, q); }
   inc_code(r, s, j, now, q, chance, rating, dealt * q, 0);  /* the item effects of the code attack, lifesteal */
   if (r->imask & I_LBOW) inc_longbow(r, s, now, j, q, crits, dcs(r, s), s->targets);
+  { int oc = s->code_at; if (1) s->code_at = 1;
   inc_on_attack(r, s, j, now, q, chance, rating, s->strength, dcs(r, s));
+  s->code_at = oc; }
 }
 
 void cls_on_code(const Row* r, St* s, int t, double when, double own, double echo, double stab, double crit, double dealt) {
@@ -977,6 +983,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     if (guard > 400000) break;
     if (s.status) break;
     inc_bv_flush(r, &s, s.strength, 0);
+    if (r->x_dyn) s.mastery_i = (double)(int)r->mastery;
     s.nxt[K_PS] = inc_hourglass(r, &s, s.last_w, s.nxt[K_PS], cooldown_of(6.0, haste_at(r, &s, s.last_w), r));  /* Q: Power Strike A0JS */
     double attack_at = max3(next_attack, busy, clock);
     double cast_at = FAR;
@@ -1030,6 +1037,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
       act(&s, moment, key);
       busy = moment + cast_time + r->cast_lock;
       if (r->mask & S_SULF) { if (!s.armed) s.armed = 1; }
+      inc_cast(r, &s, moment, key);
       cast_heal(r, &s, moment, 12.0);
       if (key == K_PS) {
         if (s.avatar != X_NONE) { s.ps_avatar = s.avatar; s.avatar = X_NONE; }
@@ -1246,7 +1254,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1538,7 +1545,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("monk"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1554,8 +1561,8 @@ TALENT_BITS = {
     # 20 / 21 talent pages, 25 Drunken Haze (no effect); 22-24, 26-28 healing / incoming-hit talents (since 2026-12-04)
     "I0MD": 20, "I0MC": 21, "I0U7": 22, "I0L2": 23, "I0PN": 24, "I0L1": 25, "I09U": 26, "I04Y": 27, "I0KY": 28,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN", "I0OH"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0EN", "I0OH"}
 SPECS = {"windwalker": 0, "brewmaster": 1, "mistweaver": 2}
 NNEG = 32
 
@@ -1638,14 +1645,14 @@ class MonkCL(C.ExactCL):
     SOURCE_NAMES = ("Автоатака", "Fortifying Brew (удар)", "Power Strike", "Power Strike (WW-повтор)",
                     "Celestial Attack (Xuen)", "White Tiger", "Wrath of Xuen", "Всплеск огня", "Sulfuras",
                     "Sulfuras (удар)", "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
-                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Tigereye Brew (контратака)", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = ("Power Strike", "Celestial Wrath", "Fortifying Brew", "Renewing Mist")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
                  "increase", "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "glass",
                  "cast_stun_lock", "hp", "armor")
     BOOL_STATS = ()  # monk.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 26, 160
+    NSRC, MAXA = 33, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "negt", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}

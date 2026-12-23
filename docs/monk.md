@@ -105,6 +105,6 @@ Brewmaster и Mistweaver совпадают: их Celestial Wrath и бонус�
 - Шансы считаются ожиданием (повтор WW, Flurry); крит — ожиданием, кроме Red Crane.
 - Renewing Mist кастуется на себя; лечение и Stagger считаются с моделью входящих ударов (2026-12-04), таунт и оглушение манекенов — нет.
 - Множитель типа атаки SIEGE против брони манекена не моделируется — как у других классов, только броня 15.
-- Глифы Arc Striking, Blood Violence, Hellfire, Thunder в сим не заведены (как у Warrior / Hunter) — равны голому.
+- Глифы Arc Striking и Hellfire в сим не заведены — равны голому. Thunder и Blood Violence считаются.
 
 Аномалии — `docs/monk-anomalies.md`.

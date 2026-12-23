@@ -58,7 +58,7 @@ KERNEL = r"""
 #define NPAL 13
 #define MAXT 8
 #define BS 8
-#define NSRC 27
+#define NSRC 34
 #define LEVEL 15
 #define CLS_INT_HERO 0
 
@@ -111,6 +111,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -238,6 +239,7 @@ void attack_heal(const Row* r, St* s, double now, double dealt);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
 void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 void cast_heal(const Row* r, St* s, double now, double cost);
+void inc_cast(const Row* r, St* s, double now, int spell);
 #define WMAST(r, s) (INC_OFF ? (r)->mastery : MAST(r, s))
 
 /* ---- expiry_buff._Buff (Chill) ---- */
@@ -305,20 +307,22 @@ double pool_at(const Row* r, St* s, int t, double when) {
 
 /* the armour factor of kind k on dummy t: Marked for Death on the Vendetta target; direct path: Apocalypse's faerie
  * fires mix armour 13 / 11 in */
-double taken_of(const Row* r, const St* s, int k, int t, double now) {
+double taken_of_a(const Row* r, const St* s, int k, int t, double now) {
   if (t == 0 && vend_on(s, now)) return s->taken_m[k];
   if (!s->direct || !(r->imask & I_APOC)) return s->taken[k];
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->taken[k] + w2 * s->tk2[k] + w4 * s->tk4[k];
 }
-double plain_of(const Row* r, const St* s, int t, double now) {
+double taken_of(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, taken_of_a(r, s, k, t, now)); }
+double plain_of_a(const Row* r, const St* s, int t, double now) {
   if (t == 0 && vend_on(s, now)) return s->taken_m[K_PLAIN];
   if (!s->direct || !(r->imask & I_APOC)) return s->plain;
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->plain + w2 * s->plain2 + w4 * s->plain4;
 }
+double plain_of(const Row* r, const St* s, int t, double now) { return inc_arm(r, t, plain_of_a(r, s, t, now)); }
 
 double dcs(const Row* r, const St* s, double now) {
   double value = 31.0 + 0.75 * r->agi + r->damage;
@@ -383,7 +387,7 @@ double hit_pre(const Row* r, St* s, int name, int kind, double raw, double pot_s
                double inc, double chance, double tries, int* vend_out) {
   int vend = (t == 0) && vend_on(s, when);
   double amount = amount_of(r, s, kind, raw, pot_scale, t, when, inc, chance, vend);
-  double dealt = amount * (vend ? s->taken_m[kind] : taken_of(r, s, kind, t, when));
+  double dealt = amount * taken_of(r, s, kind, t, when);
   if (s->direct && kind != K_ENH) dealt *= INC_MALLET(r, kind == K_PLAIN);
   add_src(s, name, dealt * count);
   if (s->direct && kind != K_ENH) {
@@ -452,7 +456,9 @@ double attack_inc(const Row* r, const St* s, double when, int behind, int dispat
 void rupture_direct(const Row* r, St* s, double now, double n, double dealt, double chance) {
   if (!s->direct) { if (n == 1.0) ap_attack(&s->ap, now, chance); return; }
   if (n <= 0.0) return;
+  { int oc = s->code_at; if (1) s->code_at = 1;
   inc_on_attack(r, s, 0, now, n, chance, 2.0 + r->rating, r->agi, dcs(r, s, now));
+  s->code_at = oc; }
   inc_code(r, s, 0, now, n, chance, 2.0 + r->rating, dealt * n, 0);
 }
 
@@ -551,7 +557,7 @@ int pay(const Row* r, St* s, double cost, double now) {
 }
 
 double cooldown_of(double base, const Row* r, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -560,6 +566,7 @@ double cast(const Row* r, St* s, int name, double now, double extra, double cost
   if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = name; }
   s->nact++;
 #endif
+  if (s->direct) inc_cast(r, s, now, name);
   if (s->direct && s->hp_on) { s->tnow = now; cast_heal(r, s, now, cost); dinc_update(r, s); }
   if (r->mask & S_SULF) s->armed = 1;
   return now + (CAST_POINT + CAST_BACKSWING) + extra + r->cast_lock;
@@ -738,6 +745,13 @@ double fight(const Row* r, int* status) {
     if (s.status) break;
     if (s.direct) {
       inc_bv_flush(r, &s, r->agi, 0);
+      if (X3(r, X3_I0SP)) {  /* Butterfly: the Luck grows */
+        s.combat_p = 0.08 * s.lm;
+        s.coup_attack = chance01(0.07 * s.lm);
+        s.coup_phys = chance01(0.04 * s.lm);
+        s.hidden_p = chance01(0.35 * s.lm);
+        s.storm_p = chance01(0.08 * s.lm);
+      }
       /* Chromatic Hourglass: Q = Shadowstep A04G */
       s.nxt[B_SSTEP] = inc_hourglass(r, &s, s.last_w, s.nxt[B_SSTEP], cooldown_of(9.0, r, 0.0));
     }
@@ -952,7 +966,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1233,7 +1246,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("rogue"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1249,8 +1262,8 @@ TALENT_BITS = {
     # rogue.IGNORED_TALENTS: no effect on the fight
     "I049": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"subtlety": 0, "combat": 1}
 # Part B (2026-12-23): every build runs the direct path (Stealth's 30% evasion and the items' hit factors decide the
 # landed dummy hits); -DINC_OFF=1 replays the Part-A fixtures. Class reader of the layer: Vanish (evaded attacks).
@@ -1340,12 +1353,12 @@ class RogueCL(C.ExactCL):
     TALENT_NAMES = TALENT_NAMES
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
-    NSRC, MAXA = 27, 160
+    NSRC, MAXA = 34, 160
 
     @property
     def SOURCE_NAMES(self):  # noqa: N802 - the class attribute of the other engines
         return ("Автоатака", STRIKE[self.spec], "Shadowstep", "Fan of Knives", "Rupture", "Vendetta", "Paranoia",
-                "Hidden Blades", "Coup de Grace", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", *LAYER_SOURCES)
+                "Hidden Blades", "Coup de Grace", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", *LAYER_SOURCES) + INC.EX_SOURCES
 
     @property
     def ACTION_NAMES(self):  # noqa: N802

@@ -31,8 +31,8 @@ class ForcedPieces(Space):
         legs = sum(piece.kind == "leg" for piece in fixed)
         orbs = sum(piece.kind == "orb" for piece in fixed)
         amps = sum(1 for piece in fixed if piece.amp)
-        if legs > 1 or orbs > 1 or amps > 1:
-            raise RuntimeError("две легендарки, две сферы или два усилителя среди закреплённых")
+        if legs > 1 or orbs > 1:
+            raise RuntimeError("две легендарки или две сферы среди закреплённых")
         rest = [piece for piece in pieces if piece.code not in forced]
         super().__init__(rest, talents, glyphs, slots=6, **kwargs)
         self.forced = tuple(forced)
@@ -65,8 +65,6 @@ class ForcedPieces(Space):
                 continue
             rank -= skip
             if piece.amp:
-                if amp != 0:
-                    raise RuntimeError("сбой нумерации усилителя")
                 chosen.append(piece.code)
                 item += 1
                 slots -= 1

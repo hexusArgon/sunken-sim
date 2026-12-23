@@ -728,7 +728,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
 - **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren, Tidewarrior, Tinker,
   Warlock and Witch Doctor (`farm/top.py` GLYPH_INCLUDE, user decision 2026-12-23).
 
-Not modelled yet: see the audit at the end of this file.
+Not modelled: the list at the end of this file.
 
 ## Open item gaps found 2026-12-04 (all classes)
 
@@ -753,32 +753,55 @@ Func041 multiplies DAMAGE_TYPE_DISEASE (Attrition) by the armour itself because 
 Kernels: `INC_ENH(armour)` for ENHANCED, `item_magic` for the items' MAGIC damage. INC_OFF keeps the frozen Part A model.
 I0BM's 50 damage has no NextDamageType: untyped (it was Magical).
 
-## Items counted by their stats only (audit 2026-12-23)
+## Item effects (2026-12-23, all classes)
 
-Every pool item whose code no kernel reads was checked against its tooltip and against the sheet the kernel builds. The
-stats of these items are right, the effect below is missing. Left out here: healing, defence, taunts, trophies on kills.
+The audit of 2026-12-23 found about 90 pool items whose stats were counted and whose effect was not. They are in
+`incoming_cl.py` now (INC_BITS3 / INC_BITS4: one line per item with the map's numbers; `inc_sheet_ex`, `inc_dyn`, `inc_cast`,
+`inc_x_attack`, `inc_periodic`, `inc_x_flush`), and in every kernel. A build without any of them is unchanged bit for bit.
+Numbers are the map's (triggers, object data), not the tooltip's: Endurance Aura gives 12%, Stormpike 5 / 10 / 15% Haste.
 
-- **The fourth talent of the Forbidden Seal** (shop, I056 / I04B / I04G / I04K / I06U / I0A5): HasForbiddenSeal treats it like
-  the Mind Amplifier (A0BE level 3 + 1), the search gives the fourth pick to I0IC only.
-- **Damage multipliers and auras**: Void Hunter I02N (+25% to the marked unit, -5% to the others), Unstable Energy Rod I0VD
-  (+12% Magical / Physical), War Drums I02O (+15% attack speed, +15% auto attacks), General's Warhelm nflg and Witchcraft
-  Relic I0TY (+12% attack speed), Soothing Harp I077 (+12% crit), Jade Forest Sabatons I0IF (+10% Luck), Staff of Dark
-  Rituals I0IG (+5 Potency), Belt of the Warchief I0UE (+12 Mastery), Archdruid's Cowl rej6 (+15% above 75% mana),
-  Progenitor Orb tmsc, Hand of Hatred sor3, Echo of the Night Forest I0T1, Soulcrown I0D5, Butterfly I0SP (Luck stacks),
-  Hammer of Twillight I0H8, Stormpike I0P0, Thorim's Hand I0IQ, Windseeker I0IJ, Runic Gauntlets I06R, Cenarion Helm I0IN,
-  Tribal Feather Crown I0VC.
-- **Armour of the target**: Phantom's Blade I007 (3), Claw of Soggoth I0DE (5), The Shadow Seal I0IA and Shroud of the
-  Nathrezim I0NF (2).
-- **On attack**: Emerald Sword I0D7, Cinderblade I00F, Stormforged Axe I0CX, Tidebringer I03O, Eredar's Grasp I072,
-  Armageddon's Blade I073, Aruthar's Warblade I0J2, Viper I026, Band of Flame I02A, Claw of N'zoth I03A, Darkflayer I0GJ,
-  Arcane Reaper sor7, the cleaves of Sunfire Sword I065 and Windcutter I0DJ, Beads of Madness I0VA, the stuns of I0D6,
-  I0ON, I0IW, war2.
-- **On cast**: Faerie Charm I0FE, Skull of Ravius I071, Staff of the Magister I0HK, Witchwood Sword I0ID / I0ST, Raging Core
-  Pendant I0SZ / I0T0, Darkflayer Skull shrs, Soulchain Talisman olig, The White Ram I0D2, Springheaven Wand I0QU, Eye of
-  Discord I0OO, Skyfeather Crown I01F, Serpent Staff I00O, The Hive Ring flag.
-- **On their own**: Arcane Ring I029, Vane's Fate I02M, Silver Bow I01Z, Deranged Cannon sor2, 20 damage per second auras
-  (sor8, I0IO, I0DR, I065), Radiation Gauntlets I039.
-- **Stores and cooldowns**: Sanguine Gaze I00N, Dinokeeper's Rod I0SV, Scepter of Tides I07S, Mok'Nathal Vestment I0NH,
-  Dragonscale Leggings pgin, Colossal Sledgehammer I0E4, Convergence of Fates I07L (-1.5 s on cooldowns of 10 s and more),
-  Vial of Arcpower uflg, summoning and nuking Use items.
+- **Multipliers and auras**: Void Hunter, Unstable Energy Rod, Runic Gauntlets, War Drums, General's Warhelm, Witchcraft Relic,
+  Soothing Harp, Jade Forest Sabatons, Staff of Dark Rituals, Belt of the Warchief, Cenarion Helm, Archdruid's Cowl, Progenitor
+  Orb, Hand of Hatred (solo + 5%), Echo of the Night Forest, Soulcrown, Butterfly, Hammer of Twillight, Stormpike, Thorim's
+  Hand, Windseeker, Jade Wolf Statue. Timed ones change the row's Haste, attack speed, Mastery, typed damage and Luck during
+  the fight (`inc_dyn`, once per event); chances are expectations.
+- **Armour of the target** (`inc_arm`): Dread Aura - 2 on every dummy (The Shadow Seal, Shroud of the Nathrezim: one aura), Claw of
+  Soggoth - 5 and Phantom's Blade - 3 on the attacked dummy. Only NORMAL and DISEASE damage gain, summons too.
+- **On attack**: Emerald Sword, Cinderblade, Eredar's Grasp, Aruthar's Warblade, Viper, Band of Flame, Claw of N'zoth, Armageddon's
+  Blade, Sunfire Sword, Windcutter, The White Ram, Darkflayer, on every IsDamageAttack; the native orbs (Stormforged Axe,
+  Tidebringer, Arcane Reaper) and bashes (Bonecrackers, Mechanical Mace, Lightbringer, Ogre Warclub) on real attacks only.
+- **On cast**: Faerie Charm, Skull of Ravius, Staff of the Magister, both Witchwood Swords, both Raging Core Pendants, Darkflayer
+  Skull, Soulchain Talisman, Eye of Discord, Skyfeather Crown, Serpent Staff, The Hive Ring, the Thunder of I08T. What a button is
+  for the map (Q, cast on an enemy, damage type, base cooldown) is in `SPELLS`, read off CDR_Cast_And_Spell_Types and w3a.
+- **On their own**: Arcane Ring, Vane's Fate, Deranged Cannon, Silver Bow, the immolation A0KH of four items (one ability: it does
+  not stack), Radiation Gauntlets.
+- **Stores and cooldowns**: Sanguine Gaze, Dinokeeper's Rod, Mok'Nathal Vestment, Dragonscale Leggings, Colossal Sledgehammer,
+  Convergence of Fates, Temporal Manipulator, Vial of Arcpower, Frostwolf Insignia, Beads of Madness, Ocean Chestplate, Robes of
+  Azshara.
 - **Class items**: Priest I0SE, I0SG, I0SH, I0SI; Feral Druid I0RX.
+- **Glyph of Thunder I0H5** in every class (17 kernels had it as "no effect"): 18% x Luck, untyped with armour. Priest and Mage had
+  it as Magical Type with spell crit and without Luck.
+- **Forbidden Seal**: every seal gives the fourth talent (HasForbiddenSeal), like the Mind Amplifier.
+
+Map anomalies, done as on the map: Thorim's Hand multiplies (10 + 20% of all stats) by 40% of Attack Damage for the Intelligence
+hero and adds it for the other two (PreDamage_Dummies n06E); Mok'Nathal Vestment looks for summons of the attacker's owner, so the
+hero always strikes itself; Scepter of Tides I07S has no trigger at all: only its stats count; Glyph of Thunder with Amplifying
+Bracers (Physical) gets the type without the x 1.5.
+
+ASSUMPTIONS: the dummies have mana (Arcane Reaper); the - 5 / - 3 armour debuffs of attacks are always up on dummy 0; Runic
+Gauntlets and Skyfeather Crown are bound to one spell for the whole fight (`SPELLS`, B); Vial of Arcpower is used as soon as the Q
+cools down; the Feral Druid enters its form as the fight begins (I0RX: 10 s); one instance of Dinokeeper's Rod adds at most the
+hero's DCS; an armour debuff over a mixture of armour states (Apocalypse) acts on the mean factor.
+
+Ledger names (`EX_SOURCES`): attack procs, casts, periodic, stores, extra attacks, helpers, hits without procs.
+
+## Not modelled (2026-12-23)
+
+- **Use items** that hit or summon: I01R, I02P, I05B, I068, I0CW, I082, I094, I09J, I0D3, I0DQ, I0EQ, I0TN, rots, the button of I0DR.
+- **Need an allied hero**: Tribal Feather Crown I0VC, Springheaven Wand I0QU, the + 2 Potency per ally of I0IG, Hand of Hatred's 20%.
+- **Need movement or a boss**: I0HZ, I0GL, I027. **Trophies on kills**, taunts.
+- **Healing and defence**: heals of I0NF, I0J5, I0VA's extra pressure, the shield of Runesword I0HT and its mana, Lightbringer's sprites,
+  the 40% weaker blows of Eye of Discord, the self-stun of `soul`, Glyph of Renewal.
+- **Class items without damage or by rare events**: Shaman I0QO, Berserker I0U3 / I0U4, Feral Druid I0UZ.
+- Class stuns reach Colossal Sledgehammer in Paladin, Tidewarrior, Tinker and Windmaster only.
+- Glyph of Arc Striking I0EN.

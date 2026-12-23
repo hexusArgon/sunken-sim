@@ -54,7 +54,7 @@ KERNEL = r"""
 #define REPORT 0
 #endif
 #define MAXA 160
-#define NSRC 37
+#define NSRC 44
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 
 #define FIGHT 30.0
@@ -76,6 +76,7 @@ KERNEL = r"""
 #define LEVEL 15
 #define CLS_INT_HERO 1
 #define CLS_SUMMONS 1  /* hydras: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
+#define CLS_SUMMON_SRC (1UL<<14 | 1UL<<15 | 1UL<<35 | 1UL<<36)  /* the summons' ledger ids (Dinokeeper's Rod) */
 /* INC_OFF 1 (tests only): the kernel before the incoming layer (the compiled path for every build) */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -483,12 +484,13 @@ double m_pen(const Row* r, double a, int kind) {
   if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
   return v;
 }
-double m_armor(const Row* r, St* s, int t, double now, int kind) {
+double m_armor_a(const Row* r, St* s, int t, double now, int kind) {
   if (!(r->imask & I_APOC)) return m_pen(r, 15.0, kind);
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * m_pen(r, 15.0, kind) + w2 * m_pen(r, 13.0, kind) + w4 * m_pen(r, 11.0, kind);
 }
+double m_armor(const Row* r, St* s, int t, double now, int kind) { return inc_arm(r, t, m_armor_a(r, s, t, now, kind)); }
 
 void dadd(St* s, int id, double amount) {
   ulong bit = 1UL << id;
@@ -950,7 +952,7 @@ void finish_blast(St* s, Row* r, HP* h, Comp* c, double now, __global const doub
 void resolve(St* s, Row* r, HP* h, Comp* c, int name, double now, __global const double* p120, __global const double* p115) {
   double tg = (double)r->targets;
   cast_lance(s, r, h, c, now);
-  if (GM(r, G_THUN)) {
+  if (GM(r, G_THUN) && !s->direct) {
     double taken = 0.18 * tg * bite_all(s, r, now);
     add(s, r, h, c, now, K_THUNDER, 0.18 * tg, taken, taken, 0, 0, -1);
   }
@@ -969,6 +971,10 @@ void resolve(St* s, Row* r, HP* h, Comp* c, int name, double now, __global const
     if (SP_FIRE) {
       spawn_hydras(s, r, now, 3.0, s->hydra_duration);
     } else if (SP_FROST) {
+      if (s->direct && r->x_dyn) {  /* the timed Haste of the items */
+        s->waves = (int)(5.0 * ((r->mask & S_MANT) ? (1.20 + r->haste) : (1.0 + r->haste)) + 0.50);
+        s->wave_gap = 1.0 / (1.0 + r->haste);
+      }
       s->blizzard_until = now + (double)s->waves * s->wave_gap;
       for (int w = 0; w < s->waves; w++) push(s, now + (double)w * s->wave_gap, E_WAVE);
     } else {
@@ -1010,7 +1016,7 @@ void begin_cast(St* s, Row* r, int name, double now) {
   double back = spent * r->cast_refund + r->cast_refund_flat + r->cast_refund_mastery * r->mastery;
   double v = s->mana + back;
   s->mana = (r->mana_max <= v) ? r->mana_max : v;
-  double duration = s->spell_cd[name];
+  double duration = s->spell_cd[name] * inc_hratio(r);
   if (r->mask & S_SULF) s->armed = 1;
   s->busy_until = now + CAST_POINT + CAST_BACKSWING + r->cast_lock;
   s->hero_ready = s->busy_until;
@@ -1026,6 +1032,7 @@ void begin_cast(St* s, Row* r, int name, double now) {
   }
   push(s, now + CAST_POINT, E_FIN0 + name);
   act(s, now, name);
+  if (s->direct) inc_cast(r, s, now, name);
   if (s->direct && s->hp_on) { s->tnow = now; cast_heal(r, s, now, spent); }
 }
 
@@ -1127,7 +1134,7 @@ double fight(Row* r, int bound, int* status_out, __global const double* p120, __
   s.costs[B_LB] = 30.0; s.costs[B_HY] = SP_ARCANE ? 0.0 : 40.0; s.costs[B_AB] = 0.0; s.costs[B_RF] = 40.0;
   for (int b = 0; b < 4; b++) {
     double temp = r->cd_temp * ((bound == b) ? 0.70 : 1.0);
-    double v = (base_cd[b] * temp - r->flat_cdr - extra[b]) / (1.0 + r->haste);
+    double v = (base_cd[b] * temp - (r->flat_cdr + inc_flat(r, base_cd[b])) - extra[b]) / (1.0 + r->haste);
     s.spell_cd[b] = (0.5 >= v) ? 0.5 : v;
     s.ready[b] = 0.0;
   }
@@ -1328,7 +1335,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1502,7 +1508,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   if (GM(r, G_BEAST)) r->beast = 25.0;
   (void)inc_sheet_finish(r, r->hp);
   /* the direct path: anything of the incoming layer or a map fix in the build (docs/mage.md) */
-  r->direct = !INC_OFF && (r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
+  r->direct = !INC_OFF && (r->x_any || r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
               || r->armor_pen != 0.0 || (mask & (S_FORB | S_SULF | S_VOID | S_ICLV)) != 0UL || GM(r, G_BLOOD)
               || GM(r, G_HELL));
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
@@ -1673,7 +1679,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 #endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("mage") + "#define CLS_MAG mag_sum\n#define CLS_PHY phys_sum\n")
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 
@@ -1984,12 +1990,12 @@ class MageCL(C.ExactCL):
                     "Blood Violence", "Удар тьмы", "Отражение урона", "Sunstrider Crown", "Shield of Death",
                     "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws",
                     "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)",
-                    "Crown of the Scourgelord", "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Crown of the Scourgelord", "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit") + INC.EX_SOURCES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "bomb_period", "cd_temp", "flat_cdr", "armor_pen", "spell_mult",
                  "attack_potency", "auto_pct", "attack_base", "arch", "bound")
     BOOL_STATS = ()
-    NSRC, MAXA = 37, 160
+    NSRC, MAXA = 44, 160
 
     @property
     def ACTION_NAMES(self):  # noqa: N802 - the class attribute of the other engines
@@ -2019,9 +2025,9 @@ class MageCL(C.ExactCL):
     def refine(self, chunk: int, equipped: tuple, talent_codes, glyph_codes, picks_without, picks_with, glyph_picks):
         """farm.score.finish_sextuple for this Mage spec, every fight on the device."""
         from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, points_payload
-        from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS
 
-        picks = picks_with if any(item.rawcode == MIND_AMPLIFIER for item in equipped) else picks_without
+        picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
         values = self.scores(chunk, [(c, (), {}) for c in combos])
         best_dps = -1.0
@@ -2091,12 +2097,13 @@ def random_builds(space, count: int, seed: int) -> list:
     import random
 
     from sunken_sim.esc import ESC_ATTRS
+    from sunken_sim.shadow import TALENT_SLOT_ITEMS
 
     rng = random.Random(seed)
     out = []
     for chunk in sample(space, count, seed):
         codes = space.decode(chunk)[0]
-        picks = space.picks_with if "I0IC" in codes else space.picks_without
+        picks = space.picks_with if set(codes) & TALENT_SLOT_ITEMS else space.picks_without
         talents = tuple(rng.sample(list(space.talents), picks)) if rng.random() < 0.9 else ()
         glyphs = tuple(rng.sample(list(space.glyphs), space.glyph_picks)) if rng.random() < 0.8 else ()
         points = {a: 0 for a in ESC_ATTRS}

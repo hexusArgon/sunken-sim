@@ -49,7 +49,7 @@ def legal_sets(pieces: list[Piece], slots: int, must_amp: bool) -> list[tuple[st
         walk(index + 1, left, leg, orb, amp, chosen)
         piece = pieces[index]
         if piece.amp:
-            counts = [1] if not amp else []
+            counts = [1]
             next_leg, next_orb, next_amp = leg, orb, True
         elif piece.kind == "leg":
             counts = [1] if not leg else []
@@ -90,6 +90,7 @@ class SpaceTest(unittest.TestCase):
             Piece("A", "one"),
             Piece("L", "leg"),
             Piece("M", "one", amp=True),
+            Piece("N", "one", amp=True),
             Piece("O", "orb"),
             Piece("S", "stack"),
         ]
@@ -114,6 +115,20 @@ class SpaceTest(unittest.TestCase):
         self.assertEqual(len(set(decoded)), len(decoded))
         self.assertEqual(set(decoded), set(rows))
         self.assertEqual(len(space.decode(0)[0]), 2)
+
+    def test_forbidden_seals_are_in_the_pool_with_four_talents(self) -> None:
+        from farm.catalog import load
+        from farm.top import SEALS
+
+        space, items = load("rogue", "combat", "mixed", None, 60)
+        self.assertEqual({p.code for p in space.pieces if p.amp}, {"I0IC", *SEALS})
+        self.assertEqual((space.picks_without, space.picks_with), (3, 4))
+        # two modes together: legal, still one extra talent
+        rng = __import__("random").Random(3)
+        seen = [set(space.decode(rng.randrange(space.count_without, space.total))[0]) & {"I0IC", *SEALS} for _ in range(400)]
+        self.assertTrue(all(seen))
+        self.assertTrue(any(len(s) == 2 for s in seen))
+        self.assertFalse(any(set(space.decode(rng.randrange(space.count_without))[0]) & {"I0IC", *SEALS} for _ in range(200)))
 
     def test_out_of_range(self) -> None:
         space = Space([Piece("S", "stack")], ["a", "b", "c"], ["x", "y"], slots=1, picks_without=1, picks_with=1, glyph_picks=1)

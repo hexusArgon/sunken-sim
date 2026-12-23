@@ -336,7 +336,7 @@ void summon(St* s, double now, int count) {
 
 inline double cooldown(const St* s, const Row* tl, double base, int key) {
   double temp = tl->cd_temp * ((s->bound == key) ? 0.70 : 1.0);
-  double v = (base * temp - tl->flat_cdr) / (1.0 + tl->haste);
+  double v = (base * temp - (tl->flat_cdr + inc_flat(tl, base))) / (1.0 + tl->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -679,7 +679,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1107,6 +1106,7 @@ KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the shaman's own */
 #define LEVEL 15
 #define CLS_SUMMONS 1   /* Feral Spirits and the totem: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<7 | 1UL<<23 | 1UL<<24)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define BS 8
 @INC_HEAD@
 /* INC_OFF 1 (tests only): the Part-A kernel (no incoming hits, no direct path) */
@@ -1114,7 +1114,7 @@ KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
 #define INC_OFF 0
 #endif
 #define NNEG 32""")
-KERNEL = _rep(KERNEL, "#define NSRC 12\n", "#define NSRC 29\n")
+KERNEL = _rep(KERNEL, "#define NSRC 12\n", "#define NSRC 36\n")
 KERNEL = _rep(KERNEL, "#define S_SILM (1UL<<20)\n", """#define S_SILM (1UL<<20)
 #define S_VOID (1UL<<21)   /* Voidseeker Hood I07Y: Magical Type damage ignores 2 armour */
 #define S_ICLV (1UL<<22)   /* Iron Cleaver I055: Physical Type damage and attacks ignore 3 armour */
@@ -1249,12 +1249,13 @@ double cls_buffs(const Row* r, St* s, int t, double now) {
   return ((r->imask & (I_FORB | I_ICLE)) || INC2(r, I2_COLD)) ? CH_MASS(s, t, now) : 0.0;
 }
 /* the armour factor of kind k on dummy t: Apocalypse's faerie fires mix armour 13 / 11 in */
-double tkt(const Row* r, const St* s, int k, int t, double now) {
+double tkt_a(const Row* r, const St* s, int k, int t, double now) {
   if (!(r->imask & I_APOC)) return s->q->tk[k][0];
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->q->tk[k][0] + w2 * s->q->tk[k][1] + w4 * s->q->tk[k][2];
 }
+double tkt(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, tkt_a(r, s, k, t, now)); }
 """)
 KERNEL = _rep(KERNEL, """  double bonus = (TM(tl, T_WRATH) && totem_up(s, now)) ? 6.0 : 0.0;
   return tl->mastery + bonus;""", """  double bonus = (TM(tl, T_WRATH) && totem_up(s, now)) ? 6.0 : 0.0;
@@ -1466,7 +1467,7 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
 /* pending.sort() order of (time, name)""")
 # cast: Spellcast heals (direct path)
 KERNEL = _rep(KERNEL, "  act(s, now, name);\n  if (name == B_CHAIN) s->next_chain",
-              "  act(s, now, name);\n  if (s->direct && s->hp_on) { s->tnow = now; cast_heal(tl, s, now, costs[name]); dinc_update(tl, s); }\n"
+              "  act(s, now, name);\n  if (s->direct) inc_cast(tl, s, now, name);\n  if (s->direct && s->hp_on) { s->tnow = now; cast_heal(tl, s, now, costs[name]); dinc_update(tl, s); }\n"
               "  if (name == B_CHAIN) s->next_chain")
 # on_attack: shield charge and the auto attack on dummy 0, the attack effects, Orb / Sulfuras / echo per dummy, swing
 KERNEL = _rep(KERNEL, """    s->charges -= spent;
@@ -1582,6 +1583,7 @@ KERNEL = _rep(KERNEL, """  q.echo_ch = 0.10 * (1.0 + sc->luck);
   q.nord = 0; q.seen = 0UL;
   s.bound = bound; s.status = 0;
   /* Part B: the direct path (tl == sc there) and the incoming layer */
+  if (sc->x_any) tl = sc;  /* the timed item buffs change the row: one row */
   s.direct = !INC_OFF; s.sc = sc; s.q = &q; s.targets = sc->targets; s.lm = 1.0 + sc->luck; s.tnow = 0.0;
   s.ls_ready = 0.0;
   for (int d = 0; d < 3; d++) {
@@ -1656,7 +1658,7 @@ KERNEL = _rep(KERNEL, "    __global const double* base, __global const double* n
               "    __global const double* base, __global const double* negt, __global const ulong* pimask, \\\n"
               "    __global const double* pinc, __global const double* phealth\n\n#define TAB_INIT")
 KERNEL = _rep(KERNEL, "T.base = base; T.negt = negt;\n", "T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc; T.phealth = phealth;\n")
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("shaman") + "#define CLS_MAG mag_sum\n#define CLS_PHY x_phys0\n")
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1731,12 +1733,12 @@ class ShamanCL(C.ExactCL):
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
                     "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence",
                     "Sigil of Al'ar", "Black Raven", "Dinokeeper's Warmace", "Shugi's Swimsuit", "Signet of the Swarm",
-                    "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                    "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
     ACTION_NAMES = BUTTON_NAMES
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "mana_max", "mana_regen", "swing", "cd_temp", "flat_cdr", "armor_pen", "bound", "spell_crit")
     BOOL_STATS = ("spell_crit",)
-    NSRC, MAXA = 29, 160
+    NSRC, MAXA = 36, 160
 
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """class_cl report plus the Elemental Orb mode, the Diamond Ring binding and the ESC-only sheet lines."""

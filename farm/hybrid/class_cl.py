@@ -491,9 +491,9 @@ class ExactCL:
     def refine(self, chunk: int, equipped: tuple, talent_codes, glyph_codes, picks_without, picks_with, glyph_picks):
         """farm.score.finish_sextuple for this hero/spec, every fight on the device."""
         from sunken_sim.esc import ESC_ATTRS, ESC_CAP, apply_points, empty_points, points_payload
-        from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS, Build
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS, Build
 
-        picks = picks_with if any(item.rawcode == MIND_AMPLIFIER for item in equipped) else picks_without
+        picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
         values = self.scores(chunk, [(c, (), {}) for c in combos])
         best_dps = -1.0
@@ -716,13 +716,13 @@ def full_space(hero: str, class_name: str, talents) -> tuple:
     from farm.space import Piece, Space
     from sunken_sim.library import load_items
     from sunken_sim.search import GLYPHS, _item_kind, pools_for
-    from sunken_sim.shadow import MIND_AMPLIFIER
+    from sunken_sim.shadow import TALENT_SLOT_ITEMS
 
     shop, drop, legs = pools_for(load_items(), class_name)
     items = {}
     for item in shop + drop + legs:
         items.setdefault(item.rawcode, item)
-    pieces = [Piece(code, _item_kind(items[code]), amp=code == MIND_AMPLIFIER, name=items[code].name)
+    pieces = [Piece(code, _item_kind(items[code]), amp=code in TALENT_SLOT_ITEMS, name=items[code].name)
               for code in sorted(items)]
     space = Space(pieces, sorted(talents), sorted(GLYPHS), picks_without=3, picks_with=3,
                   talent_names=dict(talents), glyph_names=dict(GLYPHS))

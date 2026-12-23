@@ -57,7 +57,7 @@ KERNEL = r"""
 #define NPAL 14
 #define MAXO 64
 #define MAXH 96
-#define NSRC 27
+#define NSRC 34
 
 #define S_SULF (1UL<<0)
 #define S_ORB  (1UL<<1)
@@ -97,6 +97,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_REPL (1u<<7)
 #define G_FREN (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -156,7 +157,7 @@ typedef struct {
 } Row;
 
 typedef struct {
-  double src[NSRC]; int ord[NSRC]; int nord; uint seen;
+  double src[NSRC]; int ord[NSRC]; int nord; ulong seen;
   double taken, attack_c, spell_c, knowledge, echo_ch;
 } Sco;
 
@@ -190,7 +191,7 @@ inline double exec_factor(const Row* r, double t) {
 }
 
 inline void add_src(Sco* q, int id, double amount) {
-  uint bit = 1u << id;  /* NSRC <= 32 */
+  ulong bit = 1UL << id;
   if (q->seen & bit) q->src[id] = q->src[id] + amount;
   else { q->seen |= bit; q->ord[q->nord++] = id; q->src[id] = 0.0 + amount; }
 }
@@ -339,12 +340,13 @@ double pool_m(const Row* r, St* s, int t, double now) {
   return pool_of(r, s, t, now, 15.0);
 }
 /* the armour factor of kind k on dummy t: Apocalypse's faerie fires mix armour 13 / 11 in */
-double tkt(const Row* r, const St* s, int k, int t, double now) {
+double tkt_a(const Row* r, const St* s, int k, int t, double now) {
   if (!(r->imask & I_APOC)) return s->tk[k];
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * s->tk[k] + w2 * s->tk2[k] + w4 * s->tk4[k];
 }
+double tkt(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, tkt_a(r, s, k, t, now)); }
 
 /* one scored event: the compiled Part-A emit, or the direct path (per dummy armour kind, DamageIncrease pool,
  * Progenitor Mallet x 0.5 on typed damage, per-damage procs). raw x wt is the Part-A raw; wt = the expected number
@@ -451,7 +453,7 @@ void attack_fx(const Row* r, St* s, double now, double dealt, double power) {
 }
 
 inline double cooldown_of(double base, double haste, const Row* tl) {
-  double v = (base * tl->cd_temp - tl->flat_cdr) / (1.0 + haste);
+  double v = (base * tl->cd_temp - (tl->flat_cdr + inc_flat(tl, base))) / (1.0 + haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -493,6 +495,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
 double fight(const Row* tl, const Row* sc, __global const double* orbit, int olen, int* status) {
 #endif
   St s; Sco q;
+  if (sc->x_any) tl = sc;  /* the timed item buffs change the row: one row */
 #if REPORT
   s.nact = 0;
 #endif
@@ -552,6 +555,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     if (guard > 200000) break;
     if (s.status) break;
     inc_bv_flush(sc, &s, sc->str, 0);
+    if (sc->x_dyn) haste = tl->haste + (double)crusade / 100.0;
     if (s.xa > 0.0) {
       zeal_charges = (zeal_charges > s.xa) ? zeal_charges - s.xa : 0.0;
       fury_attacks += s.xa;
@@ -722,6 +726,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     if (moment == next_cs) {
       if (!pay(&s, tl, 15.0, moment)) { next_cs = moment + 0.25; continue; }
       act(&s, moment, 0);
+      if (s.direct) inc_cast(sc, &s, moment + CAST_POINT, 0);
       cast_heal(sc, &s, moment + CAST_POINT, 15.0);
       cs_until = moment + 4.0;
       if (sulf) s.armed = 1;
@@ -734,6 +739,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     if (moment == next_hammer) {
       if (!pay(&s, tl, 5.0, moment)) { next_hammer = moment + 0.25; continue; }
       act(&s, moment, 1);
+      if (s.direct) inc_cast(sc, &s, moment + CAST_POINT, 1);
       cast_heal(sc, &s, moment + CAST_POINT, 5.0);
       double weights[2] = {1.0, toll};
       double starts[2] = {moment + CAST_POINT, moment + CAST_POINT + 0.5};
@@ -756,6 +762,7 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
     if (hoj && moment == next_hoj) {
       if (!pay(&s, tl, 0.0, moment)) { next_hoj = moment + 0.25; continue; }
       act(&s, moment, 2);
+      if (s.direct) inc_cast(sc, &s, moment + CAST_POINT, 2);
       cast_heal(sc, &s, moment + CAST_POINT, 0.0);
       double raw = (60.0 + 1.75 * tl->str) * (1.0 + 0.01 * tl->intel);
       double mnow = tl->mastery + mastery_bonus;
@@ -804,7 +811,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -962,7 +968,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double regen_stat = inc_sheet_finish(r, r->hp);
   if (!INC_OFF && (r->imask & I_PRIM)) r->phys_add += 0.004 * regen_stat;
   r->pool_on = ((r->imask & (I_GIANT | I_CRIM | I_IGM | I_FURN | I_BLS)) || r->pool_flat != 0.0 || r->voodoo != 0.0) ? 1 : 0;
-  r->direct = (!INC_OFF && (r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
+  r->direct = (!INC_OFF && (r->x_any || r->imask != 0 || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0 || r->armor_pen != 0.0
                || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) || GM(r, G_BV)
                /* Divine Toll's second hammer (25% x Luck): Potency only with that chance */
                || TM(r, T_TOLL) || (mask & S_BELL))) ? 1 : 0;
@@ -1105,7 +1111,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 #endif
 """
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("paladin"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 
@@ -1121,10 +1127,10 @@ TALENT_BITS = {
     "I069": 17, "I09L": 18, "I0I1": 19, "I09Z": 20, "I0OR": 21, "I0OQ": 22, "I0OU": 23,
     "I0OS": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0H0": 7, "I0GZ": 8,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0H0": 7, "I0GZ": 8,
               "I0H6": 9}
 # glyphs that sunken_sim.paladin (stats_of, _mana_regen, the fight) never reads
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"retribution": 0, "protection": 1, "holy": 2}
 NNEG = 32
 
@@ -1233,13 +1239,13 @@ class PaladinCL(C.ExactCL):
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia",
                     "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar",
                     "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord",
-                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit") + INC.EX_SOURCES
     ACTION_NAMES = ("Crusader Strike", "Blessed Hammer", "Hammer of Justice")
     STAT_KEYS = ("str", "agi", "int", "potency", "mastery", "damage", "crit", "rating", "haste", "attack_speed",
                  "magic_add", "phys_add", "armor_pen", "cd_temp", "flat_cdr", "luck", "mana_max", "mana_regen",
                  "auto_pct", "attack_potency", "spell_mult", "spell_crit", "galactic", "cast_stun_lock")
     BOOL_STATS = ()  # paladin.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 27, 160
+    NSRC, MAXA = 34, 160
     TABLE_KEYS = ("dp0", "dp1", "count_without", "total", "npieces", "pkind", "pamp", "fold", "uniq", "pmask", "psrc",
                   "pal", "base", "orbit", "olen", "negt", "pimask", "pinc")
     SCALARS = {"count_without": np.int64, "total": np.int64, "npieces": np.int32}

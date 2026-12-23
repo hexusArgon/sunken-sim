@@ -6,7 +6,7 @@ not separate numbers: a worker scores them only when the item DPS beats the
 
 Item sets are combinations in rawcode order: one legendary, one orb, a
 stacking item may fill several slots, everything else is a single copy.
-Sets that include Mind Amplifier are numbered after the sets that do not.
+Sets that include Mind Amplifier or a Forbidden Seal (a fourth talent) are numbered after the sets that do not.
 """
 
 from __future__ import annotations
@@ -90,9 +90,8 @@ class Space:
                                 table[self._idx(item, 0, leg, orb, amp)] = 1 if ok else 0
                                 continue
                             total = self._cell(table, item + 1, slots, leg, orb, amp)
-                            if piece.amp:
-                                if amp == 0:
-                                    total += self._cell(table, item + 1, slots - 1, leg, orb, 1)
+                            if piece.amp:  # Mind Amplifier, Forbidden Seals: any number of them, one talent slot
+                                total += self._cell(table, item + 1, slots - 1, leg, orb, 1)
                             elif piece.kind == "leg":
                                 if leg == 0:
                                     total += self._cell(table, item + 1, slots - 1, 1, orb, amp)
@@ -124,8 +123,6 @@ class Space:
                 continue
             rank -= skip
             if piece.amp:
-                if amp != 0:
-                    raise RuntimeError("сбой нумерации усилителя")
                 chosen.append(piece.code)
                 item += 1
                 slots -= 1

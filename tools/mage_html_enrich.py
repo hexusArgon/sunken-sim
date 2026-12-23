@@ -42,7 +42,7 @@ from farm.catalog import load  # noqa: E402
 from farm.hybrid.mage_cl import FIGHT, LEVEL  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
-from sunken_sim.shadow import MIND_AMPLIFIER, Build  # noqa: E402
+from sunken_sim.shadow import TALENT_SLOT_ITEMS, Build  # noqa: E402
 
 
 
@@ -180,7 +180,7 @@ def enrich(entry: dict) -> dict:
         actions.append(["до боя", f"Diamond Ring → привязка {report.bound_spell}"])
     actions += [[f"{t:.2f}", name] for t, name in report.actions]
 
-    picks = SPACE.picks_with if any(it.rawcode == MIND_AMPLIFIER for it in items) else SPACE.picks_without
+    picks = SPACE.picks_with if any(it.rawcode in TALENT_SLOT_ITEMS for it in items) else SPACE.picks_without
     talent_dps: dict[str, float] = {}
     combos = list(itertools.combinations(sorted(FARM_TALENTS), picks))
     for combo, dps in zip(combos, scan(entry, items, [(c, glyphs, points) for c in combos])):

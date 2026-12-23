@@ -57,7 +57,7 @@ KERNEL = r"""
 #define NPAL 14
 #define MAXT 8
 #define BS 8
-#define NSRC 29
+#define NSRC 36
 #define LEVEL 15
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 
@@ -91,6 +91,7 @@ KERNEL = r"""
 #define S_SKYW (1UL<<16)   /* Skywrath Ring I0RJ */
 #define S_WWALK (1UL<<28)  /* Windwalker Leggings I0RK */
 @INC_HEAD@
+#define CLS_CRIT_RAW 1
 
 #define T_BLADE (1u<<0)
 #define T_RAGING (1u<<1)
@@ -118,6 +119,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BEAST (1u<<10)  /* Beastfury I0OH: summon crit + 25 */
@@ -254,6 +256,8 @@ void attack_heal(const Row* r, St* s, double now, double dealt);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
 void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 void cast_heal(const Row* r, St* s, double now, double cost);
+void inc_cast(const Row* r, St* s, double now, int spell);
+void inc_sledge(const Row* r, St* s, int t, double now, double w);
 #define WMAST(r, s) (INC_OFF ? (r)->mastery : MAST(r, s))
 
 /* ---- expiry_buff._Buff (Chill) ---- */
@@ -319,7 +323,7 @@ double apoc_mult(const Row* r, const St* s, double a, double p1, double p2, int 
   return (1.0 - w2 - w4) * pen_mult(a, p1, p2) + w2 * pen_mult(a - 2.0, p1, p2) + w4 * pen_mult(a - 4.0, p1, p2);
 }
 /* Shredding Wind: - 2 */
-double taken_of(const Row* r, const St* s, double p1, double p2, int t, double now) {
+double taken_of_a(const Row* r, const St* s, double p1, double p2, int t, double now) {
   double m = shredded(s, t, now);
   if (INC_OFF) {  /* armor_taken(15 - p) */
     if (m <= 0.0) return armor_mult(15.0 - p1);
@@ -328,6 +332,7 @@ double taken_of(const Row* r, const St* s, double p1, double p2, int t, double n
   if (m <= 0.0) return apoc_mult(r, s, 15.0, p1, p2, t, now);
   return (1.0 - m) * apoc_mult(r, s, 15.0, p1, p2, t, now) + m * apoc_mult(r, s, 13.0, p1, p2, t, now);
 }
+double taken_of(const Row* r, const St* s, double p1, double p2, int t, double now) { return inc_arm(r, t, taken_of_a(r, s, p1, p2, t, now)); }
 
 void damage_mana(const Row* r, St* s, double count) {
   if (r->damage_mana_pct != 0.0) {
@@ -437,7 +442,9 @@ double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale
 void code_attack(const Row* r, St* s, double now, int t, double w, double dealt) {
   if (!s->direct || w <= 0.0 || now >= FIGHT) return;
   double chance = crit_chance(r, s, now), mult = 2.0 + crit_rating(r, s, now), power = dcs(s);
+  { int oc = s->code_at; if (1) s->code_at = 1;
   inc_on_attack(r, s, t, now, w, chance, mult, r->agi, power);
+  s->code_at = oc; }
   inc_longbow(r, s, now, t, w, w * share01(chance), power, s->targets);
   inc_code(r, s, t, now, w, chance, mult, dealt * w, 0);
 }
@@ -535,6 +542,7 @@ void rush_land(const Row* r, St* s, double now) {
         inc_ice(r, s, t, now, 1.0 - m, 0);
         inc_ice(r, s, t, now, m, 1);
         inc_stun(s, t, now, m);
+        inc_sledge(r, s, t, now, m);
       }
     }
   }
@@ -615,7 +623,7 @@ int pay(const Row* r, St* s, double cost, double now) {
 }
 
 double cooldown_of(double base, const Row* r, double haste, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + haste);
   return (0.5 >= v) ? 0.5 : v;
 }
 double cast(const Row* r, St* s, int name, double now, double cost) {
@@ -625,6 +633,7 @@ double cast(const Row* r, St* s, int name, double now, double cost) {
     s->nact++;
   }
 #endif
+  if (s->direct) inc_cast(r, s, now, name);
   if (s->direct && s->hp_on) { s->tnow = now; cast_heal(r, s, now, cost); dinc_update(r, s); }
   if (r->mask & S_SULF) s->armed = 1;
   return ((name == B_SKY || name == B_CLOUD) ? now : now + (CAST_POINT + CAST_BACKSWING)) + r->cast_lock;
@@ -947,7 +956,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1238,7 +1246,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("windmaster"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1254,9 +1262,9 @@ TALENT_BITS = {
     "I0MP": 9, "I0MK": 10, "I0OE": 11, "I0OB": 12, "I0OD": 13, "I0DK": 14, "I0GO": 15, "I03R": 16, "I00M": 17,
     "I0MD": 21, "I0MC": 22,  # pages
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"upheaval": 0, "storm": 1, "combat": 2}
 # every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures
 INCOMING_TALENTS = frozenset()
@@ -1348,11 +1356,11 @@ class WindmasterCL(C.ExactCL):
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "pet_damage", "summon_crit")
-    NSRC, MAXA = 29, 160
+    NSRC, MAXA = 36, 160
 
     SOURCE_NAMES = ("Автоатака", "Skyslash", "Tornado", "Lightning Rush", "Windstorm", "Windstorm (атаки)", "Cyclone",
                     "Cyclone (атаки)", "Stormrage", "Illusions", "Charged Blade", "Всплеск огня", "Sulfuras",
-                    "Sulfuras (удар)", *LAYER_SOURCES)
+                    "Sulfuras (удар)", *LAYER_SOURCES) + INC.EX_SOURCES
     ACTION_NAMES = ("Wind Walk", "Tornado", "Skyslash", "Lightning Rush", "Windstorm", "Storm Cloud")
 
     @staticmethod

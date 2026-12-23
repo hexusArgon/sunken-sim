@@ -5,7 +5,7 @@ from __future__ import annotations
 import itertools
 
 from sunken_sim.esc import ESC_ATTRS
-from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS, Build
+from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS, Build
 
 
 def item_dps(hero: str, spec: str, targets: int, items: tuple) -> float:
@@ -47,7 +47,7 @@ def finish_sextuple(
     glyph_picks: int,
 ) -> tuple[float, tuple[str, ...], tuple[str, ...], dict[str, int], int]:
     """Best talents, then glyphs, then greedy ESC points. One fight each for talent/glyph."""
-    picks = picks_with if any(item.rawcode == MIND_AMPLIFIER for item in equipped) else picks_without
+    picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
     fights = 0
     best_talents: tuple[str, ...] = ()
     best_dps = -1.0

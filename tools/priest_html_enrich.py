@@ -42,7 +42,7 @@ from types import SimpleNamespace  # noqa: E402
 
 from sunken_sim.esc import ESC_ATTRS  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
-from sunken_sim.shadow import FIGHT, LEVEL, MIND_AMPLIFIER  # noqa: E402
+from sunken_sim.shadow import FIGHT, LEVEL, TALENT_SLOT_ITEMS  # noqa: E402
 
 
 def _default_farm() -> Path:
@@ -152,7 +152,7 @@ def enrich(entry: dict) -> dict:
         actions.append(["до боя", f"Diamond Ring → привязка {report.bound_spell}"])
     actions += [[f"{t:.2f}", name] for t, name in report.actions]
 
-    picks = SPACE.picks_with if any(it.rawcode == MIND_AMPLIFIER for it in items) else SPACE.picks_without
+    picks = SPACE.picks_with if any(it.rawcode in TALENT_SLOT_ITEMS for it in items) else SPACE.picks_without
     talent_dps: dict[str, float] = {}
     combos = list(itertools.combinations(sorted(FARM_TALENTS), picks))
     for combo, dps in zip(combos, scan(entry, items, [(c, glyphs, points) for c in combos])):

@@ -11,7 +11,7 @@ from farm.paths import data_dir
 from farm.protocol import grouped
 from farm.space import Piece, Space
 
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 # Same eight talents as the current Shadow search.
 SHADOW_TALENTS = ("I0HL", "I0HP", "I0KF", "I0PS", "I0PU", "I0SA", "I0SB", "I0SC")
 RUNEMASTERY = "I0Q8"
@@ -103,7 +103,7 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
     from sunken_sim.library import load_items
     from farm.hybrid.mage_cl import TALENT_NAMES as MAGE_TALENTS
     from sunken_sim.search import GLYPHS, TALENTS, _item_kind, pools_for
-    from sunken_sim.shadow import MIND_AMPLIFIER
+    from sunken_sim.shadow import MIND_AMPLIFIER, TALENT_SLOT_ITEMS
 
     catalog = load_items()
     by_code = {item.rawcode: item for item in catalog}
@@ -140,7 +140,7 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
             Piece(
                 code,
                 _item_kind(item),
-                amp=code == MIND_AMPLIFIER,
+                amp=code in TALENT_SLOT_ITEMS,
                 name=item.name,
             )
         )
@@ -148,19 +148,19 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
     if hero == "mage":
         talents = sorted(code for code in MAGE_TALENTS if code != RUNEMASTERY)
         talent_names = MAGE_TALENTS
-        picks_with = 3
+        picks_with = 4 if any(piece.amp for piece in pieces) else 3
     elif hero == "paladin":
         from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
 
         talent_names = PALADIN_TALENTS
         talents = sorted(PALADIN_TALENTS)
-        picks_with = 3
+        picks_with = 4 if any(piece.amp for piece in pieces) else 3
     elif hero == "shaman":
         from farm.hybrid.shaman_cl import TALENT_NAMES as SHAMAN_TALENTS
 
         talent_names = SHAMAN_TALENTS
         talents = sorted(SHAMAN_TALENTS)
-        picks_with = 3
+        picks_with = 4 if any(piece.amp for piece in pieces) else 3
     else:
         talent_names = TALENTS
         talents = sorted(SHADOW_TALENTS if spec == "shadow" else TALENTS)
@@ -174,6 +174,7 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
 
 def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: tuple = ()):
     from farm.top import MIND_AMPLIFIER, top_items, top_talents
+    from sunken_sim.shadow import TALENT_SLOT_ITEMS
     from sunken_sim.search import GLYPHS, _item_kind
 
     if MIND_AMPLIFIER not in by_code:
@@ -193,7 +194,7 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
     items = {}
     for code in sorted(set(codes)):
         item = by_code[code]
-        pieces.append(Piece(code, _item_kind(item), amp=code == MIND_AMPLIFIER, name=item.name))
+        pieces.append(Piece(code, _item_kind(item), amp=code in TALENT_SLOT_ITEMS, name=item.name))
         items[code] = item
     if len(pieces) < 6:
         raise RuntimeError(f"в топ-{top} меньше шести предметов")
@@ -212,7 +213,7 @@ def _preset_parts(hero: str, spec: str, preset: str, by_code: dict):
     from farm.hybrid.paladin_cl import TALENT_NAMES as PALADIN_TALENTS
     from sunken_sim.search import GLYPHS, TALENTS, _item_kind
     from farm.hybrid.shaman_cl import TALENT_NAMES as SHAMAN_TALENTS
-    from sunken_sim.shadow import MIND_AMPLIFIER
+    from sunken_sim.shadow import MIND_AMPLIFIER, TALENT_SLOT_ITEMS
 
     filename = PRESETS.get(preset)
     if filename is None:
@@ -237,12 +238,12 @@ def _preset_parts(hero: str, spec: str, preset: str, by_code: dict):
     items = {}
     for code in sorted(set(data["items"])):
         item = by_code[code]
-        pieces.append(Piece(code, _item_kind(item), amp=code == MIND_AMPLIFIER, name=item.name))
+        pieces.append(Piece(code, _item_kind(item), amp=code in TALENT_SLOT_ITEMS, name=item.name))
         items[code] = item
     if len(pieces) < 6:
         raise RuntimeError(f"в наборе {preset} меньше шести предметов")
     talents = sorted(data["talents"])
-    picks_with = 3 if hero == "mage" else (4 if any(piece.amp for piece in pieces) else 3)
+    picks_with = 4 if any(piece.amp for piece in pieces) else 3
     return pieces, talents, sorted(GLYPHS), talent_names, dict(GLYPHS), items, picks_with
 
 

@@ -63,12 +63,13 @@ KERNEL = r"""
 #define NU 49
 #define NP 11
 #define NS 6
-#define NSRC 32
+#define NSRC 39
 #define NMB 7
 #define EB 48
 #define LEVEL 15
 #define CLS_INT_HERO 1
 #define CLS_SUMMONS 1  /* the Naaru (100 HP) joins Summons_Group: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
+#define CLS_SUMMON_SRC (1UL<<4 | 1UL<<30 | 1UL<<31)  /* the summons' ledger ids (Dinokeeper's Rod) */
 /* INC_OFF 1 (tests only): the kernel before the incoming layer (score_events for every build), as before 2026-12-08 */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -655,12 +656,13 @@ double p_pen(const Row* r, double a, int kind) {
   if (p2 != 0.0) v = v * armor_taken(r, a - p2) / m0;
   return v;
 }
-double p_armor(const Row* r, St* s, int t, double now, int kind) {
+double p_armor_a(const Row* r, St* s, int t, double now, int kind) {
   if (!(r->imask & I_APOC)) return p_pen(r, 15.0, kind);
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * p_pen(r, 15.0, kind) + w2 * p_pen(r, 13.0, kind) + w4 * p_pen(r, 11.0, kind);
 }
+double p_armor(const Row* r, St* s, int t, double now, int kind) { return inc_arm(r, t, p_armor_a(r, s, t, now, kind)); }
 
 /* Empyreal Blaze (B007 on the dummies: the Radiance windows): DamageIncrease + 0.05 + 0.08% STR */
 int p_blaze_on(const Row* r, const St* s, double when) {
@@ -740,6 +742,7 @@ double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; re
 double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(p_armor(r, s, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
 #define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
+#define N_AUTO SRC_AUTO
 #define N_SPLASH SRC_SPLASH
 #define N_SULF SRC_SULF
 #define N_ECHO SRC_ECHO
@@ -806,7 +809,7 @@ void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, dou
   double raw = 0.0, base;
   int id, ak = 2, typedk = 1, pooled = 1, mallet = 1, plain = 0, magic = 1;
   switch (kind) {
-    case K_MIND: raw = (80.0 + 1.50 * intel) * (1.0 + 0.01 * r->ad); id = SRC_MIND; break;
+    case K_MIND: raw = (80.0 + 1.50 * intel) * (1.0 + 0.01 * r->ad) * (X4(r, X4_I0SI) ? 1.25 : 1.0); id = SRC_MIND; break;
     case K_VOID: raw = (85.0 + 0.15 * r->mana_max) * (1.0 + 0.007 * intel); id = SRC_VOID; break;
     case K_NAARU: raw = (25.0 + 0.40 * intel) * (SP_DISC ? 0.75 : 1.0); id = SRC_NAARU; break;
     case K_SWP: raw = (15.0 + 0.30 * intel) * sm; id = SRC_SWP; break;
@@ -905,16 +908,16 @@ NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, 
   if (name == SW_MS) {
     record(s, tl, sc, q, c, comp, now, K_MIND, 1.0);
     if (TM(tl, T_TORM) && s->has[SW_SWP]) swp_apply(s, tl, sc, q, c, comp, now, 0);
-    if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
+    if (GM(tl, G_THUN) && !s->direct) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   } else if (name == SW_VR) {
     push(s, now + (TM(tl, T_COSM) ? 1.5 : 2.0), E_VOID);
-    if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
+    if (GM(tl, G_THUN) && !s->direct) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   } else if (name == SW_SWP) {
     int w = weakest_swp(s, tl->targets, now);
     swp_apply(s, tl, sc, q, c, comp, now, w);
-    if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
+    if (GM(tl, G_THUN) && !s->direct) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   } else if (name == SW_DI) {
-    s->naaru_until = now + 10.0;
+    s->naaru_until = now + (X4(sc, X4_I0SG) ? 14.0 : 10.0);
     push(s, now + 1.0, E_NAARU);
   } else if (name == SW_RAD) {
     if (SP_DISC) record(s, tl, sc, q, c, comp, now, K_RAD, (double)tl->targets);
@@ -930,7 +933,7 @@ NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, 
       if (s->nw >= MAXW) { s->status = 5; return; }
       s->ws[s->nw] = now; s->we[s->nw] = s->blaze_until; s->nw++;
     }
-    if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
+    if (GM(tl, G_THUN) && !s->direct) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   } else if (name == SW_REN) {
     if (s->renew_until > now) {
       record(s, tl, sc, q, c, comp, now, K_SMITE, (double)tl->targets);
@@ -940,7 +943,7 @@ NI void resolve(St* s, const Row* tl, const Row* sc, Sco* q, Comp* c, int comp, 
     s->renew_until = now + 9.0;
     /* Renew_Timer (direct path with health): the first tick one period after the first Renew */
     if (s->direct && s->hp_on && !s->renew_tick) { s->renew_tick = 1; push(s, now + p_renew_period(sc, s), E_RENEW); }
-    if (GM(tl, G_THUN)) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
+    if (GM(tl, G_THUN) && !s->direct) record(s, tl, sc, q, c, comp, now, K_THUNDER, thunder);
   }
   if (name != SW_DI && TM(tl, T_PRAY) && now < s->naaru_until) naaru_hit(s, tl, sc, q, c, comp, now);
 }
@@ -979,7 +982,7 @@ void begin_cast(St* s, const Row* tl, int name, double now) {
   double back = spent * tl->cast_refund + tl->cast_refund_flat + tl->cast_refund_mastery * tl->mastery;
   double v = s->mana + back;
   s->mana = (v < tl->mana_max) ? v : tl->mana_max;
-  s->ready[name] = now + s->spell_cd[name];
+  s->ready[name] = now + s->spell_cd[name] * inc_hratio(tl);
 #if REPORT
   if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = name; }
   s->nact++;
@@ -988,6 +991,7 @@ void begin_cast(St* s, const Row* tl, int name, double now) {
   s->busy_until = now + CAST_POINT + CAST_BACKSWING + tl->cast_lock;
   s->hero_ready = s->busy_until;
   push(s, now + CAST_POINT, E_FIN0 + name);
+  if (s->direct) inc_cast(tl, s, now, name);
   if (s->direct && s->hp_on) { s->tnow = now; cast_heal(tl, s, now, spent); dinc_update(tl, s); }
 }
 
@@ -998,6 +1002,7 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
 NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int* status_out) {
 #endif
   St s; Sco q;
+  if (sc->x_any) tl = sc;  /* the timed item buffs change the row: one row */
 #if REPORT
   s.nact = 0;
 #endif
@@ -1019,7 +1024,7 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
   for (int i = 0; i < ns; i++) {
     int name = spells[i];
     double temp = tl->cd_temp * ((bound == name) ? 0.70 : 1.0);
-    double v = (base_cd[name] * temp - tl->flat_cdr) / (1.0 + tl->haste);
+    double v = (base_cd[name] * temp - (tl->flat_cdr + inc_flat(tl, base_cd[name]) + ((name == SW_RAD && X4(tl, X4_I0SH)) ? 2.0 : 0.0))) / (1.0 + tl->haste);
     s.spell_cd[name] = (v > 0.5) ? v : 0.5;
     s.has[name] = 1;
   }
@@ -1118,6 +1123,11 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
           for (int i = 0; i < targets; i++) {
             double on = swp_on(&s, i, when);
             if (on > 0.0) record_t(&s, tl, sc, &q, c, comp, when, K_SWP, on, i, lf);
+            if (on > 0.0 && X4(sc, X4_I0SE)) {  /* Sealed Maiden's Spaulders: the tick applies the spell again */
+              double p = on * chance01(0.12 * s.lm);
+              record_t(&s, tl, sc, &q, c, comp, when, K_SWPI, p, i, 1.0);
+              swp_maybe(&s, i, when, p);
+            }
           }
         } else record(&s, tl, sc, &q, c, comp, when, K_SWP, active);
         push(&s, when + tl->swp_period, E_SWP);
@@ -1226,7 +1236,6 @@ NI int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1438,7 +1447,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   r->armor_hero = 0.1 * agility + r->item_armor;
   (void)inc_sheet_finish(r, r->hp);
   /* the direct path: anything of the incoming layer, a map fix or Insanity in the build (docs/priest.md) */
-  r->direct = !INC_OFF && (r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
+  r->direct = !INC_OFF && (r->x_any || r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
               || r->armor_pen != 0.0 || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) != 0UL || GM(r, G_BLOOD)
               || TM(r, T_INSA));
   return 0;
@@ -1640,7 +1649,7 @@ __kernel void priest_report(const int n, const int targets, __global const int* 
 #endif
 """
 
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("priest") + "#define CLS_MAG mag_sum\n#define CLS_PHY phys_sum\n")
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 
@@ -1682,7 +1691,7 @@ MULTI = 4
 EXP_MISS = 7
 # ESC points that never reach shadow._timeline_key (the replayed fight of an ESC trial may come from other values)
 KEY_FREE = ("damage", "mastery", "pet_damage")
-NSRC_HOST = 32  # #define NSRC
+NSRC_HOST = 39  # #define NSRC
 MAX_EXP_ROUNDS = 8
 
 
@@ -2057,7 +2066,7 @@ class PriestCL:
                     "Отражение урона", "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard",
                     "Bloodlord's Regalia", "Ice Cleaver", "Dark Ranger's Longbow", "Saberclaws", "Sigil of Al'ar",
                     "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord",
-                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit")
+                    "Sinister Deathblade", "Dinokeeper's Warmace", "Shugi's Swimsuit") + INC.EX_SOURCES
     ACTION_NAMES = ("Shadow Word: Pain", "Mind Spike", "Void Rift", "Divine Image", "Radiance", "Renew")
     STAT_KEYS = ("int", "str", "agi", "ad", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "healing_power", "pet_damage", "mana_max", "mana_regen", "swing", "swp_period", "cd_temp", "flat_cdr",
@@ -2196,9 +2205,9 @@ class PriestCL:
         trial whose key was seen before runs on the first such trial's points.
         """
         from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, points_payload
-        from sunken_sim.shadow import MIND_AMPLIFIER, SKILL_POINTS
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS
 
-        picks = picks_with if any(item.rawcode == MIND_AMPLIFIER for item in equipped) else picks_without
+        picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
         values = self.scores(chunk, [(c, (), {}) for c in combos])
         best_dps = -1.0
@@ -2261,13 +2270,15 @@ def self_check(engine: PriestCL, space, items: dict, sources: dict, targets: int
 
 def find_chunk(space, codes) -> int:
     """Chunk index of a six-item multiset (the space ranks item multiplicity vectors in order)."""
+    from sunken_sim.shadow import TALENT_SLOT_ITEMS
+
     order = [p.code for p in space.pieces]
 
     def vec(cs):
         return tuple(sum(1 for c in cs if c == o) for o in order)
 
     target = vec(codes)
-    lo, hi = (space.count_without, space.total) if "I0IC" in codes else (0, space.count_without)
+    lo, hi = (space.count_without, space.total) if set(codes) & TALENT_SLOT_ITEMS else (0, space.count_without)
     while lo < hi:
         mid = (lo + hi) // 2
         if vec(space.decode(mid)[0]) < target:

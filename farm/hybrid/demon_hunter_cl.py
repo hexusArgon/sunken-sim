@@ -50,7 +50,7 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define NSRC 26
+#define NSRC 33
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
 #define LEVEL 15
 #define MAXT 8
@@ -108,6 +108,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BV (1u<<9)  /* Glyph of Blood Violence I0H6 */
@@ -325,7 +326,7 @@ double attack_mana_gain(const Row* r) {
 }
 
 double cooldown_of(double base, const Row* r) {
-  double v = (base * r->cd_temp - r->flat_cdr - 0.0) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - 0.0) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -355,7 +356,7 @@ double cls_buffs(const Row* r, St* s, int t, double now) { (void)r; return FO_MA
 /* DamageIncrease_Amount entries of the incoming layer (hero health, Voodoo Dolls, Giantsbane on the real armour) */
 double pool_extra(const Row* r, St* s, int t, double now) {
   if (!r->pool_on) return 0.0;
-  double d = s->dinc + r->pool_flat;
+  double d = s->dinc + r->pool_flat + inc_xp(r, s, t);
   if (r->imask & I_GIANT) d += (0.03 / 4.0) * (TM(r, T_FALLOUT) ? 15.0 - 3.0 * FO_MASS(s, t, now) : 15.0);
   if (r->voodoo != 0.0) d += 0.04 + 0.02 * cls_buffs(r, s, t, now);
   return d;
@@ -406,20 +407,22 @@ double taken_at(const Row* r, St* s, int t, double now, int kind, double a) {
   return on * pen_taken(s, a - 3.0, p1, p2) + (1.0 - on) * pen_taken(s, a, p1, p2);
 }
 /* the plain armour: A = 15 with Apocalypse's faerie fires */
-double apoc_armor(const Row* r, St* s, int t, double now) {
+double apoc_armor_a(const Row* r, St* s, int t, double now) {
   if (!(r->imask & I_APOC)) return armor_mult(s, 15.0);
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * armor_mult(s, 15.0) + w2 * armor_mult(s, 13.0) + w4 * armor_mult(s, 11.0);
 }
+double apoc_armor(const Row* r, St* s, int t, double now) { return inc_arm(r, t, apoc_armor_a(r, s, t, now)); }
 /* A = 15; Apocalypse's faerie fires mix the -2 / -4 armour states in */
-double taken(const Row* r, St* s, int t, double now, int kind) {
+double taken_a(const Row* r, St* s, int t, double now, int kind) {
   if (!(r->imask & I_APOC)) return taken_at(r, s, t, now, kind, 15.0);
   double w2, w4;
   inc_apoc_w(r, s, t, now, &w2, &w4);
   return (1.0 - w2 - w4) * taken_at(r, s, t, now, kind, 15.0) + w2 * taken_at(r, s, t, now, kind, 13.0)
          + w4 * taken_at(r, s, t, now, kind, 11.0);
 }
+double taken(const Row* r, St* s, int t, double now, int kind) { return inc_arm(r, t, taken_a(r, s, t, now, kind)); }
 
 /* Damage of the DH player (w = expected instances): Vengeance (A0RH) heals 2 + 0.3% max HP per instance
  * (PreDamage_Heroes, own Healing Type); Sanguine Aura / Seal of Vampirism. Health only. */
@@ -481,7 +484,10 @@ double deal(const Row* r, St* s, int name, double raw, int t, double now, int ki
     inc_longbow(r, s, now, t, w * count, share * w * count, dcs(r, s, now), s->targets);
   if (kind == 2 || (INC_OFF && kind == 1)) inc_apoc(r, s, t, now, (kind == 1) ? 0 : 1, w * count);  /* the hero's typed damage */
   inc_bv(s, t, now, w * count);
+  int oc = s->code_at;
+  if (kind == 1 && name != N_AUTO) s->code_at = 1;
   if (kind == 1) inc_on_attack(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, r->agi, dcs(r, s, now));
+  s->code_at = oc;
   if (kind == 1 && name != N_AUTO) inc_code(r, s, t, now, w * count, crit_chance(r, s), 2.0 + r->rating, s->src[name] - had, 0);
   return share;
 }
@@ -890,6 +896,7 @@ double fight(const Row* r, int* status_out) {
         s.nxt[K_INNER] = moment + cooldown_of(12.0, r);
       }
       s.tnow = hit_at;
+      inc_cast(r, &s, hit_at, (choice == K_META) ? 0 : (choice == K_F) ? 1 : (choice == K_HUNT) ? 4 : (choice == K_IMMO) ? 5 : 6);
       cast_heal(r, &s, hit_at, 0.0);
       next_attack = (busy > next_attack) ? busy : next_attack;
       continue;
@@ -969,7 +976,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1252,7 +1258,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("demon_hunter"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1268,8 +1274,8 @@ TALENT_BITS = {
     # IGNORED_TALENTS: no effect on the fight (Demonic Wards armour, Darkness for allies; pages)
     "I05M": 20, "I0PA": 21, "I0MD": 23, "I0MC": 24,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"havoc": 0, "vengeance": 1, "devourer": 2}
 
 # Level-15 Demon Hunter (map 2.5.2c), moved from the removed sunken_sim.demon_hunter model
@@ -1357,14 +1363,14 @@ class DemonHunterCL(C.ExactCL):
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "spell_crit")
     BOOL_STATS = ()  # demon_hunter.stats_of keeps 1.0 / 0.0
-    NSRC, MAXA = 26, 160
+    NSRC, MAXA = 33, 160
 
     @property
     def SOURCE_NAMES(self):
         return ("Автоатака", "Immolation Aura", "The Hunt", F_NAMES[self.spec], "Chaos Blade", "Throw Glaive",
                 "Chaos Nova", "Singularity", "Всплеск огня", "Sulfuras", "Sulfuras (удар)", "Отражение урона",
                 "Sunstrider Crown", "Shield of Death", "Shado-Pan Faceguard", "Bloodlord's Regalia", "Ice Cleaver",
-                "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade")
+                "Dark Ranger's Longbow", "Saberclaws", "Glyph of Blood Violence", "Sigil of Al'ar", "Black Raven", "Signet of the Swarm", "Signet of the Swarm (DISEASE)", "Crown of the Scourgelord", "Sinister Deathblade") + INC.EX_SOURCES
 
     @staticmethod
     def module():

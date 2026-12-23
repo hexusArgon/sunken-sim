@@ -48,6 +48,7 @@ KERNEL = r"""
 #define MAXU 24   /* live Sea Elementals */
 #define MAXM 16   /* Tidal Shot missiles in flight */
 #define CLS_SUMMONS 1  /* Sea Elementals and the image: Dinokeeper's Warmace, Shugi's Swimsuit */
+#define CLS_SUMMON_SRC (1UL<<5 | 1UL<<6 | 1UL<<7 | 1UL<<27 | 1UL<<28)  /* the summons' ledger ids (Dinokeeper's Rod) */
 
 #define FIGHT 30.0
 #define CAST_POINT 0.15
@@ -59,7 +60,7 @@ KERNEL = r"""
 #define NPAL 14
 #define MAXT 8
 #define BS 8
-#define NSRC 29
+#define NSRC 36
 #define LEVEL 15
 #define CLS_INT_HERO 0
 
@@ -118,6 +119,7 @@ KERNEL = r"""
 #define G_ANIM (1u<<4)
 #define G_MIND (1u<<5)
 #define G_FORTUNE (1u<<6)
+#define G_THUN (1u<<16)  /* Glyph of Thunder I0H5: inc_cast_flush */
 #define G_FREN (1u<<7)
 #define G_REPL (1u<<8)
 #define G_BEAST (1u<<10)  /* Beastfury I0OH: summon crit + 25 */
@@ -252,6 +254,7 @@ void attack_heal(const Row* r, St* s, double now, double dealt);
 void taken_event(const Row* r, St* s, double now, double m, double axe);
 void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 void cast_heal(const Row* r, St* s, double now, double cost);
+void inc_cast(const Row* r, St* s, double now, int spell);
 #define WMAST(r, s) (INC_OFF ? (r)->mastery : MAST(r, s))
 
 /* ---- expiry_buff._Buff (Chill) ---- */
@@ -320,7 +323,7 @@ double cls_buffs(const Row* r, St* s, int t, double now) {
 
 /* the armour factor of kind k on dummy t: Snake Bite's faerie fire (- 2 on dummy 0, expected share w); direct path:
  * Apocalypse's faerie fires (- 2 / - 4) on top */
-double taken_of(const Row* r, const St* s, int k, int t, double now) {
+double taken_of_a(const Row* r, const St* s, int k, int t, double now) {
   double w = (t == 0) ? SN_MASS(s, now) : 0.0;
   if (!s->direct || !(r->imask & I_APOC)) {
     if (w > 0.0) return (1.0 - w) * s->taken[k] + w * s->tk2[k];
@@ -332,6 +335,7 @@ double taken_of(const Row* r, const St* s, int k, int t, double now) {
   return w0 * (1.0 - w) * s->taken[k] + (w2 * (1.0 - w) + w0 * w) * s->tk2[k]
        + (w4 * (1.0 - w) + w2 * w) * s->tk4[k] + w4 * w * s->tk6[k];
 }
+double taken_of(const Row* r, const St* s, int k, int t, double now) { return inc_arm(r, t, taken_of_a(r, s, k, t, now)); }
 
 double icy(const Row* r, const St* s, int t, double now) {
   (void)r;
@@ -401,15 +405,16 @@ double hit(const Row* r, St* s, int name, int kind, double raw, double pot_scale
 double summon_hit(const Row* r, St* s, int name, double raw, double now, int t, int attack, double chance, double inc,
                   double count, int unit) {
   if (now >= FIGHT) return 0.0;
-  double amount = raw + r->potency * (attack ? r->attack_potency : 1.0) + icy(r, s, t, now);
+  double amount = raw * inc_hive(r, s, now) + r->potency * (attack ? r->attack_potency : 1.0) + icy(r, s, t, now);
   amount *= 1.0 + r->pet_damage + inc_pet_bonus(r, s);
   double pool = 1.0 + inc;
   if (r->mask & S_MOTW) pool += 0.18;
+  pool += r->x_sum;  /* Progenitor Orb, Void Hunter */
   if (attack) pool += (r->mask & S_REXX) ? 0.50 : 0.0;
   if (s->direct) pool += pool_owner(r, s);
   amount *= pool;
   if (r->glass) amount *= 1.15;
-  if (s->direct) amount *= INC_MALLET(r, 0);
+  if (s->direct) amount *= INC_MALLET(r, 0) * inc_x_smul(r, attack);
   if (attack) {
     double c = (100.0 <= chance) ? 100.0 : chance;
     c = ((0.0 >= c) ? 0.0 : c) / 100.0;
@@ -617,7 +622,7 @@ int pay(const Row* r, St* s, double cost, double now) {
 }
 
 double cooldown_of(double base, const Row* r, double flat) {
-  double v = (base * r->cd_temp - r->flat_cdr - flat) / (1.0 + r->haste);
+  double v = (base * r->cd_temp - (r->flat_cdr + inc_flat(r, base)) - flat) / (1.0 + r->haste);
   return (v > 0.5) ? v : 0.5;
 }
 
@@ -626,6 +631,7 @@ double cast(const Row* r, St* s, int name, double now, double cost) {
   if (s->nact < MAXA) { s->act_t[s->nact] = now; s->act_id[s->nact] = name; }
   s->nact++;
 #endif
+  if (s->direct) inc_cast(r, s, now, name);
   if (s->direct && s->hp_on) { s->tnow = now; cast_heal(r, s, now, cost); dinc_update(r, s); }
   if (r->mask & S_SULF) s->armed = 1;
   return now + (CAST_POINT + CAST_BACKSWING) + r->cast_lock;
@@ -791,6 +797,11 @@ void fight_policy(Row* r, St* sp, int use_la, int use_song) {
     if (s.status) break;
     if (s.direct) {
       inc_bv_flush(r, &s, r->agi, 0);
+      if (X3(r, X3_I0SP)) {  /* Butterfly: the Luck grows */
+        s.wave_p = chance01(0.25 * s.lm);
+        s.snake_p = chance01(0.25 * s.lm);
+        s.bow_p = chance01(0.10 * s.lm);
+      }
       /* Chromatic Hourglass: Q = Tidal Shot A0ER */
       s.nxt[B_TIDAL] = inc_hourglass(r, &s, s.last_w, s.nxt[B_TIDAL], cooldown_of(5.0, r, 0.0));
       /* Healing Waters: + 5% Healing Power + 2% of the current mana (Healing_Power_Tooltip) */
@@ -990,7 +1001,6 @@ int unrank(Tab* T, long index, int* chosen) {
     rank -= skip;
     int kind = T->pkind[item];
     if (T->pamp[item]) {
-      if (amp) return 1;
       chosen[k++] = item; item++; slots--; amp = 1;
       continue;
     }
@@ -1143,6 +1153,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->summon_speed = ((mask & S_PACK) ? 0.25 : 0.0) + ((mask & S_HUNTM) ? 0.15 : 0.0);
   /* incoming layer: N03T armour 0.1 AGI + items (udef unset); Primalist Ring 0.5% Physical Type per HP regen */
   double regen_stat = inc_sheet_finish(r, hp);
+  r->summon_crit += inc_x_scrit(r); r->summon_speed += inc_x_sspeed(r);
   r->armor_hero = 0.1 * agility + r->item_armor;
   if (!INC_OFF && (r->imask & I_PRIM)) r->phys_add += 0.005 * regen_stat;
   r->cast_refund = 1.0 - keep; r->cast_refund_flat = rflat; r->cast_refund_mastery = rmast;
@@ -1278,7 +1289,7 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 }
 #endif
 """
-KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC)
+KERNEL = (KERNEL.replace("@INC_HEAD@", INC.INC_HEAD + "#define NINC %d\n" % INC.NINC + INC.spell_code("siren"))
           .replace("@INC_ROW_FIELDS@", INC.INC_ROW_FIELDS).replace("@INC_ST_FIELDS@", INC.INC_ST_FIELDS)
           .replace("@INC_C1@", INC.INC_C1).replace("@INC_C2@", INC.INC_C2))
 KERNEL = KERNEL.replace("#pragma OPENCL FP_CONTRACT OFF\n", "#pragma OPENCL FP_CONTRACT OFF\n" + AP.C, 1)
@@ -1295,9 +1306,9 @@ TALENT_BITS = {
     # no effect on the fight: Alluring Voice (disarm), pages
     "I08H": 20, "I0MD": 21, "I0MC": 22,
 }
-GLYPH_BITS = {"I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
+GLYPH_BITS = {"I0H5": 16, "I0AV": 0, "I0JA": 1, "I07B": 2, "I0EK": 3, "I0HC": 4, "I0OF": 5, "I0EJ": 6, "I0GZ": 7, "I0H0": 8, "I0H6": 9,
               "I0OH": 10}
-NO_EFFECT = {"I0H3", "I0H5", "I0EN"}
+NO_EFFECT = {"I0H3", "I0EN"}
 SPECS = {"sharpshooter": 0, "watershaper": 1, "seagrace": 2}
 # Part B (2026-12-23): every build runs the direct path; -DINC_OFF=1 replays the Part-A fixtures. No class effect reads
 # the hero's health or the incoming hits; the layer's items and Icy Quiver on the items' Chills do.
@@ -1389,11 +1400,11 @@ class SirenCL(C.ExactCL):
     STAT_KEYS = ("str", "agi", "int", "damage", "potency", "mastery", "crit", "rating", "haste", "attack_speed", "luck",
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen",
                  "pet_damage", "summon_crit")
-    NSRC, MAXA = 29, 160
+    NSRC, MAXA = 36, 160
 
     SOURCE_NAMES = ("Автоатака", "Tidal Shot", "Crushing Wave", "Liquid Arrows", "Stone Gaze", "Sea Elemental",
                     "Mirror Image", "Mirror Image (Siren)", "Snake Bite", "Всплеск огня", "Sulfuras", "Sulfuras (удар)",
-                    *LAYER_SOURCES)
+                    *LAYER_SOURCES) + INC.EX_SOURCES
     ACTION_NAMES = ("Mirror Image", "Sea Elemental", "Tidal Shot", "Song of the Siren", "Stone Gaze")
 
     @staticmethod
