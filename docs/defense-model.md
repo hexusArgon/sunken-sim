@@ -648,9 +648,20 @@ player, item damage and the Sulfuras echo included; Napalm, Wrist Launcher and O
 stab. Master Gambler raises the Luck of the item procs too (s->lm). Hourglass Q: Homing Missiles A02T. Dinokeeper: a goblin,
 else a sentry with its procs. The nanobots (A0BZ) run no item effect.
 
+## Warlock: Part B (2026-12-23)
+
+`farm/hybrid/warlock_cl.py`. No class evasion and no class effect of an incoming hit. The health layer is on whenever a policy
+uses Life Tap (- 400 health, a plain SetUnitState: no damage event), so health regeneration, Blood Violence and the item
+heals pay for it. Heals of the Warlock (Healing Type): Demonwrath 0.6 x (200 + INT), Backdraft 12 + 0.25 DCS + 1.5% max
+health per own attack (the auto attack, Chaos Bolt, the Sulfuras echo, the Deathblade's stab), Siphon Life (18 + 8% max
+health) / 4 per tick. Chaos Bolt is a code attack: item procs, Longbow, Dinokeeper, echo. Agony, Backdraft and Havoc (magic
+attack type) run on the echo; Agony and Backdraft on the stab. Affliction's flat bonus is on item and demon damage as well.
+Ancient Voodoo Doll counts Haunt, Agony, Immolate, Chill. Hourglass Q: Haunt A0QW. Dinokeeper: a Felguard, else an imp, with
+Agony, Backdraft and Demon Rage.
+
 ## Map audit of every GPU class (2026-12-23)
 
-All 16 GPU classes of that day (Tidewarrior and Tinker were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
+All 16 GPU classes of that day (Tidewarrior, Tinker and Warlock were built on it later); INC_OFF=1 (the Part-A replay) is unchanged bit for bit. **Where a class section above or below says
 otherwise, this section is right.** Checked against maps/patched/war3map.j.
 
 - **Attacks have no damage type.** An auto attack has udg_DamageEventType 0, a code attack without NextDamageType 1
@@ -688,7 +699,7 @@ otherwise, this section is right.** Checked against maps/patched/war3map.j.
   Others: Death Knight Razorice, Demon Hunter Immolation Aura / Seething Power / fury, Dragon Sentinel Burnout and Drake
   Sword, Monk Celestial attacks, Necromancer Grim Scythe, Paladin Zeal / Righteous Fury / Crusade, Rogue Combat Potency and
   Coup de Grace, Shaman Lesser Chain Lightning and Spirit Call, Siren Liquid Arrows / Snake Bite / bow, Tidewarrior, Tinker,
-  Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
+  Warlock, Warrior cleave and Enrage. Mage, Priest and the caster Druid have none. The echo is ENHANCED: it never crits, so nothing
   that needs a critical strike (Silent Messenger, Magic Shiv x 2) comes from it.
 - **Iron Cleaver**'s 3 armour skips attacks in Warrior, Rogue and Siren too.
 - **Beastfury I0OH** is in the glyph pools of Death Knight, Druid, Mage, Shaman (Restoration, Enhancement), Hunter, Necromancer, Siren, Tidewarrior and Tinker

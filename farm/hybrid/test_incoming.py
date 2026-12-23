@@ -1457,6 +1457,100 @@ class TinkerIncoming(unittest.TestCase):
         self.assertEqual(a["Zap"], b["Zap"])
 
 
+class WarlockIncoming(unittest.TestCase):
+    """docs/warlock.md; level 15: INT 69 + 4, STR 28 + 4 without items; DCS 18 + 0.75 x INT."""
+
+    INT = 73.0
+    POWER = 18.0 + 0.75 * 73.0
+    SPECS = ("demonology", "destruction", "affliction")
+    OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+
+    @staticmethod
+    def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
+        return _report(_engine("warlock", spec, targets, edit), items, talents, glyphs, **points)
+
+    def test_no_reader_keeps_the_fight(self) -> None:
+        for spec in self.SPECS:
+            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
+            # Life Tap may fall elsewhere: with the health layer the Warlock also regenerates health
+            strip = lambda rep: [a for a in rep["actions"] if a[1] != "Life Tap"]  # noqa: E731
+            self.assertEqual(strip(on)[:6], strip(off)[:6])
+
+    def test_inc_off_replays_part_a_fixtures(self) -> None:
+        import json
+        from pathlib import Path
+
+        from sunken_sim.esc import ESC_ATTRS
+
+        data = json.loads((Path(__file__).resolve().parent / "fixtures" / "warlock.json").read_text(encoding="utf-8"))
+        for spec in self.SPECS:
+            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            e = _engine("warlock", spec, 5, self.OFF)
+            dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
+                                     [e.glyph_mask(c["glyphs"]) for c in cases],
+                                     [[c["points"][a] for a in ESC_ATTRS] for c in cases])
+            self.assertGreater(len(cases), 100)
+            self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
+
+    def test_incinerate_is_one_magic_hit_per_target(self) -> None:
+        # 8 Immolate ticks at once on every target; the first cast has neither Haunt nor Demonwrath
+        rep = self.rep("destruction", talents=("I043",))
+        casts = sum(1 for _t, n in rep["actions"] if n == "Summon Felguard")
+        low = casts * 5 * 8.0 * (5.0 + 0.10 * self.POWER) * ARMOR
+        self.assertGreaterEqual(rep["sources"]["Incinerate"], low * (1 - 1e-9))
+        self.assertLess(rep["sources"]["Incinerate"], 1.4 * low)
+
+    def test_fortitude_gives_intellect(self) -> None:
+        # Acquire_Glyph: the primary attribute, 4 + 2 per level
+        a, b = self.rep("affliction", glyphs=("I07B",))["sources"], self.rep("affliction")["sources"]
+        self.assertGreater(a["Siphon Life"], 1.1 * b["Siphon Life"])
+
+    def test_wrathguard_is_chaos(self) -> None:
+        a, b = self.rep("destruction", talents=("I0M2",))["sources"], self.rep("destruction")["sources"]
+        self.assertAlmostEqual(a["Felguard"], 1.25 * b["Felguard"], delta=1e-6 * b["Felguard"])
+
+    def test_havoc_reads_the_haunted_targets(self) -> None:
+        s = self.rep("destruction", talents=("I0M3",))["sources"]
+        self.assertGreater(s["Havoc"], 0.0)
+        self.assertLess(s["Havoc"], 0.12 * 5 * (s["Автоатака"] + s["Chaos Bolt"]))
+
+    def test_affliction_has_no_backdraft(self) -> None:
+        s = self.rep("affliction", talents=("I0PM", "I0TQ"))["sources"]
+        self.assertEqual(s.get("Backdraft", 0.0), 0.0)
+        self.assertEqual(self.rep("destruction")["sources"].get("Agony", 0.0), 0.0)
+
+    def test_implosion_is_expected(self) -> None:
+        # an imp enters with a probability: more Luck, more imps, no steps
+        got = [self.rep("demonology", talents=("I040",), luck=n)["sources"]["Imp"] for n in (0, 5, 10)]
+        self.assertGreater(got[1], got[0])
+        self.assertGreater(got[2], got[1])
+
+    def test_life_tap_costs_real_health(self) -> None:
+        # with a reader of health (The Furnace) Life Tap is paid from the tracked health
+        items = ("I0TS", "fgun")
+        names = [n for _t, n in self.rep("demonology", items)["actions"]]
+        self.assertIn("Haunt", names)
+        self.assertGreater(self.rep("demonology", ("I0TS",))["dps"], self.rep("demonology")["dps"])
+
+    def test_chaos_bolt_is_a_code_attack(self) -> None:
+        # Destruction: the bolt sets off the on-attack items (Fire Orb: a splash per attack), Demonology has none
+        s = self.rep("destruction", ("I0BR",))["sources"]
+        self.assertGreater(s["Sulfuras (удар)"], 0.0)
+        self.assertGreater(s["Chaos Bolt"], 0.0)
+
+    def test_glass_cannon_on_every_source(self) -> None:
+        for spec in self.SPECS:
+            a, b = self.rep(spec, glyphs=("I0JA",))["sources"], self.rep(spec)["sources"]
+            for name, v in b.items():
+                self.assertAlmostEqual(a[name], 1.15 * v, delta=1e-6 * max(v, 1.0), msg=name)
+
+    def test_beastfury(self) -> None:
+        a, b = self.rep("demonology", glyphs=("I0OH",))["sources"], self.rep("demonology")["sources"]
+        self.assertAlmostEqual(a["Felguard"], 1.25 * b["Felguard"], delta=1e-6 * b["Felguard"])
+        self.assertEqual(a["Автоатака"], b["Автоатака"])
+
+
 class RogueSulfurasSpellCrit(unittest.TestCase):
     def test_splash_crits_with_a_spell_crit_item(self) -> None:
         from farm import runner as R
@@ -1557,7 +1651,8 @@ class MapItemFixes(unittest.TestCase):
                            ("hunter", "marksmanship"), ("mage", "frost"), ("monk", "windwalker"),
                            ("necromancer", "essence"), ("paladin", "retribution"), ("priest", "shadow"),
                            ("shaman", "elemental"), ("warrior", "arms"), ("rogue", "combat"), ("siren", "sharpshooter"),
-                           ("tidewarrior", "myrmidon"), ("tinker", "engineering")):
+                           ("tidewarrior", "myrmidon"), ("tinker", "engineering"),
+                           ("warlock", "destruction")):
             mod = importlib.import_module(ENGINES[hero][1])
             kernel = getattr(mod, ENGINES[hero][2]).KERNEL
             line = re.search(r"\n.*r->(?:magic_add|mag_sum) = .*", kernel).group(0)

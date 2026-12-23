@@ -12,7 +12,7 @@ from farm.protocol import parse_progress, status_text
 
 
 def job(**kwargs):
-    return dict(dict(id='fixture',worker='eseid-main',hero='warlock',spec='destruction',pool='mixed',targets=5,
+    return dict(dict(id='fixture',worker='eseid-main',hero='witch_doctor',spec='poison',pool='mixed',targets=5,
                      fire_backend='hybrid',top=100,start=0,end=0,admission_policy='bare-top10',search_schema=2),**kwargs)
 
 

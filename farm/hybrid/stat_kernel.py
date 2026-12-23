@@ -80,7 +80,6 @@ from sunken_sim.shadow import SKILL_POINTS
 
 # Heroes whose sim multiplies pet/summon damage by stats["pet_damage"].
 PET_DAMAGE_HEROES = frozenset({
-    "warlock",
     "witch_doctor",
 })
 

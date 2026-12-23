@@ -23,7 +23,7 @@
 | locked | только CPU, torch не импортируется | mage/arcane |
 | hybrid-timeline | (retired for mage) | — |
 | hybrid-compile | CPU-таймлайн (без кэша), GPU compile, CPU score | priest×3, shaman×3, warlock×3, rogue×2, hunter×3, druid×2, feral_druid×3 + ledger kind-heroes |
-| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/warlock/feral/berserker/DK/DH/DS/siren/tide/wind/wd |
+| gpu-timeline | batched next-event timeline + GPU kind-score | warrior/pala/shaman/priest x3, mage fire/frost, rogue x2, druid x2, hunter/feral/berserker/DK/DH/DS/siren/tide/wind/wd |
 | cpu-only | local-hybrid (device + v1 stat-parity), бои = simulate модуля | остальные |
 
 Дальше GPU-compile для остальных нужен split simulate → events → compile → score
@@ -168,10 +168,9 @@ Warrior fight runs on the exact OpenCL kernel `farm/hybrid/warrior_cl.py`; refer
 `farm/hybrid/fixtures/warrior.json`.
 
 ## Warlock Demonology / Destruction / Affliction
-Код: `farm/hybrid/warlock.py` + `sunken_sim/warlock.py` kind-score timeline.
-Events: (when, name, weight, kind); kinds HERO_MAG / HERO_PHYS / HERO_EXEC / FLAT.
-Execute baked at pack; GPU moments sum(w)/sum(w*thp)/sum(w*M). CPU score_events = reference.
-Parity smoke 2026-11-05: GPU vs CPU abs/rel ≤ 1e-4 (RX 6800 XT DirectML).
+
+Exact OpenCL kernel since 2026-12-23: `farm/hybrid/warlock_cl.py` (docs/warlock.md). The DirectML timeline and the Python
+model were removed.
 
 ## Rogue Subtlety / Combat
 Removed 2026-12-23 together with the Python Rogue model (`sunken_sim/rogue.py`, rebuilt on the map that day). Every

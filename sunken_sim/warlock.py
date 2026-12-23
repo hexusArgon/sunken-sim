@@ -1,30 +1,28 @@
-"""Warlock fight for Sunken City v2.5.2b, level 6.
+"""Warlock fight for Sunken City (map 2.5.2c triggers, 2026-12-23 rework; docs/warlock.md).
 
-Unit O00A. Level 6 stats: STR 18, AGI 13, INT 43. White hit 17 + 1d1 = 18, plus 0.75 x INT
-(DCS formula). Attack cooldown 1.85, attack type MAGIC (scored as magical attacks).
-Primary INT. Ability rank is 1. Base HP 230, base mana 175.
-Spec level on A0LF (udg_Glyphs_Unit[3]): 1 Demonology, 2 Destruction, 3 Affliction.
-Destruction swaps Agony A0LI for Chaos Bolt A0QZ; Affliction swaps Backdraft A0QX for
-Siphon Life A0EG. Talents sit on udg_Talents_Unit[3]; I0TP turns on every Mastery effect
-that checks it (tick rates, Destruction crit, demon attack speed).
+Unit O00A: strength 12 + 1.2, agility 9 + 0.9, intellect 29 + 2.9 per level; Attribute Bonus A0F6 rank 1 adds + 4 STR and
++ 4 INT (green). White hit 17 + 1d1 = 18 plus 0.75 x INT (DCS), attack type Magic, ranged 700, cooldown 1.85. Primary INT.
+Ability rank 1. Spec level on A0LF: 1 Demonology, 2 Destruction, 3 Affliction.
 
-Spells: Haunt A0QW (7 s, 35 mana), Demonwrath A0E2 (6 s, 40 mana), Summon Felguard A048
-(12 s, 40 mana), Chaos Bolt A0QZ (12 s, 40 mana), Life Tap A0O4 (4 s, free),
-Siphon Life A0EG (3 s, 20 mana, 6 s channel).
-Periodic damage: Haunt (B00V, global timer), Agony (B08R, global timer), Immolate (B08N,
-global timer). Potency (owner) is added to every damage instance from the owner, demons
-included, except ENHANCED damage (Havoc, Felguard cleave). Healing is not scored.
+Damage kinds: attacks (Chaos Bolt is a code attack of the Chaos type) have no damage type, crit and take the item
+penetration; Haunt, Agony, Immolate, Incinerate, Siphon Life, Rain of Fire and Malefic Hood are Magical Type spells;
+Backdraft is an untyped spell of the attacker; Havoc and the cleave of Demon Rage are ENHANCED (armour only, once more).
+Chances are expected values: a proc deals its probability; Haunt, Agony and Drain Soul are distributions of expiry times;
+imps enter once per second with their expected mass; Revel in Pain is a probability per demon.
 """
 
 from __future__ import annotations
 
 import re
 
+from sunken_sim.attack_procs import from_stats as attack_procs
+from sunken_sim.expiry_buff import _Buff
+from sunken_sim.ledger import Ledger, attach
 from sunken_sim.pressure import max_hp
 from sunken_sim.shadow import (
+    CHAOS_UNARMORED,
     CAST_BACKSWING,
     CAST_POINT,
-    CHAOS_UNARMORED,
     DUMMY_ARMOR,
     FIGHT,
     LEVEL,
@@ -34,22 +32,24 @@ from sunken_sim.shadow import (
     Report,
     Sulfuras,
     _copy_value,
-    _crit_factor,
-    _execute_factor,
     _mana_regen,
     _passive_mana,
     _wears,
     armor_taken,
     attack_mana_gain,
     cast_mana_back,
+    item_luck,
     sulfuras_echo_chance,
     target_hp,
 )
 from sunken_sim.stacking import stack_fields
 
-BASE_STR = int(12 + (LEVEL - 1) * 1.2)  # O00A ustr/ustp
-BASE_AGI = int(9 + (LEVEL - 1) * 0.9)  # uagi/uagp
-BASE_INT = int(29 + (LEVEL - 1) * 2.9)  # uint/uinp
+WHITE_STR = int(12 + (LEVEL - 1) * 1.2)  # O00A ustr/ustp
+WHITE_AGI = int(9 + (LEVEL - 1) * 0.9)  # uagi/uagp
+WHITE_INT = int(29 + (LEVEL - 1) * 2.9)  # uint/uinp
+BASE_STR = WHITE_STR + 4  # A0F6 L1 Istr
+BASE_AGI = WHITE_AGI
+BASE_INT = WHITE_INT + 4  # A0F6 L1 Iint
 WHITE_BASE = 18.0  # O00A ua1b 17 + 1d1
 SWING = 1.85  # O00A ua1c
 BASE_MANA = 175.0
@@ -58,7 +58,7 @@ BASE_HP = 230.0
 SPECS = ("demonology", "destruction", "affliction")
 HERO_CLASS = "Warlock"
 RANK = 1
-TARGET_LEVEL = LEVEL  # GetUnitLevel(target) for Drain Soul: assumed equal to hero level
+TARGET_LEVEL = LEVEL  # GetUnitLevel(target) for Drain Soul: assumed equal to the hero's level
 
 TALENT_WRATHGUARD = "I0M2"
 TALENT_DRAIN_SOUL = "I0LY"
@@ -105,24 +105,23 @@ TALENTS = {
 # Pages are UI only.
 IGNORED_TALENTS = frozenset({TALENT_NEXT_PAGE, TALENT_PREV_PAGE})
 
-HAUNT_CD, HAUNT_MANA, HAUNT_DUR = 7.0, 35.0, 10.0  # A0QW -> A046 (B00V)
-HAUNT_ARMOR = 2.0  # A046 Nab3
-WRATH_CD, WRATH_MANA, WRATH_DUR = 6.0, 40.0, 10.0  # A0E2 (B033)
-WRATH_DCS = 0.35  # 0.30 + 0.05 x lvl
-WRATH_AS = 0.15  # 0.10 + 0.05 x lvl
-FELGUARD_CD, FELGUARD_MANA = 12.0, 40.0  # A048
-CB_CD, CB_MANA, CB_DUR = 12.0, 40.0, 4.0  # A0QZ (B08Z)
-TAP_CD = 4.0  # A0O4
-SIPHON_CD, SIPHON_MANA, SIPHON_CHANNEL = 3.0, 20.0, 6.0  # A0EG
-AGONY_DUR = 12.0  # A0MZ -> B08R
-IMMOLATE_DUR = 8.0  # A0LH -> B08N
-DRAIN_SOUL_DUR = 6.0  # A0R1 -> B01L
-REVEL_BONUS = 0.50  # A0QY -> B08Y, next demon attack
-FELGUARD_LIFE = 12.0
-IMP_LIFE = 10.0
-FELGUARD_SWING = 1.5
-IMP_SWING = 1.35
+HAUNT_DUR = 10.0  # A046 B00V, armour - 2
+AGONY_DUR = 12.0  # A0MZ B08R
+IMMOLATE_DUR = 8.0  # A0LH B08N
+WRATH_DUR = 10.0  # A0E2 B033, A0KZ B03U
+CB_DUR = 4.0  # A0QZ B08Z
+DRAIN_SOUL_DUR = 6.0  # A0R1 B01L
+SIPHON_CHANNEL = 6.0  # A0EG
+FELGUARD_LIFE, FELGUARD_SWING = 12.0, 1.5
+IMP_LIFE, IMP_SWING = 10.0, 1.35
 FIREBOLT_PERIOD = 2.0  # A0R4
+
+ITEM_GULDAN = "I0TS"  # Life Tap: - 8% of the full cooldown on all other abilities
+ITEM_SARGERAS = "I0TT"  # Backdraft x 1.25
+ITEM_ASHEN_MANTLE = "I0TU"  # demons get Firebolt
+ITEM_SINISTER_GAZE = "I0TV"  # Haunt - 1.5 s
+ITEM_SKULL = "I0TW"  # Felguard duration x 1.2, Imp + 1.2 s
+ITEM_MALEFIC_HOOD = "I0TX"  # 33% x Luck on Haunt / Agony / Immolate applications
 
 GLYPH_UNSEALED = "I0AV"
 GLYPH_GLASS = "I0JA"
@@ -138,14 +137,16 @@ FROST_ORB = "I0NS"
 GALACTIC_FURY = "I0JO"
 SULFURON_GLOVES = "I0QT"
 SPELLBINDER = "tlum"
-ITEM_MARK_OF_THE_WILD = "I06B"
-ITEM_PREDAPLANT_THORN = "I05W"
-ITEM_GULDAN = "I0TS"  # Life Tap: -8% of full CD on all other abilities
-ITEM_SARGERAS = "I0TT"  # Backdraft x1.25
-ITEM_ASHEN_MANTLE = "I0TU"  # demons get Firebolt
-ITEM_SINISTER_GAZE = "I0TV"  # Haunt CD -1.5 s
-ITEM_SKULL = "I0TW"  # Felguard duration x1.2, Imp +1.2 s
-ITEM_MALEFIC_HOOD = "I0TX"  # 33% x luck on Haunt / Agony / Immolate apply
+ARUZAL = "I052"
+ITEM_MARK_OF_THE_WILD = "I06B"  # summons + 0.18 DamageIncrease; with mana + 40 max mana, else + 7 crit
+ITEM_PREDAPLANT_THORN = "I05W"  # attacks of the hero and of the summons: Potency x 2; summon crit + 0.20
+ITEM_REXXAR = "I04A"  # summon attacks + 0.50 DamageIncrease
+ITEM_PACKLEADER = "I0GQ"  # summons + 25% attack speed
+ITEM_HUNTMASTER = "I0NL"  # summons + 15% attack speed
+ITEM_SKYFEATHER = "I0T2"  # summon damage restores the hero's mana and the summon's mana
+
+_HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
+_PET_LINE = re.compile(r"^\+\s*(\d+)%\s+Pet Damage\s*$", re.I | re.M)
 
 
 def _has(build: Build, code: str) -> bool:
@@ -167,7 +168,6 @@ def stats_of(build: Build) -> dict[str, float]:
     armor_pen = 0.0
     spell_crit = False
     spell_mult = 1.50
-    executes: list[tuple[float, float]] = []
     auto_pct = 1.0
     attack_potency = 1.0
     magic_add = 0.0
@@ -177,17 +177,11 @@ def stats_of(build: Build) -> dict[str, float]:
     pet_damage = 0.0
     luck = 0.01 * build.luck_points
     # ESC menu (beyond crit/potency/luck/mastery)
-    _esc_haste = 0.01 * getattr(build, "haste_points", 0)
-    _esc_as = 0.02 * getattr(build, "attack_speed_points", 0)
-    _esc_dmg = 2.0 * getattr(build, "damage_points", 0)
-    _esc_mana = 20.0 * getattr(build, "mana_points", 0)
-    _esc_pet = 0.015 * getattr(build, "pet_damage_points", 0)
-
-    haste += _esc_haste
-    attack_speed += _esc_as
-    damage += _esc_dmg
-    mana_flat += _esc_mana
-    pet_damage += _esc_pet
+    haste += 0.01 * getattr(build, "haste_points", 0)
+    attack_speed += 0.02 * getattr(build, "attack_speed_points", 0)
+    damage += 2.0 * getattr(build, "damage_points", 0)
+    mana_flat += 20.0 * getattr(build, "mana_points", 0)
+    pet_damage += 0.015 * getattr(build, "pet_damage_points", 0)
     seen: set[str] = set()
     for item in build.items:
         first = item.rawcode not in seen
@@ -224,21 +218,18 @@ def stats_of(build: Build) -> dict[str, float]:
             spell_crit = spell_crit or item.spell_crit
             if item.spell_crit and "65%" in item.tip:
                 spell_mult = 1.65
-            if item.execute_pct > 0:
-                executes.append((item.execute_below, item.execute_pct))
             auto_pct += item.auto_pct
             if item.double_attack_potency:
                 attack_potency = 2.0
             damage_pct += item.damage_pct / 100.0
             mana_flat += item.mana
-            for raw in re.findall(r"\+(\d+)% Luck\b", item.tip):
-                luck += int(raw) / 100.0
-            for raw in re.findall(r"\+(\d+) Health\b", item.tip):
+            luck += item_luck(item)  # stat-line luck only (shadow.item_luck)
+            for raw in _HEALTH_LINE.findall(item.tip):
                 health_flat += int(raw)
-            for raw in re.findall(r"\+(\d+)% Pet Damage\b", item.tip):
+            for raw in _PET_LINE.findall(item.tip):
                 pet_damage += int(raw) / 100.0
     if _has(build, GLYPH_FORTITUDE):
-        strength += 4 + 2 * LEVEL
+        intel += 4 + 2 * LEVEL  # Acquire_Glyph: the primary attribute
     if _has(build, GLYPH_SUPREMACY):
         mastery += 20
     if _has(build, GLYPH_ANIMOSITY):
@@ -246,16 +237,14 @@ def stats_of(build: Build) -> dict[str, float]:
         rating += 0.15
     if _has(build, GLYPH_MINDHASTE):
         haste += 0.07
-    if _has(build, GLYPH_BATTLE_FRENZY):
-        attack_speed += 0.10
+    # Battle Frenzy: fight-time proc in attack_procs
     if _has(build, GLYPH_UNSEALED) and not any(item.rawcode == GLYPH_UNSEALED for item in build.items):
         magic_add += 0.18
         phys_add += 0.18
-    if _has(build, GLYPH_FORTUNE):
-        luck += 0.15
-    attack_speed += min(1.0, 0.004 * agility)
-    flat_cdr = 0.20 if _has(build, GLYPH_MINDHASTE) else 0.0
     codes = {item.rawcode for item in build.items}
+    agility_speed = min(1.0, 0.004 * agility)
+    attack_speed = attack_speed + agility_speed
+    flat_cdr = 0.20 if _has(build, GLYPH_MINDHASTE) else 0.0
     for code, seconds in (("I096", 0.50), ("I03C", 0.50), ("I00L", 1.50)):
         if code in codes:
             flat_cdr += seconds
@@ -269,6 +258,8 @@ def stats_of(build: Build) -> dict[str, float]:
     cd_temp *= 1.0 + 0.12 * sum(item.rawcode == "I0FW" for item in build.items) + 0.10 * sum(
         item.rawcode == SULFURON_GLOVES for item in build.items
     )
+    if _has(build, GLYPH_FORTUNE):
+        luck += 0.15
     mana_max = BASE_MANA + 7.0 * intel + mana_flat
     passive = _passive_mana(build.items)
     regen = _mana_regen(build, intel, mana_max, build.items)
@@ -281,14 +272,6 @@ def stats_of(build: Build) -> dict[str, float]:
         if item.cast_stun_chance and item.cast_stun_duration > 0:
             cast_stun_lock += item.cast_stun_chance * item.cast_stun_duration
     hp = max_hp(BASE_HP, strength) + health_flat
-    summon_crit = 0.0
-    summon_rating = 0.0
-    if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes:
-        summon_crit += 25.0
-    if ITEM_MARK_OF_THE_WILD in codes:
-        summon_crit += 7.0
-    if ITEM_PREDAPLANT_THORN in codes:
-        summon_rating += 0.20
     return {
         "str": strength,
         "agi": agility,
@@ -306,7 +289,7 @@ def stats_of(build: Build) -> dict[str, float]:
         "armor_pen": armor_pen,
         "spell_crit": 1.0 if spell_crit else 0.0,
         "spell_mult": spell_mult,
-        "executes": executes,
+        "executes": [],
         "auto_pct": auto_pct,
         "attack_potency": attack_potency,
         "cd_temp": cd_temp,
@@ -316,15 +299,14 @@ def stats_of(build: Build) -> dict[str, float]:
         "sulfuron": 1.0 if SULFURON_GLOVES in codes else 0.0,
         "galactic": 1.0 if GALACTIC_FURY in codes else 0.0,
         "fire_orb": 1.0 if FIRE_ORB in codes else 0.0,
-        "guldan": 1.0 if ITEM_GULDAN in codes else 0.0,
-        "sargeras": 1.0 if ITEM_SARGERAS in codes else 0.0,
-        "ashen": 1.0 if ITEM_ASHEN_MANTLE in codes else 0.0,
-        "haunt_flat": 1.5 if ITEM_SINISTER_GAZE in codes else 0.0,
-        "skull": 1.0 if ITEM_SKULL in codes else 0.0,
-        "hood": 1.0 if ITEM_MALEFIC_HOOD in codes else 0.0,
+        "aruzal": 1.0 if ARUZAL in codes else 0.0,
         "pet_damage": pet_damage,
-        "summon_crit": summon_crit,
-        "summon_rating": summon_rating,
+        "motw": 1.0 if ITEM_MARK_OF_THE_WILD in codes else 0.0,
+        "summon_fury": 0.50 if ITEM_REXXAR in codes else 0.0,
+        "summon_speed": (0.25 if ITEM_PACKLEADER in codes else 0.0) + (0.15 if ITEM_HUNTMASTER in codes else 0.0),
+        "skyfeather": 1.0 if ITEM_SKYFEATHER in codes else 0.0,
+        "summon_crit": 25.0 if _has(build, GLYPH_BEASTFURY) or GLYPH_BEASTFURY in codes else 0.0,
+        "summon_rating": 0.20 if ITEM_PREDAPLANT_THORN in codes else 0.0,
         "luck": luck,
         "mana_max": mana_max,
         "mana_regen": regen,
@@ -334,206 +316,119 @@ def stats_of(build: Build) -> dict[str, float]:
     }
 
 
-def _cooldown(base: float, haste: float, stats: dict, flat: float = 0.0) -> float:
-    return max(0.5, (base * stats["cd_temp"] - stats["flat_cdr"] - flat) / (1.0 + haste))
+def _cooldown(base: float, stats: dict, flat: float) -> float:
+    return max(0.5, (base * stats["cd_temp"] - stats["flat_cdr"] - flat) / (1.0 + stats["haste"]))
 
 
-def _chance(value: float) -> float:
-    return max(0.0, min(1.0, value))
+# damage kinds
+_ATTACK = 0  # IsDamageAttack: the auto attack, Chaos Bolt
+_MAGIC = 2  # Magical Type spell
+_PLAIN = 3  # untyped spell: Backdraft, the Fire Orb splash
+_ENH = 4  # DAMAGE_TYPE_ENHANCED: armour only (Havoc, the Sulfuras echo)
 
+NAMES = ("Summon Felguard", "Demonwrath", "Haunt", "Chaos Bolt", "Siphon Life", "Life Tap")
+B_FELGUARD, B_WRATH, B_HAUNT, B_CB, B_SIPHON, B_TAP = range(6)
+BASE_CD = (12.0, 6.0, 7.0, 12.0, 3.0, 4.0)
+COST = (40.0, 40.0, 35.0, 40.0, 20.0, 0.0)
+TAP_VALUE = 25.0 + 25.0 * LEVEL
+IMP, FELGUARD = 0, 1
 
-class _Dither:
-    """Deterministic chance: fires once the accumulated probability reaches 1."""
-
-    def __init__(self) -> None:
-        self.acc = 0.0
-
-    def roll(self, chance: float) -> bool:
-        self.acc += max(0.0, chance)
-        if self.acc >= 1.0 - 1e-9:
-            self.acc -= 1.0
-            return True
-        return False
-
-
-# (haunt, life_tap, siphon): Haunt focus on the main target (recast = instant burst) or spread
-# over fresh targets; Life Tap off / only when mana is short / on cooldown; Siphon Life channel.
-POLICIES = tuple(
-    (haunt, tap, siphon)
-    for haunt in ("focus", "spread")
-    for tap in ("off", "mana", "always")
-    for siphon in (True, False)
-)
-
-
-
-def _timeline_key(build: Build, stats: dict, spec: str, targets: int, policy: tuple) -> tuple:
-    items = tuple(sorted(item.rawcode for item in build.items))
-    talents = tuple(sorted(build.talents))
-    glyphs = tuple(sorted(build.glyphs))
-    # potency_points omitted: score_events applies stats["potency"] via pot_coeff.
-    # crit stays: Backdraft chance and several baked crit weights use hero/summon crit.
-    # luck stays: Malefic Hood, agony/haunt rolls, and Sulfuras echo change the tape.
-    esc = (
-        build.mastery_points,
-        build.crit_points,
-        build.luck_points,
-        getattr(build, "haste_points", 0),
-        getattr(build, "attack_speed_points", 0),
-        getattr(build, "damage_points", 0),
-        getattr(build, "mana_points", 0),
-        getattr(build, "pet_damage_points", 0),
-    )
-    return (
-        items,
-        talents,
-        glyphs,
-        esc,
-        spec,
-        targets,
-        policy,
-        round(stats.get("int", 0), 6),
-        round(stats.get("mastery", 0), 6),
-    )
-
-
-_TIMELINE: dict[tuple, tuple] = {}
-
-
-# Event kinds for GPU kind/weight compile (farm/hybrid/warlock.py).
-KIND_HERO_MAG = 0.0
-KIND_HERO_PHYS = 1.0
-KIND_EXEC = 2.0  # weight * execute(when) only (summon / fire splash / sulf echo)
-KIND_FLAT = 3.0  # fully scored already (Havoc, Demon Rage cleave)
-
-
-def _typed_bonus(stats: dict, magical: bool, now: float) -> float:
-    bonus = 1.0 + (stats["magic_add"] if magical else stats["phys_add"])
-    if stats["sulfuron"]:
-        bonus += 0.13 + 0.25 * target_hp(now)
-    if magical and stats["spellbinder"]:
-        bonus += 0.05 + 0.005 * stats["mastery"]
-    if stats["glass"]:
-        bonus *= 1.15
-    return bonus
-
-
-def score_events(events: list, stats: dict) -> dict[str, float]:
-    """Score typed timeline events into named sources.
-
-    Event: (when, name, weight, kind, pot_coeff=0)
-      KIND_HERO_MAG/PHYS: weight * typed * execute
-      KIND_EXEC: weight * execute
-      KIND_FLAT: weight as-is
-    weight is pre-typed / pre-execute (crit, taken, agony already applied).
-    potency is applied here as weight + potency * pot_coeff.
-    """
-    sources: dict[str, float] = {}
-    potency = stats["potency"]
-    for ev in events:
-        when, name, weight, kind = ev[0], ev[1], ev[2], ev[3]
-        pot_c = ev[4] if len(ev) > 4 else 0.0
-        weight = weight + potency * pot_c
-        if kind == KIND_FLAT:
-            amount = weight
-        elif kind == KIND_EXEC:
-            amount = weight * _execute_factor(stats, when)
-        elif kind == KIND_HERO_MAG:
-            amount = weight * _typed_bonus(stats, True, when) * _execute_factor(stats, when)
-        elif kind == KIND_HERO_PHYS:
-            amount = weight * _typed_bonus(stats, False, when) * _execute_factor(stats, when)
-        else:
-            raise ValueError(f"unknown warlock event kind {kind}")
-        if amount:
-            sources[name] = sources.get(name, 0.0) + amount
-    return sources
-
+# (Haunt spread over the pack, Life Tap 0 never / 1 when the mana fits / 2 on cooldown, Siphon Life). Measured with the exact
+# kernel on 4000 random builds per spec against all combinations: mean loss below 0.03%
+POLICIES = {
+    "demonology": ((False, 2, False), (True, 2, False), (False, 0, False), (True, 0, False)),
+    "destruction": ((False, 2, False), (True, 2, False), (False, 0, False)),
+    "affliction": ((False, 2, True), (True, 2, True), (True, 2, False), (False, 2, False)),
+}
 
 def simulate(build: Build, targets: int = 5, spec: str = "demonology") -> Report:
-    """Best of the policies (Haunt focus / spread, Life Tap, Siphon Life channel)."""
+    """Best of the spec's policies."""
     best = None
-    for policy in POLICIES:
-        if spec != "affliction" and not policy[2]:
-            continue  # Siphon Life only exists in Affliction
-        if targets == 1 and policy[0] == "spread":
-            continue
+    for policy in POLICIES[spec]:
         report = _simulate(build, targets, spec, policy)
         if best is None or report.dps > best.dps + 1e-9:
             best = report
     return best
 
 
-def _simulate(build: Build, targets: int, spec: str, policy: tuple[str, str, bool]) -> Report:
-    haunt_mode, tap_mode, use_siphon = policy
+def _simulate(build: Build, targets: int, spec: str, policy: tuple) -> Report:
+    spread, tap_mode, use_siphon = policy
     if spec not in SPECS:
         raise ValueError(spec)
     if targets < 1:
         raise ValueError(targets)
     stats = stats_of(build)
-    luck_mult = 1.0 + stats["luck"]
     has = lambda code: _has(build, code)  # noqa: E731
+    wears = lambda code: _wears(build, code)  # noqa: E731
     demo, destro, affli = spec == "demonology", spec == "destruction", spec == "affliction"
     all_mastery = has(TALENT_ALL_MASTERY)
-    has_backdraft = not affli  # A0QX
-    has_agony = not destro  # A0LI
-    has_cb = destro  # A0QZ
-    use_siphon = use_siphon and affli  # A0EG
-    intel = int(stats["int"])
-    mastery = int(stats["mastery"])
-    hp_max = stats["hp"]
+    intel = float(int(stats["int"]))  # GetHeroStatBJ is an integer
+    mastery = stats["mastery"]
+    luck = 1.0 + stats["luck"]
     mana_max = stats["mana_max"]
-    crit_stat = stats["crit"]
+    hp_max = stats["hp"]
+    potency = stats["potency"]
     pen = stats["armor_pen"]
-    cache_key = _timeline_key(build, stats, spec, targets, policy)
-    cached = _TIMELINE.get(cache_key)
-    if cached is not None:
-        events, actions, mana_left = cached
-        sources = score_events(events, stats)
-        total = sum(sources.values())
-        return Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left)
+    white = WHITE_BASE + 0.75 * intel
+    dcs_base = white + stats["damage"]
+    affli_flat = 5.0 + 0.07 * intel if affli else 0.0  # PreDamage_Increase: A0LF level 3 only
+    mastery_rate = 0.05 + 0.005 * mastery if affli or all_mastery else 0.0
+    wrath_as = 0.15 + (0.20 if has(TALENT_DEMONIC_FURY) else 0.0)
+    demon_as = 0.08 + 0.006 * mastery if demo or all_mastery else 0.0
+    demon_crit = stats["summon_crit"] + (7.0 if stats["motw"] else 0.0)
+    if has(TALENT_DEMONIC_EMPOWERMENT):
+        demon_crit += 10.0 + 0.25 * stats["crit"]
+    demon_share = max(0.0, min(100.0, demon_crit)) / 100.0
+    crit_stat = stats["crit"] + (5.0 + 0.5 * mastery if destro or all_mastery else 0.0)
+    hood = wears(ITEM_MALEFIC_HOOD)
+    ashen = wears(ITEM_ASHEN_MANTLE)
 
-    sources: dict[str, float] = {"Автоатака": 0.0}
+    sources = Ledger({
+        "Автоатака": 0.0,
+        "Haunt": 0.0,
+        "Haunt (повтор)": 0.0,
+        "Agony": 0.0,
+        "Immolate": 0.0,
+        "Incinerate": 0.0,
+        "Felguard": 0.0,
+        "Imp": 0.0,
+        "Backdraft": 0.0,
+        "Backdraft (демоны)": 0.0,
+        "Chaos Bolt": 0.0,
+        "Siphon Life": 0.0,
+        "Rain of Fire": 0.0,
+        "Havoc": 0.0,
+        "Demon Rage": 0.0,
+        "Malefic Hood": 0.0,
+        "Firebolt": 0.0,
+    })
+    procs = attack_procs(build, stats, stats["luck"])
     actions: list[tuple[float, str]] = []
-    events: list = []
-
-    def add_damage(name: str, amount: float, pot_c: float = 0.0) -> None:
-        """Fully-scored flat event (Havoc / Demon Rage / legacy)."""
-        if amount or pot_c:
-            events.append((0.0, name, amount, KIND_FLAT, pot_c))
-
-    def add_event(when: float, name: str, weight: float, kind: float, pot_c: float = 0.0) -> None:
-        if weight or pot_c:
-            events.append((when, name, weight, kind, pot_c))
-
     mana = mana_max
     mana_time = 0.0
     hp = hp_max
     sulfuras = Sulfuras() if _wears(build, "I0BR") else None
     cast_time = CAST_POINT + CAST_BACKSWING
 
-    haunt_until = [-1.0] * targets
-    agony_until = [-1.0] * targets
-    immolate_until = [-1.0] * targets
-    withered = [0] * targets
-    agony_roll = [_Dither() for _ in range(targets)]
-    drain_roll = _Dither()
-    imp_roll = _Dither()
-    revel_roll = _Dither()
-    haunt_apply_roll = _Dither()
+    haunt = [_Buff() for _ in range(targets)]
+    agony = [_Buff() for _ in range(targets)]
+    drain = _Buff()
+    haunt_end = [-1.0] * targets  # of the last Haunt cast on the target: the spread policy reads it
+    wither = [0.0] * targets
+    immolate_until = -1.0
     wrath_until = -1.0
-    drain_until = -1.0
-    cb_buff_until = -1.0
+    cb_until = -1.0
     siphon_until = -1.0
-    siphon_target = 0
+    siphon_at, siphon_period = 0.0, 0.0
+    waves, wave_at, wave_gap = 0, 0.0, 0.0
     casts = 0
+    imp_mass = 0.0
     demons: list[dict] = []
-    pending: list[tuple[float, int, str, float]] = []
-    seq = 0
+    nxt = [0.0] * 6
+    full_cd = [0.0] * 6
 
-    def push(when: float, kind: str, arg: float = 0.0) -> None:
-        nonlocal seq
-        seq += 1
-        pending.append((when, seq, kind, arg))
+    def share(chance: float) -> float:
+        return max(0.0, min(1.0, chance))
 
     def recover(now: float) -> None:
         nonlocal mana, mana_time
@@ -545,14 +440,13 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[str, str, boo
         nonlocal mana
         mana = min(mana_max, mana + amount)
 
-    def pay(cost: float, now: float, refund: bool = True) -> bool:
+    def pay(cost: float, now: float) -> bool:
         nonlocal mana
         recover(now)
         if mana < cost:
             return False
         mana -= cost
-        if refund:
-            gain_mana(cast_mana_back(cost, stats))
+        gain_mana(cast_mana_back(cost, stats))
         return True
 
     def note_damage_mana(count: float) -> None:
@@ -563,550 +457,482 @@ def _simulate(build: Build, targets: int, spec: str, policy: tuple[str, str, boo
         nonlocal hp
         hp = min(hp_max, hp + amount)
 
-    def typed(magical: bool, now: float) -> float:
-        bonus = 1.0 + (stats["magic_add"] if magical else stats["phys_add"])
-        if stats["sulfuron"]:
-            bonus += 0.13 + 0.25 * target_hp(now)
-        if magical and stats["spellbinder"]:
-            bonus += 0.05 + 0.005 * stats["mastery"]
-        if stats["glass"]:
-            bonus *= 1.15
-        return bonus
-
     def dcs(now: float) -> float:
-        value = WHITE_BASE + 0.75 * intel + stats["damage"]
-        if now < wrath_until:
-            value *= 1.0 + WRATH_DCS  # DCS_Other_Damage_Sources: B033
-        return value
+        return dcs_base * 1.35 if now < wrath_until else dcs_base  # DCS_Other_Damage_Sources: B033
 
-    def live_demons(now: float) -> list[dict]:
-        return [d for d in demons if d["end"] > now]
+    def taken(t: int, now: float, p: float) -> float:
+        armor = DUMMY_ARMOR - wither[t] - p
+        m = min(1.0, haunt[t].mass(now))
+        if m <= 0.0:
+            return armor_taken(armor)
+        return (1.0 - m) * armor_taken(armor) + m * armor_taken(armor - 2.0)
 
-    def taken(t: int, hero: bool, now: float) -> float:
-        armor = DUMMY_ARMOR - withered[t]
-        if haunt_until[t] > now:
-            armor -= HAUNT_ARMOR
-        if hero:
-            armor -= pen
-        return armor_taken(armor)
-
-    def agony_flat(t: int, now: float) -> float:
-        # PreDamage_Increase: A0LF level 3 only (I0TP not checked here).
-        if affli and agony_until[t] > now:
-            return 5.0 + 0.07 * intel
-        return 0.0
-
-    def hero_crit_chance(now: float) -> float:
+    def hero_crit(now: float) -> float:
         chance = crit_stat
-        if destro or all_mastery:
-            chance += 5.0 + 0.5 * mastery
         if has(TALENT_DEMONIC_EMPOWERMENT):
-            chance += 3.0 * len(live_demons(now))
+            alive = 0.0
+            for d in demons:
+                if d["die"] > now:
+                    alive += d["w"]
+            chance += 3.0 * alive
         return chance
 
-    def hero_hit(name: str, raw: float, now: float, tgts: list[int], *, magical: bool, attack: bool,
-                 weight: float = 1.0, potency_scale: float = 1.0, chaos: bool = False) -> tuple[float, float]:
-        """Damage by the Warlock on each target in tgts. Returns (dealt on first target, crit share)."""
-        if weight <= 0 or not tgts:
-            return 0.0, 0.0, 0.0
-        chance = hero_crit_chance(now)
-        share = max(0.0, min(100.0, chance)) / 100.0
-        first = 0.0
-        first_pot = 0.0
-        pre_total = 0.0
-        pre_pot_total = 0.0
-        execute = _execute_factor(stats, now)
-        typed_m = typed(magical, now)
-        for i, t in enumerate(tgts):
-            base = raw + agony_flat(t, now)
-            mult = 1.0
-            if chaos:
-                mult *= CHAOS_UNARMORED
-            rating = stats["rating"]
-            if has(TALENT_CREMATION):
-                rating += 0.15
-            if has(TALENT_INCINERATE) and immolate_until[t] > now:
-                rating += 0.30
-            if attack:
-                mult *= _crit_factor(chance, 2.0 + rating)
-            elif stats["spell_crit"]:
-                mult *= _crit_factor(chance, stats["spell_mult"] + rating)
-            take = taken(t, True, now)
-            pre = base * mult * take
-            pre_pot = potency_scale * mult * take
-            dealt = pre * typed_m * execute
-            dealt_pot = pre_pot * typed_m * execute
-            if i == 0:
-                first = dealt
-                first_pot = dealt_pot
-            pre_total += pre
-            pre_pot_total += pre_pot
-        ev_kind = KIND_HERO_MAG if magical else KIND_HERO_PHYS
-        add_event(now, name, pre_total * weight, ev_kind, pre_pot_total * weight)
-        note_damage_mana(len(tgts) * weight)
-        return first, first_pot, (share if (attack or stats["spell_crit"]) else 0.0)
+    def rating(now: float) -> float:
+        bonus = stats["rating"]
+        if has(TALENT_CREMATION):
+            bonus += 0.15
+        if has(TALENT_INCINERATE) and now < immolate_until:
+            bonus += 0.30
+        return bonus
 
-    def summon_hit(name: str, raw: float, now: float, tgts: list[int], *, magical: bool, attack: bool,
-                   weight: float = 1.0, crit_bonus: float = 0.0, increase: float = 0.0,
-                   chaos: bool = False) -> tuple[float, float]:
-        """Damage by a demon: potency, Pet Damage (+ Revel in Pain), summon crit, armor."""
-        if weight <= 0 or not tgts:
-            return 0.0, 0.0, 0.0
-        chance = stats["summon_crit"] + crit_bonus
-        if has(TALENT_DEMONIC_EMPOWERMENT):
-            chance += 10.0 + 0.25 * crit_stat
-        share = max(0.0, min(100.0, chance)) / 100.0 if attack else 0.0
-        first = 0.0
-        first_pot = 0.0
-        pre_total = 0.0
-        pre_pot_total = 0.0
-        execute = _execute_factor(stats, now)
-        pet = 1.0 + stats["pet_damage"] + increase
-        for i, t in enumerate(tgts):
-            base = (raw + agony_flat(t, now)) * pet
-            pot_part = pet
-            if chaos:
-                base *= CHAOS_UNARMORED
-                pot_part *= CHAOS_UNARMORED
-            if attack:
-                cf = _crit_factor(chance, 2.0 + stats["summon_rating"])
-                base *= cf
-                pot_part *= cf
-            take = taken(t, False, now)
-            pre = base * take
-            pre_pot = pot_part * take
-            dealt = pre * execute
-            dealt_pot = pre_pot * execute
-            if i == 0:
-                first = dealt
-                first_pot = dealt_pot
-            pre_total += pre
-            pre_pot_total += pre_pot
-        add_event(now, name, pre_total * weight, KIND_EXEC, pre_pot_total * weight)
-        return first, first_pot, share
+    def hit(name: str, kind: int, raw: float, pot_scale: float, now: float, t: int, count: float,
+            chaos: bool = False) -> float:
+        """Expected damage of one instance of the Warlock on target t, added count times."""
+        if now >= FIGHT or count <= 0.0:
+            return 0.0
+        if kind == _ENH:
+            dealt = raw * taken(t, now, 0.0)
+            sources.add_exec(name, dealt * count, now, 1.0)
+            return dealt
+        amount = raw + potency * pot_scale
+        if affli:
+            amount += affli_flat * min(1.0, agony[t].mass(now))
+        if kind == _MAGIC:
+            bonus = 1.0 + stats["magic_add"]
+            if stats["sulfuron"]:
+                bonus += 0.13 + 0.25 * target_hp(now)
+            if stats["spellbinder"]:
+                bonus += 0.05 + 0.005 * mastery
+            amount *= bonus
+        elif kind == _ATTACK:
+            amount *= 1.0 + (0.18 if stats["aruzal"] and target_hp(now) <= 0.25 else 0.0)
+        if stats["glass"]:
+            amount *= 1.15
+        if chaos:
+            amount *= CHAOS_UNARMORED
+        if kind == _ATTACK or (kind == _MAGIC and stats["spell_crit"]):
+            mult = (2.0 if kind == _ATTACK else stats["spell_mult"]) + rating(now)
+            c = max(0.0, min(100.0, hero_crit(now))) / 100.0
+            amount *= 1.0 + c * (mult - 1.0)
+        dealt = amount * taken(t, now, pen if kind == _ATTACK else 0.0)
+        sources.add_exec(name, dealt * count, now, 1.0)
+        note_damage_mana(count)
+        return dealt
 
-    def malefic(now: float, t: int) -> None:
-        if stats["hood"]:
-            hero_hit("Malefic Hood", 30.0 + 0.30 * intel, now, [t], magical=True, attack=False,
-                     weight=_chance(0.33 * luck_mult))
+    def summon_hit(name: str, raw: float, now: float, t: int, count: float, *, attack: bool, inc: float = 0.0,
+                   chaos: bool = False) -> float:
+        """A demon's damage: Potency (Predaplant Thorn x 2 on attacks), Pet Damage, the owner's DamageIncrease entries."""
+        if now >= FIGHT or count <= 0.0:
+            return 0.0
+        amount = raw + potency * (stats["attack_potency"] if attack else 1.0)
+        if affli:
+            amount += affli_flat * min(1.0, agony[t].mass(now))
+        amount *= 1.0 + stats["pet_damage"]
+        pool = 1.0 + inc
+        if stats["motw"]:
+            pool += 0.18
+        if attack:
+            pool += stats["summon_fury"]
+        amount *= pool
+        if stats["glass"]:
+            amount *= 1.15
+        if chaos:
+            amount *= CHAOS_UNARMORED
+        if attack:
+            amount *= 1.0 + demon_share * (1.0 + stats["summon_rating"])
+        dealt = amount * taken(t, now, 0.0)
+        sources.add_exec(name, dealt * count, now, 1.0)
+        if stats["skyfeather"]:
+            recover(now)
+            gain_mana(0.01 * dealt * (1.0 + 0.01 * (mana_max / 25.0)) * count)
+        return dealt
 
-    def agony_apply(now: float, t: int) -> None:
-        if not has_agony:
+    def malefic(t: int, now: float, p: float) -> None:
+        if hood:
+            hit("Malefic Hood", _MAGIC, 30.0 + 0.30 * intel, 1.0, now, t, p * share(0.33 * luck))
+
+    def agony_apply(t: int, now: float, p: float) -> None:
+        if destro or p <= 0.0 or now >= FIGHT:  # Destruction has no A0LI
             return
-        agony_until[t] = now + AGONY_DUR
-        malefic(now, t)
+        agony[t].maybe(now, AGONY_DUR, p, p)
+        malefic(t, now, p)
 
-    def agony_chance(now: float, t: int, chance: float) -> None:
-        if has_agony and agony_roll[t].roll(chance):
-            agony_apply(now, t)
+    def haunt_raw(now: float) -> float:
+        return (10.0 * RANK + 0.15 * intel) + (0.10 * dcs(now) if has(TALENT_DRAIN_SOUL) else 0.0)
 
-    def haunt_tick_raw(now: float) -> float:
-        raw = 10.0 * RANK + 0.15 * intel
-        if has(TALENT_DRAIN_SOUL):
-            raw += 0.10 * dcs(now)
-        return raw
+    def creeping(now: float) -> float:
+        return 0.12 + 0.12 * dcs(now) / 100.0 if has(TALENT_ACCELERATION) else 0.0
 
-    def haunt_rate(now: float) -> float:
-        rate = 1.0
-        if affli or all_mastery:
-            rate += 0.05 + 0.005 * mastery
-        if has(TALENT_ACCELERATION):
-            rate += 0.12 + 0.12 * dcs(now) / 100.0
-        return rate
-
-    def agony_rate(now: float) -> float:
-        rate = 1.0
-        if has(TALENT_ACCELERATION):
-            rate += 0.12 + 0.12 * dcs(now) / 100.0
-        return rate
-
-    def immolate_rate(now: float) -> float:
-        rate = 1.0
-        if affli or all_mastery:
-            rate += 0.05 + 0.005 * mastery
-        return rate
-
-    def immolate_raw(now: float) -> float:
-        return 5.0 * RANK + 0.10 * dcs(now)
-
-    def haunt_apply(now: float, t: int) -> None:
-        if haunt_until[t] > now:
-            raw = haunt_tick_raw(now) * 10.0 * haunt_rate(now)
-            hero_hit("Haunt (повтор)", raw, now, [t], magical=True, attack=False)
-            agony_apply(now, t)
-        haunt_until[t] = now + HAUNT_DUR
+    def haunt_apply(t: int, now: float, p: float) -> None:
+        """Haunt_Apply with probability p."""
+        if p <= 0.0 or now >= FIGHT:
+            return
         if has(TALENT_WITHERED_SOUL):
-            withered[t] = min(8, withered[t] + 1)
-        malefic(now, t)
+            wither[t] = min(8.0, wither[t] + p)
+        again = p * min(1.0, haunt[t].mass(now))
+        if again > 0.0:
+            raw = haunt_raw(now) * 10.0 * (1.0 + mastery_rate + creeping(now))
+            hit("Haunt (повтор)", _MAGIC, raw, 1.0, now, t, again)
+            agony_apply(t, now, again)
+        haunt[t].maybe(now, HAUNT_DUR, p, p)
+        malefic(t, now, p)
 
-    def spawn_imp(now: float) -> None:
-        life = IMP_LIFE + (1.2 if stats["skull"] else 0.0)
-        raw = 6.0 * RANK + int(0.10 * dcs(now)) + 1.0
-        demons.append({"kind": "imp", "next": now, "end": now + life, "raw": raw,
-                       "wrath": -1.0, "revel": False, "bolt": now + FIREBOLT_PERIOD})
+    def spawn(kind: int, now: float, w: float) -> None:
+        if kind == IMP:
+            life = IMP_LIFE + (1.2 if wears(ITEM_SKULL) else 0.0)
+            raw = 6.0 * RANK + int(0.10 * dcs(now)) + 1.0
+        else:
+            life = FELGUARD_LIFE * (1.2 if wears(ITEM_SKULL) else 1.0)
+            raw = 7.0 + int(8.0 * RANK + 0.20 * dcs(now) + 0.02 * hp_max) + 1.0
+        demons.append({"kind": kind, "next": now, "die": now + life, "w": w, "raw": raw, "wrath": -1.0, "revel": 0.0,
+                       "bolt": now})
 
-    def imp_chance(now: float, base: float, weight: float = 1.0) -> None:
-        if not has(TALENT_IMPLOSION):
+    def imp_roll(now: float, chance: float, count: float) -> None:
+        """Implosion: the chance x 0.75 per live imp (linear between whole imps), gathered for the next second."""
+        nonlocal imp_mass
+        if not has(TALENT_IMPLOSION) or count <= 0.0 or now >= FIGHT:
             return
-        imps = sum(1 for d in live_demons(now) if d["kind"] == "imp")
-        chance = base * 0.75 ** imps * luck_mult * weight
-        if imp_roll.roll(chance):
-            spawn_imp(now)
+        n = imp_mass
+        for d in demons:
+            if d["kind"] == IMP and d["die"] > now:
+                n += d["w"]
+        factor = 1.0
+        while n >= 1.0:
+            factor *= 0.75
+            n -= 1.0
+        factor *= 1.0 - 0.25 * n
+        imp_mass += count * share(chance * factor * luck)
 
-    def spawn_felguard(now: float) -> None:
-        life = FELGUARD_LIFE * (1.2 if stats["skull"] else 1.0)
-        demons.append({"kind": "felguard", "next": now, "end": now + life, "raw": 0.0,
-                       "wrath": -1.0, "revel": False, "bolt": now + FIREBOLT_PERIOD})
-
-    def backdraft(now: float, weight: float, hero_source: bool, by_name: str) -> None:
-        """Backdraft_Damage on target 0: full on it, half on the others in 200."""
-        nonlocal nxt
-        if weight <= 0:
+    def backdraft(now: float, t: int, p: float, hero: bool) -> None:
+        """Backdraft_Damage around target t: full on it, half on the others within 200."""
+        if p <= 0.0 or now >= FIGHT:
             return
         raw = 20.0 + 0.40 * dcs(now)
-        if stats["sargeras"]:
+        if wears(ITEM_SARGERAS):
             raw *= 1.25
-        others = list(range(1, targets))
-        if hero_source:
-            hero_hit("Backdraft", raw, now, [0], magical=False, attack=False, weight=weight)
-            hero_hit("Backdraft", raw / 2.0, now, others, magical=False, attack=False, weight=weight)
-            if has_cb and "cb" in nxt and nxt["cb"] > now:
-                nxt["cb"] = max(now, nxt["cb"] - 0.75 * weight)
-        else:
-            summon_hit(f"Backdraft ({by_name})", raw, now, [0], magical=False, attack=False, weight=weight)
-            summon_hit(f"Backdraft ({by_name})", raw / 2.0, now, others, magical=False, attack=False,
-                       weight=weight)
-        if FELGUARD_KEY in nxt:
-            imp_chance(now, 0.50, weight)
+        for u in range(targets):
+            part = raw if u == t else raw / 2.0
+            if hero:
+                hit("Backdraft", _PLAIN, part, 1.0, now, u, p)
+            else:
+                summon_hit("Backdraft (демоны)", part, now, u, p, attack=False)
+        if destro and hero and nxt[B_CB] > now:
+            nxt[B_CB] = max(now, nxt[B_CB] - 0.75 * p)
+        imp_roll(now, 0.50, p)
 
-    def backdraft_on_attack(now: float, crit_share: float, hero_source: bool, by_name: str) -> None:
-        if not has_backdraft:
+    def backdraft_on_attack(now: float, crit_share: float, hero: bool, weight: float) -> None:
+        if affli:  # Siphon Life in place of A0QX
             return
-        base = crit_share * 30.0 + (1.0 - crit_share) * 12.0
-        chance = (base + 0.08 * dcs(now)) / 100.0
-        if not hero_source:
+        chance = ((crit_share * 30.0 + (1.0 - crit_share) * 12.0) + 0.08 * dcs(now)) / 100.0
+        if not hero:
             chance *= 0.5
         if has(TALENT_CREMATION):
             chance *= 1.2
-        # v2.5.2b: the roll is BackdraftChance_Total x Luck_Multiplier.
-        chance *= luck_mult
-        backdraft(now, _chance(chance), hero_source, by_name)
+        backdraft(now, 0, share(chance * luck) * weight, hero)
 
-    def havoc(now: float, dealt: float, dealt_pot: float = 0.0) -> None:
-        if not has(TALENT_HAVOC):
+    def havoc(now: float, dealt: float, count: float) -> None:
+        if has(TALENT_HAVOC):
+            for u in range(targets):
+                hit("Havoc", _ENH, 0.12 * dealt, 0.0, now, u, min(1.0, haunt[u].mass(now)) * count)
+
+    def demon_attack(d: dict, now: float) -> None:
+        w = d["w"]
+        inc = 0.50 * d["revel"]  # Revel in Pain B08Y: the next damage of the demon
+        d["revel"] = 0.0
+        agony_apply(0, now, share(0.05 * luck) * w)
+        if d["kind"] == IMP:
+            dealt = summon_hit("Imp", d["raw"], now, 0, w, attack=True, inc=inc)
+            havoc(now, dealt, w)
+            swing = IMP_SWING
+        else:
+            wrathguard = has(TALENT_WRATHGUARD)
+            dealt = summon_hit("Felguard", d["raw"], now, 0, w, attack=True, inc=inc, chaos=wrathguard)
+            if wrathguard:
+                havoc(now, dealt, w)
+            if has(TALENT_DEMON_RAGE):  # alone, the target takes the cleave itself
+                for u in range(1 if targets > 1 else 0, targets):
+                    hit("Demon Rage", _ENH, 0.15 * dealt, 0.0, now, u, w)
+            swing = FELGUARD_SWING * (1.20 if has(TALENT_CONSUMPTION) else 1.0)
+        backdraft_on_attack(now, demon_share, False, w)
+        speed = stats["summon_speed"] + demon_as + (wrath_as if now < d["wrath"] else 0.0)
+        d["next"] = now + swing / (1.0 + speed)
+
+    def haunt_tick(now: float) -> None:
+        raw = haunt_raw(now)
+        for t in range(targets):
+            m = min(1.0, haunt[t].mass(now))
+            if m <= 0.0:
+                continue
+            twice = has(TALENT_MALEFIC_GRASP) and t == 0 and now < siphon_until
+            for _i in range(2 if twice else 1):
+                hit("Haunt", _MAGIC, raw, 1.0, now, t, m)
+                agony_apply(t, now, m * share(0.20 * luck))
+                if has(TALENT_DRAIN_SOUL):
+                    drain.maybe(now, DRAIN_SOUL_DUR, 0.0, m * share(0.12 * luck))
+
+    def agony_tick(now: float) -> None:
+        revels = 0.0
+        for t in range(targets):
+            m = min(1.0, agony[t].mass(now))
+            if m <= 0.0:
+                continue
+            hit("Agony", _MAGIC, 5.0 + 0.10 * intel, 1.0, now, t, m)
+            revels += m * share(0.20 * luck)
+        if demo and revels > 0.0:  # a random demon without the buff
+            free = 0.0
+            for d in demons:
+                free += d["w"] * (1.0 - d["revel"])
+            if free > 0.0:
+                for d in demons:
+                    d["revel"] = min(1.0, d["revel"] + revels * (1.0 - d["revel"]) / free)
+
+    def immolate_tick(now: float) -> None:
+        if now >= immolate_until:
             return
-        if dealt == 0.0 and dealt_pot == 0.0:
-            return
-        haunted = sum(1 for t in range(targets) if haunt_until[t] > now)
-        if haunted:
-            add_damage("Havoc", 0.12 * dealt * haunted, 0.12 * dealt_pot * haunted)
+        raw = 5.0 * RANK + 0.10 * dcs(now)
+        for t in range(targets):
+            count = 1.0 + share(stats["crit"] / 100.0 * luck)
+            if has(TALENT_MALEFIC_GRASP):
+                count += share(0.20 * luck) * min(1.0, agony[t].mass(now))
+            hit("Immolate", _MAGIC, raw, 1.0, now, t, count)
 
-    def demon_speed(d: dict, now: float) -> float:
-        speed = 0.0
-        if demo or all_mastery:
-            speed += 0.08 + 0.006 * mastery
-        if now < d["wrath"]:
-            speed += WRATH_AS + (0.20 if has(TALENT_DEMONIC_FURY) else 0.0)
-        return min(4.0, max(-0.8, speed))
+    def siphon_tick(now: float) -> None:
+        hit("Siphon Life", _MAGIC, (10.0 + 5.0 * LEVEL + 0.65 * intel) / 4.0, 1.0, now, 0, 1.0)
+        heal((18.0 + 0.08 * hp_max) / 4.0)
+        agony_apply(0, now, share(0.05 * luck))
+        if has(TALENT_SOUL_LEECH):
+            haunt_apply(0, now, share(0.04 * luck))
+        imp_roll(now, 0.20, 1.0)
 
-    def interval(now: float) -> float:
-        swing = SWING * (1.20 if stats["galactic"] else 1.0)
-        speed = stats["attack_speed"]
+    def fire_wave(now: float) -> None:
+        nonlocal immolate_until
+        raw = 5.0 + 0.20 * dcs(now)
+        for t in range(targets):
+            hit("Rain of Fire", _MAGIC, raw, 1.0, now, t, 1.0)
+        immolate_until = max(immolate_until, now + IMMOLATE_DUR)
+        if not affli:
+            p = share((5.0 + 0.20 * stats["crit"]) / 100.0 * luck)
+            for t in range(targets):
+                backdraft(now, t, p, True)
+
+    def attack_heal(now: float) -> None:
+        """Backdraft level 1: every attack heals the Warlock."""
+        if not affli:
+            heal(12.0 + (0.25 * dcs(now) + 0.015 * hp_max))
+
+    def item_effects(now: float) -> None:
+        """Item effects of an attack (IsDamageAttack)."""
+        recover(now)
+        gain_mana(attack_mana_gain(stats))
+        if stats["fire_orb"]:
+            for t in range(targets):
+                hit("Всплеск огня", _PLAIN, 20.0 + 0.35 * stats["int"], 1.0, now, t, 1.0)
+        if sulfuras is not None:
+            if sulfuras.attack():
+                for t in range(targets):
+                    hit("Sulfuras", _MAGIC, stats["int"], 1.0, now, t, 1.0)
+            hit("Sulfuras (удар)", _ENH, dcs(now), 0.0, now, 0, sulfuras_echo_chance(stats["luck"]))
+
+    def attack(now: float) -> None:
+        nonlocal cb_until
+        crit_share = max(0.0, min(100.0, hero_crit(now))) / 100.0
+        agony_apply(0, now, share(0.05 * luck))
+        attack_heal(now)
+        # Roar on the base damage only; Drain Soul A0R1 (5 + 5 x target level) is not in DCS
+        power = (white * 1.35 if now < wrath_until else white) + stats["damage"]
+        if has(TALENT_DRAIN_SOUL):
+            power += (5.0 + 5.0 * TARGET_LEVEL) * drain.mass(now)
+        dealt = hit("Автоатака", _ATTACK, power, stats["attack_potency"], now, 0, stats["auto_pct"])
+        havoc(now, dealt, stats["auto_pct"])
+        backdraft_on_attack(now, crit_share, True, 1.0)
+        if now < cb_until:  # the bolt: a code attack
+            cb_until = -1.0
+            attack_heal(now)
+            raw = (75.0 + 1.5 * dcs(now)) * (1.0 + 0.01 * stats["crit"])
+            if has(TALENT_CHAOTIC_ENERGIES):
+                raw *= 1.255  # 1 + 0.01 .. 0.50
+            dealt = hit("Chaos Bolt", _ATTACK, raw, stats["attack_potency"], now, 0, 1.0, True)
+            havoc(now, dealt, 1.0)
+            backdraft_on_attack(now, crit_share, True, 1.0)
+        item_effects(now)
+        procs.on_attack(now, 100.0 * crit_share)
+
+    def attack_interval(now: float) -> float:
+        speed = stats["attack_speed"] + procs.bonus(now)
         if now < wrath_until:
-            speed += WRATH_AS + (0.20 if has(TALENT_DEMONIC_FURY) else 0.0)
+            speed += wrath_as
         speed = min(4.0, max(-0.8, speed))
-        return swing / (1.0 + speed)
+        return SWING * (1.20 if stats["galactic"] else 1.0) / (1.0 + speed)
 
-    def spellcast(now: float) -> None:
-        """OnSpellcast_Heroes: Grimoire of Service every 8 casts."""
-        nonlocal casts
-        casts += 1
-        if has(TALENT_GRIMOIRE) and casts % 8 == 0:
-            spawn_felguard(now)
-
-    FELGUARD_KEY = "felguard"
-    fixed_cd = {"felguard": FELGUARD_CD, "haunt": HAUNT_CD, "wrath": WRATH_CD, "cb": CB_CD,
-                "siphon": SIPHON_CD, "tap": TAP_CD}
-    cost = {"felguard": FELGUARD_MANA, "haunt": HAUNT_MANA, "wrath": WRATH_MANA, "cb": CB_MANA,
-            "siphon": SIPHON_MANA, "tap": 0.0}
-    names = {"felguard": "Summon Felguard", "haunt": "Haunt", "wrath": "Demonwrath", "cb": "Chaos Bolt",
-             "siphon": "Siphon Life", "tap": "Life Tap"}
-    order = ["felguard", "wrath", "haunt"] + (["cb"] if has_cb else []) + (["siphon"] if use_siphon else [])
-    if tap_mode != "off":
-        order.append("tap")
-    nxt = {key: 0.0 for key in order}
-    full_cd = {key: fixed_cd[key] for key in order}
-    tap_value = 25.0 + 25.0 * LEVEL
-
-    haunt_timer = 1.0 / haunt_rate(0.0)
-    agony_timer = 1.0 / agony_rate(0.0) if has_agony else FIGHT * 10
-    immolate_timer = 1.5 / immolate_rate(0.0)
-
+    haunt_at = 1.0
+    agony_at = 1.0
+    immolate_at = 1.0
+    flush_at = 1.0
     next_attack = 0.0
     busy = 0.0
-    loops = 0
     clock = 0.0
+    far = FIGHT * 10.0
+    guard = 0
     while True:
-        loops += 1
-        if loops > 400000:
+        guard += 1
+        if guard > 400000:
             break
-        attack_at = max(next_attack, busy, clock, siphon_until)
-        cast_at = FIGHT * 10
-        choice = None
-        for key in order:
-            ready = max(nxt[key], busy, clock, siphon_until)
-            if key == "tap":
-                if hp - tap_value < 0.30 * hp_max:
+        free_at = max(busy, clock, siphon_until)
+        attack_at = max(next_attack, free_at)
+        cast_at = far
+        choice = -1
+        for b in range(6):
+            if (b == B_CB and not destro) or (b == B_SIPHON and not use_siphon) or (b == B_TAP and not tap_mode):
+                continue
+            ready = max(nxt[b], free_at)
+            if b == B_TAP:
+                if hp - TAP_VALUE < 0.30 * hp_max:
                     continue
                 guess = min(mana_max, mana + stats["mana_regen"] * max(0.0, ready - mana_time))
-                if tap_mode == "mana" and guess > mana_max - 0.40 * tap_value:
+                if tap_mode == 1 and guess > mana_max - 0.40 * TAP_VALUE:
                     continue
-            if key == "wrath":
-                # Refresh Demonwrath only when it is about to drop or a demon lacks it.
+            if b == B_WRATH:  # again when it runs out or a Felguard lacks it
                 due = wrath_until - 1.0
                 for d in demons:
-                    if d["end"] > ready and d["wrath"] < d["end"]:
+                    if d["kind"] == FELGUARD and d["die"] > ready and d["wrath"] < d["die"]:
                         due = min(due, max(d["next"] - 0.5, d["wrath"] - 1.0))
                 ready = max(ready, due)
-            if key == "siphon" and ready >= FIGHT - 0.5:
+            if b == B_SIPHON and ready >= FIGHT - 0.5:
                 continue
             if ready < cast_at - 1e-9:
-                cast_at, choice = ready, key
-        pending_at = min((p[0] for p in pending), default=FIGHT * 10)
-        demons[:] = [d for d in demons if d["end"] > clock - 1e-9]
-        demon_at = min((d["next"] for d in demons if d["next"] < d["end"]), default=FIGHT * 10)
-        bolt_at = FIGHT * 10
-        if stats["ashen"]:
-            bolt_at = min((d["bolt"] for d in demons if d["bolt"] < d["end"]), default=FIGHT * 10)
-        timers = min(haunt_timer, agony_timer, immolate_timer)
-        moment = min(attack_at, cast_at, pending_at, demon_at, bolt_at, timers)
+                cast_at, choice = ready, b
+        unit_at, bolt_at = far, far
+        unit = bolt = None
+        for d in demons:
+            at = min(d["next"], d["die"])
+            if at < unit_at:
+                unit_at, unit = at, d
+            if ashen and d["bolt"] < d["die"] and d["bolt"] < bolt_at:
+                bolt_at, bolt = d["bolt"], d
+        wave = wave_at if waves else far
+        siphon = siphon_at if siphon_at <= siphon_until + 1e-9 else far
+        moment = min(attack_at, cast_at, unit_at, bolt_at, wave, siphon, haunt_at, agony_at, immolate_at, flush_at)
         if moment >= FIGHT:
             break
         clock = moment
-
-        if moment == pending_at:
-            event = min(pending)
-            pending.remove(event)
-            _, _, kind, arg = event
-            if kind == "siphon":
-                t = siphon_target
-                raw = (10.0 + 5.0 * LEVEL + 0.65 * intel) / 4.0
-                hero_hit("Siphon Life", raw, moment, [t], magical=True, attack=False)
-                heal((18.0 + 0.08 * hp_max) / 4.0)
-                agony_chance(moment, t, 0.05 * luck_mult)
-                if has(TALENT_SOUL_LEECH) and haunt_apply_roll.roll(0.04 * luck_mult):
-                    haunt_apply(moment, t)
-                imp_chance(moment, 0.20)
-            elif kind == "rof":
-                raw = 5.0 + 0.20 * dcs(moment)
-                hero_hit("Rain of Fire", raw, moment, list(range(targets)), magical=True, attack=False)
-                for t in range(targets):
-                    immolate_until[t] = max(immolate_until[t], moment + IMMOLATE_DUR)
-                if has_backdraft:
-                    chance = _chance((5.0 + 0.20 * crit_stat) / 100.0 * luck_mult)
-                    for _t in range(targets):
-                        backdraft(moment, chance, True, "Rain of Fire")
+        if moment == siphon:
+            siphon_at = moment + siphon_period
+            siphon_tick(moment)
             continue
-
-        if moment == haunt_timer:
-            raw = haunt_tick_raw(moment)
-            for t in range(targets):
-                if haunt_until[t] <= moment:
-                    continue
-                ticks = 2.0 if (has(TALENT_MALEFIC_GRASP) and moment < siphon_until and t == siphon_target) else 1.0
-                hero_hit("Haunt", raw, moment, [t], magical=True, attack=False, weight=ticks)
-                agony_chance(moment, t, 0.20 * luck_mult * ticks)
-                if has(TALENT_DRAIN_SOUL) and moment >= drain_until and drain_roll.roll(0.12 * luck_mult * ticks):
-                    drain_until = moment + DRAIN_SOUL_DUR
-            haunt_timer = moment + 1.0 / haunt_rate(moment)
+        if moment == wave:
+            waves -= 1
+            wave_at = moment + wave_gap
+            fire_wave(moment)
             continue
-
-        if moment == agony_timer:
-            raw = 5.0 + 0.10 * intel
-            for t in range(targets):
-                if agony_until[t] <= moment:
-                    continue
-                hero_hit("Agony", raw, moment, [t], magical=True, attack=False)
-                if demo and revel_roll.roll(0.20 * luck_mult):
-                    pool = [d for d in live_demons(moment) if not d["revel"]] or live_demons(moment)
-                    if pool:
-                        pool[0]["revel"] = True
-            agony_timer = moment + 1.0 / agony_rate(moment)
+        if moment == haunt_at:
+            haunt_tick(moment)
+            haunt_at = moment + 1.0 / (1.0 + mastery_rate + creeping(moment))
             continue
-
-        if moment == immolate_timer:
-            raw = immolate_raw(moment)
-            for t in range(targets):
-                if immolate_until[t] <= moment:
-                    continue
-                weight = 1.0 + _chance(crit_stat / 100.0 * luck_mult)
-                if has(TALENT_MALEFIC_GRASP) and agony_until[t] > moment:
-                    weight += _chance(0.20 * luck_mult)
-                hero_hit("Immolate", raw, moment, [t], magical=True, attack=False, weight=weight)
-            immolate_timer = moment + 1.5 / immolate_rate(moment)
+        if moment == agony_at:
+            agony_tick(moment)
+            agony_at = moment + 1.0 / (1.0 + creeping(moment))
             continue
-
-        if moment == bolt_at and bolt_at < attack_at and bolt_at < cast_at:
-            d = min((u for u in demons if u["bolt"] < u["end"]), key=lambda u: u["bolt"])
-            summon_hit("Firebolt (Ashen Mantle)", 10.0 + 0.10 * intel, moment, [0], magical=True, attack=False)
-            d["bolt"] = moment + FIREBOLT_PERIOD
+        if moment == immolate_at:
+            immolate_tick(moment)
+            immolate_at = moment + 1.5 / (1.0 + mastery_rate)
             continue
-
-        if moment == demon_at and demon_at < attack_at and demon_at < cast_at:
-            d = min((u for u in demons if u["next"] < u["end"]), key=lambda u: u["next"])
-            increase = REVEL_BONUS if d["revel"] else 0.0
-            d["revel"] = False
-            if d["kind"] == "imp":
-                dealt, dealt_pot, share = summon_hit("Imp", d["raw"], moment, [0], magical=True, attack=True,
-                                          increase=increase)
-                havoc(moment, dealt, dealt_pot)
-                swing = IMP_SWING
-                label = "Imp"
+        if moment == flush_at:
+            weight = imp_mass
+            imp_mass = 0.0
+            if weight > 1e-12:
+                spawn(IMP, moment, weight)
+            flush_at = moment + 1.0
+            continue
+        if bolt is not None and moment == bolt_at:
+            bolt["bolt"] = moment + FIREBOLT_PERIOD
+            for t in range(targets):  # Phoenix Fire: a random enemy
+                summon_hit("Firebolt", 10.0 + 0.10 * intel, moment, t, bolt["w"] / targets, attack=False)
+            continue
+        if unit is not None and moment == unit_at:
+            if unit["die"] <= unit["next"]:
+                demons.remove(unit)
             else:
-                wrathguard = has(TALENT_WRATHGUARD)
-                raw = 7.0 + int(8.0 * RANK + 0.20 * dcs(moment) + 0.02 * hp_max) + 1.0
-                label = "Wrathguard" if wrathguard else "Felguard"
-                dealt, dealt_pot, share = summon_hit(label, raw, moment, [0], magical=False, attack=True,
-                                          increase=increase, chaos=wrathguard)
-                if wrathguard:
-                    havoc(moment, dealt, dealt_pot)
-                if has(TALENT_DEMON_RAGE):
-                    extra = max(1, targets - 1)
-                    add_damage("Demon Rage (cleave)", 0.15 * dealt * extra, 0.15 * dealt_pot * extra)
-                swing = FELGUARD_SWING * (1.20 if has(TALENT_CONSUMPTION) else 1.0)
-            agony_chance(moment, 0, 0.05 * luck_mult)
-            backdraft_on_attack(moment, share, False, label)
-            d["next"] = moment + swing / (1.0 + demon_speed(d, moment))
+                demon_attack(unit, moment)
             continue
-
-        if cast_at <= attack_at and choice is not None and moment == cast_at:
-            key = choice
-            if not pay(cost[key], moment):
-                nxt[key] = moment + 0.25
+        if choice >= 0 and cast_at <= attack_at:
+            if not pay(COST[choice], moment):
+                nxt[choice] = moment + 0.25
                 continue
-            hit_at = moment + CAST_POINT
-            actions.append((moment, names[key]))
-            busy = moment + cast_time + stats["cast_stun_lock"]
+            actions.append((moment, NAMES[choice]))
+            instant = choice in (B_CB, B_TAP)  # Absk, AOwk
+            hit_at = moment if instant else moment + CAST_POINT
+            busy = (moment if instant else moment + cast_time) + stats["cast_stun_lock"]
             if sulfuras is not None:
                 sulfuras.cast()
-            spellcast(hit_at)
-            haste = stats["haste"]
-            flat = 0.0
-            if key == "felguard":
+            full_cd[choice] = _cooldown(BASE_CD[choice], stats, 1.5 if choice == B_HAUNT and wears(ITEM_SINISTER_GAZE) else 0.0)
+            nxt[choice] = moment + full_cd[choice]
+            if choice == B_FELGUARD:
+                immolate_until = hit_at + IMMOLATE_DUR
                 for t in range(targets):
-                    immolate_until[t] = hit_at + IMMOLATE_DUR
                     if has(TALENT_INCINERATE):
-                        raw = immolate_raw(hit_at) * 8.0 * immolate_rate(hit_at)
-                        hero_hit("Incinerate", raw, hit_at, [t], magical=True, attack=False)
-                    malefic(hit_at, t)
+                        raw = (5.0 * RANK + 0.10 * dcs(hit_at)) * 8.0 * (1.0 + mastery_rate)
+                        hit("Incinerate", _MAGIC, raw, 1.0, hit_at, t, 1.0)
+                    malefic(t, hit_at, 1.0)
                 if has(TALENT_RAIN_OF_FIRE):
-                    speed = 0.5 * stats["attack_speed"]
+                    speed = 0.5 * (stats["attack_speed"] + (wrath_as if hit_at < wrath_until else 0.0))
                     waves = int(5.0 * (1.0 + speed) + 0.5)
-                    gap = 1.0 / (1.0 + speed)
-                    for i in range(waves):
-                        push(hit_at + (i + 1) * gap, "rof")
-                for _ in range(2 if demo else 1):
-                    spawn_felguard(hit_at)
-            elif key == "haunt":
-                flat = stats["haunt_flat"]
-                if haunt_mode == "focus":
-                    t = 0
-                else:
-                    fresh = [i for i in range(targets) if haunt_until[i] <= hit_at]
-                    t = fresh[0] if fresh else min(range(targets), key=lambda i: haunt_until[i])
-                haunt_apply(hit_at, t)
-            elif key == "wrath":
-                wrath_until = hit_at + WRATH_DUR
-                for d in live_demons(hit_at):
+                    wave_gap = 1.0 / (1.0 + speed)
+                    wave_at = hit_at + wave_gap
+                for _i in range(2 if demo else 1):
+                    spawn(FELGUARD, hit_at, 1.0)
+            elif choice == B_WRATH:
+                heal(0.60 * (200.0 * RANK + 1.00 * intel))
+                # Get_Felguard_AD_Scaling / Get_Imp_AD_Scaling run before the new B033 lands
+                felguard = 7.0 + int(8.0 * RANK + 0.20 * dcs(hit_at) + 0.02 * hp_max) + 1.0
+                imp = 6.0 * RANK + int(0.10 * dcs(hit_at)) + 1.0
+                for d in demons:
                     d["wrath"] = hit_at + WRATH_DUR
-            elif key == "cb":
-                cb_buff_until = hit_at + CB_DUR
-            elif key == "tap":
-                hp -= tap_value
-                gain_mana(0.40 * tap_value)
-                if stats["guldan"]:
-                    for other in order:
-                        if other != "tap" and nxt[other] > hit_at:
-                            nxt[other] = max(hit_at, nxt[other] - 0.08 * full_cd[other])
-            elif key == "siphon":
-                rate = immolate_rate(hit_at)  # Siphon tick rate: same Affliction term
-                period = 0.25 / rate
-                siphon_target = 0
-                # Channel until full or until another spell is ready (casting it breaks the channel).
+                    d["raw"] = imp if d["kind"] == IMP else felguard
+                wrath_until = hit_at + WRATH_DUR
+            elif choice == B_HAUNT:
+                target = 0
+                if spread:
+                    for t in range(targets):
+                        if haunt_end[t] <= hit_at:
+                            target = t
+                            break
+                        if haunt_end[t] < haunt_end[target]:
+                            target = t
+                haunt_end[target] = hit_at + HAUNT_DUR
+                haunt_apply(target, hit_at, 1.0)
+            elif choice == B_CB:
+                cb_until = moment + CB_DUR
+            elif choice == B_TAP:
+                hp -= TAP_VALUE
+                gain_mana(0.40 * TAP_VALUE)
+                if wears(ITEM_GULDAN):
+                    for other in range(B_TAP):
+                        if nxt[other] > moment:
+                            nxt[other] = max(moment, nxt[other] - 0.08 * full_cd[other])
+            else:
+                # channelled until it is full or another ability is ready
+                siphon_period = 0.25 / (1.0 + mastery_rate)
                 stop = hit_at + SIPHON_CHANNEL
-                for other in order:
-                    if other in ("siphon", "tap"):
-                        continue
+                for other in (B_FELGUARD, B_WRATH, B_HAUNT):
                     when = nxt[other]
-                    if other == "wrath":
+                    if other == B_WRATH:
                         when = max(when, wrath_until - 1.0)
                     if when > hit_at:
                         stop = min(stop, when)
-                siphon_until = max(hit_at + period, stop)
-                n = int((siphon_until - hit_at) / period + 1e-9)
-                for i in range(n):
-                    push(hit_at + (i + 1) * period, "siphon")
-                busy = max(busy, siphon_until)
-            cd = _cooldown(fixed_cd[key], haste, stats, flat)
-            full_cd[key] = cd
-            nxt[key] = moment + cd
+                siphon_until = max(hit_at + siphon_period, stop)
+                siphon_at = hit_at + siphon_period
+            casts += 1
+            if has(TALENT_GRIMOIRE) and casts % 8 == 0:
+                spawn(FELGUARD, hit_at, 1.0)
             next_attack = max(next_attack, busy)
             continue
+        attack(moment)
+        next_attack = moment + attack_interval(moment)
 
-        # Warlock auto-attack (magic attack type).
-        moment = attack_at
-        recover(moment)
-        white = WHITE_BASE + 0.75 * intel
-        if moment < wrath_until:
-            white *= 1.0 + WRATH_DCS  # Roar Roa1 on base damage
-        power = white + stats["damage"]
-        if has(TALENT_DRAIN_SOUL) and moment < drain_until:
-            power += 5.0 + 5.0 * TARGET_LEVEL  # A0R1 Nbr1
-        mark = len(events)
-        dealt, dealt_pot, share = hero_hit("Автоатака", power, moment, [0], magical=True, attack=True,
-                                potency_scale=stats["attack_potency"])
-        if stats["auto_pct"] != 1.0:
-            scale = stats["auto_pct"]
-            for i in range(mark, len(events)):
-                when, n, w, k, *rest = events[i]
-                if n == "Автоатака":
-                    pot_c = rest[0] * scale if rest else 0.0
-                    events[i] = (when, n, w * scale, k, pot_c)
-        havoc(moment, dealt, dealt_pot)
-        agony_chance(moment, 0, 0.05 * luck_mult)
-        backdraft_on_attack(moment, share, True, "Warlock")
-        if has_cb and moment < cb_buff_until:
-            cb_buff_until = -1.0
-            raw = (75.0 + 1.5 * dcs(moment)) * (1.0 + 0.01 * crit_stat)
-            if has(TALENT_CHAOTIC_ENERGIES):
-                raw *= 1.0 + 0.255
-            cb_dealt, cb_dealt_pot, cb_share = hero_hit("Chaos Bolt", raw, moment, [0], magical=False, attack=True, chaos=True)
-            havoc(moment, cb_dealt, cb_dealt_pot)
-            backdraft_on_attack(moment, cb_share, True, "Warlock")
-        gain_mana(attack_mana_gain(stats))
-        if stats["fire_orb"]:
-            splash_w = (20.0 + 0.35 * stats["int"]) * targets * taken(0, True, moment)
-            add_event(moment, "Всплеск огня", splash_w, KIND_EXEC)
-            note_damage_mana(targets)
-        if sulfuras is not None:
-            if sulfuras.attack():
-                splash_w = stats["int"] * taken(0, True, moment) * targets
-                splash_w *= _crit_factor(hero_crit_chance(moment), 2.0 + stats["rating"])
-                add_event(moment, "Sulfuras", splash_w, KIND_HERO_MAG)
-                note_damage_mana(targets)
-            echo_w = power * taken(0, True, moment) * sulfuras_echo_chance(stats["luck"])
-            add_event(moment, "Sulfuras (удар)", echo_w, KIND_EXEC)
-        next_attack = moment + interval(moment)
-
+    total = sum(sources.values())
     recover(FIGHT)
     mana_left = 0.0 if mana_max <= 0 else 100.0 * mana / mana_max
-    while len(_TIMELINE) >= 8000:
-        _TIMELINE.pop(next(iter(_TIMELINE)))
-    _TIMELINE[cache_key] = (list(events), actions, mana_left)
-    sources = score_events(events, stats)
-    total = sum(sources.values())
-    report = Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left)
-    return report
+    return attach(Report(build, total / FIGHT, total, sources, actions, stats, targets, mana_left=mana_left))
 
 
 def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str, int]]:
@@ -1119,5 +945,3 @@ def best_points(build: Build, targets: int, spec: str) -> tuple[float, dict[str,
 
     dps, pts = greedy_points(score)
     return dps, points_payload(pts)
-
-

@@ -6,7 +6,7 @@ Statuses (same words as the docs status matrix):
   hybrid-compile   - CPU timeline (module's own cache), GPU compile sums, CPU score
                      (Priest Shadow / Discipline / Holy).
   gpu-timeline     - batched next-event timeline generation (float64 clocks on CPU
-                     when DirectML lacks f64) + GPU kind-score (Warlock and the Ledger classes).
+                     when DirectML lacks f64) + GPU kind-score (the Ledger classes).
   cpu-only         - runs under local-hybrid (device detect, v1 stat-kernel parity,
                      same payload), but fights are the module's own simulate. The
                      module sums damage inside simulate, so there is nothing to hand
@@ -31,7 +31,6 @@ STATUSES = (LOCKED, TIMELINE, COMPILE, GPU_TIMELINE, CPU)
 
 # hero name in jobs -> sunken_sim module
 MODULES = {
-    "warlock": "warlock",
     "windmaster": "windmaster",
     "witch_doctor": "witch_doctor",
 }
@@ -41,13 +40,11 @@ TIMELINE_SPECS = frozenset()  # mage fire/frost moved to GPU_TIMELINE_SPECS
 SHAMAN_SPECS = ("restoration", "enhancement", "elemental")
 WARRIOR_SPECS = ("protection", "arms", "fury")
 ROGUE_SPECS = ("subtlety", "combat")
-WARLOCK_SPECS = ("demonology", "destruction", "affliction")
 BERSERKER_SPECS = ("headhunter", "poison", "fury")
 WINDMASTER_SPECS = ("upheaval", "storm", "combat")
 WITCH_DOCTOR_SPECS = ("voodoo", "poison")
 GPU_TIMELINE_SPECS = frozenset(
-    {("warlock", spec) for spec in WARLOCK_SPECS}
-    | {("windmaster", spec) for spec in WINDMASTER_SPECS}
+    {("windmaster", spec) for spec in WINDMASTER_SPECS}
     | {("witch_doctor", spec) for spec in WITCH_DOCTOR_SPECS}
 )
 COMPILE_SPECS = frozenset(
@@ -100,10 +97,6 @@ def make_engine(device, hero: str, spec: str, targets: int):
     if kind == TIMELINE:
         raise ValueError(f"{hero}/{spec}: the CPU-timeline engine was the Mage's (removed 2026-12-04)")
     if kind in (COMPILE, GPU_TIMELINE):
-        if hero == "warlock":
-            from farm.hybrid.warlock import WarlockFights
-
-            return WarlockFights(device, hero, spec, targets)
         if hero in KIND_HEROES:
             import importlib
 
@@ -133,7 +126,7 @@ def specs_of(hero: str) -> tuple[str, ...]:
 _NOTES = {
     LOCKED: "CPU sim, GpuLocked, torch never imported",
     TIMELINE: "CPU timeline + exact timeline cache, GPU compile sums, CPU score",
-    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Warlock x3, Windmaster x3, Witch Doctor x2",
+    GPU_TIMELINE: "batched next-event timeline (f64 clocks; DirectML kind-score); Windmaster x3, Witch Doctor x2",
     COMPILE: "CPU timeline (module _TIMELINE), GPU compile sums, CPU score (none — kind-heroes done)",
     CPU: "local-hybrid runner + v1 stat parity; fights = module simulate (no compile split yet)",
 }
