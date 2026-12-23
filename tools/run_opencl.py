@@ -1,12 +1,9 @@
-"""Run a full Mage or Priest farm job locally with every fight on OpenCL (no Discord).
+"""Run a full farm job locally with every fight on OpenCL (no Discord).
 
     .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero priest --spec shadow --top 80
     .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero mage --spec frost --top 100 --workers 4
 
-Specs: mage fire/frost/arcane, priest shadow/discipline/holy,
-shaman restoration/enhancement/elemental, paladin retribution/protection/holy,
-druid restoration/balance (the caster Druid; feral_druid is a separate class),
-berserker headhunter/poison/fury.  Data (checkpoints,
+Every class and spec (farm/hybrid/opencl_route.py).  Data (checkpoints,
 results, runtime.json) go to sunken-sim-runs/<hero>-<spec>-opencl-top<N>/.  Running the same command again resumes
 from the checkpoint.  To pause: create a file named request-stop in that
 folder (or press Ctrl+C); the checkpoint is kept.
@@ -41,8 +38,6 @@ def main() -> int:
     ap.add_argument("--name", default="", help="data folder name (default <hero>-<spec>-opencl-top<N>)")
     ap.add_argument("--data", default="", help="explicit data folder (overrides --name)")
     ap.add_argument("--budget", type=float, default=0.0, help="pause with checkpoint after this many seconds")
-    ap.add_argument("--allow-fallback", action="store_true",
-                    help="if the GPU parity preflight fails, run the job on the old hybrid route instead of stopping")
     args = ap.parse_args()
     from farm.hybrid.opencl_route import SPECS
 
@@ -121,21 +116,20 @@ def main() -> int:
 
     threading.Thread(target=watch, daemon=True).start()
     print(f"{args.hero} {args.spec} Top-{args.top}: {total:,} chunks -> {data}", flush=True)
-    if not args.allow_fallback:
-        from farm import admission as A
-        from farm.hybrid import mage_cl
+    from farm import admission as A
+    from farm.hybrid import mage_cl
 
-        try:
-            checked = mage_cl.preflight(dict(job, admission_policy=A.policy(job)))
-        except Exception as exc:
-            checked = dict(ok=False, reason=f"{type(exc).__name__}: {exc}")
-        if not checked.get("ok"):
-            state.update(status="preflight-failed", preflight=checked)
-            save()
-            print(f"GPU parity preflight failed, not running (use --allow-fallback for the hybrid route): "
-                  f"{json.dumps(checked, ensure_ascii=False, default=str)[:2000]}", flush=True)
-            return 2
-        print(f"GPU parity preflight: exact on {checked.get('name')} ({checked.get('seconds')} s)", flush=True)
+    try:
+        checked = mage_cl.preflight(dict(job, admission_policy=A.policy(job)))
+    except Exception as exc:
+        checked = dict(ok=False, reason=f"{type(exc).__name__}: {exc}")
+    if not checked.get("ok"):
+        state.update(status="preflight-failed", preflight=checked)
+        save()
+        print(f"GPU parity preflight failed, not running: "
+              f"{json.dumps(checked, ensure_ascii=False, default=str)[:2000]}", flush=True)
+        return 2
+    print(f"GPU parity preflight: exact on {checked.get('name')} ({checked.get('seconds')} s)", flush=True)
     t0 = time.time()
     try:
         result = H.run_job(job, box, tick)

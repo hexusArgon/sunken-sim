@@ -47,9 +47,8 @@ a complete sweep does not mean every sextuple received expensive refinement.
 
 Bounded tests (no Discord client/network):
 ```
-.venv-dml\Scripts\python.exe -B -m unittest farm.test_admission farm.test_farm farm.test_hybrid farm.test_discord_runner
+.venv-dml\Scripts\python.exe -B -m unittest farm.test_admission farm.test_farm farm.test_discord_runner
 ```
-Set `FARM_ADMISSION_DML_TEST=1` for the bounded CPU/DirectML counterexample test.
 No full farm, process restart, historical-result replacement or ETA is part of
 this restoration.
 

@@ -2351,16 +2351,15 @@ WORKER_CHECK_FULL = 24
 _ENGINE = None
 _ENGINE_NOTE = ""
 _LAUNCH = FIRST_LAUNCH
-_REFINE = True
 
 
 def _worker_engine():
     """One OpenCL context per worker process, self-checked against the oracle once."""
-    global _ENGINE, _ENGINE_NOTE, _REFINE
+    global _ENGINE, _ENGINE_NOTE
     from farm import runner as R
 
     if _ENGINE is not None and (_ENGINE.hero, _ENGINE.spec, _ENGINE.space) != (R._HERO, R._SPEC, R._SPACE):
-        _ENGINE, _ENGINE_NOTE, _REFINE = None, "", True  # another job in this process
+        _ENGINE, _ENGINE_NOTE = None, ""  # another job in this process
     if _ENGINE is not None or _ENGINE_NOTE:
         return _ENGINE
 
@@ -2372,14 +2371,11 @@ def _worker_engine():
         if not check["ok"]:
             raise RuntimeError(f"worker self-check mismatch: {check['examples'][:2]}")
         if not full["ok"]:
-            if not getattr(engine, "PYTHON", True):
-                raise RuntimeError(f"fixture self-check mismatch: {full['examples'][:2]}")
-            _REFINE = False
-            print(f"{tag}: refinement self-check mismatch, refinement stays on CPU: {full['examples'][:1]}", flush=True)
+            raise RuntimeError(f"fixture self-check mismatch: {full['examples'][:2]}")
         _ENGINE = engine
         print(f"{tag} worker pid={os.getpid()} device={engine.name} self-check "
               f"{check['rows']}+{full['rows']} fights exact", flush=True)
-    except Exception as exc:  # exact CPU span path below
+    except Exception as exc:  # eval_span raises: the pool gives the span to another worker once
         _ENGINE_NOTE = f"OpenCL unavailable in worker: {type(exc).__name__}: {exc}"
         print(f"{tag}: " + _ENGINE_NOTE, flush=True)
     return _ENGINE
@@ -2410,19 +2406,15 @@ def candidates(dps: np.ndarray, group: np.ndarray, snapshot: dict) -> np.ndarray
 
 
 def eval_span(start: int, stop: int) -> dict:
-    """farm.runner.eval_span with every fight on OpenCL (Mage or Priest). Same payload, same gate."""
+    """farm.runner.eval_span with every fight on OpenCL. Same payload, same gate."""
     global _LAUNCH
     import time
 
     from farm import runner as R
-    from farm.score import finish_sextuple
 
     engine = _worker_engine()
     if engine is None:
-        payload = R.eval_span(start, stop)
-        payload["fire_execution"] = dict(actual="cpu-fallback", gpu_compile_rows=0, cpu_compile_rows=stop - start,
-                                         reasons=[_ENGINE_NOTE], pid=os.getpid(), engine_state="cpu")
-        return payload
+        raise RuntimeError(_ENGINE_NOTE)
     space = R._SPACE
     hits: list[dict] = []
     fights = 0
@@ -2430,7 +2422,6 @@ def eval_span(start: int, stop: int) -> dict:
     error = ""
     gpu_rows = 0
     oracle_rows = 0
-    cpu_refined = 0
     done = start
     index = start
     while index < stop:
@@ -2470,11 +2461,7 @@ def eval_span(start: int, stop: int) -> dict:
                 equipped = tuple(R._ITEMS[c] for c in codes)
                 sources = [R._SOURCES.get(item.rawcode, "drop") for item in equipped]
                 args = (equipped, space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
-                if _REFINE:
-                    total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
-                else:
-                    total, talent_codes, glyph_codes, points, extra = finish_sextuple(R._HERO, R._SPEC, R._TARGETS, *args)
-                    cpu_refined += 1
+                total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
                 fights += extra
                 if isinstance(points, dict):
                     esc_full = dict(points)
@@ -2509,7 +2496,6 @@ def eval_span(start: int, stop: int) -> dict:
     return {
         "start": start, "done": done, "fights": fights, "hits": R._compact(hits), "errors": errors, "error": error,
         "fire_execution": dict(actual="opencl", gpu_compile_rows=gpu_rows, cpu_compile_rows=oracle_rows,
-                               reasons=(["refinement on CPU oracle"] if cpu_refined else []),
                                pid=os.getpid(), engine_state="opencl"),
     }
 
@@ -2565,13 +2551,13 @@ def span_rows(job: dict) -> int:
 
 
 def run_job(job: dict, box: dict, tick) -> dict:
-    """Mage or Priest job with every fight on OpenCL; any preflight failure keeps the hybrid route."""
+    """A farm job with every fight on OpenCL; a preflight failure stops it with the reason."""
     from farm import admission as A
     from farm import runner as R
 
     hero, spec = job.get("hero"), job.get("spec")
     if (hero, spec) not in OPENCL_SPECS:
-        raise ValueError("OpenCL backend: mage, priest, shaman, paladin, berserker, death_knight, demon_hunter, dragon_sentinel, feral_druid, hunter, monk, necromancer (three specs each) or druid (restoration, balance)")
+        raise ValueError(f"{hero}/{spec}: no OpenCL kernel for this class / spec")
     job = dict(job, admission_policy=A.policy(job))
     meta = {"worker": job.get("worker", "local-hybrid"), "status": "opencl", "device": "opencl",
             "name": "", "gpu_fights": True, "backend": f"{hero}-opencl-exact-v3",
@@ -2582,13 +2568,7 @@ def run_job(job: dict, box: dict, tick) -> dict:
         checked = dict(ok=False, reason=f"{type(exc).__name__}: {exc}")
     if not checked.get("ok"):
         reason = checked.get("reason") or f"parity failed: {checked.get('parity')} {checked.get('parity_full')}"
-        from farm.protocol import GPU_ONLY
-
-        if str(hero).strip().lower() in GPU_ONLY:  # no Python fight model to fall back to
-            raise RuntimeError(f"{hero}-{spec}-opencl preflight failed (no CPU model to fall back to): " + reason)
-        print(f"{hero}-{spec}-opencl preflight failed, hybrid route kept: " + reason, flush=True)
-        from farm.hybrid.runner import run_job as hybrid_job
-        return hybrid_job(dict(job, fire_backend="hybrid", opencl=False, opencl_fallback=reason), box, tick)
+        raise RuntimeError(f"{hero}-{spec}-opencl preflight failed (no CPU model to fall back to): " + reason)
     meta.update(name=checked["name"], preflight=checked)
     job = dict(job, pool_workers=workers(job), span_rows=span_rows(job))
     meta["pool_workers"] = job["pool_workers"]

@@ -298,32 +298,7 @@ def source_map(items: dict) -> dict[str, str]:
     return found
 
 
-def fire_dml_worker_count(job: dict) -> int:
-    """Job-local resource cap, not a scoring option; conservative default stays one."""
-    count = job.get("fire_dml_workers", 1)
-    if type(count) is not int or not 1 <= count <= 6:
-        raise ValueError("fire_dml_workers must be an integer from 1 to 6; default 1")
-    return count
-
-
-def fire_dml_context_budget(job: dict, ctx):
-    # Job-local live device owner cap; denied workers use honest CPU fallback.
-
-    # Multi-context stalls persisted even with serialized compile dispatch on RX6800XT.
-    # Containment, not a claim to repair the underlying backend/driver.
-    if (job.get("hero"), job.get("spec")) == ("mage", "fire") and (job.get("hybrid") or {}).get("device") == "dml":
-        return ctx.BoundedSemaphore(fire_dml_worker_count(job))
-    from farm.hybrid.mage_priest_resources import scoped, worker_count
-    if scoped(job.get("hero"), job.get("spec")) and (job.get("hybrid") or {}).get("device") == "dml":
-        return ctx.BoundedSemaphore(worker_count(job))
-    return None
-
-
-_SCOPED_DML_ALLOWED = True
-_FIRE_DML_ALLOWED = True
-
-
-def init_worker(space: Space, items: dict, sources: dict, hero: str, spec: str, targets: int, bar, stop, fire_dml_budget=None, fire_broker=None) -> None:
+def init_worker(space: Space, items: dict, sources: dict, hero: str, spec: str, targets: int, bar, stop) -> None:
     global _SPACE, _ITEMS, _SOURCES, _HERO, _SPEC, _TARGETS, _BAR, _STOP
     from sunken_sim.history import release
 
@@ -338,17 +313,6 @@ def init_worker(space: Space, items: dict, sources: dict, hero: str, spec: str, 
     _STOP = stop
     if bar is not None:
         A.activate(bar[0].get('__policy__'))
-    from farm.hybrid.mage_priest_resources import scoped
-    global _SCOPED_DML_ALLOWED
-    _SCOPED_DML_ALLOWED = (not scoped(hero, spec) or fire_dml_budget is None or fire_dml_budget.acquire(False))
-    global _FIRE_DML_ALLOWED
-    _FIRE_DML_ALLOWED = ((hero, spec) != ("mage", "fire") or fire_dml_budget is None or fire_dml_budget.acquire(False))
-    if (hero, spec) == ("mage", "fire") and fire_dml_budget is not None:
-        print(f"fire-dml lease pid={os.getpid()} allowed={int(_FIRE_DML_ALLOWED)}", flush=True)
-
-    if fire_broker is not None:
-        from farm.hybrid.fire_broker_path import init_client
-        init_client(fire_broker, targets)
 
 
 def _compact(rows: list[dict]) -> list[dict]:
@@ -522,10 +486,6 @@ def _load_checkpoint(job: dict, boards: Boards) -> tuple[int, list[tuple[int, in
         saved = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return int(job["start"]), [], 0, _empty_bars()
-    if saved.get("fire_broker_protocol") != job.get("fire_broker_protocol") and ("fire_broker_protocol" in saved or "fire_broker_protocol" in job):
-        raise ValueError("compile broker checkpoint protocol/config mismatch; refuse progress reset")
-    if "fire_broker_protocol" in job and (saved.get("search_schema") != A.SCHEMA or not _same_job(saved, job)):
-        raise ValueError("compile broker checkpoint source/catalog mismatch; refuse progress reset")
     if saved.get("search_schema") != A.SCHEMA or not _same_job(saved, job):
         return int(job["start"]), [], 0, _empty_bars()
     rows = list(saved.get("top") or [])
@@ -543,8 +503,6 @@ def _load_checkpoint(job: dict, boards: Boards) -> tuple[int, list[tuple[int, in
 
 
 def _same_job(saved: dict, job: dict) -> bool:
-    if saved.get("fire_broker_protocol") != job.get("fire_broker_protocol"):
-        return False
     if A.metadata(saved) != A.metadata(job):
         return False
     for key in ("start", "end", "hero", "spec", "pool", "targets"):
@@ -613,7 +571,6 @@ def _save_checkpoint(
         "item_bar": A.Observations(item_bar).scores(),
         "item_observations": item_bar,
         **A.metadata(job),
-        **({"fire_broker_protocol": job["fire_broker_protocol"]} if "fire_broker_protocol" in job else {}),
         "top": boards.overall.rows(),
     }
     for group, key in GROUP_KEY.items():
@@ -645,7 +602,6 @@ def _write_result(job: dict, boards: Boards, done: int, stopped: bool, errors: i
         "stopped": stopped,
         "errors": errors,
         **A.metadata(job),
-        **({"fire_broker_protocol": job["fire_broker_protocol"]} if "fire_broker_protocol" in job else {}),
         **({"hybrid": job["hybrid"]} if "hybrid" in job else {}),
         'global_optimum_proven': False,
         'admission_is_lossless': False,
@@ -671,37 +627,25 @@ def _sweep(done_up_to: int, ahead: list[tuple[int, int]]) -> int:
     return done_up_to
 
 
-def _record_fire_execution(job, payload):
-    """Parent-visible worker fallback telemetry; never call CPU work GPU-only."""
-    from farm.hybrid.mage_priest_resources import scoped, record_execution
-    if scoped(job.get("hero"), job.get("spec")):
-        record_execution(job, payload)
+def _record_execution(job, payload):
+    """Per-worker OpenCL counters in the job's metadata."""
+    meta = job.get("hybrid")
+    done = payload.get("fire_execution")
+    if meta is None or not done:
         return
-    if (job.get('hero'),job.get('spec'))!=('mage','fire') or 'fire_execution' not in payload:return
-    meta=job.get('hybrid')
-    if meta is None:return
-    e=payload['fire_execution'];paths=meta.setdefault('worker_paths',{})
-    if 'pid' in e:
-        worker=meta.setdefault('worker_processes',{}).setdefault(str(e['pid']),dict(returned_spans=0,gpu_compile_rows=0,cpu_compile_rows=0))
-        worker.update(actual=e['actual'],engine_state=e.get('engine_state'))
-        worker['returned_spans']+=1
-        worker['gpu_compile_rows']+=int(e.get('gpu_compile_rows',0))
-        worker['cpu_compile_rows']+=int(e.get('cpu_compile_rows',0))
-    paths[e['actual']]=paths.get(e['actual'],0)+1
-    has_cpu=bool(paths.get('cpu-fallback') or paths.get('mixed'))
-    has_gpu=bool(paths.get('hybrid') or paths.get('mixed') or paths.get('opencl'))
-    if has_cpu:
-        meta.setdefault('attempted_device',dict(device=meta.get('device'),name=meta.get('name')))
-        meta.update(status=('opencl' if paths.get('opencl') else 'hybrid')+'-with-cpu-fallback' if has_gpu else 'cpu-fallback',device='mixed' if has_gpu else 'cpu',name=meta['attempted_device'].get('name','cpu') if has_gpu else 'cpu',gpu_fights=has_gpu)
-        meta['actual_planner']='hybrid-with-cpu-fallback' if has_gpu else 'cpu-oracle-fallback'
-        if 'selection' in meta:meta['selection']=dict(meta['selection'],actual='mixed' if has_gpu else 'cpu')
-        meta['worker_fallbacks']=list(dict.fromkeys(meta.get('worker_fallbacks',[])+e.get('reasons',[])+(['CPU compile fallback'] if e.get('cpu_compile_rows') else [])))
+    paths = meta.setdefault("worker_paths", {})
+    paths[done["actual"]] = paths.get(done["actual"], 0) + 1
+    if "pid" in done:
+        row = meta.setdefault("worker_processes", {}).setdefault(str(done["pid"]), dict(returned_spans=0, gpu_compile_rows=0))
+        row.update(actual=done["actual"], engine_state=done.get("engine_state"))
+        row["returned_spans"] += 1
+        row["gpu_compile_rows"] += int(done.get("gpu_compile_rows", 0))
 
 
-def run_job(job: dict, box: dict, tick, eval_fn=None, *, _fire_cpu_fallback=False, _fire_broker=None) -> dict:
-    """Optional span scorer; classes without a Python fight model delegate to hybrid (OpenCL), the rest keep CPU."""
+def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
+    """The span scheduler. Without a span scorer a real class goes to its OpenCL kernel, which calls back with one."""
     from farm.protocol import GPU_ONLY
-    if (str(job.get('hero', '')).strip().lower() in GPU_ONLY) and eval_fn is None and not _fire_cpu_fallback:
+    if (str(job.get('hero', '')).strip().lower() in GPU_ONLY) and eval_fn is None:
         from farm.hybrid.runner import run_job as hybrid_job
         return hybrid_job(job,box,tick)
     from sunken_sim.history import release
@@ -831,18 +775,6 @@ def run_job(job: dict, box: dict, tick, eval_fn=None, *, _fire_cpu_fallback=Fals
             next_index = stop_at
 
     worker_args = (space, items, sources, job["hero"], job["spec"], int(job["targets"]), (slots, lock), stop_event)
-    dml_budget = None if _fire_broker is not None else fire_dml_context_budget(job, ctx)
-    if dml_budget is not None:
-        worker_args += (dml_budget,)
-        from farm.hybrid.mage_priest_resources import scoped, worker_count as scoped_worker_count
-        scoped_job = scoped(job["hero"], job["spec"])
-        count = scoped_worker_count(job) if scoped_job else fire_dml_worker_count(job)
-        if count > pool_size:
-            raise ValueError("fire_dml_workers exceeds this job's pool size")
-        job["hybrid"]["hybrid_dml_process_budget" if scoped_job else "fire_dml_process_budget"] = count
-        job["hybrid"]["pool_workers"] = pool_size
-    if _fire_broker is not None:
-        worker_args += (None, _fire_broker)
     with ProcessPoolExecutor(
         max_workers=pool_size,
         mp_context=ctx,
@@ -876,13 +808,7 @@ def run_job(job: dict, box: dict, tick, eval_fn=None, *, _fire_cpu_fallback=Fals
                             traceback.print_exc()
                         done_up_to = note_span(done_up_to, ahead, start_i, stop_i)
                     continue
-                _record_fire_execution(job,payload)
-                if _fire_broker is not None:
-                    from farm.hybrid.fire_broker_path import record
-                    record(job, payload)
-                if "hybrid_execution" in payload and job.get("hybrid") is not None:
-                    from farm.hybrid.mage_priest_resources import emit_tick
-                    emit_tick(tick, job["hybrid"])
+                _record_execution(job, payload)
                 if "fire_execution" in payload and job.get("hybrid") is not None:
                     tick({"hybrid": job["hybrid"]})
                 fights += int(payload.get("fights") or 0)

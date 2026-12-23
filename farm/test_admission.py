@@ -172,7 +172,7 @@ class AdmissionTest(unittest.TestCase):
         from farm.hybrid import runner as H
         from farm.discord_runner import run_job as discord_job
         j=dict(hero='mage',spec='fire',admission_policy='all')
-        with mock.patch('farm.catalog.load',side_effect=AssertionError('no catalog')),mock.patch.object(H,'detect',side_effect=AssertionError('no device')):
+        with mock.patch('farm.catalog.load',side_effect=AssertionError('no catalog')),mock.patch('farm.hybrid.mage_cl.preflight',side_effect=AssertionError('no device')):
             for entry in (R.run_job,H.run_job,discord_job):
                 with self.assertRaisesRegex(ValueError,'removed'):entry(j,{},lambda _:None)
 
@@ -187,18 +187,14 @@ class AdmissionTest(unittest.TestCase):
 
 
 class PipelineTest(unittest.TestCase):
-    def test_below_tie_rejected_before_refinement_admitted_refined_all_routes(self):
-        from farm.hybrid import engine as H
+    def test_below_tie_rejected_before_refinement_admitted_refined(self):
         item=NS(rawcode='A',name='A');space=NS(decode=lambda i:(('A',),(),()),talents=[],glyphs=[],picks_without=0,picks_with=0,glyph_picks=0,talent_names={},glyph_names={})
         finish=(3523.8,(),(),{},0)
         for bare,admit in ((99.,False),(100.,False),(101.,True)):
-            for route in ('cpu','hybrid-seq','hybrid-cross'):
-                fake=NS(checked=True,dps_many=mock.Mock(side_effect=lambda bs:[bare]*len(bs)),finish_sextuple=mock.Mock(return_value=finish),finish_many=mock.Mock(side_effect=lambda cs:[finish]*len(cs)))
-                with self.subTest(bare=bare,route=route), mock.patch.multiple(R,_SPACE=space,_ITEMS={'A':item},_SOURCES={'A':'shop'},_HERO='mage',_SPEC='fire',_TARGETS=5,_STOP=None,_BAR=(slots(scores=[100.]*10),threading.Lock())), mock.patch('farm.score.item_dps',return_value=bare), mock.patch('farm.score.finish_sextuple',return_value=finish) as cpu_finish, mock.patch.object(H,'_engine',return_value=fake),mock.patch.object(H,'_ENGINE_STATE','gpu'),mock.patch.object(H,'_cross_build_enabled',return_value=route=='hybrid-cross'):
-                    result=R.eval_span(99,100) if route=='cpu' else H.eval_span(99,100)
-                    self.assertEqual(result['errors'],0);self.assertEqual(len(result['hits']),int(admit))
-                    refined=cpu_finish.call_count+fake.finish_sextuple.call_count+fake.finish_many.call_count
-                    self.assertEqual(refined,int(admit))
+            with self.subTest(bare=bare), mock.patch.multiple(R,_SPACE=space,_ITEMS={'A':item},_SOURCES={'A':'shop'},_HERO='mage',_SPEC='fire',_TARGETS=5,_STOP=None,_BAR=(slots(scores=[100.]*10),threading.Lock())), mock.patch('farm.score.item_dps',return_value=bare), mock.patch('farm.score.finish_sextuple',return_value=finish) as cpu_finish:
+                result=R.eval_span(99,100)
+                self.assertEqual(result['errors'],0);self.assertEqual(len(result['hits']),int(admit))
+                self.assertEqual(cpu_finish.call_count,int(admit))
 
 
 if __name__=='__main__':unittest.main()

@@ -1,12 +1,9 @@
-"""Opt-in hybrid GPU+CPU farm path (DirectML on AMD/Windows).
+"""GPU farm path: the exact float64 OpenCL kernels, one per class (farm/hybrid/<hero>_cl.py).
 
-v1 scope: device detection, Arcane CPU lock, a batched item-stat prep kernel
-with a CPU parity check. Fights still run on the old CPU sim (farm.runner).
+The older DirectML path (batched stat kernel, kind-score engines, guarded ESC algebra) was removed 2026-12-23:
+no class has a Python fight model left for it to follow.
 """
-
-from farm.hybrid.device import DeviceInfo, detect
-from farm.hybrid.lock import CPU_LOCKED, assert_gpu_allowed, cpu_locked
 
 HYBRID_WORKER = "local-hybrid"
 
-__all__ = ["CPU_LOCKED", "DeviceInfo", "HYBRID_WORKER", "assert_gpu_allowed", "cpu_locked", "detect"]
+__all__ = ["HYBRID_WORKER"]
