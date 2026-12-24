@@ -448,6 +448,18 @@ SOUL_LANTERN_MANA = 150 + 200
 MANA_OVERRIDES = {SOUL_LANTERN: SOUL_LANTERN_MANA}
 
 
+# One item of the map under several codes: its Use button swaps the code. The name tells the mode.
+ARCPOWER = {"I0MT": "strength", "I0MM": "agility", "I0E2": "intel"}  # Arcpower Stone by its secondary attribute
+ARCPOWER_SECONDARY = 30
+MODES = {"I0MT": "Strength", "I0MM": "Agility", "I0E2": "Intelligence", "I0IK": "Magical", "I0P1": "Physical",
+         "I0ID": "Magical", "I0ST": "Physical", "I0T0": "Magical", "I0SZ": "Physical",
+         "I07O": "Fire", "I0NS": "Frost", "I0NT": "Shadow",
+         "I06U": "Attack Speed", "I04B": "Armor", "I04G": "Haste", "I04K": "Potency", "I0A5": "Luck"}
+# Codes nobody plays with: Arcpower Stone as the shop sells it (it turns into a mode at once) and the Forbidden Seal before
+# its first Use (any mode is the same item with a bonus on top)
+SHOP_FORMS = frozenset({"I0O5", "I056"})
+
+
 def load_items() -> list[Item]:
     strings = map_strings()
     skin = _parse_objects(_extract(MAP_PATH, "war3mapSkin.w3t"))
@@ -469,6 +481,10 @@ def load_items() -> list[Item]:
         )
         if rawcode in MANA_OVERRIDES:
             item.mana = MANA_OVERRIDES[rawcode]
+        if rawcode in ARCPOWER:  # "+30 to Secondary Attribute" is an item ability of its own (A0PT, A0BA, A0PF)
+            setattr(item, ARCPOWER[rawcode], ARCPOWER_SECONDARY)
+        if rawcode in MODES:
+            item.name = f"{name} ({MODES[rawcode]})"
         items.append(item)
     items.sort(key=lambda item: item.name)
     return items

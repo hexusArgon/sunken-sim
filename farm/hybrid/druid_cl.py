@@ -82,7 +82,9 @@ KERNEL = r"""
 #define SP_BAL (SPEC == 1)
 #define MAXT 8
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the druid's own (healer E009) */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 @INC_HEAD@
 #define CLS_DCS_ROW ad
 #define CLS_ITEM_DMG(r) ((r)->b_dcs - 11.0 - 0.75 * (r)->intel)
@@ -1179,6 +1181,16 @@ LEVEL = 15
 DRUID_STR = int(14 + (LEVEL - 1) * 1.4)
 DRUID_AGI = int(8 + (LEVEL - 1) * 0.8)
 DRUID_INT = int(28 + (LEVEL - 1) * 2.8)
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    DRUID_STR = int(14 + (LEVEL - 1) * 1.4)
+    DRUID_AGI = int(8 + (LEVEL - 1) * 0.8)
+    DRUID_INT = int(28 + (LEVEL - 1) * 2.8)
+    return [float(DRUID_INT), float(DRUID_STR), float(DRUID_AGI)]
+
+
 HERO_CLASS = "Druid"  # item pool class for E009
 TALENT_NAMES = {
     "I0K5": "Mana from Healing (I0K5)", "I0K2": "I0K2 (лечение)", "I02F": "I02F (при получении урона)",
@@ -1233,7 +1245,7 @@ class DruidCL(C.ExactCL):
 
     def tables(self, space, items, sources):
         t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                               [float(DRUID_INT), float(DRUID_STR), float(DRUID_AGI)], "Druid")
+                               level_stats(C.hero_level()), "Druid")
         t.update(INC.inc_tables(space, items))
         t["phealth"] = np.array([float(sum(C.health_lines(items[p.code].tip)))
                                  for p in space.pieces], dtype=np.float64)

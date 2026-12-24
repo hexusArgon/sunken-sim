@@ -16,11 +16,11 @@ from app.jobs import Queue
 from app.results import Results
 
 NAME = "sunken-sims"
-FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.png": "icon.png", "/favicon.ico": "icon.ico",
-         "/api/data": "data.json"}
+FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.png": "icon.png", "/cinzel.woff2": "cinzel.woff2", "/favicon.ico": "icon.ico",
+         "/api/data": "data.json", "/api/gains": "gains.json"}
 # not mimetypes: on Windows it reads the registry, where .js is often text/plain, and the browser then refuses the script
 KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".json": "application/json; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon"}
+         ".json": "application/json; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon"}
 
 
 def preview(raw: dict) -> dict:
@@ -143,8 +143,12 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/quit":
             self._json(done)
             threading.Thread(target=self.quit, daemon=True).start()
-        elif m := re.fullmatch(r"/api/queue/([^/]+)/(pause|resume|first|remove)", path):
+        elif m := re.fullmatch(r"/api/queue/([^/]+)/(pause|resume|first|remove|cancel)", path):
             self._answer(lambda: getattr(self.queue, m[2])(m[1]) or done)
+        elif m := re.fullmatch(r"/api/queue/([^/]+)/(up|down)", path):
+            self._answer(lambda: self.queue.move(m[1], -1 if m[2] == "up" else 1) or done)
+        elif m := re.fullmatch(r"/api/queue/([^/]+)/off", path):
+            self._answer(lambda: self.queue.off(m[1], body) or done)
         elif m := re.fullmatch(r"/api/runs/([^/]+)/remove", path):
             self._answer(lambda: self.results.remove(m[1]) or done)
         else:

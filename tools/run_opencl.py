@@ -41,6 +41,13 @@ def wait_stdin_closed() -> bool:
     return ctypes.get_last_error() == 109  # ERROR_BROKEN_PIPE
 
 
+def set_hero(job: dict) -> None:
+    """Level and ESC points of the run for this process and its workers (sunken_sim/esc.py)."""
+    points = job.get("esc_points", -1)
+    for name, value in (("FARM_LEVEL", job.get("level", 15)), ("FARM_ESC_POINTS", "" if points < 0 else points), ("FARM_ESC", job.get("esc", ""))):
+        os.environ[name] = str(value)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hero", required=True, choices=("mage", "priest", "shaman", "paladin", "druid", "berserker", "death_knight", "demon_hunter", "dragon_sentinel", "feral_druid", "hunter", "monk", "necromancer", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock", "windmaster", "witch_doctor"))
@@ -52,6 +59,11 @@ def main() -> int:
     ap.add_argument("--add", default="", help="items and talents added to the top-N pool, CODE+CODE")
     ap.add_argument("--force", default="", help="items every build wears, CODE+CODE (at most 5)")
     ap.add_argument("--ban", default="", help="items, talents and glyphs left out, CODE+CODE")
+    ap.add_argument("--drop", default="", help="like --ban, but nothing takes the free places in the top N: what is switched off "
+                                               "during a run (the same command with more --drop goes on with the run, farm/switch_off.py)")
+    ap.add_argument("--level", type=int, default=15, help="hero level, 1..15")
+    ap.add_argument("--esc-points", type=int, default=-1, help="ESC points to spend (default: 2 per level)")
+    ap.add_argument("--esc", default="", help="ESC stats the points may go to, comma separated (default: all; sunken_sim/esc.py)")
     ap.add_argument("--pool", default="mixed", choices=("mixed", "shop", "drop"), help="where the items come from")
     ap.add_argument("--workers", type=int, default=4, help="worker processes, each with its own OpenCL context")
     ap.add_argument("--span", type=int, default=16384,
@@ -70,9 +82,9 @@ def main() -> int:
     from farm.catalog import own_preset
     from farm.hybrid.opencl_route import SPECS
 
-    own = own_preset(*([c for c in raw.split("+") if c] for raw in (args.add, args.force, args.ban)))
+    own = own_preset(*([c for c in raw.split("+") if c] for raw in (args.add, args.force, args.ban, args.drop)))
     if own and args.preset:
-        ap.error("--preset and --add/--force/--ban do not go together")
+        ap.error("--preset and --add/--force/--ban/--drop do not go together")
     args.preset = args.preset or own
 
     if (args.hero, args.spec) not in SPECS:
@@ -94,16 +106,23 @@ def main() -> int:
     from farm.catalog import load
     from farm.hybrid import runner as H
 
-    space, _items = load(args.hero, args.spec, args.pool, args.preset or None, args.top)
     job_path = data / "job.json"
-    if job_path.exists():
-        job = json.loads(job_path.read_text(encoding="utf-8"))
-    else:
+    job = json.loads(job_path.read_text(encoding="utf-8")) if job_path.exists() else None
+    set_hero(job or dict(level=args.level, esc_points=args.esc_points, esc=args.esc))
+    if job and (job.get("preset") or "") != args.preset and args.drop:
+        from farm.switch_off import convert
+
+        job = convert(job, args.preset)
+        job_path.write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
+    if job is None:
+        space, _items = load(args.hero, args.spec, args.pool, args.preset or None, args.top)
         job = dict(id=data.name, worker="local-hybrid", hero=args.hero, spec=args.spec, pool=args.pool, top=args.top,
                    targets=args.targets, start=0, end=space.total - 1, admission_policy=gate,
                    backend="opencl", preset=args.preset or None)
         if args.scenario:
             job["scenario"] = args.scenario
+        if args.level != 15 or args.esc_points >= 0 or args.esc:
+            job.update(level=args.level, esc_points=args.esc_points, esc=args.esc)
         job_path.write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
     job.update(fire_cl_workers=args.workers, fire_cl_span=args.span, polish=not args.no_polish)
     total = int(job["end"]) - int(job["start"]) + 1
@@ -129,6 +148,9 @@ def main() -> int:
     def _tick(value):
         with lock:
             state["updated_unix"] = time.time()
+            if isinstance(value, dict) and "scan" in value:
+                state["scan"] = value["scan"]
+                return  # the status text comes right after it
             if isinstance(value, dict):
                 state["meta"] = value
             else:
@@ -183,7 +205,7 @@ def main() -> int:
         os.environ.pop("FARM_SCENARIO", None)
     t0 = time.time()
     try:
-        result = H.run_job(job, box, tick)
+        result = H.run_job(dict(job, checked=checked), box, tick)
     except KeyboardInterrupt:
         box["stop"] = True
         state["status"] = "interrupted"

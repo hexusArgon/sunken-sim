@@ -46,7 +46,9 @@ KERNEL = r"""
 #endif
 #define MAXA 160
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 @INC_HEAD@
 #define CLS_DCS_ROW ad
 #define CLS_ITEM_DMG(r) ((r)->b_dcs - 32.0 - 0.75 * (r)->intel)
@@ -1279,8 +1281,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double intel = T->base[0], strength = T->base[1], agility = T->base[2];
   double potency = 0.5 * (double)pts[7];
   double mastery = (double)pts[8];
-  double damage = 2.0 * (double)pts[5];
-  double mana = 20.0 * (double)pts[1];
+  double damage = 2.0 * (double)pts[5] + LVL_DAMAGE;
+  double mana = 20.0 * (double)pts[1] + LVL_MANA;
   double crit = (double)pts[6];
   double rating = 0.0;
   double haste = 0.01 * (double)pts[3];
@@ -1323,7 +1325,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) agility += 34.0;
+  if (GM(r, G_FORT)) agility += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   damage = 32.0 + 0.75 * intel + damage;
   mana = 175.0 + 7.0 * intel + mana;
@@ -1393,7 +1395,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   stat += persec * mana_max;
   if (GM(r, G_REPL)) stat += 1.50 + 0.0075 * mana_max;
   double health = 250.0 + 15.0 * strength + item_health;
-  if (SP_BEAR) health += 480.0;
+  if (SP_BEAR) health += 180.0 + 20.0 * LEVEL;
   double armor = 1.0 + 0.1 * agility;
   armor += item_armor;
   r->intel = intel; r->str = strength; r->agi = agility; r->potency = potency; r->mastery = mastery; r->ad = ad;
@@ -1590,6 +1592,16 @@ FERAL_STR = int(14 + (LEVEL - 1) * 1.4)
 FERAL_AGI = int(25 + (LEVEL - 1) * 2.5)
 FERAL_INT = int(11 + (LEVEL - 1) * 1.1)
 FERAL_BASE_HP = 250.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    FERAL_STR = int(14 + (LEVEL - 1) * 1.4)
+    FERAL_AGI = int(25 + (LEVEL - 1) * 2.5)
+    FERAL_INT = int(11 + (LEVEL - 1) * 1.1)
+    return [float(FERAL_INT), float(FERAL_STR), float(FERAL_AGI)]
+
+
 HERO_CLASS = "FeralDruid"
 TALENT_NAMES = {
     "I0KN": "Dreamwalker", "I0KJ": "Primal Fury", "I0NO": "Razor Claws", "I0MN": "Savage Roar", "I0KL": "Maim",
@@ -1614,7 +1626,7 @@ def feral_druid_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(FERAL_INT), float(FERAL_STR), float(FERAL_AGI), float(FERAL_BASE_HP)],
+                           [*level_stats(C.hero_level()), float(FERAL_BASE_HP)],
                            "Feral Druid")
     pieces = space.pieces
     n = len(pieces)

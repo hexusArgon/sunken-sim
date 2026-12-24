@@ -26,6 +26,10 @@ export type PageConfig = {
   glyphs: TipTable;
   itemTips: Record<string, string>;
   nameTips: Record<string, [string, string]>;
+  // colours of the map
+  sourceColor: (name: string) => string;
+  itemColor: (source: string) => string;
+  talentColor: string; glyphColor: string;
   actionLabel?: string;
   // the app (app/ui): its own address line, texts about the run and controls next to the pools
   onSpec?: (spec: string) => void; // the app opens another run: the tab is chosen by start.spec
@@ -81,9 +85,9 @@ function wc3Rich(tip: string) {
 }
 
 type TipPos = { x: number; y: number } | null;
-export function Wc3Name({ name, title, tip }: { name: ReactNode; title?: string; tip?: string | null }) {
+export function Wc3Name({ name, title, tip, color }: { name: ReactNode; title?: string; tip?: string | null; color?: string }) {
   const [pos, setPos] = useState<TipPos>(null);
-  if (!tip) return <>{name}</>;
+  if (!tip) return color ? <span style={{ color }}>{name}</span> : <>{name}</>;
   const move = (e: { clientX: number; clientY: number }) => setPos({ x: e.clientX, y: e.clientY });
   let box = null;
   if (pos) {
@@ -92,13 +96,13 @@ export function Wc3Name({ name, title, tip }: { name: ReactNode; title?: string;
     const vertical = pos.y < window.innerHeight * 0.5 ? { top: pos.y + 20 } : { bottom: window.innerHeight - pos.y + 14 };
     box = (
       <div className="wc3tip" style={{ left, width, ...vertical }}>
-        <div className="wc3tip-title">{title ?? name}</div>
+        <div className="wc3tip-title" style={{ color }}>{title ?? name}</div>
         <div className="wc3tip-body">{wc3Rich(tip)}</div>
       </div>
     );
   }
   return (
-    <span className="tipname" onMouseEnter={move} onMouseMove={move} onMouseLeave={() => setPos(null)}>
+    <span className="tipname" style={{ color }} onMouseEnter={move} onMouseMove={move} onMouseLeave={() => setPos(null)}>
       {name}
       {box}
     </span>
@@ -147,7 +151,7 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
   );
 }
 
-function SourceBars({ run, tipName }: { run: Run; tipName: (n: string) => ReactNode }) {
+function SourceBars({ run, tipName, color: cfgColor }: { run: Run; tipName: (n: string) => ReactNode; color: (n: string) => string }) {
   const total = run.sources.reduce((a, r) => a + r[1], 0) || 1;
   const max = Math.max(1, ...run.sources.map((r) => r[1]));
   return (
@@ -161,7 +165,7 @@ function SourceBars({ run, tipName }: { run: Run; tipName: (n: string) => ReactN
       {run.sources.map(([name, dps]) => (
         <div className="srcbar" role="row" key={name}>
           <div className="srcbar-label">{tipName(name)}</div>
-          <div className="srcbar-track"><div className="srcbar-fill" style={{ width: `${(dps / max) * 100}%` }} /></div>
+          <div className="srcbar-track"><div className="srcbar-fill" style={{ width: `${(dps / max) * 100}%`, background: cfgColor(name) }} /></div>
           <div className="num mono">{fmt1(dps)}</div>
           <div className="num mono share">{pct((dps / total) * 100)}</div>
         </div>
@@ -235,7 +239,7 @@ function Timeline({ run, tipName, label }: { run: Run; tipName: (n: string) => R
   );
 }
 
-function ScanBars({ values, picked, table }: { values?: Record<string, number>; picked: string[]; table: TipTable }) {
+function ScanBars({ values, picked, table, color }: { values?: Record<string, number>; picked: string[]; table: TipTable; color: string }) {
   if (!values || !Object.keys(values).length) return <div className="muted small">No data.</div>;
   const rows = Object.entries(values).sort((a, b) => b[1] - a[1]);
   const max = rows[0][1] || 1;
@@ -247,7 +251,7 @@ function ScanBars({ values, picked, table }: { values?: Record<string, number>; 
         const on = picked.includes(name);
         return (
           <div className={"scan-row" + (on ? " on" : "")} key={name}>
-            <div className="scan-label"><Wc3Name name={name} tip={table.find((r) => r[0] === name)?.[1]} /></div>
+            <div className="scan-label"><Wc3Name name={name} tip={table.find((r) => r[0] === name)?.[1]} color={color} /></div>
             <div className="srcbar-track"><div className="srcbar-fill" style={{ width: `${((dps - lo) / (max - lo || 1)) * 100}%` }} /></div>
             <div className="num mono">{fmt1(dps)}</div>
           </div>
@@ -288,12 +292,12 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
 
   const tipName = (n: string) => {
     const t = cfg.nameTips[n];
-    return t ? <Wc3Name name={n} title={t[0]} tip={t[1]} /> : n;
+    return <Wc3Name name={n} title={t?.[0]} tip={t?.[1]} color={cfg.sourceColor(n)} />;
   };
-  const tipList = (names: string[], table: TipTable) =>
+  const tipList = (names: string[], table: TipTable, color: string) =>
     names.length ? (
       <div className="chips">
-        {names.map((n) => <span className="chip" key={n}><Wc3Name name={n} tip={table.find((r) => r[0] === n)?.[1]} /></span>)}
+        {names.map((n) => <span className="chip" key={n}><Wc3Name name={n} tip={table.find((r) => r[0] === n)?.[1]} color={color} /></span>)}
       </div>
     ) : <span className="muted">none</span>;
   const top = data.top ?? Number((/top(\d+)/.exec(data.farm_file) || [])[1] || 0);
@@ -364,14 +368,14 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
                     <span className={"src src-" + it.source} title={SOURCE_TITLE[it.source] ?? it.source}>{SOURCE_LABEL[it.source] ?? it.source}</span>
                     {n > 1 ? <span className="item-count mono" title={`${n} copies in the build`}>×{n}</span> : null}
                   </span>
-                  <span className="item-name"><Wc3Name name={it.name} tip={cfg.itemTips[it.code]} /></span>
+                  <span className="item-name"><Wc3Name name={it.name} tip={cfg.itemTips[it.code]} color={cfg.itemColor(it.source)} /></span>
                   {it.code === DIAMOND_RING ? <span className="item-note">bound to: {run.bound_spell ?? "nothing"}</span> : null}
                 </div>
               ))}
             </div>
             <div className="kv">
-              <div className="kv-k">Talents</div><div>{tipList(run.talents, cfg.talents)}</div>
-              <div className="kv-k">Glyphs</div><div>{tipList(run.glyphs, cfg.glyphs)}</div>
+              <div className="kv-k">Talents</div><div>{tipList(run.talents, cfg.talents, cfg.talentColor)}</div>
+              <div className="kv-k">Glyphs</div><div>{tipList(run.glyphs, cfg.glyphs, cfg.glyphColor)}</div>
               <div className="kv-k">ESC points</div>
               <div>
                 {esc.length ? <div className="chips">{esc.map(([k, label]) => <span className="chip esc" key={k}>{label} <b className="mono">{run.points[k]}</b></span>)}</div> : <span className="muted">all 0</span>}
@@ -382,7 +386,7 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
           </Section>
 
           <Section title="Damage by source" aside={<span className="muted small">{run.sources.length} sources</span>}>
-            <SourceBars run={run} tipName={tipName} />
+            <SourceBars run={run} tipName={tipName} color={cfg.sourceColor} />
           </Section>
 
           <Section title="Attributes in the fight">
@@ -401,8 +405,8 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
             <details className="card fold">
               <summary className="card-head"><h2 className="card-title">Alternatives: talents and glyphs for this build</h2><span className="muted small">best DPS with each one, the rest as in the build</span></summary>
               <div className="two-col">
-                <div><h3 className="h3">Talents</h3><ScanBars values={run.talentDps} picked={run.talents} table={cfg.talents} /></div>
-                <div><h3 className="h3">Glyphs</h3><ScanBars values={run.glyphDps} picked={run.glyphs} table={cfg.glyphs} /></div>
+                <div><h3 className="h3">Talents</h3><ScanBars values={run.talentDps} picked={run.talents} table={cfg.talents} color={cfg.talentColor} /></div>
+                <div><h3 className="h3">Glyphs</h3><ScanBars values={run.glyphDps} picked={run.glyphs} table={cfg.glyphs} color={cfg.glyphColor} /></div>
               </div>
             </details>
           ) : null}

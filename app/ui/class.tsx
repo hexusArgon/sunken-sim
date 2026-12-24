@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClassPage, type Data, type PageConfig, type TipTable } from "./shared/sims-ui";
-import { Catalog, POOL_NAME, Settings, Summary, conditions, day, foes, get, plural, post } from "./lib";
+import { Catalog, POOL_NAME, Settings, Summary, conditions, day, foes, get, itemColor, plural, points, post } from "./lib";
 
 function nameTips(cat: Catalog, hero: string, data: Data): Record<string, [string, string]> {
   const own = cat.nameTips[hero] ?? {};
@@ -28,6 +28,9 @@ function describe(cat: Catalog, s: Settings): string[] {
   if (s.ban.length) out.push("banned: " + s.ban.map(name).join(", "));
   if (s.on.length) out.push("talents and glyphs switched on: " + s.on.map(name).join(", "));
   if (s.off.length) out.push("talents and glyphs switched off: " + s.off.map(name).join(", "));
+  if (s.gone.length) out.push("switched off during the run: " + s.gone.map(name).join(", "));
+  if (s.level !== 15 || s.esc_points !== null || s.esc.length)
+    out.push(`level ${s.level}, ${points(s)} ESC points${s.esc.length ? " into " + cat.esc.filter((e) => s.esc.includes(e.id)).map((e) => e.name).join(", ") : ""}`);
   return out;
 }
 
@@ -76,6 +79,14 @@ export function ClassView({ cat, runs, route, onAgain, reload }: {
     // the other specializations are tabs only: a click opens their last run
     specs: specs.map((x) => ({ id: x.id, title: `${x.name} ${hero.name}`, pill: x.name, data: data.data })),
     talents: tables.talents, glyphs: tables.glyphs, itemTips: tables.items, nameTips: nameTips(cat, hero.id, data.data),
+    talentColor: cat.palette.talent, glyphColor: cat.palette.glyph, itemColor: (source) => itemColor(cat, source),
+    sourceColor: (n) => {
+      const base = n.replace(/ \(.*\)$/, "").replace(/^Glyph of /, "");
+      if (/^Items: |^Fire splash|^Damage reflection/.test(n) || Object.values(cat.items).some((i) => i.name.replace(/ \(.*\)$/, "") === base)) return cat.palette.epic;
+      if (Object.values(cat.glyphs).some((g) => g.name === base)) return cat.palette.glyph;
+      if (Object.values(cat.talents[hero.id]).some((t) => t.name === base)) return cat.palette.talent;
+      return n === "Auto attack" ? "#c9d1dc" : cat.nameColors[base] ?? cat.palette.ability;
+    },
     start: { spec: spec.id, pool, place: Number(place) || undefined },
     eyebrow: `Sunken City v2.5.2c · level ${data.data.level} · ${foes(s)} · 30 seconds · expected damage`,
     meta: (

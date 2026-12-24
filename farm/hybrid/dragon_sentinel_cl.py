@@ -57,7 +57,9 @@ KERNEL = r"""
 #define NPAL 16
 #define NSRC 39
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define MAXT 8
 #define MAXA 160
 #define BS 8
@@ -945,7 +947,7 @@ double sim_policy(const Row* r, int use_life, int use_form, int* status_out, int
           /* Lifebinder Loop: 2% of the DS's current health on the DS (x2 only for a target below the DS's %) */
           ds_heal(r, &s, moment, 0.02 * (s.hp_on ? s.hp_health : s.max_life), 1.0);
           if (TM(r, T_BHEART))
-            hero_hit(r, &s, N_BHEART, 5.0 + 3.0 * 15.0, moment, 0, s.targets, 0, 0, 0.0, 1.0, 1, 0, 1.0);
+            hero_hit(r, &s, N_BHEART, 5.0 + 3.0 * LEVEL, moment, 0, s.targets, 0, 0, 0.0, 1.0, 1, 0, 1.0);
           push(&s, moment + 1.0 / tick_rate(r, &s), E_LIFE, 0, 0, 0.0);
         } else {
           s.life_ticking = 0;
@@ -1197,8 +1199,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
@@ -1258,7 +1260,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) strength += 34.0;
+  if (GM(r, G_FORT)) strength += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1477,6 +1479,19 @@ BASE_AGI = WHITE_AGI
 BASE_INT = WHITE_INT + 4  # A0F6 L1 Iint
 BASE_HP = 300.0
 WHITE_BASE = 14.0  # DCS BaseDamage 13 + 1
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    WHITE_STR = int(27 + (LEVEL - 1) * 2.7)
+    WHITE_AGI = int(9 + (LEVEL - 1) * 0.9)
+    WHITE_INT = int(14 + (LEVEL - 1) * 1.4)
+    BASE_STR = WHITE_STR + 4
+    BASE_AGI = WHITE_AGI
+    BASE_INT = WHITE_INT + 4
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 2.00  # O00P ua1c
 HERO_CLASS = "DragonSentinel"
 TALENT_NAMES = {
@@ -1501,7 +1516,7 @@ def dragon_sentinel_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30, 15 health per strength and 8 buff slots")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)],
+                           [*level_stats(C.hero_level()), float(BASE_HP)],
                            "Dragon Sentinel")
     pieces = space.pieces
     n = len(pieces)

@@ -3,13 +3,27 @@ import { createRoot } from "react-dom/client";
 import { ClassView } from "./class";
 import { Draft, Form, draftOf, emptyDraft } from "./form";
 import { Home } from "./home";
-import { Catalog, Job, Settings, Summary, get } from "./lib";
-import { QueueView } from "./queue";
+import { Catalog, Job, Settings, Summary, about, get, post, title } from "./lib";
+import { QueueView, share, stopping } from "./queue";
 
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent).filter(Boolean);
 
 function loadDraft(): Draft {
   try { return { ...emptyDraft(), ...JSON.parse(localStorage.getItem("draft") || "{}") }; } catch { return emptyDraft(); }
+}
+
+// The run that goes now, on every page.
+function Going({ cat, job, refresh, waiting }: { cat: Catalog; job: Job; refresh: () => Promise<void>; waiting: number }) {
+  const { hero, spec } = title(cat, job.settings), part = job.status === "report" || job.polishing ? 1 : share(job);
+  return (
+    <div className="going">
+      <a href="#/queue"><span style={{ color: cat.palette.spec }}>{spec}</span> <span style={{ color: hero.color }}>{hero.name}</span></a>
+      <div className="progress"><span style={{ width: `${part * 100}%` }} /></div>
+      <div className="small muted">{stopping(job) ? "Stopping…" : job.status === "report" ? "Building report" : job.polishing ? "Polishing" : job.total ? `${(part * 100).toFixed(1)}%` : "Preparing"}{job.eta?.left != null && !stopping(job) ? ` · ≈ ${about(job.eta.left)} left` : ""}</div>
+      {waiting > 0 ? <div className="small muted">{waiting} more in the queue</div> : null}
+      {job.status === "running" && !stopping(job) ? <button type="button" className="btn" onClick={() => post(`/api/queue/${job.id}/pause`).then(refresh, () => {})}>Pause</button> : null}
+    </div>
+  );
 }
 
 function App() {
@@ -49,21 +63,26 @@ function App() {
     }
   }, [cat, route.join("/")]);
 
-  const again = (s: Settings) => { setDraft(draftOf(s)); window.location.hash = "#/new"; };
+  const again = (s: Settings) => { setDraft(draftOf(s, cat!)); window.location.hash = "#/new"; };
   const page = route[0] ?? "";
   const live = jobs.filter((j) => j.status === "running" || j.status === "report" || j.status === "queued").length;
-  const nav = (href: string, on: boolean, text: React.ReactNode, color?: string) => <a key={href} href={href} className={on ? "cur" : ""} aria-current={on ? "page" : undefined} style={on && color ? { color } : undefined}>{text}</a>;
+  const nav = (href: string, on: boolean, text: React.ReactNode, color?: string) => <a key={href} href={href} className={on ? "cur" : ""} aria-current={on ? "page" : undefined} style={color ? { color } : undefined}>{text}</a>;
   const shown = cat?.heroes.filter((h) => runs?.some((r) => r.hero === h.id) || (page === "class" && route[1] === h.id)) ?? [];
+  const going = jobs.find((j) => j.status === "running" || j.status === "report");
 
   return (
-    <>
-      <nav className="topnav" aria-label="Sections">
-        {nav("#/", page === "", "Sunken City sims")}
-        {nav("#/new", page === "new", "New run")}
-        {nav("#/queue", page === "queue", <>Runs{live ? <span className="count">{live}</span> : null}</>)}
-        <span className="nav-line" />
-        {shown.map((h) => nav(`#/class/${h.id}`, page === "class" && route[1] === h.id, h.name, h.color))}
-      </nav>
+    <div className="shell">
+      <aside className="side">
+        <a className="brand" href="#/">Sunken City</a>
+        <nav aria-label="Sections">
+          {nav("#/", page === "", "Overview")}
+          {nav("#/new", page === "new", "New run")}
+          {nav("#/queue", page === "queue", <>Runs{live ? <span className="count">{live}</span> : null}</>)}
+        </nav>
+        {cat && going ? <Going cat={cat} job={going} refresh={refresh} waiting={live - 1} /> : null}
+        {shown.length ? <><div className="side-t">Classes</div><nav className="side-classes" aria-label="Classes">{shown.map((h) => nav(`#/class/${h.id}`, page === "class" && route[1] === h.id, h.name, h.color))}</nav></> : null}
+      </aside>
+      <div className="body">
       {lost ? <div className="lost" role="alert">The app is not responding. Close the window and start it again from the shortcut: an unfinished run has saved its place.</div> : null}
       <main className="page">
         {!cat ? <div className="empty">Loading…</div>
@@ -72,7 +91,8 @@ function App() {
           : page === "class" ? (runs === null ? <div className="empty">Loading…</div> : <ClassView cat={cat} runs={runs} route={route.slice(1)} onAgain={again} reload={loadRuns} />)
           : <Home cat={cat} runs={runs} />}
       </main>
-    </>
+      </div>
+    </div>
   );
 }
 

@@ -39,7 +39,9 @@ KERNEL = r"""
 #define REPORT 0
 #endif
 #define MAXA 160
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 1   /* the model heal is the Necromancer's own (Intelligence hero) */
 #define CLS_SUMMONS 1    /* skeletons: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_SUMMON_SRC (1UL<<6 | 1UL<<7 | 1UL<<8 | 1UL<<9 | 1UL<<10 | 1UL<<11 | 1UL<<12 | 1UL<<13 | 1UL<<14 | 1UL<<34 | 1UL<<35)  /* the summons' ledger ids (Dinokeeper's Rod) */
@@ -1234,8 +1236,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
@@ -1291,7 +1293,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) intel += 34.0;
+  if (GM(r, G_FORT)) intel += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1332,7 +1334,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   stat += mp5 / 5.0;
   stat += persec * mana_max;
   if (GM(r, G_REPL)) stat += 1.50 + 0.0075 * mana_max;
-  health_flat += 375.0;  /* Final Service long-term stacks, 25 per level */
+  health_flat += 25.0 * LEVEL;  /* Final Service long-term stacks, 25 per level */
   double hp = (T->base[3] + 15.0 * strength) + health_flat;
   double summon_crit = 0.0, summon_rating = 0.0;
   if (GM(r, G_BFURY) || (mask & S_BFURY)) summon_crit += 25.0;
@@ -1529,6 +1531,16 @@ BASE_AGI = int(10 + (LEVEL - 1) * 1.0)  # uagi (uagp missing in the w3u: 1.0 fro
 BASE_INT = int(26 + (LEVEL - 1) * 2.6)  # uint/uinp
 BASE_HP = 230.0
 BASE_MANA = 175.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(14 + (LEVEL - 1) * 1.4)
+    BASE_AGI = int(10 + (LEVEL - 1) * 1.0)
+    BASE_INT = int(26 + (LEVEL - 1) * 2.6)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 HERO_CLASS = "Necromancer"
 WHITE_BASE = 14.0  # O00H ua1b 13 + 1d1
 SWING = 1.85  # O00H ua1c
@@ -1555,7 +1567,7 @@ def necromancer_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30 and 15 health per strength")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)],
+                           [*level_stats(C.hero_level()), float(BASE_HP)],
                            "Necromancer")
     pieces = space.pieces
     n = len(pieces)

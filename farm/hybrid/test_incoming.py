@@ -37,7 +37,7 @@ def _same_host_reading(cases: list) -> list:
     from sunken_sim import library
 
     changed = {i.rawcode for i in library.load_items() if re.search(r"\+\d+ (?:Maximum )?(?:Health|HP) per", i.tip or "", re.I)}
-    changed.add("I04A")
+    changed |= {"I04A", "I003", "I095", *library.ARCPOWER, *library.SHOP_FORMS}  # stats by level, + 30 secondary, not in the pools
     return [c for c in cases if not set(c["items"]) & changed]
 
 
@@ -505,17 +505,7 @@ class FeralDruidIncoming(unittest.TestCase):
             self.assertEqual(e.report((), ("I0AE",))["dps"], self.off_dps(spec, (), ("I0AE",)))
 
     def off_dps(self, spec, codes, talents):
-        from farm import runner as R
-        from farm.hybrid import class_cl as C
-
-        if spec == "primal":
-            return self.off.report(codes, talents)["dps"]
-        space, items = C.full_space("feral_druid", "FeralDruid", self.FD.TALENT_NAMES)
-
-        class Off(self.FD.FeralDruidCL):
-            KERNEL = "#define INC_OFF 1\n#define SI_OFF 1\n" + self.FD.KERNEL
-
-        return Off(space, items, R.source_map(items), 5, None, spec).report(codes, talents)["dps"]
+        return _engine("feral_druid", spec, 5, head=LEVELED + "#define SI_OFF 1\n").report(codes, talents)["dps"]
 
     def test_inc_off_replays_part_a_fixtures(self) -> None:
         import json
@@ -783,7 +773,7 @@ class MageIncoming(unittest.TestCase):
     def test_compiled_path_without_triggers(self) -> None:
         # a build without a direct-path trigger and without hydras keeps the compiled score
         on = self.engines["arcane"].report(("I07R",), points=self.zero)
-        off = self.off["arcane"].report(("I07R",), points=self.zero)
+        off = _engine("mage", "arcane", 5, head=LEVELED).report(("I07R",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -854,7 +844,7 @@ class NecromancerIncoming(unittest.TestCase):
 
     def test_compiled_path_without_triggers(self) -> None:
         on = self.engines["bone"].report(("I07R",), ("I0LB",), points=self.zero)
-        off = self.off["bone"].report(("I07R",), ("I0LB",), points=self.zero)
+        off = _engine("necromancer", "bone", 5, head=LEVELED).report(("I07R",), ("I0LB",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -929,7 +919,7 @@ class PaladinIncoming(unittest.TestCase):
 
     def test_compiled_path_without_triggers(self) -> None:
         on = self.engines["retribution"].report(("I07R",), ("I04C",), points=self.zero)
-        off = self.off["retribution"].report(("I07R",), ("I04C",), points=self.zero)
+        off = _engine("paladin", "retribution", 5, head=LEVELED).report(("I07R",), ("I04C",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -999,7 +989,7 @@ class PriestIncoming(unittest.TestCase):
 
     def test_score_events_without_triggers(self) -> None:
         on = self.engines["shadow"].report(("I07R",), ("I0HL",), points=self.zero)
-        off = self.off["shadow"].report(("I07R",), ("I0HL",), points=self.zero)
+        off = _engine("priest", "shadow", 5, head=LEVELED).report(("I07R",), ("I0HL",), points=self.zero)
         self.assertEqual(on["dps"], off["dps"])
 
     def test_penetration_only_on_attacks(self) -> None:
@@ -1023,7 +1013,7 @@ class PriestIncoming(unittest.TestCase):
     def test_insanity_doubles_below_40_percent(self) -> None:
         # the old model: x 1.15 always; the direct path: x 1.30 while the self-damage keeps health below 40%
         on = self.engines["shadow"].report((), ("I0PU",), points=self.zero)
-        off = self.off["shadow"].report((), ("I0PU",), points=self.zero)
+        off = _engine("priest", "shadow", 5, head=LEVELED).report((), ("I0PU",), points=self.zero)
         self.assertEqual(len(on["actions"]), len(off["actions"]))
         ratio = on["sources"]["Mind Spike"] / off["sources"]["Mind Spike"]
         self.assertGreater(ratio, 1.0 + 1e-6)
@@ -1074,13 +1064,13 @@ class ShamanIncoming(unittest.TestCase):
     def test_shield_answers_dummy_attacks(self) -> None:
         # one dummy attacks once a second (the old stream: every 0.2 s with the 0.75 s timer): fewer charges land
         on = self.engines[("enhancement", 1)].report((), points=self.zero)
-        off = self.off[1].report((), points=self.zero)
+        off = _engine("shaman", "enhancement", 1, head=LEVELED).report((), points=self.zero)
         self.assertLess(on["sources"]["Lightning Shield"], off["sources"]["Lightning Shield"])
         self.assertEqual(on["sources"]["Автоатака"], off["sources"]["Автоатака"])
 
     def test_penetration_only_on_the_auto_attack(self) -> None:
         on = self.engines[("enhancement", 5)].report(("I0NT",), points=self.zero)
-        off = self.off[5].report(("I0NT",), points=self.zero)
+        off = _engine("shaman", "enhancement", 5, head=LEVELED).report(("I0NT",), points=self.zero)
         self.assertEqual(on["sources"]["Автоатака"], off["sources"]["Автоатака"])
         for name in ("Chain Lightning", "Lightning Shield", "Feral Spirit"):
             self.assertLess(on["sources"][name], off["sources"][name])
@@ -1190,7 +1180,7 @@ class RogueIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         on = self.engines["combat"].report((), points=self.zero)
-        off = self.off["combat"].report((), points=self.zero)
+        off = _engine("rogue", "combat", 5, head=LEVELED).report((), points=self.zero)
         # only Vendetta (ENHANCED) differs: it lost its armour factor
         for name in off["sources"]:
             want = off["sources"][name] / (ARMOR if name == "Vendetta" else 1.0)
@@ -1208,8 +1198,9 @@ class RogueIncoming(unittest.TestCase):
         cases = [c for c in data["cases"] if c["spec"] == "subtlety" and c["targets"] == 5
                  and "ignores armour" in str(c.get("incoming"))
                  and not set(c["items"]) & EX_ITEMS and "I0H5" not in c["glyphs"]]
+        cases = _same_host_reading(cases)
         # the fights only Vendetta's armour changed (2026-12-23): with it back they replay the Python == GPU values
-        e = _engine("rogue", "subtlety", 5, ArmourByDamageTypeTest.OLD)
+        e = _engine("rogue", "subtlety", 5, ArmourByDamageTypeTest.OLD, "#define LVL_OFF 1\n")
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
         self.assertGreater(len(cases), 30)
@@ -1237,7 +1228,7 @@ class SirenIncoming(unittest.TestCase):
         return engine.report(items, talents, glyphs, points=self.zero)
 
     def test_no_reader_keeps_the_fight(self) -> None:
-        on, off = self.dps(self.on), self.dps(self.off)
+        on, off = self.dps(self.on), self.dps(_engine("siren", "watershaper", 5, head=LEVELED))
         self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
         self.assertEqual(on["actions"], off["actions"])
 
@@ -1299,7 +1290,7 @@ class TidewarriorIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in self.on:
-            on, off = self.rep(self.on[spec]), self.rep(self.off[spec])
+            on, off = self.rep(self.on[spec]), self.rep(_engine("tidewarrior", spec, 5, head=LEVELED))
             self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
             self.assertEqual(on["actions"], off["actions"])
 
@@ -1310,17 +1301,17 @@ class TidewarriorIncoming(unittest.TestCase):
         from sunken_sim.esc import ESC_ATTRS
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "tidewarrior.json").read_text(encoding="utf-8"))
-        cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == "guardian"]
-        e = self.off["guardian"]
+        cases = _same_host_reading([c for c in data["cases"] if c["targets"] == 5 and c["spec"] == "guardian"])
+        e = _engine("tidewarrior", "guardian", 5, head="#define INC_OFF 1\n")
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
         self.assertGreater(len(cases), 100)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
     def test_tail_slam_formula(self) -> None:
-        # level 15: STR 62 + 5, DCS 23 + 0.75 x 67; Tail Slam 20 + 1.4 DCS + 0.6 STR, armour 15
+        # level 15: STR 62 + 5, DCS 23 + 0.75 x 67 + 28 (level-ups); Tail Slam 20 + 1.4 DCS + 0.6 STR, armour 15
         rep = self.rep(self.on["guardian"])
-        power = 23.0 + 0.75 * 67.0
+        power = 23.0 + 0.75 * 67.0 + 28.0
         casts = sum(1 for _t, name in rep["actions"] if name == "Tail Slam")
         self.assertAlmostEqual(rep["sources"]["Tail Slam"], casts * 5 * (20.0 + 1.4 * power + 0.6 * 67.0) * ARMOR, places=6)
 
@@ -1346,7 +1337,7 @@ class TidewarriorIncoming(unittest.TestCase):
             self.assertGreater(kraken["sources"]["Kraken's Lair"], 0.0)
             self.assertGreater(kraken["dps"], bare)
             self.assertGreater(self.rep(self.on[spec], talents=("I0LG",))["dps"], bare)  # Wrath of Azshara
-            self.assertLess(self.rep(self.on[spec], talents=("I05P",))["dps"], bare)  # Ocean Shield pays mana
+            self.assertLessEqual(self.rep(self.on[spec], talents=("I05P",))["dps"], bare)  # Ocean Shield only pays mana
 
     def test_pressure_reads_tentacle_stuns(self) -> None:
         a = self.rep(self.on["guardian"], talents=("I05R", "I0LJ"))["sources"]
@@ -1374,8 +1365,9 @@ class TidewarriorIncoming(unittest.TestCase):
 class TinkerIncoming(unittest.TestCase):
     """docs/tinker.md; level 15: STR 57 + 4, INT 38 + 4 without items."""
 
-    POWER = 13.0 + 0.75 * 61.0
+    POWER = 13.0 + 0.75 * 61.0 + 28.0
     OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+    LEVELED = (OFF[0], "#define INC_OFF 1\n#define LVL_OFF 0\n#define MAXA")
 
     @staticmethod
     def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
@@ -1383,7 +1375,7 @@ class TinkerIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in ("engineering", "demolitions", "nanotech"):
-            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            on, off = self.rep(spec), self.rep(spec, edit=self.LEVELED)
             self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
             self.assertEqual(on["actions"], off["actions"])
 
@@ -1395,7 +1387,7 @@ class TinkerIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "tinker.json").read_text(encoding="utf-8"))
         for spec in ("engineering", "demolitions", "nanotech"):
-            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            cases = _same_host_reading([c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec])
             e = _engine("tinker", spec, 5, self.OFF)
             dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                      [e.glyph_mask(c["glyphs"]) for c in cases],
@@ -1464,12 +1456,13 @@ class TinkerIncoming(unittest.TestCase):
 
 
 class WarlockIncoming(unittest.TestCase):
-    """docs/warlock.md; level 15: INT 69 + 4, STR 28 + 4 without items; DCS 18 + 0.75 x INT."""
+    """docs/warlock.md; level 15: INT 69 + 4, STR 28 + 4 without items; DCS 18 + 0.75 x INT + 28 (level-ups)."""
 
     INT = 73.0
-    POWER = 18.0 + 0.75 * 73.0
+    POWER = 18.0 + 0.75 * 73.0 + 28.0
     SPECS = ("demonology", "destruction", "affliction")
     OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+    LEVELED = (OFF[0], "#define INC_OFF 1\n#define LVL_OFF 0\n#define MAXA")
 
     @staticmethod
     def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
@@ -1477,7 +1470,7 @@ class WarlockIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in self.SPECS:
-            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            on, off = self.rep(spec), self.rep(spec, edit=self.LEVELED)
             self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
             # Life Tap may fall elsewhere: with the health layer the Warlock also regenerates health
             strip = lambda rep: [a for a in rep["actions"] if a[1] != "Life Tap"]  # noqa: E731
@@ -1491,7 +1484,7 @@ class WarlockIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "warlock.json").read_text(encoding="utf-8"))
         for spec in self.SPECS:
-            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            cases = _same_host_reading([c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec])
             e = _engine("warlock", spec, 5, self.OFF)
             dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                      [e.glyph_mask(c["glyphs"]) for c in cases],
@@ -1569,6 +1562,7 @@ class WindmasterIncoming(unittest.TestCase):
     AGI = 66.0
     SPECS = ("upheaval", "storm", "combat")
     OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+    LEVELED = (OFF[0], "#define INC_OFF 1\n#define LVL_OFF 0\n#define MAXA")
 
     @staticmethod
     def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
@@ -1576,7 +1570,7 @@ class WindmasterIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in self.SPECS:
-            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            on, off = self.rep(spec), self.rep(spec, edit=self.LEVELED)
             self.assertAlmostEqual(on["dps"], off["dps"], delta=1e-9 * off["dps"])
             self.assertEqual(on["actions"], off["actions"])
 
@@ -1588,7 +1582,7 @@ class WindmasterIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "windmaster.json").read_text(encoding="utf-8"))
         for spec in self.SPECS:
-            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            cases = _same_host_reading([c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec])
             e = _engine("windmaster", spec, 5, self.OFF)
             dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                      [e.glyph_mask(c["glyphs"]) for c in cases],
@@ -1651,9 +1645,10 @@ class WitchDoctorIncoming(unittest.TestCase):
     """docs/witch_doctor.md; level 15: INT 64 + 4, AGI 31 + 4 without items; DCS 11 + 0.75 x INT."""
 
     INT, AGI = 68.0, 35.0
-    POWER = 11.0 + 0.75 * 68.0
+    POWER = 11.0 + 0.75 * 68.0 + 28.0
     SPECS = ("voodoo", "poison")
     OFF = ("#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#define MAXA", "#define INC_OFF 1\n#define MAXA")
+    LEVELED = (OFF[0], "#define INC_OFF 1\n#define LVL_OFF 0\n#define MAXA")
 
     @staticmethod
     def rep(spec, items=(), talents=(), glyphs=(), targets=5, edit=(), **points):
@@ -1661,7 +1656,7 @@ class WitchDoctorIncoming(unittest.TestCase):
 
     def test_no_reader_keeps_the_fight(self) -> None:
         for spec in self.SPECS:
-            on, off = self.rep(spec), self.rep(spec, edit=self.OFF)
+            on, off = self.rep(spec), self.rep(spec, edit=self.LEVELED)
             # only Noxious Venom and Toxic Bite (MAGIC) differ: they lost their armour factor
             for name in off["sources"]:
                 want = off["sources"][name] / (ARMOR if name in ("Noxious Venom", "Toxic Bite") else 1.0)
@@ -1676,7 +1671,7 @@ class WitchDoctorIncoming(unittest.TestCase):
 
         data = json.loads((Path(__file__).resolve().parent / "fixtures" / "witch_doctor.json").read_text(encoding="utf-8"))
         for spec in self.SPECS:
-            cases = [c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec]
+            cases = _same_host_reading([c for c in data["cases"] if c["targets"] == 5 and c["spec"] == spec])
             e = _engine("witch_doctor", spec, 5, self.OFF)
             dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                      [e.glyph_mask(c["glyphs"]) for c in cases],
@@ -1755,24 +1750,33 @@ class RogueSulfurasSpellCrit(unittest.TestCase):
 _CACHE: dict = {}
 
 
-def _engine(hero: str, spec: str, targets: int, edit: tuple = ()):
-    """The hero's engine; edit: (old, new) texts of the kernel source replaced to switch one mechanic off."""
+LEVELED = "#define INC_OFF 1\n#define LVL_OFF 0\n"  # no incoming layer, but the damage, mana and health of the level-ups
+
+
+def _engine(hero: str, spec: str, targets: int, edit: tuple = (), head: str = ""):
+    """The hero's engine; edit: (old, new) texts of the kernel source replaced to switch one mechanic off; head: defines."""
     import importlib
 
     from farm import runner as R
     from farm.hybrid import class_cl as C
+    from farm.catalog import with_pieces
     from farm.hybrid.test_fixtures import ENGINES
+    from sunken_sim import library
 
-    key = (hero, spec, targets, edit)
+    key = (hero, spec, targets, edit, head)
     if key not in _CACHE:
         class_name, modname, clsname = ENGINES[hero]
         mod = importlib.import_module(modname)
         space, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
+        # frozen fights also wear the codes the pools leave out
+        space, items = with_pieces(space, items, {*library.ARCPOWER, *library.SHOP_FORMS})
         base = getattr(mod, clsname)
         if edit:
             if base.KERNEL.count(edit[0]) != 1:
                 raise ValueError(f"{hero}: {edit[0]!r}")
             base = type("Edited", (base,), {"KERNEL": base.KERNEL.replace(*edit)})
+        if head:
+            base = type("Headed", (base,), {"KERNEL": head + base.KERNEL})
         _CACHE[key] = base(space, items, R.source_map(items), targets, None, spec)
     return _CACHE[key]
 
@@ -2241,13 +2245,13 @@ class ItemEffectsTest(unittest.TestCase):
 
         out = {}
         for name in ("", "boss", "moving"):
-            _CACHE.pop(("tidewarrior", "myrmidon", 1, ()), None)
+            _CACHE.pop(("tidewarrior", "myrmidon", 1, (), ""), None)
             os.environ["FARM_SCENARIO"] = name
             try:
                 out[name] = _report(_engine("tidewarrior", "myrmidon", 1), ["I027", "I0GL", "I0HZ"])["dps"]
             finally:
                 os.environ.pop("FARM_SCENARIO")
-                _CACHE.pop(("tidewarrior", "myrmidon", 1, ()), None)
+                _CACHE.pop(("tidewarrior", "myrmidon", 1, (), ""), None)
         self.assertIn("tidewarrior", ENGINES)
         self.assertAlmostEqual(out["moving"] / out[""], 1.12, places=9)
         self.assertGreater(out["boss"] / out[""], 1.15)

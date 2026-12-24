@@ -29,7 +29,8 @@ import re
 import numpy as np
 
 from farm.hybrid import incoming_cl as INC
-from farm.hybrid.class_cl import scenario_opts
+from sunken_sim.esc import hero_level
+from farm.hybrid.class_cl import level_items, level_opts, scenario_opts
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -67,7 +68,9 @@ KERNEL = r"""
 #define NSRC 39
 #define NMB 7
 #define EB 48
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 1
 #define CLS_SUMMONS 1  /* the Naaru (100 HP) joins Summons_Group: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
 #define CLS_SUMMON_SRC (1UL<<4 | 1UL<<30 | 1UL<<31)  /* the summons' ledger ids (Dinokeeper's Rod) */
@@ -1300,8 +1303,8 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   /* ESC: health, mana, healing, haste, attack_speed, damage, crit, potency, mastery, luck, pet */
   double potency = 0.5 * (double)pts[7];
   double mastery = (double)pts[8];
-  double damage = 2.0 * (double)pts[5];
-  double mana = 20.0 * (double)pts[1];
+  double damage = 2.0 * (double)pts[5] + LVL_DAMAGE;
+  double mana = 20.0 * (double)pts[1] + LVL_MANA;
   double crit = (double)pts[6];
   double rating = 0.0;
   double haste = 0.01 * (double)pts[3];
@@ -1345,7 +1348,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   r->agi = agility; r->healing_power = (double)pts[2]; r->pet_damage = 0.015 * (double)pts[10];
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) intel += 34.0;
+  if (GM(r, G_FORT)) intel += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   damage = 10.0 + 0.75 * intel + damage;
   mana = 175.0 + 7.0 * intel + mana;
@@ -1715,6 +1718,11 @@ def _pad(values, fill, what, code):
     return values + [fill] * (MULTI - len(values))
 
 
+def level_stats(level: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level (O009)."""
+    return [float(int(27 + (level - 1) * 2.7)), float(int(3 + (level - 1) * 1.5)), float(int(8 + (level - 1) * 0.8))]
+
+
 def tables(space, items: dict, sources: dict) -> dict:
     """Per-piece arrays in the exact form the kernel folds. Pure function of the catalog."""
     from sunken_sim import shadow
@@ -1861,7 +1869,7 @@ def tables(space, items: dict, sources: dict) -> dict:
         "phy_kind": np.asarray([m[0] for m in phy] or [0], dtype=np.int32),
         "phy_id": np.asarray([m[1] for m in phy] or [-1], dtype=np.int32),
         "phy_amt": np.asarray([m[2] for m in phy] or [0.0], dtype=np.float64),
-        "base": np.asarray([shadow.BASE_INT, shadow.BASE_STR, shadow.BASE_AGI], dtype=np.float64),
+        "base": np.asarray(level_stats(hero_level()), dtype=np.float64),
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, 33)], dtype=np.float64),
         **INC.inc_tables(space, items),
@@ -1908,11 +1916,11 @@ class PriestCL:
         self.cl = cl
         self.spec = spec
         self.space = space
-        self.items = items
+        self.items = items = level_items(items)
         self.device = device or pick_device(cl)
         self.ctx = cl.Context([self.device])
         self.queue = cl.CommandQueue(self.ctx)
-        opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[spec]}"] + scenario_opts()
+        opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[spec]}"] + level_opts("priest") + scenario_opts()
         # Same arithmetic either way; real calls only shorten compile times.
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
@@ -2146,7 +2154,7 @@ class PriestCL:
         cl = self.cl
         mf = cl.mem_flags
         if not hasattr(self, "k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts("priest") + scenario_opts()
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self.k_report = cl.Kernel(self._p_report, "priest_report")
         pts = [int((points or {}).get(a, 0)) for a in ESC_ATTRS]
@@ -2217,8 +2225,8 @@ class PriestCL:
         The ESC trials replay simulate()'s timeline cache within the sextuple: a
         trial whose key was seen before runs on the first such trial's points.
         """
-        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, points_payload
-        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS
+        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, esc_open, esc_total, points_payload
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS
 
         picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
@@ -2249,8 +2257,8 @@ class PriestCL:
         # sunken_sim.esc.greedy_points, one device launch per step
         counts = empty_points()
         pointed = self.scores(chunk, [(best_talents, best_glyphs, counts, timeline(counts))], mode=1)[0]
-        for _ in range(SKILL_POINTS):
-            names = [a for a in ESC_ATTRS if counts[a] < ESC_CAP]
+        for _ in range(esc_total()):
+            names = [a for a in esc_open() if counts[a] < ESC_CAP]
             trials = []
             for name in names:
                 trial = dict(counts)
@@ -2268,7 +2276,7 @@ class PriestCL:
             counts[pick] += 1
             pointed = pick_dps
         self.counts["refined"] += 1
-        fights = len(combos) + len(gcombos) + SKILL_POINTS * len(ESC_ATTRS)
+        fights = len(combos) + len(gcombos) + esc_total() * len(esc_open())
         return pointed, best_talents, best_glyphs, points_payload(counts), fights
 
 

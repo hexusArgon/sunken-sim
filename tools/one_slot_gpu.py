@@ -105,7 +105,6 @@ def measure(hero: str) -> None:
     from sunken_sim.esc import ESC_ATTRS
     from sunken_sim.search import GLYPHS, LEGENDARIES, ignored_item_names, pools_for
     from sunken_sim.library import load_items
-    from sunken_sim.shadow import ORB_MODE
 
     cfg = HEROES[hero]
     mod = importlib.import_module(cfg["module"])
@@ -118,7 +117,7 @@ def measure(hero: str) -> None:
     for item in shop + drop + legs:
         if item.rawcode in pool or item.name in banned:
             continue
-        label = f"{item.name} ({ORB_MODE[item.rawcode]})" if item.rawcode in ORB_MODE else item.name
+        label = item.name
         src = "Legendary" if item.rawcode in LEGENDARIES else "Shop" if item.rawcode in shop_ids else "Drop"
         pool[item.rawcode] = (label, src)
     talents = sorted(((c, n) for c, n in mod.TALENT_NAMES.items()

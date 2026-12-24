@@ -73,7 +73,9 @@ KERNEL = r"""
 #define NU 49
 #define NB 11
 #define NP 11
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 1
 #define CLS_SUMMONS 1  /* hydras: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
 #define CLS_SUMMON_SRC (1UL<<14 | 1UL<<15 | 1UL<<35 | 1UL<<36)  /* the summons' ledger ids (Dinokeeper's Rod) */
@@ -1375,8 +1377,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   /* ESC: health, mana, healing, haste, attack_speed, damage, crit, potency, mastery, luck, pet */
   double potency = 0.5 * (double)pts[7];
   double mastery = (double)pts[8];
-  double damage = 2.0 * (double)pts[5];
-  double mana = 20.0 * (double)pts[1];
+  double damage = 2.0 * (double)pts[5] + LVL_DAMAGE;
+  double mana = 20.0 * (double)pts[1] + LVL_MANA;
   double crit = (double)pts[6];
   double rating = 0.0;
   double haste = 0.01 * (double)pts[3];
@@ -1419,7 +1421,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     else if (T->psrc[p] == 2) has_drop = 1;
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
-  if (GM(r, G_FORT)) intel += 34.0;
+  if (GM(r, G_FORT)) intel += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   damage = 11.0 + 0.75 * intel + damage;
   mana = 175.0 + 7.0 * intel + mana;
@@ -1739,6 +1741,16 @@ BASE_AGI = int(8 + (LEVEL - 1) * 0.8)
 BASE_INT = int(32 + (LEVEL - 1) * 3.2)
 WHITE_BASE = 11.0
 BASE_HP = 230.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(10 + (LEVEL - 1) * 1.0)
+    BASE_AGI = int(8 + (LEVEL - 1) * 0.8)
+    BASE_INT = int(32 + (LEVEL - 1) * 3.2)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 HERO_CLASS = "Mage"
 FIGHT = 30.0
 _FLAT_HEALTH = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
@@ -1903,7 +1915,7 @@ def tables(space, items: dict, sources: dict) -> dict:
         "phy_amt": np.asarray([m[2] for m in phy] or [0.0], dtype=np.float64),
         "p120": np.asarray([1.20 ** k for k in range(9)], dtype=np.float64),
         "p115": np.asarray([1.15 ** k for k in range(9)], dtype=np.float64),
-        "base": np.asarray([BASE_INT, BASE_STR, BASE_AGI], dtype=np.float64),
+        "base": np.asarray(level_stats(C.hero_level()), dtype=np.float64),
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         "negt": np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64),
         **INC.inc_tables(space, items),
@@ -2028,8 +2040,8 @@ class MageCL(C.ExactCL):
 
     def refine(self, chunk: int, equipped: tuple, talent_codes, glyph_codes, picks_without, picks_with, glyph_picks):
         """farm.score.finish_sextuple for this Mage spec, every fight on the device."""
-        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, points_payload
-        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS
+        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, empty_points, esc_open, esc_total, points_payload
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS
 
         picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
@@ -2050,8 +2062,8 @@ class MageCL(C.ExactCL):
         # sunken_sim.esc.greedy_points, one device launch per step
         counts = empty_points()
         pointed = self.scores(chunk, [(best_talents, best_glyphs, counts)])[0]
-        for _ in range(SKILL_POINTS):
-            names = [a for a in ESC_ATTRS if counts[a] < ESC_CAP]
+        for _ in range(esc_total()):
+            names = [a for a in esc_open() if counts[a] < ESC_CAP]
             trials = []
             for name in names:
                 trial = dict(counts)
@@ -2069,7 +2081,7 @@ class MageCL(C.ExactCL):
             counts[pick] += 1
             pointed = pick_dps
         self.counts["refined"] += 1
-        fights = len(combos) + len(gcombos) + SKILL_POINTS * len(ESC_ATTRS)
+        fights = len(combos) + len(gcombos) + esc_total() * len(esc_open())
         return pointed, best_talents, best_glyphs, points_payload(counts), fights
 
 
@@ -2412,6 +2424,74 @@ def candidates(dps: np.ndarray, group: np.ndarray, snapshot: dict) -> np.ndarray
     return np.nonzero(keep)[0]
 
 
+def _admit(engine, space, chunks, dps, group, order) -> dict:
+    """Refine the rows that pass the gate, in the given order. interrupted: the chunk a stop request came at."""
+    import time
+
+    from farm import runner as R
+
+    out = {"hits": [], "fights": 0, "refined": 0, "refine_s": 0.0, "errors": 0, "error": "", "interrupted": None}
+    for j in order:
+        chunk = int(chunks[j])
+        if R._STOP is not None and R._STOP.is_set():
+            # Rows before this candidate are final (non-candidates are rejected by
+            # construction); resume rescans from here and claims it then.
+            out["interrupted"] = chunk
+            break
+        bare = float(dps[j])
+        group_name = GROUP_NAMES[int(group[j])]
+        try:
+            if not R.claim_item_bars(bare, group_name, chunk):
+                continue
+            codes = space.decode(chunk)[0]
+            equipped = tuple(R._ITEMS[c] for c in codes)
+            sources = [R._SOURCES.get(item.rawcode, "drop") for item in equipped]
+            args = (equipped, space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
+            t1 = time.perf_counter()
+            total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
+            out["refine_s"] += time.perf_counter() - t1
+            out["refined"] += 1
+            out["fights"] += extra
+            if isinstance(points, dict):
+                esc_full = dict(points)
+            else:
+                crit, potency, luck, mastery = points
+                esc_full = {"crit": crit, "potency": potency, "luck": luck, "mastery": mastery}
+            out["hits"].append({
+                "dps": total,
+                "item_dps": bare,
+                "fights": extra + 1,
+                "chunk": chunk,
+                "group": group_name,
+                "items": [{"name": item.name, "code": item.rawcode, "source": source}
+                          for item, source in zip(equipped, sources)],
+                "talents": sorted(space.talent_names.get(code, code) for code in talent_codes),
+                "glyphs": sorted(space.glyph_names.get(code, code) for code in glyph_codes),
+                "points": esc_full,
+            })
+        except Exception as exc:
+            out["errors"] += 1
+            out["error"] = out["error"] or f"{chunk}: {exc}"
+    return out
+
+
+def eval_chunks(chunks: list) -> dict:
+    """Single item sets, best first (farm.switch_off): the same gate and refinement as in the scan."""
+    from farm import runner as R
+
+    engine = _worker_engine()
+    if engine is None:
+        raise RuntimeError(_ENGINE_NOTE)
+    space, n = R._SPACE, len(chunks)
+    zero = [0] * n
+    dps, group, status = engine.rows(chunks, zero, zero, np.zeros((n, C.NP), dtype=np.int32))
+    if ((status != 0) | ~np.isfinite(dps)).any():
+        raise RuntimeError("the kernel declined a set")
+    got = _admit(engine, space, chunks, dps, group, np.argsort(-dps, kind="stable"))
+    got.update(hits=R._compact(got["hits"]), fights=got["fights"] + n, done=got["interrupted"] is None)
+    return got
+
+
 def eval_span(start: int, stop: int) -> dict:
     """farm.runner.eval_span with every fight on OpenCL. Same payload, same gate."""
     global _LAUNCH
@@ -2454,49 +2534,14 @@ def eval_span(start: int, stop: int) -> dict:
             group[j] = {None: 0, "shop": 1, "drop": 2, "shop_random": 3}[g]
             oracle_rows += 1
         snapshot = R.item_bar_snapshot(*R._BAR) if R._BAR is not None else {}
-        interrupted = None
-        for j in candidates(dps, group, snapshot):
-            chunk = index + int(j)
-            if R._STOP is not None and R._STOP.is_set():
-                # Rows before this candidate are final (non-candidates are rejected by
-                # construction); resume rescans from here and claims it then.
-                interrupted = chunk
-                break
-            bare = float(dps[j])
-            group_name = GROUP_NAMES[int(group[j])]
-            try:
-                if not R.claim_item_bars(bare, group_name, chunk):
-                    continue
-                codes = space.decode(chunk)[0]
-                equipped = tuple(R._ITEMS[c] for c in codes)
-                sources = [R._SOURCES.get(item.rawcode, "drop") for item in equipped]
-                args = (equipped, space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
-                t1 = time.perf_counter()
-                total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
-                refine_s += time.perf_counter() - t1
-                refined += 1
-                fights += extra
-                if isinstance(points, dict):
-                    esc_full = dict(points)
-                else:
-                    crit, potency, luck, mastery = points
-                    esc_full = {"crit": crit, "potency": potency, "luck": luck, "mastery": mastery}
-                hits.append({
-                    "dps": total,
-                    "item_dps": bare,
-                    "fights": extra + 1,
-                    "chunk": chunk,
-                    "group": group_name,
-                    "items": [{"name": item.name, "code": item.rawcode, "source": source}
-                              for item, source in zip(equipped, sources)],
-                    "talents": sorted(space.talent_names.get(code, code) for code in talent_codes),
-                    "glyphs": sorted(space.glyph_names.get(code, code) for code in glyph_codes),
-                    "points": esc_full,
-                })
-            except Exception as exc:
-                errors += 1
-                if not error:
-                    error = f"{chunk}: {exc}"
+        got = _admit(engine, space, np.arange(index, index + n), dps, group, candidates(dps, group, snapshot))
+        interrupted = got.pop("interrupted")
+        hits += got["hits"]
+        fights += got["fights"]
+        refine_s += got["refine_s"]
+        refined += got["refined"]
+        errors += got["errors"]
+        error = error or got["error"]
         if interrupted is not None:
             fights += interrupted - index
             done = interrupted
@@ -2580,7 +2625,7 @@ def run_job(job: dict, box: dict, tick) -> dict:
             "selection": dict(requested="opencl", selected="opencl", actual="opencl")}
     began = time.monotonic()
     try:
-        checked = preflight(job)
+        checked = job.pop("checked", None) or preflight(job)  # tools/run_opencl.py has just done it
     except Exception as exc:
         checked = dict(ok=False, reason=f"{type(exc).__name__}: {exc}")
     if not checked.get("ok"):
@@ -2591,8 +2636,8 @@ def run_job(job: dict, box: dict, tick) -> dict:
     meta["pool_workers"] = job["pool_workers"]
     meta["span_rows"] = job["span_rows"]
     tick({"hybrid": meta})
-    checked_s = time.monotonic() - began
-    done = R.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=eval_span)
+    checked_s = checked.get("seconds") or time.monotonic() - began
+    done = R.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=eval_span, list_fn=eval_chunks)
     if "timing" in done:
         done["timing"]["preflight_s"] = round(checked_s, 2)
     if job.get("polish", True) and not done["left"] and not done["errors"] and done["path"]:

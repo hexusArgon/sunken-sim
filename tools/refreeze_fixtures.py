@@ -30,10 +30,12 @@ def main() -> int:
     ap.add_argument("hero", choices=sorted(CLASS))
     ap.add_argument("--fix-note", default="model fix")
     ap.add_argument("--incoming-note", default="")
+    ap.add_argument("--changed-note", default="", help="why a fight that was marked before changed again")
     ap.add_argument("--refine-note", default="GPU re-freeze")
     args = ap.parse_args()
 
     from farm import runner as R
+    from farm.catalog import with_pieces
     from farm.hybrid import class_cl as C
     from farm.hybrid.priest_cl import find_chunk
     from farm.space import Space
@@ -45,6 +47,8 @@ def main() -> int:
     path = Path(__file__).resolve().parents[1] / "farm" / "hybrid" / "fixtures" / f"{hero}.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     full, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
+    # frozen fights may wear a code that left the pool (the shop form of an item)
+    full, items = with_pieces(full, items, {c for case in data["cases"] + data.get("refine", []) for c in case["items"]})
     src = R.source_map(items)
     fix = getattr(mod, "MODEL_FIX_ITEMS", frozenset())
     fix_tal = set(getattr(mod, "MODEL_FIX_TALENTS", ()))
@@ -73,6 +77,8 @@ def main() -> int:
                 else:
                     c["incoming"] = args.incoming_note or True
                     count["marked_incoming"] += 1
+            if c.get("now") != value and args.changed_note:
+                c["changed"] = args.changed_note
             c["now"] = value
             count["now"] += 1
     print(hero, count)

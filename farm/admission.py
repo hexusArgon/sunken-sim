@@ -17,6 +17,8 @@ import json
 import math
 from pathlib import Path
 
+from sunken_sim.esc import esc_open, esc_total, hero_level
+
 SCHEMA = 2
 BARE = 'bare-top10'
 BARE50 = 'bare-top50'
@@ -118,11 +120,13 @@ def configure(job, space, items):
     fingerprint = hashlib.sha256(json.dumps(catalog, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     root = Path(__file__).resolve().parents[1]
     h = hashlib.sha256()
-    paths = list((root/'sunken_sim').glob('*.py')) + list((root/'farm').glob('*.py')) + list((root/'farm/hybrid').glob('*.py'))
+    # what decides a score: the rest (status texts, other classes' kernels) may change while a run is paused
+    kernels = {'class_cl', 'incoming_cl', 'attack_procs_cl', 'mage_cl', f"{job.get('hero')}_cl"} | ({'shaman_cl'} if job.get('hero') == 'druid' else set())
+    paths = list((root/'sunken_sim').glob('*.py')) + [root/'farm'/f'{n}.py' for n in ('admission', 'catalog', 'space', 'forced_pair', 'top')] \
+        + [p for p in (root/'farm/hybrid').glob('*_cl.py') if p.stem in kernels]
     for p in sorted(paths):
-        if p.name.startswith('test_'):
-            continue
         h.update(p.relative_to(root).as_posix().encode()); h.update(p.read_bytes())
+    h.update(f"{hero_level()}|{esc_total()}|{','.join(esc_open())}".encode())
     out.update(search_schema=SCHEMA, admission_policy=policy(job), catalog_fingerprint=fingerprint,
                scoring_fingerprint=h.hexdigest())
     return out

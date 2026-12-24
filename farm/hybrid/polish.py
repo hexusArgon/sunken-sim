@@ -37,16 +37,17 @@ class Stopped(Exception):
 class Climber:
     """Builds are (items, talents, glyphs, points): sorted piece indices, code tuples, a points tuple in ESC_ATTRS order."""
 
-    def __init__(self, engine, talents, glyphs, stop=lambda: False):
-        from sunken_sim.esc import ESC_ATTRS, ESC_CAP
-        from sunken_sim.shadow import SKILL_POINTS
+    def __init__(self, engine, talents, glyphs, stop=lambda: False, slots=(3, 4, 3)):
+        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, esc_open, esc_total
 
         self.e, self.T, self.G, self.stop = engine, tuple(talents), tuple(glyphs), stop
         self.pieces = engine.space.pieces
         self.kind = ["amp" if p.amp else p.kind for p in self.pieces]
         self.zero = (0,) * len(ESC_ATTRS)
-        self.cap, self.points, self.fights, self.launches, self.rows = ESC_CAP, SKILL_POINTS, 0, 0, ROWS
-        self.gcombos = list(itertools.combinations(self.G, min(3, len(self.G))))
+        self.cap, self.points, self.fights, self.launches, self.rows = ESC_CAP, esc_total(), 0, 0, ROWS
+        self.open = [i for i, a in enumerate(ESC_ATTRS) if a in esc_open()]  # the stats the run puts points into
+        self.slots = slots  # talents without / with an item that adds a slot, glyphs: they follow the hero's level
+        self.gcombos = list(itertools.combinations(self.G, min(slots[2], len(self.G))))
         self.tm = {c: engine.talent_mask([c]) for c in self.T}
         self.gm = {c: engine.glyph_mask([c]) for c in self.G}
 
@@ -89,7 +90,7 @@ class Climber:
         return any(self.kind[i] == "amp" for i in items)
 
     def picks(self, items) -> int:
-        return min(4 if self.amp(items) else 3, len(self.T))
+        return min(self.slots[1] if self.amp(items) else self.slots[0], len(self.T))
 
     def dressed(self, items, t):
         """The talent sets a sextuple can take over from t: as they are, one less, or one more."""
@@ -175,14 +176,16 @@ class Climber:
         n = len(p)
         q = list(self.zero)
         for _ in range(self.points):  # greedy from nothing, as in the run
-            cand = [(items, t, g, tuple(q[:k] + [q[k] + 1] + q[k + 1:])) for k in range(n) if q[k] < self.cap]
+            cand = [(items, t, g, tuple(q[:k] + [q[k] + 1] + q[k + 1:])) for k in self.open if q[k] < self.cap]
+            if not cand:
+                break
             q = list(cand[int(self.values(cand).argmax())][3])
         build, value = self.best([(items, t, g, tuple(q))], build, value)
         while True:  # then one point from one stat to another
             p = build[3]
             cand = []
             for a in range(n):
-                for b in range(n):
+                for b in self.open:
                     if a != b and p[a] > 0 and p[b] < self.cap:
                         x = list(p)
                         x[a] -= 1
@@ -270,8 +273,10 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
     full, items = with_pieces(full, all_items, [p.code for p in space.pieces])
     sources = source_map(items)
     engine = make_engine(hero, full, items, sources, targets, spec, device)
-    ban = set(own_parts(job.get("preset")).get("ban", ()))
-    c = Climber(engine, [t for t in talents_of(hero, module) if t not in ban], space.glyphs, stop=lambda: bool((box or {}).get("stop")))
+    own = own_parts(job.get("preset"))
+    ban = set(own.get("ban", ())) | set(own.get("drop", ()))
+    c = Climber(engine, [t for t in talents_of(hero, module) if t not in ban], space.glyphs, stop=lambda: bool((box or {}).get("stop")),
+                slots=(space.picks_without, space.picks_with, space.glyph_picks))
     index = {p.code: i for i, p in enumerate(full.pieces)}
     src = [sources.get(p.code, "drop") for p in full.pieces]
     pool_sources = POOL_SOURCES[job.get("pool", "mixed")]

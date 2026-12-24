@@ -42,9 +42,9 @@ os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
 from farm.catalog import for_result, load  # noqa: E402
 from report_names import english  # noqa: E402
-from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
+from sunken_sim.esc import ESC_ATTRS, hero_level, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
-from sunken_sim.shadow import FIGHT, LEVEL, TALENT_SLOT_ITEMS, Build  # noqa: E402
+from sunken_sim.shadow import FIGHT, TALENT_SLOT_ITEMS, Build  # noqa: E402
 
 # Classes whose Python fight model was removed: reports come from the exact kernel's report mode.
 GPU_ONLY = frozenset({"berserker", "death_knight", "demon_hunter", "dragon_sentinel", "druid", "feral_druid", "hunter", "monk", "necromancer", "paladin",
@@ -358,7 +358,7 @@ def _rel(path) -> str:
 def main() -> None:
     farm = json.loads(FARM.read_text(encoding="utf-8"))
     out = {
-        "level": LEVEL,
+        "level": hero_level(),
         "targets": TARGETS,
         "hero": HERO,
         "spec": SPEC,

@@ -12,6 +12,7 @@ import json
 import re
 import struct
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,15 +23,16 @@ from farm.runner import source_map  # noqa: E402
 from report_names import talent_names  # noqa: E402
 from farm.top import GLYPH_INCLUDE, SEALS, TALENT_EXCLUDE, table, top_talents  # noqa: E402
 from sunken_sim import library as L  # noqa: E402
+from sunken_sim.esc import ESC_ATTRS  # noqa: E402
 from sunken_sim.search import GLYPHS, _item_kind, pools_for  # noqa: E402
 from sunken_sim.shadow import MIND_AMPLIFIER, TALENT_SLOT_ITEMS  # noqa: E402
 
 OUT = ROOT / "app" / "static" / "data.json"
-COLOR = {"paladin": "#F48CBA", "priest": "#FFFFFF", "shaman": "#2F8FFF", "mage": "#3FC7EB", "druid": "#FF7C0A",
-         "berserker": "#C41E3A", "hunter": "#AAD372", "death_knight": "#9B2335", "demon_hunter": "#A330C9",
-         "dragon_sentinel": "#33937F", "feral_druid": "#D4A017", "monk": "#00FF98", "necromancer": "#8FA9C9",
-         "rogue": "#FFF468", "siren": "#5FD3C6", "tidewarrior": "#4F7CD8", "tinker": "#C9A36A", "warlock": "#8788EE",
-         "warrior": "#C69B6D", "windmaster": "#A8E0F0", "witch_doctor": "#B5559B"}
+# ESC stats: name and what one point gives (sunken_sim/esc.py)
+ESC = {"health": ("Health", "+30 Health"), "mana": ("Mana", "+20 Mana"), "healing_power": ("Healing Power", "+1% Healing Power"),
+       "haste": ("Haste", "+1% Haste"), "attack_speed": ("Attack Speed", "+2% Attack Speed"), "damage": ("Damage", "+2 Attack Damage"),
+       "crit": ("Critical Strike", "+1% Critical Strike"), "potency": ("Potency", "+0.5 Potency"), "mastery": ("Mastery", "+1 Mastery"),
+       "luck": ("Luck", "+1% Luck"), "pet_damage": ("Pet Damage", "+1.5% Pet Damage")}
 ORDER = ("paladin", "priest", "shaman", "mage", "druid", "berserker", "hunter", "death_knight", "demon_hunter",
          "dragon_sentinel", "feral_druid", "monk", "necromancer", "rogue", "siren", "tidewarrior", "tinker", "warlock",
          "warrior", "windmaster", "witch_doctor")
@@ -122,6 +124,49 @@ def gains(hero: str, codes) -> dict[str, list[float]]:
     return {r["code"]: [round((v / b - 1) * 100, 2) for v, b in zip(r["dps"], t["bare"])] for r in t["items"] if r["code"] in codes}
 
 
+def readable(color: str) -> str:
+    """The map's colour, mixed with white just enough to read as text on the app's dark cards (contrast 4.5)."""
+    def light(rgb):
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    rgb = [int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    back = light([0x17 / 255, 0x1b / 255, 0x26 / 255])
+    for step in range(101):
+        mix = [v + (1 - v) * step / 100 for v in rgb]
+        if (light(mix) + 0.05) / (back + 0.05) >= 4.5:
+            break
+    return "#" + "".join(f"{round(v * 255):02x}" for v in mix)
+
+
+def colours(names) -> tuple[dict, dict]:
+    """The map's palette, and the colour of every ability it mentions in its own texts (red, purple for buffs)."""
+    seen: dict[str, Counter] = defaultdict(Counter)
+    for color, name in re.findall(r"\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})([^|\n]{2,40})\|r", L.map_wts_text()):
+        seen[name.strip()][color.lower()] += 1
+    palette = {"epic": "7c2abb", "legendary": "f28302", "ability": "e74d3e", "talent": "9482c9", "glyph": "f1ae6b", "spec": "f6b687",
+               "shop": "81f3ce", "physical": "ff8000", "magical": "0099ff", "healing": "00cc33", "gold": "ffcc00", "bonus": "5ddf26"}
+    own = {n: seen[n].most_common(1)[0][0] for n in names if n in seen}
+    return {k: readable(v) for k, v in palette.items()}, {n: readable(c) for n, c in own.items() if c not in ("e74d3e", "ffcc00")}
+
+
+def hero_colours(strings) -> dict[str, str]:
+    """Class colours: the hero units' names."""
+    units = L._parse_objects(L._extract(L.MAP_PATH, "war3mapSkin.w3u"))
+    out = {}
+    for mods in units.values():
+        m = re.fullmatch(r"\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})([A-Z][A-Za-z ]+)\|r", raw(str(mods.get("unam", [""])[0]), strings))
+        if m:
+            out.setdefault(m[2], readable(m[1].lower()))
+    return {h: out[HERO_NAME[h]] for h in ORDER}
+
+
+def other_levels() -> dict:
+    """gains() at levels 1..14, for the item list of a run at another level."""
+    return {level: {h: {r["code"]: [round((v / b - 1) * 100, 1) for v, b in zip(r["dps"], table(h, level)["bare"])]
+                        for r in table(h, level)["items"]} for h in ORDER} for level in range(1, 15)}
+
+
 def pays() -> dict:
     """What every talent and glyph adds, alone or with one partner (tools/pair_gains.py): the app's default choice."""
     data = json.loads((ROOT / "extract" / "pair-gains.json").read_text(encoding="utf-8"))
@@ -160,16 +205,22 @@ def main() -> None:
     glyphs = dict(GLYPHS)
     for more in GLYPH_INCLUDE.values():
         glyphs.update(more)
+    tips = ability_tips(strings)
+    palette, name_colors = colours([*tips, *(t["name"] for x in talents.values() for t in x.values())])
+    color = hero_colours(strings)
     data = {
-        "heroes": [{"id": h, "name": HERO_NAME[h], "color": COLOR[h],
+        "heroes": [{"id": h, "name": HERO_NAME[h], "color": color[h],
                     "specs": [{"id": s, "name": s.replace("_", " ").title()} for s in SPECS[h]]} for h in ORDER],
         "items": items, "heroItems": hero_items, "talents": talents,
         "glyphs": {c: {"name": n, "tip": tip(c)} for c, n in sorted(glyphs.items(), key=lambda x: x[1])},
         "gains": {h: gains(h, set(hero_items[h])) for h in ORDER}, "pays": pays(),
-        "nameTips": {h: name_tips(h) for h in ORDER}, "abilityTips": ability_tips(strings),
+        "nameTips": {h: name_tips(h) for h in ORDER}, "abilityTips": tips,
+        "palette": palette, "nameColors": name_colors, "esc": [{"id": a, "name": n, "tip": t} for a, (n, t) in ESC.items()],
     }
     assert sorted(ORDER) == sorted(SPECS)
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    assert tuple(ESC) == ESC_ATTRS
+    (OUT.parent / "gains.json").write_text(json.dumps(other_levels(), separators=(",", ":")), encoding="utf-8")
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     blank = [v["name"] for v in items.values() if not v["tip"]]
     print(OUT, OUT.stat().st_size, "items", len(items), "abilities", len(data["abilityTips"]), "no tooltip:", blank[:10])

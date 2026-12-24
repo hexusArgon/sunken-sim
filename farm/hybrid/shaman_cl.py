@@ -713,8 +713,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double intel = T->base[0], strength = T->base[1], agility = T->base[2];
   double potency = 0.5 * (double)pts[7];
   double mastery = (double)pts[8];
-  double damage = 2.0 * (double)pts[5];
-  double mana = 20.0 * (double)pts[1];
+  double damage = 2.0 * (double)pts[5] + LVL_DAMAGE;
+  double mana = 20.0 * (double)pts[1] + LVL_MANA;
   double crit = (double)pts[6];
   double rating = 0.0;
   double haste = 0.01 * (double)pts[3];
@@ -754,7 +754,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) intel += 34.0;
+  if (GM(r, G_FORT)) intel += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   damage = 13.0 + 0.75 * intel + damage;
   mana = 175.0 + 7.0 * intel + mana;
@@ -1102,7 +1102,9 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
 #define MAXT 8
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the shaman's own */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_SUMMONS 1   /* Feral Spirits and the totem: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_SUMMON_SRC (1UL<<7 | 1UL<<23 | 1UL<<24)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define BS 8
@@ -1704,6 +1706,16 @@ BASE_STR = int(11 + (LEVEL - 1) * 1.1)
 BASE_AGI = int(14 + (LEVEL - 1) * 1.4)
 BASE_INT = int(25 + (LEVEL - 1) * 2.5)
 WHITE_BASE = 13.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(11 + (LEVEL - 1) * 1.1)
+    BASE_AGI = int(14 + (LEVEL - 1) * 1.4)
+    BASE_INT = int(25 + (LEVEL - 1) * 2.5)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 1.85
 HERO_CLASS = "Shaman"
 TALENT_NAMES = {
@@ -1764,7 +1776,7 @@ class ShamanCL(C.ExactCL):
         if shadow.LEVEL != LEVEL or (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
             raise ValueError("kernel constants assume the level-15 shaman and cast 0.15 + 0.30")
         t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                               [BASE_INT, BASE_STR, BASE_AGI], "Shaman")
+                               level_stats(C.hero_level()), "Shaman")
         # negative armour (armour penetration above the dummy's 15): the Python value itself
         t["negt"] = np.asarray([shadow.armor_taken(float(-k)) for k in range(1, NNEG + 1)], dtype=np.float64)
         # Part B: the incoming layer's item tables and flat item Health

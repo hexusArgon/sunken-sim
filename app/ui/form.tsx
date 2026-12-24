@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCanvasState } from "cursor/canvas";
 import { Wc3Name } from "./shared/sims-ui";
-import { Catalog, DEFAULTS, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
+import { Catalog, DEFAULTS, itemColor, points, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
 
 import { TimeCard } from "./time";
 
 type Common = Omit<Settings, "hero" | "spec">;
 export type Draft = Common & { picks: string[] }; // picks: "hero/spec"
 export const emptyDraft = (): Draft => ({ ...DEFAULTS, picks: [] });
-export const draftOf = (s: Settings): Draft => {
+export const draftOf = (s: Settings, cat: Catalog): Draft => {
   const { hero, spec, ...rest } = s;
-  return { ...DEFAULTS, ...rest, picks: [`${hero}/${spec}`] };
+  // what was switched off half-way is left out from the start
+  const items = rest.gone.filter((c) => cat.items[c]), small = rest.gone.filter((c) => !cat.items[c]);
+  return { ...DEFAULTS, ...rest, gone: [], ban: [...rest.ban, ...items], add: rest.add.filter((c) => !items.includes(c)), off: [...rest.off, ...small], on: rest.on.filter((c) => !small.includes(c)), picks: [`${hero}/${spec}`] };
 };
 
 function NumberField({ label, hint, value, min, max, step = 1, onChange }: {
@@ -56,6 +58,10 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
   const [out, setOut] = useState(false);
   const [sort, setSort] = useCanvasState<string>("form-item-sort", "gain");
   const picks = draft.picks.join();
+  // gains at another level come from their own table
+  const [other, setOther] = useState<Record<string, Catalog["gains"]> | null>(null);
+  useEffect(() => { if (draft.level !== 15 && !other) get<Record<string, Catalog["gains"]>>("/api/gains").then(setOther, () => {}); }, [draft.level]);
+  const gains = draft.level === 15 ? cat.gains : other?.[draft.level] ?? cat.gains;
   const rows = useMemo(() => {
     // only what every chosen class can wear
     const sets = [...new Set(draft.picks.map((p) => split(p)[0]))].map((h) => new Set(cat.heroItems[h]));
@@ -63,10 +69,10 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
     // gain of the item alone, the average of the chosen specializations
     const at = draft.picks.map((p) => { const [h, s] = split(p); return { h, i: cat.heroes.find((x) => x.id === h)!.specs.findIndex((x) => x.id === s) }; });
     return codes.map((code) => {
-      const known = at.map(({ h, i }) => cat.gains[h][code]?.[i]).filter((v) => v !== undefined);
+      const known = at.map(({ h, i }) => gains[h][code]?.[i]).filter((v) => v !== undefined);
       return { code, ...cat.items[code], gain: known.length ? known.reduce((x, y) => x + y, 0) / known.length : null };
     });
-  }, [cat, picks]);
+  }, [cat, picks, gains]);
   const byGain = sort === "gain" && draft.picks.length > 0;
   const pool = new Set(preview?.items ?? []);
   const needle = text.trim().toLowerCase();
@@ -86,7 +92,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
         <div className="chips">
           {draft[key].map((c) => (
             <span className={"chip pick-" + key} key={c}>
-              <Wc3Name name={info(c).name} tip={info(c).tip} />
+              <Wc3Name name={info(c).name} tip={info(c).tip} color={itemColor(cat, cat.items[c]?.source ?? "")} />
               <button type="button" aria-label={`Remove ${info(c).name}`} onClick={() => toggle(key, c)}>×</button>
             </span>
           ))}
@@ -120,7 +126,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
       <div className="picker" role="list">
         {found.map((r) => (
           <div className="picker-row" role="listitem" key={r.code}>
-            <span className="picker-name"><Wc3Name name={r.name} tip={r.tip} /></span>
+            <span className="picker-name"><Wc3Name name={r.name} tip={r.tip} color={itemColor(cat, r.source)} /></span>
             <span className="num mono">{r.gain === null ? "" : pct(r.gain)}</span>
             <span><span className={"src src-" + r.source}>{SRC[r.source]}</span></span>
             <span className="muted small">{pool.has(r.code) ? "in the scan" : ""}</span>
@@ -135,7 +141,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
         {!found.length ? <div className="empty">Nothing found.</div> : null}
       </div>
       <div className="muted small picker-note">
-        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items against 5 targets{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
+        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items at level {draft.level} against 5 targets{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
       </div>
     </section>
   );
@@ -163,12 +169,13 @@ function Group({ cat, title, color, codes, picks, draft, set }: {
     });
   };
   const count = rows.filter((r) => r.used).length;
+  const level = draft.level, need = title === "Glyphs" ? (level < 3 ? 1 : level < 6 ? 2 : 3) : Math.max(1, Math.min(3, Math.floor(level / 2)));
   const same = !all.some((c) => draft.on.includes(c) || draft.off.includes(c));
   return (
     <div className="choice">
       <div className="choice-head">
         <h3 className="h3" style={{ color }}>{title}</h3>
-        <span className={"small " + (count < 3 ? "bad" : "muted")}>{count} of {rows.length}{count < 3 ? ", at least 3 are needed" : ""}</span>
+        <span className={"small " + (count < need ? "bad" : "muted")}>{count} of {rows.length}{count < need ? `, at least ${need} needed` : ""}</span>
         <button type="button" className="linkbtn" onClick={() => change(rows, true)} disabled={count === rows.length && rows.every((r) => r.used === r.own.length)}>All</button>
         <button type="button" className="linkbtn" onClick={() => change(rows, false)} disabled={!count}>None</button>
         <button type="button" className="linkbtn" onClick={() => set({ on: draft.on.filter((c) => !all.includes(c)), off: draft.off.filter((c) => !all.includes(c)) })} disabled={same}>Default</button>
@@ -179,13 +186,44 @@ function Group({ cat, title, color, codes, picks, draft, set }: {
           return (
             <label className="check" key={r.code}>
               <input type="checkbox" checked={r.used === r.own.length} ref={(el) => { if (el) el.indeterminate = r.used > 0 && r.used < r.own.length; }} onChange={() => change([r], r.used < r.own.length)} />
-              <span className="check-name"><Wc3Name name={r.name} tip={r.tip} /></span>
+              <span className="check-name"><Wc3Name name={r.name} tip={r.tip} color={cat.glyphs[r.code] ? cat.palette.glyph : cat.palette.talent} /></span>
               <span className="muted small check-gain">{b.gain <= 0 ? "no damage" : `${many ? "up to " : ""}${b.gain < 0.05 ? "+<0.1%" : pct(b.gain)}${b.by ? ` with ${nameOf(split(b.p)[0], b.by)}` : ""}${b.few ? ", 1 target" : ""}`}</span>
             </label>
           );
         })}
       </div>
     </div>
+  );
+}
+
+// Level and ESC points. The number of points follows the level until it is typed in.
+function HeroCard({ cat, draft, set }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void }) {
+  const all = cat.esc.map((e) => e.id), open = draft.esc.length ? draft.esc : all, own = draft.esc_points !== null, level = draft.level;
+  const flip = (id: string) => { const next = open.includes(id) ? open.filter((x) => x !== id) : all.filter((x) => x === id || open.includes(x)); set({ esc: next.length === all.length ? [] : next }); };
+  const talents = Math.max(1, Math.min(3, Math.floor(level / 2))), glyphs = level < 3 ? 1 : level < 6 ? 2 : 3;
+  return (
+    <section className="card">
+      <div className="card-head"><h2 className="card-title">Hero</h2></div>
+      <div className="fields">
+        <NumberField label="Level" value={level} min={1} max={15} onChange={(v) => set({ level: v })} hint={`${talents} talent${talents > 1 ? "s" : ""} and ${glyphs} glyph${glyphs > 1 ? "s" : ""}, as in the map`} />
+        <NumberField label="ESC points" value={points(draft)} min={0} max={220} onChange={(v) => set({ esc_points: v === 2 * level ? null : v })}
+          hint={own ? <button type="button" className="linkbtn small" onClick={() => set({ esc_points: null })}>Back to 2 × level = {2 * level}</button> : "2 × level"} />
+      </div>
+      <div className="choice-head">
+        <h3 className="h3">ESC stats to sim</h3>
+        <span className={"small " + (points(draft) > 20 * open.length ? "bad" : "muted")}>{open.length} of {all.length}, up to 20 points in each</span>
+        <button type="button" className="linkbtn" disabled={open.length === all.length} onClick={() => set({ esc: [] })}>All</button>
+      </div>
+      <div className="checks esc">
+        {cat.esc.map((e) => (
+          <label className="check" key={e.id}>
+            <input type="checkbox" checked={open.includes(e.id)} disabled={open.length === 1 && open[0] === e.id} onChange={() => flip(e.id)} />
+            <span className="check-name">{e.name}</span><span className="muted small check-gain">{e.tip} per point</span>
+          </label>
+        ))}
+      </div>
+      {level < 15 ? <div className="muted small picker-note">Abilities stay at rank 1 at every level, and every ability counts as learned, even where a low-level hero would not have the points for it.</div> : null}
+    </section>
   );
 }
 
@@ -223,7 +261,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     set({ picks: all ? picks.filter((p) => !keys.includes(p)) : [...new Set([...picks, ...keys])] });
   };
   // the size of the first chosen run, and whether its settings are accepted
-  const key = JSON.stringify([picks[0], draft.top, draft.pool, draft.add, draft.force, draft.ban, draft.on, draft.off, draft.polish, draft.targets]);
+  const key = JSON.stringify([picks[0], draft.top, draft.pool, draft.add, draft.force, draft.ban, draft.on, draft.off, draft.polish, draft.targets, draft.level, draft.esc_points, draft.esc]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setError("");
@@ -311,8 +349,10 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
           </div>
           <Switch label="Moving hero" on={draft.moving} onChange={(moving) => set({ moving })} hint="Item bonuses for moving are active" />
         </div>
-        <div className="muted small">The fight lasts 30 seconds; the hero is level 15 with 30 ESC points. These numbers are built into the sim and cannot be changed.</div>
+        <div className="muted small">The fight lasts 30 seconds.</div>
       </section>
+
+      <HeroCard cat={cat} draft={draft} set={set} />
 
       <section className="card">
         <div className="card-head"><h2 className="card-title">Scan</h2></div>

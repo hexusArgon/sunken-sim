@@ -20,6 +20,7 @@ from farm.cpu import cpu_percent
 from farm.paths import atomic_write, data_dir, file_lock
 from farm.protocol import grouped, status_text
 from farm.space import Space
+from farm.switch_off import REPAIR, blocks
 
 _SPACE: Space | None = None
 _ITEMS: dict = {}
@@ -122,6 +123,9 @@ def _observations(slots):
 def item_bar_snapshot(slots, lock):
     with lock:
         return _observations(slots)
+
+
+REPAIR_STEP = 2048  # sets of one task after items were switched off
 
 
 def add_one(value: int) -> int:
@@ -560,7 +564,7 @@ def _record_execution(job, payload):
         row["gpu_compile_rows"] += int(done.get("gpu_compile_rows", 0))
 
 
-def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
+def run_job(job: dict, box: dict, tick, eval_fn=None, list_fn=None) -> dict:
     """The span scheduler. Without a span scorer a real class goes to its OpenCL kernel, which calls back with one."""
     from farm.protocol import GPU_ONLY
     if (str(job.get('hero', '')).strip().lower() in GPU_ONLY) and eval_fn is None:
@@ -604,6 +608,28 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
     def finished() -> int:
         return (done_up_to - start) + sum(stop - begin for begin, stop in ahead)
 
+    done_before = finished()  # of an earlier start of this run
+    order = blocks(space)
+    free = [piece.code for piece in space.pieces[:len(order)]]
+    repair_path = data_dir() / REPAIR
+    repair = [int(c) for c in json.loads(repair_path.read_text(encoding="utf-8"))] if repair_path.exists() else []
+
+    def items_state() -> dict:
+        """The items in the order they finish: once every set of an item is counted it is not seen again."""
+        covered = ([(start, done_up_to)] if done_up_to > start else []) + list(ahead)
+
+        def inside(lo: int, hi: int) -> int:
+            return sum(max(0, min(hi, stop) - max(lo, begin)) for begin, stop in covered)
+
+        shares = []
+        for rows in order:
+            size = sum(hi - lo for lo, hi in rows)
+            shares.append(sum(inside(lo, hi) for lo, hi in rows) / size if size else 1.0)
+        finished = next((i for i, share in enumerate(shares) if share < 1.0), len(shares))
+        return {"items": free, "finished": finished, "share": round(shares[finished], 4) if finished < len(shares) else 1.0,
+                "forced": list(getattr(space, "forced", ())), "talents": list(space.talents), "glyphs": list(space.glyphs),
+                "repair": len(repair)}
+
     def emit(final: bool = False) -> None:
         nonlocal last_tick, window_fights, window_at, rate, rate_max, rate_min
         now = time.monotonic()
@@ -617,8 +643,8 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
             window_at = now
         done = finished()
         remaining = None
-        if done and elapsed > 0 and total > done:
-            remaining = elapsed * (total - done) / done
+        if done > done_before and elapsed > 0 and total > done:
+            remaining = elapsed * (total - done) / (done - done_before)
         text = status_text(
             worker=job["worker"],
             hero=job["hero"],
@@ -643,6 +669,7 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
             admission_policy=job["admission_policy"],
         )
         try:
+            tick({"scan": items_state()})
             tick(text)
         except Exception as exc:
             print(f"status not updated: {exc}", flush=True)
@@ -663,7 +690,7 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
         path = _write_result(job, boards, done, True, errors)
         emit(final=True)
         return {"path": path, "done": done, "left": total - done, "stopped": True, "errors": errors}
-    if done_up_to >= end_ex:
+    if done_up_to >= end_ex and not repair:
         boards.trim(A.final_keep(job["admission_policy"]))
         path = _write_result(job, boards, finished(), False, errors)
         emit(final=True)
@@ -671,26 +698,37 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
 
     sources = source_map(items)
     span = end_ex - done_up_to
-    pool_size = max(1, min(int(job.get("pool_workers") or worker_count()), span))
-    next_index = done_up_to
+    pool_size = max(1, min(int(job.get("pool_workers") or worker_count()), max(span, 1)))
     pending: dict = {}
     shown = 0
     stop_event = ctx.Event()
     span_fn = eval_fn or eval_span
 
+    step = int(job.get("span_rows") or BATCH)
+    counted = ([(start, done_up_to)] if done_up_to > start else []) + list(ahead)  # before this start of the run
+
+    def todo():
+        """The ranges left, block by block: the items finish one after another (farm.switch_off.blocks)."""
+        for rows in order:
+            for lo, hi in rows:
+                at, hi = max(lo, start), min(hi, end_ex)
+                while at < hi:
+                    inside = [stop for begin, stop in counted if begin <= at < stop]
+                    if inside:
+                        at = max(inside)
+                        continue
+                    stop_at = min([hi, at + step] + [begin for begin, _stop in counted if begin > at])
+                    yield at, stop_at
+                    at = stop_at
+
+    ranges = todo()
+
     def submit_more(pool: ProcessPoolExecutor) -> None:
-        nonlocal next_index
-        while next_index < end_ex and len(pending) < pool_size * 2 and not box.get("stop"):
-            while any(begin <= next_index < stop for begin, stop in ahead):
-                next_index = max(stop for begin, stop in ahead if begin <= next_index < stop)
-            if next_index >= end_ex:
+        while len(pending) < pool_size * 2 and not box.get("stop"):
+            found = next(ranges, None)
+            if found is None:
                 break
-            stop_at = min(end_ex, next_index + int(job.get("span_rows") or BATCH))
-            for begin, stop in ahead:
-                if next_index < begin < stop_at:
-                    stop_at = begin
-            pending[pool.submit(span_fn, next_index, stop_at)] = (next_index, stop_at, 0)
-            next_index = stop_at
+            pending[pool.submit(span_fn, *found)] = (*found, 0)
 
     worker_args = (space, items, sources, job["hero"], job["spec"], int(job["targets"]), (slots, lock), stop_event)
     with ProcessPoolExecutor(
@@ -699,6 +737,30 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
         initializer=init_worker,
         initargs=worker_args,
     ) as pool:
+        if repair:
+            if list_fn is None:
+                raise RuntimeError("this scorer cannot measure single sets again")
+            parts = [pool.submit(list_fn, repair[i:i + REPAIR_STEP]) for i in range(0, len(repair), REPAIR_STEP)]
+            whole = True
+            while parts:
+                if box.get("stop"):
+                    stop_event.set()
+                ready, parts = wait(parts, timeout=2, return_when=FIRST_COMPLETED)
+                parts = list(parts)
+                for future in ready:
+                    payload = future.result()
+                    whole = whole and payload["done"]
+                    fights += payload["fights"]
+                    errors += payload["errors"]
+                    if payload["error"]:
+                        print(f"chunk {payload['error']}", flush=True)
+                    for row in payload["hits"]:
+                        boards.add(row)
+                emit()
+            if whole:
+                emit()  # its checkpoint holds what the sets gave
+                repair_path.unlink(missing_ok=True)
+                repair = []
         while True:
             if box.get("stop"):
                 stop_event.set()

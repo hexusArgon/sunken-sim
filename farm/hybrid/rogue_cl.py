@@ -59,7 +59,9 @@ KERNEL = r"""
 #define MAXT 8
 #define BS 8
 #define NSRC 34
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 0
 
 #define S_SULF (1UL<<0)
@@ -1008,8 +1010,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
@@ -1284,6 +1286,16 @@ BASE_AGI = int(30 + (LEVEL - 1) * 3)
 BASE_INT = int(10 + (LEVEL - 1) * 1)
 BASE_HP = 250.0
 WHITE_BASE = 31.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(10 + (LEVEL - 1) * 1)
+    BASE_AGI = int(30 + (LEVEL - 1) * 3)
+    BASE_INT = int(10 + (LEVEL - 1) * 1)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 1.70
 HERO_CLASS = "Rogue"
 TALENT_NAMES = {
@@ -1308,7 +1320,7 @@ def rogue_tables(space, items, sources) -> dict:
     from sunken_sim.stacking import stack_fields
 
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Rogue")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Rogue")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

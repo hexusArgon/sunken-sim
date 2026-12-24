@@ -61,7 +61,9 @@ KERNEL = r"""
 #define MAXP 16
 #define VK 24
 #define NSRC 32
-#define LEVEL 15.0
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define TROPHIES 200.0
 
 #define S_SULF (1UL<<0)
@@ -404,7 +406,7 @@ void surge_consume(const Row* r, St* s, int i, double when) {
 double dcs(const Row* r) {
   double value = 30.0 + 0.75 * r->agi + r->damage;
   value += TROPHIES;
-  if (TM(r, T_CRAZE)) value += 30.0;
+  if (TM(r, T_CRAZE)) value += (INC_OFF || (LEVEL > 5.5 && LEVEL < 10.5)) ? 30.0 : (LEVEL < 5.5) ? 15.0 : 45.0;  /* A0KA rank 2 / 3 / 4 at levels 1-5 / 6-10 / 11+ */
   return value;
 }
 
@@ -937,8 +939,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
@@ -993,7 +995,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) agility += 34.0;
+  if (GM(r, G_FORT)) agility += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1218,6 +1220,16 @@ BASE_AGI = int(28 + (LEVEL - 1) * 2.8)
 BASE_INT = int(8 + (LEVEL - 1) * 0.8)
 BASE_HP = 230.0
 WHITE_BASE = 30.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(14 + (LEVEL - 1) * 1.4)
+    BASE_AGI = int(28 + (LEVEL - 1) * 2.8)
+    BASE_INT = int(8 + (LEVEL - 1) * 0.8)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 1.6
 
 # Talent names and the talents without a fight effect (moved from the removed sunken_sim.berserker model).
@@ -1251,7 +1263,7 @@ def berserker_tables(space, items, sources) -> dict:
             pressure.HEAL_EVERY, pressure.HP_FLOOR, pressure.STR_HP) != (0.2, 1.0, 5, 0.05, 0.75, 3.0, 1.0, 15.0):
         raise ValueError("kernel constants assume the 2026-11-17 hero health model")
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Berserker")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Berserker")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()
@@ -1496,7 +1508,7 @@ class BerserkerCL(C.ExactCL):
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + C.scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + C.level_opts(self.hero) + C.scenario_opts()
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags

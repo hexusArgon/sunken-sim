@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from farm.protocol import SPECS
+from sunken_sim.esc import hero_level
 
 EXTRACT = Path(__file__).resolve().parents[1] / "extract"
 MIND_AMPLIFIER = "I0IC"
@@ -76,9 +77,19 @@ def _talent_names(hero: str) -> dict[str, str]:
     return dict(TALENTS)
 
 
+@lru_cache(maxsize=1)
+def _levels() -> dict:
+    """One-slot DPS at the other hero levels (tools/one_slot_levels.py)."""
+    return json.loads((EXTRACT / "one-slot-levels.json").read_text(encoding="utf-8"))
+
+
 @lru_cache(maxsize=None)
-def table(hero: str) -> dict:
+def table(hero: str, level: int = 15) -> dict:
     """Normalised table: specs, bare[spec], items[{code,name,source,dps[]}], talents[{code,name,dps[]}]."""
+    if level != 15:
+        base, own = table(hero), _levels()[str(level)][hero]
+        return {**base, "bare": own["bare"], "items": [{**r, "dps": own["items"][r["code"]]} for r in base["items"]],
+                "talents": [{**r, "dps": own["talents"][r["code"]]} for r in base["talents"] if r["code"] in own["talents"]]}
     specs = list(SPECS[hero])
     names = _talent_names(hero)
     by_name = {name: code for code, name in names.items()}
@@ -138,9 +149,10 @@ def table(hero: str) -> dict:
     return {"specs": specs, "bare": t_bare or bare, "items": items, "talents": talents, "file": filename}
 
 
-def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[str] | None = None) -> list[str]:
+def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[str] | None = None,
+              level: int | None = None) -> list[str]:
     """Codes of the top-N items by DPS for this spec, then the Forbidden Seals and Mind Amplifier if they are not among them."""
-    data = table(hero)
+    data = table(hero, level or hero_level())
     i = data["specs"].index(spec)
     allowed = {"mixed": {"shop", "drop", "legendary"}, "shop": {"shop", "legendary"}, "drop": {"drop", "legendary"}}[pool]
     rows = [
@@ -172,8 +184,8 @@ def top_items(hero: str, spec: str, top: int, pool: str = "mixed", known: set[st
     return codes
 
 
-def top_talents(hero: str, spec: str) -> list[str]:
-    data = table(hero)
+def top_talents(hero: str, spec: str, level: int | None = None) -> list[str]:
+    data = table(hero, level or hero_level())
     i = data["specs"].index(spec)
     bare = float(data["bare"][i])
     names = _talent_names(hero)

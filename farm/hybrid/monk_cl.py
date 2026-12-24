@@ -45,7 +45,9 @@ KERNEL = r"""
 #endif
 #define MAXA 160
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 @INC_HEAD@
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-12-04 */
 #ifndef INC_OFF
@@ -402,7 +404,7 @@ void cut_wrath(const Row* r, St* s, double crits, double now) {
 void fof_gain(const Row* r, St* s, double amount) {
   if (TM(r, T_FOF)) {
     double v = s->fof + 0.10 * amount;
-    s->fof = (v < 750.0) ? v : 750.0;
+    s->fof = (v < 50.0 * LEVEL) ? v : 50.0 * LEVEL;
   }
 }
 
@@ -430,7 +432,7 @@ double magic_on(const Row* r, St* s, int name, double raw, double now, double co
   note_damage_mana(r, s, count);
   if (TM(r, T_FOF)) {
     double v = s->fof + 0.10 * dealt * count;
-    s->fof = (v < 750.0) ? v : 750.0;
+    s->fof = (v < 50.0 * LEVEL) ? v : 50.0 * LEVEL;
   }
   if (s->hp_on) inc_dealt(r, s, now, dealt, count);
   (void)crits;  /* Warstaff of Chi'Ji: attack crits only (IsDamageAttack) */
@@ -1034,7 +1036,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     }
     if (cast_at <= attack_at && choice >= 0 && moment == cast_at) {
       int key = choice;
-      if (!pay(r, &s, 12.0, moment)) { s.nxt[key] = moment + 0.25; continue; }
+      if (!pay(r, &s, INC_OFF ? 12.0 : 13.0 + LEVEL, moment)) { s.nxt[key] = moment + 0.25; continue; }
       double hit_at = moment + CAST_POINT;
       act(&s, moment, key);
       busy = moment + cast_time + r->cast_lock;
@@ -1294,8 +1296,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
@@ -1350,7 +1352,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
   if (TM(r, T_INNER)) { strength += 5.0; agility += 5.0; intel += 5.0; }
-  if (GM(r, G_FORT)) strength += 34.0;
+  if (GM(r, G_FORT)) strength += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1574,6 +1576,16 @@ BASE_STR = int(24 + (LEVEL - 1) * 2.4)
 BASE_AGI = int(13 + (LEVEL - 1) * 1.3)
 BASE_INT = int(13 + (LEVEL - 1) * 1.3)
 BASE_HP = 300.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(24 + (LEVEL - 1) * 2.4)
+    BASE_AGI = int(13 + (LEVEL - 1) * 1.3)
+    BASE_INT = int(13 + (LEVEL - 1) * 1.3)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 HERO_CLASS = "Monk"
 WHITE_BASE = 14.0  # N04R ua1b 13 + 1d1
 SWING = 1.85  # N04R ua1c
@@ -1600,7 +1612,7 @@ def monk_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30 and 15 health per strength")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Monk")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Monk")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

@@ -851,6 +851,18 @@ climb over items, talents, glyphs and points) were read against the triggers. Fi
 Seen and left as on the map (user decision 2026-12-24): Thorim's Hand for the Intelligence heroes multiplies where the tooltip adds: 10000+ DPS in a full
 build. Sanguine Gaze drops the damage above 6000; the kernel keeps it (under 1%).
 
+## Hero level (2026-12-25, all classes)
+
+- The level is a setting (`FARM_LEVEL`, default 15). Attributes: `level_stats(level)` of every kernel module; everything else through the
+  build options `-DLEVEL`, `-DCLS_LVL_HP` (`class_cl.level_opts`).
+- Per level-up the map also adds (R00D, R009, R00B/R00G/R00C/R00A; missing here before): +2 attack damage, +10 max mana, and health:
+  Strength +10, Intelligence +25, ranged Agility +35, melee Agility +50. At level 15: +28 damage, +140 mana, +140 / 350 / 490 / 700 health.
+- Level terms that were constants: Fortitude 4 + 2 x level, Monk's Fists cap 50 x level and spell cost 13 + level mana (was 12), Berserker's
+  Blood Craze +15 / 30 / 45 at levels 1-5 / 6-10 / 11+ (was 30 at 15), Feral Bear Form health 180 + 20 x level, Dragon Sentinel's Burning Heart,
+  Death Knight and Necromancer stacks 25 x level, Nightborne Pendant I003 +2 Mastery a level, Clover Necklace I095 5% + 1% Luck a level.
+- ASSUMPTION: every ability of the class is learned, at rank 1, at every level.
+- Arcpower Stone: every code stacks in full with another one, +25 primary (the wearer's) and +30 of its own attribute a copy.
+
 ## Not modelled (2026-12-24)
 
 - By the map they give the wearer nothing in solo: Tribal Feather Crown I0VC (another healed hero), the button of Sarthas

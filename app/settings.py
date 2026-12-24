@@ -8,13 +8,14 @@ from pathlib import Path
 from farm.catalog import own_preset
 from farm.protocol import HERO_NAME, SPECS
 from farm.top import top_talents
+from sunken_sim.esc import ESC_ATTRS, ESC_CAP, slots_at
 
 STATIC = Path(__file__).resolve().parent / "static"
 POOLS = ("mixed", "shop", "drop")
-LIMITS = {"top": (10, 250), "targets": (1, 8), "workers": (1, 8), "shown": (1, 20), "budget": (0, 10080)}
-LEAST_TALENTS, LEAST_GLYPHS = 3, 3
+LIMITS = {"top": (10, 250), "targets": (1, 8), "workers": (1, 8), "shown": (1, 20), "budget": (0, 10080), "level": (1, 15), "esc_points": (0, 220)}
 DEFAULTS = {"top": 150, "targets": 5, "workers": 4, "shown": 20, "budget": 0, "boss": False, "moving": False,
-            "pool": "mixed", "polish": True, "add": [], "force": [], "ban": [], "on": [], "off": [], "title": ""}
+            "pool": "mixed", "polish": True, "add": [], "force": [], "ban": [], "on": [], "off": [],
+            "level": 15, "esc_points": None, "esc": [], "gone": [], "title": ""}  # esc_points None: two per level; esc []: every stat
 
 
 class Bad(ValueError):
@@ -59,6 +60,13 @@ def check(raw: dict) -> dict:
     if got["pool"] not in POOLS:
         raise Bad("no such item pool")
     out["pool"] = got["pool"]
+    out["level"] = _whole(got["level"], "level", "Hero level")
+    out["esc_points"] = None if got["esc_points"] is None else _whole(got["esc_points"], "esc_points", "ESC points")
+    esc = [a for a in ESC_ATTRS if a in _codes(got["esc"], "ESC stats")]
+    out["esc"] = [] if len(esc) == len(ESC_ATTRS) else esc
+    room = ESC_CAP * len(esc or ESC_ATTRS)
+    if esc_points(out) > room:
+        raise Bad(f"{esc_points(out)} ESC points do not fit: at most {ESC_CAP} go into one stat, {room} into the chosen ones")
     d = data()
     items, wearable = d["items"], set(d["heroItems"][hero])
     add, force, ban, on, off = (_codes(got[k], t) for k, t in (("add", "Add"), ("force", "Always worn"), ("ban", "Ban"),
@@ -82,32 +90,42 @@ def check(raw: dict) -> dict:
         raise Bad("two legendaries or two orbs are always worn: the map allows one")
     if "stack" in kinds:
         raise Bad(f"{items[force[kinds.index('stack')]]['name']} can be worn several times, so it cannot be always worn, only added")
-    out.update(add=add, force=force, ban=ban, on=on, off=off)
+    gone = [c for c in _codes(got["gone"], "Switched off") if (c in items or c in small) and c not in ban and c not in off]
+    kept = next((c for c in gone if c in force), None)
+    if kept:
+        raise Bad(f"{items[kept]['name']} is always worn in this run and cannot be switched off")
+    out.update(add=add, force=force, ban=ban, on=on, off=off, gone=gone)
     talents, glyphs = chosen(out)
-    if len(talents) < LEAST_TALENTS:
-        raise Bad(f"{who}: choose at least three talents")
-    if len(glyphs) < LEAST_GLYPHS:
-        raise Bad(f"{who}: choose at least three glyphs")
+    least = slots_at(out["level"])
+    for have, need, what in ((talents, least[0], "talent"), (glyphs, least[1], "glyph")):
+        if len(have) < need:
+            raise Bad(f"{who}: a level {out['level']} hero holds {need} {what}{'s' if need > 1 else ''}, so at least {need} must stay on")
+    if not set(top_talents(hero, spec, out["level"])) & set(talents) and not set(out["on"]) & set(talents):
+        raise Bad(f"{who}: none of the chosen talents adds damage on its own, so the scan has nothing to start with")
     return out
+
+
+def esc_points(s: dict) -> int:
+    return 2 * s["level"] if s["esc_points"] is None else s["esc_points"]
 
 
 def chosen(s: dict) -> tuple[list[str], list[str]]:
     """The talents and glyphs of the run: those that pay (alone or with a partner, extract/pair-gains.json), changed by hand."""
     d = data()
     pays = d["pays"][s["hero"]][s["spec"]]
-    use = [c for c, (gain, *_how) in pays.items() if c not in s["off"] and (gain > 0 or c in s["on"])]
+    use = [c for c, (gain, *_how) in pays.items() if c not in s["off"] and c not in s["gone"] and (gain > 0 or c in s["on"])]
     return [c for c in use if c in d["talents"][s["hero"]]], [c for c in use if c in d["glyphs"]]
 
 
 def preset(s: dict) -> str:
     """The scan tries the chosen talents that pay alone (and those switched on by hand), the polishing stage all chosen ones."""
-    talents, glyphs = chosen(s)
-    scan = set(top_talents(s["hero"], s["spec"])) & set(talents)
+    talents, glyphs = chosen({**s, "gone": []})  # the pool is the one the run began with; "drop" takes the rest out of it
+    scan = set(top_talents(s["hero"], s["spec"], s["level"])) & set(talents)
     late = [c for c in talents if c not in scan]
     if s["polish"] and len(scan) >= 4:
         late = [c for c in late if c in s["on"]]
     out = [c for c in data()["pays"][s["hero"]][s["spec"]] if c not in talents and c not in glyphs]
-    return own_preset([*s["add"], *late], s["force"], [*s["ban"], *out])
+    return own_preset([*s["add"], *late], s["force"], [*s["ban"], *out], s["gone"])
 
 
 def scenario(s: dict) -> str:

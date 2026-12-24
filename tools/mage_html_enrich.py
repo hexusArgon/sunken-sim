@@ -40,8 +40,8 @@ os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
 from farm.catalog import for_result, load  # noqa: E402
 from report_names import english  # noqa: E402
-from farm.hybrid.mage_cl import FIGHT, LEVEL  # noqa: E402
-from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
+from farm.hybrid.mage_cl import FIGHT  # noqa: E402
+from sunken_sim.esc import ESC_ATTRS, hero_level, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
 from sunken_sim.shadow import TALENT_SLOT_ITEMS, Build  # noqa: E402
 
@@ -227,7 +227,7 @@ def _rel(path) -> str:
 def main() -> None:
     farm = json.loads(FARM.read_text(encoding="utf-8"))
     out = {
-        "level": LEVEL,
+        "level": hero_level(),
         "targets": TARGETS,
         "spec": SPEC,
         "farm_file": _rel(FARM).replace("\\", "/"),

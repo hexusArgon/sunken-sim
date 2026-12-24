@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from sunken_sim.library import MAP_PATH, Item, _extract, _parse_objects, map_script, map_strings
+from sunken_sim.library import ARCPOWER, MAP_PATH, SHOP_FORMS, Item, _extract, _parse_objects, map_script, map_strings
 from sunken_sim.stacking import ORBS, UNIQUE_ONCE, allows_copies
 
 TALENTS = {
@@ -229,6 +229,11 @@ def epic_codes() -> set[str]:
     return found
 
 
+PRIMARY = {**dict.fromkeys(("Paladin", "Warrior", "DeathKnight", "Tidewarrior", "Tinker", "Monk", "DragonSentinel"), "strength"),
+           **dict.fromkeys(("Hunter", "Berserker", "Siren", "Rogue", "FeralDruid", "Windmaster", "DemonHunter"), "agility"),
+           **dict.fromkeys(("Priest", "Mage", "Shaman", "Druid", "Necromancer", "Warlock", "WitchDoctor"), "intel")}
+
+
 def pools_for(catalog: list[Item], hero_class: str = "Priest") -> tuple[list[Item], list[Item], list[Item]]:
     shop, drop, legendaries = split_catalog(catalog)
     foreign = set().union(*(codes for name, codes in class_item_codes().items() if name != hero_class))
@@ -239,6 +244,8 @@ def pools_for(catalog: list[Item], hero_class: str = "Priest") -> tuple[list[Ite
     def allowed(item: Item) -> bool:
         return (
             item.rawcode not in foreign
+            and item.rawcode not in SHOP_FORMS
+            and ARCPOWER.get(item.rawcode) != PRIMARY.get(hero_class)  # its secondary attribute is never the primary one
             and not is_quest_item(item)
             and not _guide_ignored(item, ignored)
             and (item.rawcode in epics or item.rawcode in LEGENDARIES)

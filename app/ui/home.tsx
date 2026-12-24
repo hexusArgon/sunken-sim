@@ -67,7 +67,7 @@ export function Home({ cat, runs }: { cat: Catalog; runs: Summary[] | null }) {
                 <a className="srow" key={r.id} href={`#/class/${r.hero}/${r.spec}/${r.id}/${pool}/1`}
                   title={`${r.settings.title ? r.settings.title + "\n" : ""}${r.old ? "November run" : day(r.finished)}\n${p.items.join(", ")}`}>
                   <div className="rl">
-                    <span style={{ color: h.color }}>{spec} {h.name}</span>
+                    <span><span style={{ color: cat.palette.spec }}>{spec}</span> <span style={{ color: h.color }}>{h.name}</span></span>
                     <span className="lv">{r.old ? "November" : `top ${r.settings.top}`}</span>
                   </div>
                   <div>

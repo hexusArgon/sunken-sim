@@ -7,10 +7,40 @@ on every attr still under ESC_CAP and keep the best DPS.
 
 from __future__ import annotations
 
+import os
 from typing import Callable
 
 # Map: udg_ESC_Points_Cap = 20
 ESC_CAP = 20
+
+# The run's own hero (tools/run_opencl.py --level, --esc-points, --esc): read by the kernels' build options, the point search
+# and the polishing stage. Nothing set = level 15 with 30 points over every stat.
+def hero_level() -> int:
+    value = int(os.environ.get("FARM_LEVEL") or 15)
+    if not 1 <= value <= 15:
+        raise ValueError(f"FARM_LEVEL {value}: 1..15")
+    return value
+
+
+def esc_total() -> int:
+    """Points to spend: 2 per hero level unless the run says otherwise."""
+    raw = os.environ.get("FARM_ESC_POINTS")
+    return int(raw) if raw not in (None, "") else 2 * hero_level()
+
+
+def esc_open() -> tuple[str, ...]:
+    """The stats the run may put points into."""
+    names = [x for x in os.environ.get("FARM_ESC", "").split(",") if x]
+    if set(names) - set(ESC_ATTRS):
+        raise ValueError(f"FARM_ESC: unknown {sorted(set(names) - set(ESC_ATTRS))}")
+    return tuple(a for a in ESC_ATTRS if a in names) if names else ESC_ATTRS
+
+
+def slots_at(level: int) -> tuple[int, int]:
+    """Talents and glyphs a hero of the level holds (trigger Level_Ups: talents at 4 and 6, glyphs at 3 and 6; Forbidden Seal's
+    max(min(level / 2, 3), 1)). An item with a talent slot adds one talent."""
+    return max(min(level // 2, 3), 1), 1 if level < 3 else 2 if level < 6 else 3
+
 
 # Order matches Stats Menu buttons (Armor trigger exists but is not in the dialog).
 ESC_ATTRS: tuple[str, ...] = (

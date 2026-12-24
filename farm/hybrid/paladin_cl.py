@@ -32,7 +32,9 @@ KERNEL = r"""
 #endif
 #define MAXA 160
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 0   /* Strength hero: the model heal comes from an ally */
 @INC_HEAD@
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-12-08 */
@@ -851,8 +853,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, sc = 0, sc65 = 0, has_shop = 0, has_drop = 0, nexec = 0;
   double health_flat = INC_ESC_HP(pts);
@@ -907,7 +909,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask; r->negt = T->negt;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) strength += 34.0;
+  if (GM(r, G_FORT)) strength += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1159,6 +1161,16 @@ BASE_STR = int(25 + (LEVEL - 1) * 2.5)
 BASE_AGI = int(10 + (LEVEL - 1) * 1.0)
 BASE_INT = int(15 + (LEVEL - 1) * 1.5)
 WHITE_BASE = 13.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(25 + (LEVEL - 1) * 2.5)
+    BASE_AGI = int(10 + (LEVEL - 1) * 1.0)
+    BASE_INT = int(15 + (LEVEL - 1) * 1.5)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 1.85
 BASE_MANA = 120.0
 HERO_CLASS = "Paladin"
@@ -1180,7 +1192,7 @@ def paladin_tables(space, items, sources) -> dict:
     if shadow.LEVEL != LEVEL or (shadow.CAST_POINT, shadow.CAST_BACKSWING) != (0.15, 0.30):
         raise ValueError("kernel constants assume the level-15 paladin and cast 0.15 + 0.30")
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI)], "Paladin")
+                           level_stats(C.hero_level()), "Paladin")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

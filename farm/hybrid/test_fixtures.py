@@ -40,6 +40,7 @@ ENGINES = {"berserker": ("Berserker", "farm.hybrid.berserker_cl", "BerserkerCL")
 
 def replay(hero: str) -> list[str]:
     from farm import runner as R
+    from farm.catalog import with_pieces
     from farm.hybrid import class_cl as C
     from sunken_sim.esc import ESC_ATTRS
 
@@ -47,6 +48,8 @@ def replay(hero: str) -> list[str]:
     mod = importlib.import_module(modname)
     data = json.loads((FIX / f"{hero}.json").read_text(encoding="utf-8"))
     space, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
+    # the frozen fights also wear codes the pools leave out now (I0O5, I056, the Arcpower Stone of the primary attribute)
+    space, items = with_pieces(space, items, {code for case in data["cases"] for code in case["items"]})
     sources = R.source_map(items)
     errors = []
     groups: dict = {}
@@ -76,6 +79,7 @@ def replay(hero: str) -> list[str]:
 def replay_refine(hero: str) -> list[str]:
     """Talent / glyph / ESC refinement of frozen chunks (Python finish_sextuple == GPU refine when frozen)."""
     from farm import runner as R
+    from farm.catalog import with_pieces
     from farm.hybrid import class_cl as C
     from farm.hybrid.priest_cl import find_chunk
     from farm.space import Space
@@ -84,6 +88,7 @@ def replay_refine(hero: str) -> list[str]:
     mod = importlib.import_module(modname)
     data = json.loads((FIX / f"{hero}.json").read_text(encoding="utf-8"))
     _full, items = C.full_space(hero, class_name, mod.TALENT_NAMES)
+    _full, items = with_pieces(_full, items, {code for case in data.get("refine", []) for code in case["items"]})
     errors = []
     for case in data.get("refine", []):
         if case.get("incoming") or case.get("model_fix"):

@@ -52,7 +52,9 @@ KERNEL = r"""
 #define NPAL 13
 #define NSRC 33
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define MAXT 8
 #define MAXA 160
 #define BS 8
@@ -1015,8 +1017,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
@@ -1071,7 +1073,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   }
   r->tmask = tmask; r->gmask = gmask; r->mask = mask;
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) agility += 34.0;
+  if (GM(r, G_FORT)) agility += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1286,6 +1288,16 @@ BASE_AGI = int(24 + (LEVEL - 1) * 2.4)
 BASE_INT = int(14 + (LEVEL - 1) * 1.4)
 BASE_HP = 250.0
 WHITE_BASE = 32.0  # ua1b 31 + 1d1
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(12 + (LEVEL - 1) * 1.2)
+    BASE_AGI = int(24 + (LEVEL - 1) * 2.4)
+    BASE_INT = int(14 + (LEVEL - 1) * 1.4)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 1.70
 HERO_CLASS = "DemonHunter"
 TALENT_NAMES = {
@@ -1311,7 +1323,7 @@ def demon_hunter_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30, 15 health per strength and 8 buff slots")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Demon Hunter")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Demon Hunter")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

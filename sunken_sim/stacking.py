@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from sunken_sim.library import ARCPOWER, ARCPOWER_SECONDARY
+
 ORBS = frozenset({"I07O", "I0NS", "I0NT"})
 LEGENDARIES = frozenset({"I052", "I048", "I053", "I04A", "I0HU", "I09E", "I044", "I0BR"})
 # Unique items: the sim wears exactly one copy, like a legendary.
@@ -90,6 +92,8 @@ def stack_profiles() -> dict[str, dict[str, float]]:
     ):
         if int(amount):
             add(code, "damage", float(amount))
+    for code, name in ARCPOWER.items():  # every stone carries its own + 30 (item ability AIi1)
+        add(code, name, float(ARCPOWER_SECONDARY))
     return profiles
 
 
@@ -100,6 +104,8 @@ def stack_fields(rawcode: str) -> dict[str, float]:
 def allows_copies(rawcode: str) -> bool:
     if rawcode in LEGENDARIES or rawcode in ORBS or rawcode in UNIQUE_ONCE:
         return False
+    if rawcode in ARCPOWER:  # + 25 primary from the pickup trigger, + 30 secondary from the stone's own attribute ability
+        return True
     if item_verdict(rawcode) != "Стакается":
         return False
     # The second copy only receives the pickup trigger. A tooltip stat the

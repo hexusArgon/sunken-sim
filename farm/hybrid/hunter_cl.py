@@ -44,7 +44,9 @@ KERNEL = r"""
 #endif
 #define MAXA 160
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 @INC_HEAD@
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-11-27 */
 #ifndef INC_OFF
@@ -1156,8 +1158,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
   inc_sheet_init(r); r->heal_power += INC_ESC_HEAL(pts); r->pet_sum = INC_ESC_PET(pts);
@@ -1218,7 +1220,7 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
     r->aspect = (bonus > 0.13) ? 0.13 : bonus;
   }
   *group = (has_shop && has_drop) ? 3 : has_shop ? 1 : has_drop ? 2 : 0;
-  if (GM(r, G_FORT)) agility += 34.0;
+  if (GM(r, G_FORT)) agility += 4.0 + 2.0 * LEVEL;
   if (GM(r, G_SUPR)) mastery += 20.0;
   if (GM(r, G_ANIM)) { crit += 12.0; rating += 0.15; }
   if (GM(r, G_MIND)) haste += 0.07;
@@ -1439,6 +1441,16 @@ BASE_STR = int(10 + (LEVEL - 1) * 1)
 BASE_AGI = int(28 + (LEVEL - 1) * 2.8)
 BASE_INT = int(12 + (LEVEL - 1) * 1.2)
 BASE_HP = 230.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(10 + (LEVEL - 1) * 1)
+    BASE_AGI = int(28 + (LEVEL - 1) * 2.8)
+    BASE_INT = int(12 + (LEVEL - 1) * 1.2)
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 HERO_CLASS = "Hunter"
 TALENT_NAMES = {
     "I03P": "Talon Strikes", "I0K8": "Unleash the Beasts", "I092": "Traplayer", "I02X": "Hydra Shots",
@@ -1463,7 +1475,7 @@ def hunter_tables(space, items, sources) -> dict:
         raise ValueError("kernel constants assume cast 0.15 + 0.30 and 15 health per strength")
     AP.check()
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Hunter")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Hunter")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

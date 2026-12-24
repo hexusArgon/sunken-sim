@@ -21,7 +21,8 @@ import time
 from pathlib import Path
 
 from app import settings as S
-from app.forecast import Forecast, total_of
+from app.forecast import Forecast, size, total_of
+from farm.catalog import own_parts
 from farm.paths import atomic_write
 
 REPO = Path(__file__).resolve().parents[1]
@@ -113,6 +114,14 @@ class Queue:
             out["line"] = text.splitlines()[0] if out["polishing"] else ""
             best = re.search(r"best DPS ([0-9][0-9 \u00a0.,]*)", text)
             out["best"] = best.group(1).strip() if best and not out["polishing"] else ""
+            scan = run.get("scan") or {}
+            if scan:  # what the run still has in front of it: items finish one by one, talents and glyphs work to the end
+                gone = set(s["gone"])
+                items = [c for c in scan["items"] if c not in gone]
+                k = min(scan["finished"], len(items))
+                small = S.chosen(s)
+                out["scan"] = {"left": [] if out["polishing"] else items[k:], "finished": items if out["polishing"] else items[:k],
+                               "share": scan["share"], "forced": scan["forced"], "talents": small[0], "glyphs": small[1], "repair": scan.get("repair", 0)}
             left = re.search(r"left ([0-9:]*:[0-9]{2})\s*$", text, re.M)
             out["left"] = left.group(1) if left and not out["polishing"] else ""
         now = time.time()
@@ -131,8 +140,8 @@ class Queue:
             return {"left": plan["parts"]["report"] if plan else None, "source": plan["source"] if plan else "pace"}
         first = self.pace.get(job)
         if plan is None:  # nothing is known about this computer yet: the bare pace
-            if state["status"] == "running" and first and done > first[1] and now - first[0] >= 20:
-                return {"left": (total - done) * (now - first[0]) / (done - first[1]), "source": "pace"}
+            if state["status"] == "running" and not out.get("polishing") and first and first[1] < done < total and now - first[0] >= 20:
+                return {"left": (total - done) * (now - first[0]) / (done - first[1]), "source": "pace", "scan_only": True}
             return None
         if state["status"] == "running" and out.get("polishing"):
             gone = now - self.polish_from.get(job, now)
@@ -231,6 +240,7 @@ class Queue:
             if status == "queued":
                 self.put(job, status="paused", note="")
             elif status == "running" and job == self.current:
+                self.put(job, relaunch=False)
                 (self.folder(job) / "request-stop").write_text("", encoding="utf-8")
                 self.put(job, note="Stopping, saving the place…")
 
@@ -246,6 +256,50 @@ class Queue:
             waiting = [self.state(j)["order"] for j in self.ids() if self.state(j)["status"] == "queued"]
             if self.state(job)["status"] == "queued":
                 self.put(job, order=min(waiting) - 1)
+
+    def move(self, job: str, step: int) -> None:
+        """One place up (-1) or down (+1) among the waiting runs."""
+        with self.lock:
+            rows = sorted((j for j in self.ids() if self.state(j)["status"] == "queued"), key=lambda j: (self.state(j)["order"], j))
+            if job not in rows:
+                return
+            i = rows.index(job)
+            k = i + step
+            if 0 <= k < len(rows):
+                rows[i], rows[k] = rows[k], rows[i]
+                base = time.time()
+                for n, j in enumerate(rows):
+                    self.put(j, order=base + n * 1e-3)
+
+    def off(self, job: str, codes) -> None:
+        """Switch items, talents or glyphs off for the rest of the run. A running one stops, its checkpoint is rewritten without
+        them (farm/switch_off.py) and it goes on by itself."""
+        with self.lock:
+            s, state = self.settings(job), self.state(job)
+            if state["status"] in ("report", "done"):
+                raise S.Bad("the run is finished")
+            if not isinstance(codes, list) or not codes or not all(isinstance(c, str) for c in codes):
+                raise S.Bad("choose what to switch off")
+            new = S.check({**s, "gone": [*s["gone"], *[c for c in codes if c not in s["gone"]]]})
+            if new["gone"] == s["gone"]:
+                raise S.Bad("this is not in the run")
+            size(new)  # the rest must still make a run
+            atomic_write(self.folder(job) / "settings.json", json.dumps(new, ensure_ascii=False, indent=1))
+            if state["status"] == "running" and job == self.current:
+                (self.folder(job) / "request-stop").write_text("", encoding="utf-8")
+                self.put(job, relaunch=True, note="Switching off, the run goes on by itself in about a minute…")
+
+    def cancel(self, job: str) -> None:
+        """Stop the run and delete it with everything it has counted."""
+        with self.lock:
+            state = self.state(job)
+            if job != self.current:
+                shutil.rmtree(self.folder(job))
+                return
+            self.put(job, cancel=True, note="Cancelling…")
+            (self.folder(job) / "request-stop").write_text("", encoding="utf-8")
+            if state["status"] == "report" and self.proc:
+                self.proc.terminate()
 
     def remove(self, job: str) -> None:
         with self.lock:
@@ -298,16 +352,23 @@ class Queue:
                 except Exception:
                     pass
             finally:
-                self.current = self.proc = None
+                with self.lock:
+                    self.current = self.proc = None
+                    try:
+                        if self.state(job).get("cancel"):
+                            shutil.rmtree(self.folder(job), ignore_errors=True)
+                    except KeyError:
+                        pass
 
     def command(self, job: str) -> list[str]:
         s, folder = self.settings(job), self.folder(job)
         cmd = [python(), "-B", str(REPO / "tools" / "run_opencl.py"), "--hero", s["hero"], "--spec", s["spec"],
                "--top", str(s["top"]), "--targets", str(s["targets"]), "--pool", s["pool"], "--workers", str(s["workers"]),
-               "--data", str(folder), "--watch-stdin"]
-        for key in ("add", "force", "ban"):
-            if s[key]:
-                cmd += [f"--{key}", "+".join(s[key])]
+               "--data", str(folder), "--watch-stdin", "--level", str(s["level"]), "--esc-points", str(S.esc_points(s))]
+        for key, codes in own_parts(S.preset(s)).items():
+            cmd += [f"--{key}", "+".join(codes)]
+        if s["esc"]:
+            cmd += ["--esc", ",".join(s["esc"])]
         if S.scenario(s):
             cmd += ["--scenario", S.scenario(s)]
         if s["budget"]:
@@ -375,6 +436,12 @@ class Queue:
             if code or run.get("status") not in ("complete", "stopped"):
                 self.put(job, status="failed", note=self._error(job) or f"The run stopped with an error (code {code}).")
                 return
+            if self.state(job).get("cancel"):
+                return
+            if run["status"] == "stopped" and self.state(job).get("relaunch") and not (run.get("result") or {}).get("errors") and not self.closing:
+                ahead = [self.state(j)["order"] for j in self.ids() if self.state(j)["status"] == "queued"]
+                self.put(job, status="queued", relaunch=False, note="", order=min([time.time(), *ahead]) - 1)
+                return
             if run["status"] == "stopped":
                 errors = (run.get("result") or {}).get("errors")
                 self.put(job, status="failed" if errors else "paused",
@@ -403,7 +470,7 @@ class Queue:
         result, upper = self.result(job), s["hero"].upper()
         env = {"HERO": s["hero"], "SPEC": s["spec"], "TOP": str(s["top"]), "FARM": str(result), "OUT": str(folder / "enriched.json"),
                "TARGETS": str(s["targets"]), "POOL": s["pool"], "PRESET": S.preset(s), "FARM_DATA": str(folder),
-               "FARM_SCENARIO": S.scenario(s), f"{upper}_SPEC": s["spec"], f"{upper}_TOP": str(s["top"]), f"{upper}_FARM": str(result)}
+               "FARM_SCENARIO": S.scenario(s), "FARM_LEVEL": str(s["level"]), "FARM_ESC_POINTS": str(S.esc_points(s)), "FARM_ESC": ",".join(s["esc"]), f"{upper}_SPEC": s["spec"], f"{upper}_TOP": str(s["top"]), f"{upper}_FARM": str(result)}
         t0 = time.time()
         code = self._process(job, [python(), "-B", str(REPO / "tools" / f"{tool}_html_enrich.py"), str(s["shown"])], env)
         if code or not (folder / "enriched.json").exists():

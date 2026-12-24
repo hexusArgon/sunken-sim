@@ -63,7 +63,9 @@ KERNEL = r"""
 #define MAXT 8
 #define BS 8
 #define NSRC 40
-#define LEVEL 15
+#ifndef LEVEL
+#define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
+#endif
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
 
 #define S_SULF (1UL<<0)
@@ -1138,8 +1140,8 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
   double luck = 0.01 * (double)pts[9];
   haste += 0.01 * (double)pts[3];
   aspd += 0.02 * (double)pts[4];
-  damage += 2.0 * (double)pts[5];
-  mana_flat += 20.0 * (double)pts[1];
+  damage += 2.0 * (double)pts[5] + LVL_DAMAGE;
+  mana_flat += 20.0 * (double)pts[1] + LVL_MANA;
   pet_damage += 0.015 * (double)pts[10];
   ulong mask = 0;
   int n_core = 0, n_sulg = 0, has_shop = 0, has_drop = 0, nexec = 0;
@@ -1422,6 +1424,17 @@ BASE_AGI = WHITE_AGI
 BASE_INT = int(16 + (LEVEL - 1) * 1.6) + 4
 BASE_HP = 300.0
 WHITE_BASE = 13.0
+
+
+def level_stats(LEVEL: int) -> list:
+    """[INT, STR, AGI] of the hero's sheet without items at a level."""
+    BASE_STR = int(24 + (LEVEL - 1) * 2.4) + 4
+    WHITE_AGI = int(10 + (LEVEL - 1) * 1.0)
+    BASE_AGI = WHITE_AGI
+    BASE_INT = int(16 + (LEVEL - 1) * 1.6) + 4
+    return [float(BASE_INT), float(BASE_STR), float(BASE_AGI)]
+
+
 SWING = 2.00
 HERO_CLASS = "Tinker"
 TALENT_NAMES = {
@@ -1447,7 +1460,7 @@ def tinker_tables(space, items, sources) -> dict:
     from sunken_sim.stacking import stack_fields
 
     t = C.character_tables(space, items, sources, SPECIAL_BITS, TALENT_BITS, GLYPH_BITS, NO_EFFECT,
-                           [float(BASE_INT), float(BASE_STR), float(BASE_AGI), float(BASE_HP)], "Tinker")
+                           [*level_stats(C.hero_level()), float(BASE_HP)], "Tinker")
     pieces = space.pieces
     n = len(pieces)
     fold = t["fold"].reshape(n, 2, C.NF).copy()

@@ -10,6 +10,7 @@ import math
 import re
 from dataclasses import dataclass
 
+from sunken_sim.esc import hero_level
 from sunken_sim.library import Item
 from sunken_sim.stacking import stack_fields
 
@@ -573,7 +574,10 @@ _LUCK_LINE = re.compile(r"(?m)^\+(\d+)% Luck\b")
 def item_luck(item) -> float:
     """Luck on an item's stat lines ("+8% Luck"), as a fraction. Conditional "Equip: ... +8% Luck" text
     (Cenarion Helm's three-glyph bonus) is not a stat line and is not counted."""
-    return sum(int(raw) for raw in _LUCK_LINE.findall(item.tip)) / 100.0
+    luck = sum(int(raw) for raw in _LUCK_LINE.findall(item.tip)) / 100.0
+    if item.rawcode == "I095":  # Clover Necklace: 5% and 1% per hero level (trigger Luck_Tooltip)
+        luck += 0.05 + 0.01 * hero_level()
+    return luck
 
 
 def sheet_luck(build: Build) -> float:

@@ -441,7 +441,14 @@ INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#ifndef SCN_BOSS\n#defin
 #define INC_NO_ARMOUR (!INC_OFF)
 #define INC_ENH(x) (INC_NO_ARMOUR ? 1.0 : (x))
 /* ESC points (map R004 / HealingPower_Items): + 30 max health and + 1% Healing Power each */
-#define INC_ESC_HP(pts) (INC_OFF ? 0.0 : 30.0 * (double)(pts)[0])
+/* + LVL_HP: CLS_LVL_HP per level-up (techs R00G / R00A / R00B / R00C, "Per Level Health") */
+#ifndef LVL_OFF
+#define LVL_OFF INC_OFF  /* tests turn the per-level stats off or on by themselves */
+#endif
+#define INC_ESC_HP(pts) ((INC_OFF ? 0.0 : 30.0 * (double)(pts)[0]) + (LVL_OFF ? 0.0 : CLS_LVL_HP * (LEVEL - 1.0)))
+/* every level-up: + 2 attack damage (R00D "Per Level Damage", DCS too) and + 10 max mana (R009 "Per Level Mana") */
+#define LVL_DAMAGE (LVL_OFF ? 0.0 : 2.0 * (LEVEL - 1.0))
+#define LVL_MANA (LVL_OFF ? 0.0 : 10.0 * (LEVEL - 1.0))
 #define INC_ESC_HEAL(pts) (INC_OFF ? 0.0 : 0.01 * (double)(pts)[2])
 #define INC_ESC_PET(pts) (0.015 * (double)(pts)[10])
 /* incoming-hit effects that make the hit stream matter (class kernels add their own) */

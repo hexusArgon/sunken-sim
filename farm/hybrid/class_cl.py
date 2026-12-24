@@ -11,11 +11,14 @@ same sextuple is scored on that earlier trial's fight, exactly as
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import os
 import re
 
 import numpy as np
+
+from sunken_sim.esc import hero_level
 
 NF = 15
 NP = 11
@@ -236,6 +239,26 @@ def make_build(space, items: dict, chunk: int, talents=(), glyphs=(), points: di
     return apply_points(build, points) if points else build
 
 
+# "Per Level Health" of the map, health per level-up: techs R00G (Strength heroes), R00C (Intelligence), R00B (ranged Agility),
+# R00A (melee Agility)
+LEVEL_HP = {**dict.fromkeys(("paladin", "warrior", "death_knight", "tidewarrior", "tinker", "monk", "dragon_sentinel"), 10),
+            **dict.fromkeys(("priest", "mage", "shaman", "druid", "necromancer", "warlock", "witch_doctor"), 25),
+            **dict.fromkeys(("hunter", "berserker", "siren"), 35), **dict.fromkeys(("rogue", "feral_druid", "windmaster", "demon_hunter"), 50)}
+
+
+def level_opts(hero: str) -> list[str]:
+    """Kernel build options of the hero's level (FARM_LEVEL, 15 by default)."""
+    return [f"-DLEVEL={hero_level()}.0", f"-DCLS_LVL_HP={LEVEL_HP[hero]}.0"]
+
+
+def level_items(items: dict) -> dict:
+    """The items whose stats grow with the hero's level: Nightborne Pendant + 2 Mastery per level."""
+    out = dict(items)
+    if "I003" in out:
+        out["I003"] = dataclasses.replace(out["I003"], mastery=20 + 2 * hero_level())  # + 20 on its stat line
+    return out
+
+
 def scenario_opts() -> list[str]:
     """Kernel build options of FARM_SCENARIO ("boss", "moving" or both with a comma): what the items give against a boss
     and to a moving hero. Empty: standing in front of the training dummies (the default of every run and fixture)."""
@@ -265,11 +288,11 @@ class ExactCL:
         self.cl = cl
         self.spec = spec
         self.space = space
-        self.items = items
+        self.items = items = level_items(items)
         self.device = device or pick_device(cl)
         self.ctx = cl.Context([self.device])
         self.queue = cl.CommandQueue(self.ctx)
-        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"] + scenario_opts()
+        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"] + level_opts(self.hero) + scenario_opts()
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
         source = self.KERNEL
@@ -404,7 +427,7 @@ class ExactCL:
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts(self.hero) + scenario_opts()
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags
@@ -500,8 +523,8 @@ class ExactCL:
 
     def refine(self, chunk: int, equipped: tuple, talent_codes, glyph_codes, picks_without, picks_with, glyph_picks):
         """farm.score.finish_sextuple for this hero/spec, every fight on the device."""
-        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, apply_points, empty_points, points_payload
-        from sunken_sim.shadow import TALENT_SLOT_ITEMS, SKILL_POINTS, Build
+        from sunken_sim.esc import ESC_ATTRS, ESC_CAP, apply_points, empty_points, esc_open, esc_total, points_payload
+        from sunken_sim.shadow import TALENT_SLOT_ITEMS, Build
 
         picks = picks_with if any(item.rawcode in TALENT_SLOT_ITEMS for item in equipped) else picks_without
         combos = list(itertools.combinations(talent_codes, picks))
@@ -528,8 +551,8 @@ class ExactCL:
 
         counts = empty_points()
         pointed = self.scores(chunk, [(best_talents, best_glyphs, counts, timeline(counts))])[0]
-        for _ in range(SKILL_POINTS):
-            names = [a for a in ESC_ATTRS if counts[a] < ESC_CAP]
+        for _ in range(esc_total()):
+            names = [a for a in esc_open() if counts[a] < ESC_CAP]
             trials = []
             for name in names:
                 trial = dict(counts)
@@ -548,7 +571,7 @@ class ExactCL:
             pointed = pick_dps
         self.counts["refined"] += 1
         spent = sum(int(v) for v in counts.values())
-        point_fights = 1 if spent == 0 else SKILL_POINTS * len(ESC_ATTRS)
+        point_fights = 1 if spent == 0 else esc_total() * len(esc_open())
         return pointed, best_talents, best_glyphs, points_payload(counts), len(combos) + len(gcombos) + point_fights
 
 
@@ -635,12 +658,12 @@ def fixture_value(case: dict) -> str | None:
 
 
 def _fixture_engine(engine, codes: set, targets: int):
-    """An engine of the same class, spec and device that holds these items, without a scenario."""
+    """An engine of the same class, spec and device that holds these items, without a scenario, at level 15."""
     from farm.catalog import with_pieces
     from farm.hybrid.mage_cl import make_engine
     from farm.runner import source_map
 
-    old = os.environ.pop("FARM_SCENARIO", None)
+    old = {k: os.environ.pop(k, None) for k in ("FARM_SCENARIO", "FARM_LEVEL")}
     try:
         space, items = with_pieces(engine.space, engine.items, codes)
         if getattr(space, "forced_indices", None):  # every item was there already: an ordinary space of the same pieces
@@ -648,8 +671,7 @@ def _fixture_engine(engine, codes: set, targets: int):
                                           talent_names=space.talent_names, glyph_names=space.glyph_names)
         return make_engine(engine.hero, space, items, source_map(items), targets, engine.spec, engine.device)
     finally:
-        if old is not None:
-            os.environ["FARM_SCENARIO"] = old
+        os.environ.update({k: v for k, v in old.items() if v is not None})
 
 
 def fixture_check(engine: ExactCL, rows: int, full: int, seed: int):
@@ -666,7 +688,7 @@ def fixture_check(engine: ExactCL, rows: int, full: int, seed: int):
     cases = [c for c in data["cases"] if c["spec"] == engine.spec and c["targets"] == engine.targets
              and fixture_value(c) is not None and set(c["items"]) <= have]
     checked = engine
-    if not cases or scenario_opts():
+    if not cases or scenario_opts() or hero_level() != 15:
         # the fights are frozen for 1 and 5 standing dummies and their own items: a run with other targets, a boss or a
         # small pool checks the same kernel and device on those
         targets = engine.targets if engine.targets in (1, 5) else 5

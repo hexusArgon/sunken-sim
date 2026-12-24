@@ -89,9 +89,29 @@ class SettingsTest(unittest.TestCase):
         self.assertNotIn(never[0], parts["ban"])
         # the settings of the first version
         self.assertEqual(S.check({**lock, "ban": [alone, "I05V"]})["off"], [alone])
-        self.bad("three glyphs", **lock, off=glyphs[2:])
-        self.bad("three talents", **lock, off=talents[2:])
+        self.bad("at least 3 must", **lock, off=glyphs[2:])
+        self.bad("at least 3 must", **lock, off=talents[2:])
         S.check({**lock, "off": talents[3:]})
+
+    def test_hero(self):
+        s = S.check(GOOD)
+        self.assertEqual((s["level"], s["esc_points"], S.esc_points(s), s["esc"]), (15, None, 30, []))
+        s = S.check({**GOOD, "level": 7, "esc": ["luck", "crit"]})
+        self.assertEqual((S.esc_points(s), s["esc"]), (14, ["crit", "luck"]))
+        self.assertEqual(S.check({**GOOD, "esc": [e["id"] for e in S.data()["esc"]]})["esc"], [])
+        self.bad("do not fit", esc=["crit"], esc_points=21)
+        self.bad("Hero level", level=16)
+        S.check({**GOOD, "level": 1, "off": S.chosen(S.check(GOOD))[1][1:]})  # a level 1 hero holds one glyph
+        self.assertIn("--level", J.Queue.command.__code__.co_consts)
+
+    def test_switched_off(self):
+        gone = S.chosen(S.check(GOOD))[0][0]
+        s = S.check({**GOOD, "gone": ["I0BR", gone]})
+        before, after = own_parts(S.preset({**s, "gone": []})), own_parts(S.preset(s))
+        self.assertEqual({k: v for k, v in after.items() if k != "drop"}, before)
+        self.assertEqual(after["drop"], ("I0BR", gone))
+        self.assertNotIn(gone, S.chosen(s)[0])
+        self.bad("always worn", force=["I052"], gone=["I052"])
 
     def test_default_choice(self):
         d = S.data()
@@ -209,6 +229,49 @@ class QueueTest(unittest.TestCase):
         self.wait(job, "failed")
         self.q.resume(job)
         self.wait(job, "done")
+
+    def test_switch_off_while_running(self):
+        self.mode = "slow"
+        self.q.start()
+        job, other = self.q.add([GOOD, {**GOOD, "spec": "arms"}])
+        self.wait(job, "running")
+        with self.assertRaises(S.Bad):
+            self.q.off(job, ["nothing"])
+        self.q.off(job, ["I0BR"])
+        end = time.time() + 15
+        while (self.q.state(job).get("relaunch") or self.q.state(job)["status"] != "running") and time.time() < end:
+            time.sleep(0.02)
+        self.assertEqual(self.q.settings(job)["gone"], ["I0BR"])
+        self.assertEqual((self.q.state(job)["status"], self.q.state(other)["status"]), ("running", "queued"))  # ahead of the others
+        self.assertIn("drop", own_parts(S.preset(self.q.settings(job))))
+        self.q.cancel(job)
+        while job in self.q.ids() and time.time() < end + 10:
+            time.sleep(0.02)
+        self.assertNotIn(job, self.q.ids())
+        self.wait(other, "running")
+        self.q.cancel(other)
+
+    def test_cancel_and_move(self):
+        a, b, c = self.q.add([GOOD, {**GOOD, "spec": "arms"}, {**GOOD, "spec": "protection"}])
+        self.q.move(c, -1)
+        self.assertEqual([v["id"] for v in self.q.views()], [a, c, b])
+        self.q.move(a, -1)
+        self.q.move(a, 1)
+        self.assertEqual([v["id"] for v in self.q.views()], [c, a, b])
+        self.q.off(a, ["I0BR"])  # a waiting run just starts without it
+        self.assertEqual(self.q.settings(a)["gone"], ["I0BR"])
+        self.q.cancel(a)
+        self.assertEqual(self.q.ids(), sorted([b, c]))
+
+    def test_view_tells_what_is_left(self):
+        job = self.q.add([GOOD])[0]
+        self.q.put(job, status="paused")
+        scan = {"items": ["I00N", "I052", "I0BR"], "finished": 1, "share": 0.5, "forced": [], "talents": [], "glyphs": [], "repair": 0}
+        path = self.q.folder(job) / "runtime.json"
+        path.write_text(json.dumps({"N": 10, "done": 4, "scan": scan, "status_text": "x"}))
+        got = self.q.view(job)["scan"]
+        self.assertEqual((got["finished"], got["left"], got["share"]), (["I00N"], ["I052", "I0BR"], 0.5))
+        self.assertTrue(got["talents"] and got["glyphs"])
 
     def test_interrupted_app(self):
         job = self.q.add([GOOD])[0]
