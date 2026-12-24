@@ -34,11 +34,6 @@ from farm import admission as A
 
 TOP_BARE = 10
 BAR_KEYS = ("overall", "shop", "drop")
-BAR_LABEL = {
-    "overall": "Shop + drop",
-    "shop": "Только Shop Item",
-    "drop": "Только Random drop",
-}
 
 
 class ItemBar:
@@ -74,25 +69,6 @@ def _as_bars(raw) -> dict[str, list[float]]:
         return found
     if isinstance(raw, list):
         found["overall"] = [float(value) for value in raw]
-    return found
-
-
-def _bars_from_rows(rows: list[dict]) -> dict[str, list[float]]:
-    seen: set[int] = set()
-    found = {key: [] for key in BAR_KEYS}
-    for row in rows:
-        if "item_dps" not in row:
-            continue
-        chunk = row.get("chunk")
-        if chunk is not None:
-            if int(chunk) in seen:
-                continue
-            seen.add(int(chunk))
-        score = float(row["item_dps"])
-        found["overall"].append(score)
-        group = row.get("group")
-        if group in ("shop", "drop"):
-            found[group].append(score)
     return found
 
 
@@ -300,9 +276,6 @@ def source_map(items: dict) -> dict[str, str]:
 
 def init_worker(space: Space, items: dict, sources: dict, hero: str, spec: str, targets: int, bar, stop) -> None:
     global _SPACE, _ITEMS, _SOURCES, _HERO, _SPEC, _TARGETS, _BAR, _STOP
-    from sunken_sim.history import release
-
-    release()
     _SPACE = space
     _ITEMS = items
     _SOURCES = sources
@@ -396,52 +369,6 @@ def eval_span(start: int, stop: int) -> dict:
     return {"start": start, "done": done, "fights": fights, "hits": _compact(hits), "errors": errors, "error": error}
 
 
-def eval_index(index: int) -> dict | None:
-    from farm.score import finish_sextuple, item_dps
-
-    assert _SPACE is not None
-    item_codes, _talent_codes, _glyph_codes = _SPACE.decode(index)
-    try:
-        equipped = tuple(_ITEMS[code] for code in item_codes)
-    except KeyError as exc:
-        raise RuntimeError(f"нет предмета {exc}") from exc
-    sources = [_SOURCES.get(item.rawcode, "drop") for item in equipped]
-    group = build_group(sources)
-    bare = item_dps(_HERO, _SPEC, _TARGETS, equipped)
-    if not claim_item_bars(bare, group, index):
-        return {"chunk": index, "fights": 1, "skip": True}
-    dps, talent_codes, glyph_codes, points, fights = finish_sextuple(
-        _HERO,
-        _SPEC,
-        _TARGETS,
-        equipped,
-        _SPACE.talents,
-        _SPACE.glyphs,
-        _SPACE.picks_without,
-        _SPACE.picks_with,
-        _SPACE.glyph_picks,
-    )
-    if isinstance(points, dict):
-        esc_full = dict(points)
-    else:
-        crit, potency, luck, mastery = points
-        esc_full = {"crit": crit, "potency": potency, "luck": luck, "mastery": mastery}
-    return {
-        "dps": dps,
-        "item_dps": bare,
-        "fights": fights + 1,
-        "chunk": index,
-        "group": group,
-        "items": [
-            {"name": item.name, "code": item.rawcode, "source": source}
-            for item, source in zip(equipped, sources)
-        ],
-        "talents": sorted(_SPACE.talent_names.get(code, code) for code in talent_codes),
-        "glyphs": sorted(_SPACE.glyph_names.get(code, code) for code in glyph_codes),
-        "points": esc_full,
-    }
-
-
 def _load_spans(raw) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     for item in raw or []:
@@ -454,15 +381,6 @@ def _load_spans(raw) -> list[tuple[int, int]]:
 
 def _empty_bars() -> dict[str, list[float]]:
     return {key: [] for key in BAR_KEYS}
-
-
-def _remembered_bars(saved: dict, rows: list[dict]) -> dict[str, list[float]]:
-    raw = saved.get("item_bar")
-    if isinstance(raw, dict) and raw:
-        return _as_bars(raw)
-    if isinstance(raw, list) and raw:
-        return _as_bars(raw)
-    return _bars_from_rows(rows)
 
 
 def _merge_bars(left, right):
@@ -648,8 +566,6 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
     if (str(job.get('hero', '')).strip().lower() in GPU_ONLY) and eval_fn is None:
         from farm.hybrid.runner import run_job as hybrid_job
         return hybrid_job(job,box,tick)
-    from sunken_sim.history import release
-
     from farm.catalog import load
 
     job = dict(job, admission_policy=A.policy(job))  # reject removed all before I/O/work
@@ -676,6 +592,9 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
     last_tick = 0.0
     started = time.monotonic()
     fights = 0
+    # what the run cost, for the time forecast (app/forecast.py); worker seconds are summed over the processes
+    timing = {"rows": 0, "fights": 0, "refined": 0, "bare_s": 0.0, "refine_s": 0.0, "first_s": None, "scan_s": 0.0,
+              "resumed": done_up_to > start or bool(ahead)}
     window_fights = 0
     window_at = started
     rate = None
@@ -751,7 +670,6 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
         return {"path": path, "done": finished(), "left": 0, "stopped": False, "errors": errors}
 
     sources = source_map(items)
-    release()
     span = end_ex - done_up_to
     pool_size = max(1, min(int(job.get("pool_workers") or worker_count()), span))
     next_index = done_up_to
@@ -812,6 +730,11 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
                 if "fire_execution" in payload and job.get("hybrid") is not None:
                     tick({"hybrid": job["hybrid"]})
                 fights += int(payload.get("fights") or 0)
+                for key in ("refined", "bare_s", "refine_s"):
+                    timing[key] += payload.get(key) or 0
+                timing["rows"] += int(payload.get("done") or start_i) - start_i
+                if timing["first_s"] is None:  # the workers' start: their engines and self-checks
+                    timing["first_s"] = round(time.monotonic() - started, 2)
                 errors += int(payload.get("errors") or 0)
                 if payload.get("error") and errors <= 5:
                     print(f"чанк {payload['error']}", flush=True)
@@ -835,4 +758,6 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
     path = _write_result(job, boards, done, stopped, errors)
     emit(final=True)
     _save_checkpoint(job, done_up_to, ahead, boards, errors, item_bar_snapshot(slots, lock))
-    return {"path": path, "done": done, "left": total - done, "stopped": stopped, "errors": errors}
+    timing.update(fights=fights, scan_s=round(time.monotonic() - started, 2), bare_s=round(timing["bare_s"], 2),
+                  refine_s=round(timing["refine_s"], 2))
+    return {"path": path, "done": done, "left": total - done, "stopped": stopped, "errors": errors, "timing": timing}

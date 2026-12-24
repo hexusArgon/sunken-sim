@@ -10,12 +10,12 @@ from __future__ import annotations
 import importlib
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
 
 from farm.protocol import HERO_LABEL, HERO_NAME, SPECS  # noqa: E402
 from farm.runner import source_map  # noqa: E402
@@ -25,7 +25,6 @@ from sunken_sim.search import GLYPHS, _item_kind, pools_for  # noqa: E402
 from sunken_sim.shadow import MIND_AMPLIFIER, TALENT_SLOT_ITEMS  # noqa: E402
 
 OUT = ROOT / "app" / "static" / "data.json"
-PAGES = ROOT / "docs" / "sim-html" / "sources"
 COLOR = {"paladin": "#F48CBA", "priest": "#FFFFFF", "shaman": "#2F8FFF", "mage": "#3FC7EB", "druid": "#FF7C0A",
          "berserker": "#C41E3A", "hunter": "#AAD372", "death_knight": "#9B2335", "demon_hunter": "#A330C9",
          "dragon_sentinel": "#33937F", "feral_druid": "#D4A017", "monk": "#00FF98", "necromancer": "#8FA9C9",
@@ -42,15 +41,65 @@ def raw(value: str, strings: dict[int, str]) -> str:
     return re.sub(r"\|n", "\n", text, flags=re.I).replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
+def _ability_tips(strings, by_code: dict | None = None, file: str = "war3mapSkin.w3a") -> dict[str, str]:
+    """Hero ability name -> learn tooltip (arut, all levels) from war3mapSkin.w3a, raw with colors."""
+    blob = L._extract(L.MAP_PATH, file)
+    pos = 0
+
+    def i32():
+        nonlocal pos
+        v = struct.unpack_from("<i", blob, pos)[0]
+        pos += 4
+        return v
+
+    ver = i32()
+    out: dict[str, str] = {}
+    for _table in range(2):
+        for _ in range(i32()):
+            orig = blob[pos:pos + 4].decode("latin1")
+            new = blob[pos + 4:pos + 8].decode("latin1")
+            code = orig if new == "\0\0\0\0" else new
+            pos += 8
+            mods: dict[tuple[str, int], object] = {}
+            for _set in range(i32() if ver >= 3 else 1):
+                if ver >= 3:
+                    i32()
+                for _m in range(i32()):
+                    mid = blob[pos:pos + 4].decode("latin1")
+                    pos += 4
+                    kind = i32()
+                    level = i32()
+                    i32()
+                    if kind == 0:
+                        val = i32()
+                    elif kind in (1, 2):
+                        val = struct.unpack_from("<f", blob, pos)[0]
+                        pos += 4
+                    else:
+                        end = blob.index(b"\0", pos)
+                        val = blob[pos:end].decode("utf-8", "replace")
+                        pos = end + 1
+                    pos += 4
+                    mods[(mid, level)] = val
+            name = L._resolve(str(mods.get(("anam", 0), "")), strings)
+            tip = mods.get(("arut", 0))
+            if name and isinstance(tip, str):
+                text = L._resolve(tip, strings).replace("|n", "\n").strip()
+                out.setdefault(name, text)
+                if by_code is not None:
+                    ub = mods.get(("aub1", 1)) or mods.get(("aub1", 0))
+                    ub = L._resolve(ub, strings).replace("|n", "\n").strip() if isinstance(ub, str) else ""
+                    by_code[code] = (name, text, ub)
+    return out
+
+
 def ability_tips(strings) -> dict[str, str]:
     """Ability name -> learn tooltip, else the first level's, with colours."""
-    import class_page_tips as T
-
     keep = L._resolve
     L._resolve = raw
     try:
         by_code: dict = {}
-        T._ability_tips(strings, by_code)
+        _ability_tips(strings, by_code)
     finally:
         L._resolve = keep
     out: dict[str, str] = {}
@@ -62,9 +111,8 @@ def ability_tips(strings) -> dict[str, str]:
 
 
 def name_tips(hero: str) -> dict:
-    path = PAGES / f"{hero}.tsx"
-    m = re.search(r"^const NAME_TIPS: [^=]*=\s*(.*?);\s*$", path.read_text(encoding="utf-8"), re.M) if path.exists() else None
-    return json.loads(m.group(1)) if m else {}
+    """Sources and buttons whose name in the runs differs from the map's: [title, tooltip], written by hand."""
+    return json.loads((ROOT / "app" / "ui" / "name_tips.json").read_text(encoding="utf-8")).get(hero, {})
 
 
 def main() -> None:

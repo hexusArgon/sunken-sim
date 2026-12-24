@@ -1488,18 +1488,11 @@ TALENT_NAMES = {
 }
 # Backfire I0HQ and Ysera's Gift I0JE count since the dummies attack (2026-11-27)
 IGNORED_TALENTS = frozenset({"I0MF", "I0MQ", "I0MD", "I0MC"})
-IGNORED_REASONS = {
-    "I0MF": "контроль (CC), урона нет",
-    "I0MQ": "лечение / раздача Lifebinder союзникам, урона нет",
-    "I0MD": "страница талантов (UI)",
-    "I0MC": "страница талантов (UI)",
-}
 ATTACK_DAMAGE_RE = re.compile(r"(?m)^\+(\d+) Attack Damage\b")
 
 
 def dragon_sentinel_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the strength primary fold and the Dragon Sentinel per-piece columns."""
-    import re
 
     from sunken_sim import expiry_buff, pressure, shadow
     from sunken_sim.stacking import stack_fields

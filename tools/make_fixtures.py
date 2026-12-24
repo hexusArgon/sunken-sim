@@ -3,7 +3,7 @@
     python3.11 tools/make_fixtures.py berserker
 
 For every spec and 5 / 1 targets: random builds over the class's whole item pool (0..6 items, talents,
-glyphs, ESC points) plus every build shown in docs/sim-html (top-20 lists). Each case is fought by the
+glyphs, ESC points) plus every build shown in app/old (top-20 lists). Each case is fought by the
 Python sim and by the explicit-pieces kernel; they must agree to the bit. Stored: the build, the DPS
 (float.hex) and the sources in Ledger order -> farm/hybrid/fixtures/<hero>.json.
 farm/hybrid/test_fixtures.py replays them against the kernel.
@@ -57,7 +57,7 @@ def cases_for(hero: str, spec: str, engine, rng) -> list:
             pts[rng.choice(ESC_ATTRS)] += 1
         out.append({"items": rng.sample(codes_all, n), "talents": sorted(rng.sample(list(mod.TALENT_BITS), rng.randint(0, 4))),
                     "glyphs": sorted(rng.sample(list(mod.GLYPH_BITS), rng.randint(0, 3))), "points": pts, "kind": "random"})
-    page = Path("docs/sim-html/sources") / f"{hero}-{spec}-enriched.json"
+    page = Path("app/old") / f"{hero}-{spec}-enriched.json"
     if page.exists():
         d = json.loads(page.read_text(encoding="utf-8"))
         names = engine.space.talent_names
@@ -81,7 +81,7 @@ def refine_cases(hero: str, mod, clsname: str, full, items) -> list:
 
     out = []
     for spec in mod.SPECS:
-        page = Path("docs/sim-html/sources") / f"{hero}-{spec}-enriched.json"
+        page = Path("app/old") / f"{hero}-{spec}-enriched.json"
         if not page.exists():
             continue
         cat, _ = load(hero=hero, spec=spec, pool="mixed", top=150)

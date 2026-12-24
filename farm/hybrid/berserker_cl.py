@@ -1243,7 +1243,6 @@ IGNORED_TALENTS = frozenset({"I0MD", "I0MC", "I0LP", "I0PH", "I0U0"})
 
 def berserker_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the agility primary fold and the berserker-only per-piece columns."""
-    import re
 
     from sunken_sim import pressure, shadow
     from sunken_sim.stacking import stack_fields

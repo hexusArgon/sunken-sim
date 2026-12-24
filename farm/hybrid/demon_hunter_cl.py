@@ -1302,7 +1302,6 @@ F_NAMES = {"havoc": "Eye Beam", "vengeance": "Demon Spikes", "devourer": "Collap
 
 def demon_hunter_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the agility primary fold and the Demon Hunter per-piece columns."""
-    import re
 
     from sunken_sim import pressure, shadow
     from sunken_sim.stacking import stack_fields

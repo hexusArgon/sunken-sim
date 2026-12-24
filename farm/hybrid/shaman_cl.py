@@ -11,7 +11,6 @@ farm.hybrid.class_cl; farm.hybrid.druid_cl cuts its Row, sheet and launch kernel
 
 from __future__ import annotations
 
-import re
 
 import numpy as np
 
@@ -1696,7 +1695,6 @@ MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0
 MODEL_FIX_TALENTS = frozenset({"I03V", "I0OA"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 SPECS = {"restoration": 0, "enhancement": 1, "elemental": 2}
-BOUNDS = ("chain", "shield", "spirit", "lava", "totem")
 BUTTON_NAMES = ("Chain Lightning", "Lightning Shield", "Feral Spirit", "Lava Burst", "Totemic Call")
 NNEG = 32
 # Level-15 Shaman O000 (map 2.5.2c), moved from the removed sunken_sim.shaman model: 11/14/25 + 1.1/1.4/2.5 per level,

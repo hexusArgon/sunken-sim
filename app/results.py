@@ -1,4 +1,4 @@
-"""Finished runs for the pages: the app's own and the reports made before it (docs/sim-html/sources/*-enriched.json)."""
+"""Finished runs for the pages: the app's own and the reports made before it (app/old/*-enriched.json)."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 from app import settings as S
 from app.jobs import REPO, Queue, read
 
-OLD = REPO / "docs" / "sim-html" / "sources"
+OLD = REPO / "app" / "old"
 OLD_PREFIX = "old-"
 POOLS = ("mixed", "shop", "drop")
 

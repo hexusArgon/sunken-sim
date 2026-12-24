@@ -40,18 +40,6 @@ def atomic_write(path: Path, text: str) -> None:
                 pass
 
 
-def try_file_lock(path: Path):
-    """Own path until this process exits. None if another process already owns it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle = open(path, "a+b")
-    try:
-        _lock(handle, block=False)
-    except OSError:
-        handle.close()
-        return None
-    return handle
-
-
 @contextmanager
 def file_lock(path: Path, timeout: float = 30):
     path.parent.mkdir(parents=True, exist_ok=True)

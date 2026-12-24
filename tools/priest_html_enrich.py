@@ -1,4 +1,4 @@
-"""Re-sim Priest farm top runs for docs/sim-html/priest.html (Shadow, Discipline, Holy).
+"""Re-sim Priest farm top runs for the app's pages (Shadow, Discipline, Holy).
 
     PRIEST_SPEC=discipline python tools/priest_html_enrich.py
     PRIEST_SPEC=shadow PRIEST_FARM=<results json> python tools/priest_html_enrich.py 10
@@ -11,7 +11,7 @@ displayed run ("Shop + drop" = top, top_shop, top_random per
 run's ESC points) with the exact OpenCL Priest kernel's report (the Python model
 was removed 2026-12-08) and writes its fields (sources, actions, stats,
 mana_left, bound_spell) plus in-context talent / glyph scans to
-docs/sim-html/sources/priest-<spec>-enriched.json.
+app/old/priest-<spec>-enriched.json.
 
 Talent scan: every 3-talent combo (4 with Mind Amplifier) of the spec's farm
 talents, with the run's items, glyphs and ESC points. Talent DPS = best combo
@@ -53,7 +53,7 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["PRIEST_FARM"]) if os.environ.get("PRIEST_FARM") else _default_farm()
-OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"priest-{SPEC}-enriched.json"
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "app" / "old" / f"priest-{SPEC}-enriched.json"
 TARGETS = int(os.environ.get("TARGETS", "5"))
 POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
 PRESET = os.environ.get("PRESET") or None

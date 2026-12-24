@@ -1532,7 +1532,6 @@ BASE_MANA = 175.0
 HERO_CLASS = "Necromancer"
 WHITE_BASE = 14.0  # O00H ua1b 13 + 1d1
 SWING = 1.85  # O00H ua1c
-FINAL_SERVICE_STACKS = 25 * LEVEL  # Final Service A0BS long-term stacks (+1 max HP each), 25 per level
 TALENT_NAMES = {
     "I09Q": "Blood Bomb", "I0LC": "Swift Harvest", "I0L8": "Sanguine Fury", "I0LA": "Gravedigger",
     "I0LB": "Skeletal Archer", "I0LD": "Essence from Blood", "I0L9": "Serration", "I0LF": "Reaper of Souls",

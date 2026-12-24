@@ -1307,7 +1307,6 @@ IGNORED_TALENTS = frozenset({"I03G", "I0MD", "I0MC", "I0G9"})  # Blood Feast I0C
 
 def death_knight_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the strength primary fold and the Death Knight per-piece columns."""
-    import re
 
     from sunken_sim import pressure, shadow
     from sunken_sim.stacking import stack_fields

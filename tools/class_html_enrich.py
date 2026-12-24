@@ -1,4 +1,4 @@
-"""Re-sim class farm top runs (Shaman, Paladin, Druid, Berserker, Hunter, Death Knight, Demon Hunter, Dragon Sentinel, Feral Druid, Monk) for docs/sim-html/<hero>.html.
+"""Re-sim the top builds of a class run for the app: sources, buttons, stats, alternatives.
 
     HERO=shaman SPEC=elemental TOP=150 python tools/class_html_enrich.py
     HERO=paladin SPEC=holy FARM=<results json> python tools/class_html_enrich.py 10
@@ -9,7 +9,7 @@ sunken-sim-runs/<hero>-<spec>-opencl-top<TOP>-gpu), re-sims every displayed run
 top_shop_random is not shown; 5 targets, the run's ESC points) with
 sunken_sim.<hero>.simulate on an empty timeline cache, and writes Report fields
 (sources, actions, stats, mana_left, bound_spell) plus in-context talent / glyph
-scans to docs/sim-html/sources/<hero>-<spec>-enriched.json, in the same shape as
+scans to app/old/<hero>-<spec>-enriched.json, in the same shape as
 tools/priest_html_enrich.py.
 
 Talent scan: every combo of the spec's farm talents (picks, or picks with Mind
@@ -59,7 +59,7 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["FARM"]) if os.environ.get("FARM") else _default_farm()
-OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"{HERO}-{SPEC}-enriched.json"
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "app" / "old" / f"{HERO}-{SPEC}-enriched.json"
 TARGETS = int(os.environ.get("TARGETS", "5"))
 POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
 PRESET = os.environ.get("PRESET") or None

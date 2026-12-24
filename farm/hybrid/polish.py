@@ -45,7 +45,7 @@ class Climber:
         self.pieces = engine.space.pieces
         self.kind = ["amp" if p.amp else p.kind for p in self.pieces]
         self.zero = (0,) * len(ESC_ATTRS)
-        self.cap, self.points, self.fights, self.rows = ESC_CAP, SKILL_POINTS, 0, ROWS
+        self.cap, self.points, self.fights, self.launches, self.rows = ESC_CAP, SKILL_POINTS, 0, 0, ROWS
         self.gcombos = list(itertools.combinations(self.G, min(3, len(self.G))))
         self.tm = {c: engine.talent_mask([c]) for c in self.T}
         self.gm = {c: engine.glyph_mask([c]) for c in self.G}
@@ -65,6 +65,7 @@ class Climber:
             out.append(np.where((np.asarray(status) == 0) & np.isfinite(dps), dps, -1.0))
             spent = time.perf_counter() - t0
             at += len(part)
+            self.launches += 1
             if len(part) == self.rows:
                 self.rows = int(max(256, min(1 << 16, 2 * self.rows, self.rows * LAUNCH_S / max(spent, 1e-6))))
         self.fights += len(builds)
@@ -352,7 +353,7 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
         out[name] = [dict(r, place=k) for k, r in enumerate(ranked, start=1)]
         if ranked:
             gain[name] = {"before": old[0]["dps"] if old else None, "after": ranked[0]["dps"]}
-    out["polish"] = {"fights": c.fights, "seconds": round(time.time() - t0, 1), "stopped": stopped, "lists": gain,
+    out["polish"] = {"fights": c.fights, "launches": c.launches, "seconds": round(time.time() - t0, 1), "stopped": stopped, "lists": gain,
                      "items": len(full.pieces), "talents": len(c.T), "glyphs": len(c.G)}
     return out
 

@@ -21,10 +21,12 @@ import time
 from pathlib import Path
 
 from app import settings as S
+from app.forecast import Forecast, total_of
 from farm.paths import atomic_write
 
 REPO = Path(__file__).resolve().parents[1]
 ACTIVE = ("running", "report")
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def python() -> str:
@@ -55,6 +57,12 @@ class Queue:
         self.closing = False
         self.proc: subprocess.Popen | None = None
         self.current: str | None = None
+        self.forecast = Forecast(self.root)
+        self.to_measure: list[dict] = []  # settings whose speed is asked for; done while no run waits
+        self.measuring: dict | None = None
+        self.measure_note = ""
+        self.pace: dict[str, tuple[float, int]] = {}  # first progress seen by this process: (time, sextuples)
+        self.polish_from: dict[str, float] = {}
         for job in self.ids():
             state = self.state(job)
             if state["status"] in ACTIVE:  # the app was closed or the PC switched off in the middle
@@ -107,9 +115,40 @@ class Queue:
             out["best"] = best.group(1).strip() if best and not out["polishing"] else ""
             left = re.search(r"осталось ([0-9:]*:[0-9]{2})\s*$", text, re.M)
             out["left"] = left.group(1) if left and not out["polishing"] else ""
+        now = time.time()
         if state["status"] == "running" and state.get("began"):
-            out["seconds"] = state["seconds"] + time.time() - state["began"]
+            out["seconds"] = state["seconds"] + now - state["began"]
+        if state["status"] in ("queued", "running", "paused", "report"):
+            out["eta"] = self.eta(job, s, state, run, out, now)
         return out
+
+    def eta(self, job: str, s: dict, state: dict, run: dict, out: dict, now: float) -> dict | None:
+        """Seconds left. While the scan goes, the forecast corrected by the run's own pace."""
+        total = run.get("N") or state.get("total")
+        plan = self.forecast.predict(s, total) if total else None
+        done = run.get("done", 0) if run.get("N") else 0
+        if state["status"] == "report":
+            return {"left": plan["parts"]["report"] if plan else None, "source": plan["source"] if plan else "pace"}
+        first = self.pace.get(job)
+        if plan is None:  # nothing is known about this computer yet: the bare pace
+            if state["status"] == "running" and first and done > first[1] and now - first[0] >= 20:
+                return {"left": (total - done) * (now - first[0]) / (done - first[1]), "source": "pace"}
+            return None
+        if state["status"] == "running" and out.get("polishing"):
+            gone = now - self.polish_from.get(job, now)
+            return {"left": max(plan["parts"]["polish"] - gone, 0.0) + plan["parts"]["report"], "source": plan["source"]}
+        if done and total:
+            running = state["status"] == "running"
+            return {"left": self.forecast.left(s, plan, first if running else None, now, done), "source": "pace" if running and first and now - first[0] >= 60 else plan["source"]}
+        gone = now - state["began"] if state.get("began") and state["status"] == "running" else 0.0
+        return {"left": max(plan["seconds"] - gone, plan["parts"]["report"]), "source": plan["source"]}
+
+    def sample(self, job: str) -> None:
+        run = read(self.root / job / "runtime.json", {}) or {}
+        if run.get("status_text", "").startswith("доводка"):
+            self.polish_from.setdefault(job, time.time())
+        elif run.get("done") and run.get("started_unix", 0) >= (self.state(job).get("began") or 0) - 1:
+            self.pace.setdefault(job, (run.get("updated_unix") or time.time(), run["done"]))
 
     def views(self) -> list[dict]:
         rows = []
@@ -144,10 +183,47 @@ class Queue:
                     job, n = f"{base}-{n}", n + 1
                 (self.root / job).mkdir(parents=True)
                 atomic_write(self.root / job / "settings.json", json.dumps(s, ensure_ascii=False, indent=1))
-                self.put(job, status="queued", created=now, order=now)
+                try:
+                    total = total_of(s)
+                except Exception:  # the run itself will tell what is wrong
+                    total = None
+                self.put(job, status="queued", created=now, order=now, total=total)
                 out.append(job)
+        self.interrupt_measure()
         self.wake.set()
         return out
+
+    def measure(self, raw: list[dict]) -> int:
+        """Ask for the speed of these specs on this computer."""
+        ready = [S.check(one) for one in raw]
+        with self.lock:
+            self.measure_note = ""
+            waiting = {self.forecast.key(s) for s in self.to_measure}
+            if self.measuring:
+                waiting.add(self.forecast.key(self.measuring))
+            for s in ready:
+                got = self.forecast.units(s)
+                if self.forecast.key(s) not in waiting and not (got and got[1] in ("run", "measure")):
+                    waiting.add(self.forecast.key(s))
+                    self.to_measure.append(s)
+        self.wake.set()
+        return len(self.to_measure)
+
+    def measure_stop(self) -> None:
+        with self.lock:
+            self.to_measure.clear()
+        self.interrupt_measure()
+
+    def interrupt_measure(self) -> None:
+        with self.lock:
+            if self.measuring and self.proc and self.proc.stdin and not self.proc.stdin.closed:
+                self.proc.stdin.close()  # the sample ends by itself when its input closes
+
+    def speed(self) -> dict:
+        with self.lock:
+            return {"device": self.forecast.data["device"], "known": self.forecast.measured(), "waiting": len(self.to_measure),
+                    "measuring": f"{self.measuring['hero']}/{self.measuring['spec']}" if self.measuring else None,
+                    "note": self.measure_note, "runs": len(self.forecast.data["runs"])}
 
     def pause(self, job: str) -> None:
         with self.lock:
@@ -162,6 +238,7 @@ class Queue:
         with self.lock:
             if self.state(job)["status"] in ("paused", "failed"):
                 self.put(job, status="queued", note="", order=time.time())
+                self.interrupt_measure()
         self.wake.set()
 
     def first(self, job: str) -> None:
@@ -184,6 +261,7 @@ class Queue:
         """Pause the run and wait for its checkpoint."""
         self.closing = True
         self.wake.set()
+        self.measure_stop()
         if self.current:
             self.pause(self.current)
         if self.thread.is_alive():
@@ -198,6 +276,16 @@ class Queue:
                 if waiting:
                     job = min(waiting, key=lambda j: (self.state(j)["order"], j))
                     self.current = job
+                elif self.to_measure:
+                    self.measuring = self.to_measure.pop(0)
+            if job is None and self.measuring:
+                try:
+                    self._measure(self.measuring)
+                except Exception as exc:
+                    self.measure_note = f"{type(exc).__name__}: {exc}"
+                finally:
+                    self.measuring = self.proc = None
+                continue
             if job is None:
                 self.wake.wait(2)
                 self.wake.clear()
@@ -230,22 +318,51 @@ class Queue:
 
     def _process(self, job: str, cmd: list[str], env: dict) -> int:
         env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", **env}
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         with (self.folder(job) / "log.txt").open("ab") as log:
             log.write(f"\n== {time.strftime('%d.%m.%Y %H:%M:%S')} {' '.join(cmd[2:])}\n".encode())
             log.flush()
             # the pipe is never written: when the app dies it closes, and the run pauses itself with its checkpoint
             self.proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdin=subprocess.PIPE, stdout=log,
-                                         stderr=subprocess.STDOUT, creationflags=flags)
+                                         stderr=subprocess.STDOUT, creationflags=HIDDEN)
             try:
-                return self.proc.wait()
+                while True:
+                    try:
+                        return self.proc.wait(3)
+                    except subprocess.TimeoutExpired:
+                        self.sample(job)
             finally:
                 self.proc.stdin.close()
+
+    def _measure(self, s: dict) -> None:
+        cmd = [python(), "-B", str(REPO / "tools" / "measure_speed.py"), "--hero", s["hero"], "--spec", s["spec"], "--top", str(s["top"]),
+               "--targets", str(s["targets"]), "--pool", s["pool"], "--workers", str(s["workers"]), "--data", str(self.root / "cache"),
+               "--scenario", S.scenario(s), "--watch-stdin"]
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+        log = self.root / "speed.log"
+        with log.open("wb") as f:
+            with self.lock:
+                self.proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdin=subprocess.PIPE, stdout=f, stderr=subprocess.STDOUT, creationflags=HIDDEN)
+            code = self.proc.wait()
+        rows = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        if code == 0:
+            self.forecast.learn_measure(s, json.loads(next(r for r in reversed(rows) if r.startswith("{"))))
+        elif self.proc.stdin.closed:  # a run came first
+            with self.lock:
+                if not self.closing and any(self.state(j)["status"] == "queued" for j in self.ids()):
+                    self.to_measure.insert(0, s)
+        else:
+            self.measure_note = "Скорость не измерена: " + (next((r for r in reversed(rows) if "Error" in r or "failed" in r), f"код {code}"))[:300]
 
     def _run(self, job: str) -> None:
         folder = self.folder(job)
         if not self._finished(job):
             (folder / "request-stop").unlink(missing_ok=True)
+            self.pace.pop(job, None)
+            self.polish_from.pop(job, None)
+            old = self.state(job)
+            if not old["seconds"] and old.get("total"):  # what the forecast said before the start
+                plan = self.forecast.predict(self.settings(job), old["total"])
+                self.put(job, forecast=plan and {k: plan[k] for k in ("seconds", "source", "fights")})
             began = time.time()
             self.put(job, status="running", note="", began=began)
             code = self._process(job, self.command(job), {})
@@ -287,11 +404,19 @@ class Queue:
         env = {"HERO": s["hero"], "SPEC": s["spec"], "TOP": str(s["top"]), "FARM": str(result), "OUT": str(folder / "enriched.json"),
                "TARGETS": str(s["targets"]), "POOL": s["pool"], "PRESET": S.preset(s), "FARM_DATA": str(folder),
                "FARM_SCENARIO": S.scenario(s), f"{upper}_SPEC": s["spec"], f"{upper}_TOP": str(s["top"]), f"{upper}_FARM": str(result)}
+        t0 = time.time()
         code = self._process(job, [python(), "-B", str(REPO / "tools" / f"{tool}_html_enrich.py"), str(s["shown"])], env)
         if code or not (folder / "enriched.json").exists():
             self.put(job, status="failed", note="Прогон посчитан, отчёт не собрался: " + (self._error(job) or f"код {code}"))
             return
-        self.put(job, status="done", finished=time.time())
+        spent = time.time() - t0
+        state = self.put(job, status="done", finished=time.time(), seconds=self.state(job)["seconds"] + spent)
+        run = read(folder / "runtime.json", {}) or {}
+        device = (((run.get("meta") or {}).get("hybrid")) or {}).get("name", "")
+        try:
+            self.forecast.learn_run(s, run.get("N") or 0, run.get("result") or {}, spent, device, state.get("forecast"), state["seconds"])
+        except Exception as exc:  # a forecast never spoils a finished run
+            print(f"speed of {job} not learned: {type(exc).__name__}: {exc}", flush=True)
 
     def _error(self, job: str) -> str:
         """The last exception line of the log."""

@@ -1590,7 +1590,6 @@ IGNORED_TALENTS = frozenset({"I0MD", "I0MC", "I0L1"})
 
 def monk_tables(space, items, sources) -> dict:
     """class_cl.character_tables with the strength primary fold and the Monk per-piece columns."""
-    import re
 
     from sunken_sim import pressure, shadow
     from sunken_sim.stacking import stack_fields

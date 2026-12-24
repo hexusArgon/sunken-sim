@@ -14,7 +14,6 @@ sheet, unrank and kernels are shared with farm.hybrid.shaman_cl.
 
 from __future__ import annotations
 
-import re
 
 import numpy as np
 
@@ -1180,8 +1179,6 @@ LEVEL = 15
 DRUID_STR = int(14 + (LEVEL - 1) * 1.4)
 DRUID_AGI = int(8 + (LEVEL - 1) * 0.8)
 DRUID_INT = int(28 + (LEVEL - 1) * 2.8)
-DRUID_WHITE = 11.0
-DRUID_SWING = 2.0
 HERO_CLASS = "Druid"  # item pool class for E009
 TALENT_NAMES = {
     "I0K5": "Mana from Healing (I0K5)", "I0K2": "I0K2 (лечение)", "I02F": "I02F (при получении урона)",

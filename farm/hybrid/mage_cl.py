@@ -2073,11 +2073,6 @@ class MageCL(C.ExactCL):
         return pointed, best_talents, best_glyphs, points_payload(counts), fights
 
 
-def FireCL(space, items: dict, sources: dict, targets: int, device=None) -> MageCL:
-    """Fire Mage engine (the first spec on the device; kept for callers and tests)."""
-    return MageCL(space, items, sources, targets, device=device, spec="fire")
-
-
 def ORB_MODE_NAMES() -> dict:
     from sunken_sim.shadow import ORB_MODE
 
@@ -2434,6 +2429,8 @@ def eval_span(start: int, stop: int) -> dict:
     error = ""
     gpu_rows = 0
     oracle_rows = 0
+    refined = 0
+    bare_s = refine_s = 0.0
     done = start
     index = start
     while index < stop:
@@ -2443,6 +2440,7 @@ def eval_span(start: int, stop: int) -> dict:
         t0 = time.perf_counter()
         dps, group, status = engine.bare(index, n)
         spent = time.perf_counter() - t0
+        bare_s += spent
         if spent > 0 and n == _LAUNCH:
             # Grow at most 4x per launch, shrink at once: one launch stays near TARGET_LAUNCH_S.
             _LAUNCH = int(max(1024, min(MAX_LAUNCH, 4 * n, n * TARGET_LAUNCH_S / spent)))
@@ -2473,7 +2471,10 @@ def eval_span(start: int, stop: int) -> dict:
                 equipped = tuple(R._ITEMS[c] for c in codes)
                 sources = [R._SOURCES.get(item.rawcode, "drop") for item in equipped]
                 args = (equipped, space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
+                t1 = time.perf_counter()
                 total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
+                refine_s += time.perf_counter() - t1
+                refined += 1
                 fights += extra
                 if isinstance(points, dict):
                     esc_full = dict(points)
@@ -2507,6 +2508,7 @@ def eval_span(start: int, stop: int) -> dict:
     engine.counts["oracle_rows"] = 0
     return {
         "start": start, "done": done, "fights": fights, "hits": R._compact(hits), "errors": errors, "error": error,
+        "refined": refined, "bare_s": bare_s, "refine_s": refine_s,
         "fire_execution": dict(actual="opencl", gpu_compile_rows=gpu_rows, cpu_compile_rows=oracle_rows,
                                pid=os.getpid(), engine_state="opencl"),
     }
@@ -2564,6 +2566,8 @@ def span_rows(job: dict) -> int:
 
 def run_job(job: dict, box: dict, tick) -> dict:
     """A farm job with every fight on OpenCL; a preflight failure stops it with the reason."""
+    import time
+
     from farm import admission as A
     from farm import runner as R
 
@@ -2574,6 +2578,7 @@ def run_job(job: dict, box: dict, tick) -> dict:
     meta = {"worker": job.get("worker", "local-hybrid"), "status": "opencl", "device": "opencl",
             "name": "", "gpu_fights": True, "backend": f"{hero}-opencl-exact-v3",
             "selection": dict(requested="opencl", selected="opencl", actual="opencl")}
+    began = time.monotonic()
     try:
         checked = preflight(job)
     except Exception as exc:
@@ -2586,7 +2591,10 @@ def run_job(job: dict, box: dict, tick) -> dict:
     meta["pool_workers"] = job["pool_workers"]
     meta["span_rows"] = job["span_rows"]
     tick({"hybrid": meta})
+    checked_s = time.monotonic() - began
     done = R.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=eval_span)
+    if "timing" in done:
+        done["timing"]["preflight_s"] = round(checked_s, 2)
     if job.get("polish", True) and not done["left"] and not done["errors"] and done["path"]:
         done = dict(done, polish=polish_result(done["path"], job, box, tick))
     return done
@@ -2594,12 +2602,10 @@ def run_job(job: dict, box: dict, tick) -> dict:
 
 def polish_result(path: str, job: dict, box: dict, tick) -> dict:
     """The last stage (farm.hybrid.polish). A failure leaves the scan's result as it is and is reported."""
-    from farm.catalog import PRESETS, load
+    from farm.catalog import load
     from farm.hybrid.polish import polish_file
 
     preset = job.get("preset") or ""
-    if preset in PRESETS:
-        return {"skipped": f"набор {preset} задаёт свой пул"}
     try:
         space, items = load(job["hero"], job["spec"], job["pool"], preset or None, job.get("top") or None)
         return polish_file(path, job, space, items, box, tick)

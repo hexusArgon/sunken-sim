@@ -5,33 +5,11 @@ from __future__ import annotations
 import re
 import struct
 import zlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
 MAP_PATH = Path(__file__).resolve().parents[1] / "maps" / "Sunken City v2.5.2c.w3x"
-
-OTHER_HEROES = (
-    "Death Knight",
-    "Demon Hunter",
-    "Witch Doctor",
-    "Windmaster",
-    "Tidewarrior",
-    "Necromancer",
-    "Berserker",
-    "Warlock",
-    "Warrior",
-    "Paladin",
-    "Shaman",
-    "Hunter",
-    "Rogue",
-    "Druid",
-    "Mage",
-    "Monk",
-    "Siren",
-    "Tinker",
-    "Dragon Sentinel",
-)
 
 
 def _crypt_table():
@@ -295,10 +273,6 @@ def _parse_objects(blob: bytes) -> dict[str, dict]:
     return objects
 
 
-def _load_strings(path: Path) -> dict[int, str]:
-    return _parse_strings(path.read_text(encoding="utf-8", errors="replace"))
-
-
 def _resolve(value: str, strings: dict[int, str]) -> str:
     match = re.fullmatch(r"TRIGSTR_(\d+)", value or "")
     if not match:
@@ -472,13 +446,6 @@ def _parse_tip(tip: str) -> dict:
 SOUL_LANTERN = "I06D"
 SOUL_LANTERN_MANA = 150 + 200
 MANA_OVERRIDES = {SOUL_LANTERN: SOUL_LANTERN_MANA}
-
-
-def _blocked_for_priest(name: str, tip: str) -> bool:
-    blob = f"{name}\n{tip}"
-    if "Priest" in blob:
-        return False
-    return any(hero in blob for hero in OTHER_HEROES)
 
 
 def load_items() -> list[Item]:

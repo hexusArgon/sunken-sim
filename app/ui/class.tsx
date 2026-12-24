@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ClassPage, type Data, type PageConfig, type TipTable } from "../../docs/sim-html/sources/sims-ui";
+import { ClassPage, type Data, type PageConfig, type TipTable } from "./shared/sims-ui";
 import { Catalog, POOL_NAME, Settings, Summary, conditions, day, foes, get, plural, post } from "./lib";
 
 function nameTips(cat: Catalog, hero: string, data: Data): Record<string, [string, string]> {

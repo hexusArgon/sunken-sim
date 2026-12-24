@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import json
+import math
 import re
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from app import settings as S
+from app.forecast import size, total_of
 from app.jobs import Queue
 from app.results import Results
 
@@ -18,18 +21,27 @@ FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.p
 # not mimetypes: on Windows it reads the registry, where .js is often text/plain, and the browser then refuses the script
 KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".json": "application/json; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon"}
-_PREVIEW = threading.Lock()
 
 
 def preview(raw: dict) -> dict:
     """What the run will go through: its items, talents, glyphs and the number of item sets."""
-    from farm.catalog import load
+    return size(S.check(raw))
 
-    s = S.check(raw)
-    with _PREVIEW:  # the catalog's cache is not made for two threads
-        space, items = load(s["hero"], s["spec"], s["pool"], S.preset(s) or None, s["top"])
-    return {"total": space.total, "items": sorted(p.code for p in space.pieces), "talents": list(space.talents),
-            "glyphs": list(space.glyphs)}
+
+def forecast(queue: Queue, raw) -> dict:
+    """Time and fights of every run of the form."""
+    jobs = [S.check(one) for one in raw] if isinstance(raw, list) else []
+    plans = [queue.forecast.predict(s, total_of(s)) for s in jobs]
+    known = [p for p in plans if p]
+    out = {"runs": [p and {k: p[k] for k in ("seconds", "low", "high", "source", "fights")} for p in plans], "missing": len(plans) - len(known)}
+    if known:
+        # independent errors partly cancel in a sum: the spread is added in squares
+        seconds = sum(p["seconds"] for p in known)
+        out.update(seconds=seconds, fights=sum(p["fights"] for p in known),
+                   low=max(0.0, seconds - math.sqrt(sum((p["seconds"] - p["low"]) ** 2 for p in known))),
+                   high=seconds + math.sqrt(sum((p["high"] - p["seconds"]) ** 2 for p in known)),
+                   sources={k: sum(p["source"] == k for p in known) for k in ("run", "measure", "near", "rough")})
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -95,6 +107,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"app": NAME})
         elif url.path == "/api/queue":
             self._answer(self.queue.views)
+        elif url.path == "/api/speed":
+            self._answer(self.queue.speed)
         elif url.path == "/api/runs":
             self._answer(self.results.summaries)
         elif m := re.fullmatch(r"/api/runs/([^/]+)", url.path):
@@ -120,6 +134,12 @@ class Handler(BaseHTTPRequestHandler):
             self._answer(lambda: {"ids": self.queue.add(body if isinstance(body, list) else [])})
         elif path == "/api/preview":
             self._answer(lambda: preview(body))
+        elif path == "/api/forecast":
+            self._answer(lambda: forecast(self.queue, body))
+        elif path == "/api/measure":
+            self._answer(lambda: {"waiting": self.queue.measure(body if isinstance(body, list) else [])})
+        elif path == "/api/measure/stop":
+            self._answer(lambda: self.queue.measure_stop() or done)
         elif path == "/api/quit":
             self._json(done)
             threading.Thread(target=self.quit, daemon=True).start()
@@ -131,8 +151,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "нет такой команды"}, 404)
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address) -> None:
+        if not isinstance(sys.exc_info()[1], ConnectionError):  # a closed page is no error
+            super().handle_error(request, client_address)
+
+
 def serve(queue: Queue, port: int, results: Results | None = None) -> ThreadingHTTPServer:
     handler = type("AppHandler", (Handler,), {"queue": queue, "results": results or Results(queue)})
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server = Server(("127.0.0.1", port), handler)
     server.daemon_threads = True
     return server

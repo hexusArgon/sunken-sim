@@ -72,16 +72,6 @@ def apply_points(build, points: dict[str, int]):
     return type(build)(**kwargs)
 
 
-def legacy_tuple(points: dict[str, int]) -> tuple[int, int, int, int]:
-    """Old farm shape: (crit, potency, luck, mastery)."""
-    return (
-        int(points.get("crit", 0)),
-        int(points.get("potency", 0)),
-        int(points.get("luck", 0)),
-        int(points.get("mastery", 0)),
-    )
-
-
 def points_payload(points: dict[str, int]) -> dict[str, int]:
     """JSON-friendly full ESC split."""
     return {name: int(points.get(name, 0)) for name in ESC_ATTRS}
@@ -122,33 +112,3 @@ def greedy_points(
         counts[pick] += 1
         best_dps = pick_dps
     return best_dps, counts
-
-
-def bake_esc_into_stats(stats: dict, build) -> dict:
-    """Add ESC bonuses that shared character() does not already fold in.
-
-    shadow.character already applies crit/potency/mastery/luck/haste/AS/damage/mana
-    from Build fields. Call this from class-local stat builders that only read the
-    four legacy point fields.
-    """
-    out = dict(stats)
-    haste_pts = int(getattr(build, "haste_points", 0) or 0)
-    as_pts = int(getattr(build, "attack_speed_points", 0) or 0)
-    dmg_pts = int(getattr(build, "damage_points", 0) or 0)
-    mana_pts = int(getattr(build, "mana_points", 0) or 0)
-    pet_pts = int(getattr(build, "pet_damage_points", 0) or 0)
-    heal_pts = int(getattr(build, "healing_power_points", 0) or 0)
-    out["haste"] = float(out.get("haste", 0.0)) + 0.01 * haste_pts
-    out["attack_speed"] = float(out.get("attack_speed", 0.0)) + 0.02 * as_pts
-    if "ad" in out:
-        out["ad"] = float(out["ad"]) + 2.0 * dmg_pts
-    if "damage" in out:
-        out["damage"] = float(out["damage"]) + 2.0 * dmg_pts
-    if "mana_max" in out:
-        out["mana_max"] = float(out["mana_max"]) + 20.0 * mana_pts
-    if "mana" in out and "mana_max" not in out:
-        out["mana"] = float(out["mana"]) + 20.0 * mana_pts
-    out["pet_damage"] = float(out.get("pet_damage", 0.0)) + 0.015 * pet_pts
-    out["healing_power"] = float(out.get("healing_power", 0.0)) + float(heal_pts)
-    out["health_points"] = int(getattr(build, "health_points", 0) or 0)
-    return out

@@ -1,0 +1,491 @@
+{
+"about": "tools/measure_speed.py for all specs on one machine (2 workers, Top-150, 5 targets, pocl); ratios matter, not seconds",
+"specs": {
+"berserker/fury": {
+"row_s": 4.701e-05,
+"refine_s": 0.03259,
+"launch_s": 0.0002968,
+"fight_s": 2.356e-05,
+"preflight_s": 0.28,
+"start_s": 0.697
+},
+"berserker/headhunter": {
+"row_s": 3.949e-05,
+"refine_s": 0.03748,
+"launch_s": 0.0003802,
+"fight_s": 3.336e-05,
+"preflight_s": 0.281,
+"start_s": 11.66
+},
+"death_knight/blood": {
+"row_s": 1.573e-05,
+"refine_s": 0.04819,
+"launch_s": 0.002151,
+"fight_s": 4.418e-05,
+"preflight_s": 0.246,
+"start_s": 0.653
+},
+"death_knight/frost": {
+"row_s": 1.508e-05,
+"refine_s": 0.04929,
+"launch_s": 0.002489,
+"fight_s": 4.338e-05,
+"preflight_s": 0.252,
+"start_s": 0.658
+},
+"death_knight/unholy": {
+"row_s": 1.87e-05,
+"refine_s": 0.06468,
+"launch_s": 0.0002525,
+"fight_s": 4.429e-05,
+"preflight_s": 0.279,
+"start_s": 0.669
+},
+"demon_hunter/devourer": {
+"row_s": 8.833e-06,
+"refine_s": 0.02588,
+"launch_s": 0.003102,
+"fight_s": 2.131e-05,
+"preflight_s": 0.365,
+"start_s": 0.875
+},
+"demon_hunter/havoc": {
+"row_s": 1.957e-05,
+"refine_s": 0.0418,
+"launch_s": 0.004961,
+"fight_s": 4.448e-05,
+"preflight_s": 0.396,
+"start_s": 0.879
+},
+"demon_hunter/vengeance": {
+"row_s": 1.893e-05,
+"refine_s": 0.03335,
+"launch_s": 0.0005251,
+"fight_s": 3.501e-05,
+"preflight_s": 0.395,
+"start_s": 0.874
+},
+"dragon_sentinel/emerald": {
+"row_s": 4.116e-05,
+"refine_s": 0.05228,
+"launch_s": 0.0001559,
+"fight_s": 6.851e-05,
+"preflight_s": 0.49,
+"start_s": 0.88
+},
+"dragon_sentinel/obsidian": {
+"row_s": 4.201e-05,
+"refine_s": 0.09636,
+"launch_s": 0.0007489,
+"fight_s": 0.0001351,
+"preflight_s": 0.504,
+"start_s": 0.893
+},
+"dragon_sentinel/ruby": {
+"row_s": 3.956e-05,
+"refine_s": 0.09533,
+"launch_s": 0.001893,
+"fight_s": 0.0001232,
+"preflight_s": 0.473,
+"start_s": 0.89
+},
+"druid/balance": {
+"row_s": 1.425e-05,
+"refine_s": 0.02428,
+"launch_s": 0.003222,
+"fight_s": 2.232e-05,
+"preflight_s": 0.255,
+"start_s": 0.676
+},
+"druid/restoration": {
+"row_s": 1.004e-05,
+"refine_s": 0.01838,
+"launch_s": 0.003074,
+"fight_s": 2.12e-05,
+"preflight_s": 0.225,
+"start_s": 0.647
+},
+"feral_druid/guardian": {
+"row_s": 1.374e-05,
+"refine_s": 0.0472,
+"launch_s": 0.00413,
+"fight_s": 5.623e-05,
+"preflight_s": 0.375,
+"start_s": 0.895
+},
+"feral_druid/primal": {
+"row_s": 1.44e-05,
+"refine_s": 0.04578,
+"launch_s": 0.003417,
+"fight_s": 5.266e-05,
+"preflight_s": 0.365,
+"start_s": 0.884
+},
+"feral_druid/savage": {
+"row_s": 1.439e-05,
+"refine_s": 0.2031,
+"launch_s": 0.003287,
+"fight_s": 0.0002364,
+"preflight_s": 0.365,
+"start_s": 0.871
+},
+"hunter/beast_mastery": {
+"row_s": 1.394e-05,
+"refine_s": 0.03575,
+"launch_s": 0.004329,
+"fight_s": 3.034e-05,
+"preflight_s": 0.377,
+"start_s": 0.881
+},
+"hunter/marksmanship": {
+"row_s": 1.513e-05,
+"refine_s": 0.04171,
+"launch_s": 0.004087,
+"fight_s": 2.877e-05,
+"preflight_s": 0.365,
+"start_s": 0.876
+},
+"hunter/survival": {
+"row_s": 1.319e-05,
+"refine_s": 0.03252,
+"launch_s": 0.003479,
+"fight_s": 2.735e-05,
+"preflight_s": 0.375,
+"start_s": 0.884
+},
+"mage/arcane": {
+"row_s": 1.244e-05,
+"refine_s": 0.02281,
+"launch_s": 0.0009169,
+"fight_s": 1.927e-05,
+"preflight_s": 0.224,
+"start_s": 0.663
+},
+"mage/fire": {
+"row_s": 1.591e-05,
+"refine_s": 0.04721,
+"launch_s": 0.004463,
+"fight_s": 4.245e-05,
+"preflight_s": 0.251,
+"start_s": 0.675
+},
+"mage/frost": {
+"row_s": 1.635e-05,
+"refine_s": 0.04557,
+"launch_s": 0.002129,
+"fight_s": 3.561e-05,
+"preflight_s": 0.248,
+"start_s": 0.665
+},
+"monk/brewmaster": {
+"row_s": 0.0002043,
+"refine_s": 0.5106,
+"launch_s": 0.0009424,
+"fight_s": 0.0006655,
+"preflight_s": 0.713,
+"start_s": 0.923
+},
+"monk/mistweaver": {
+"row_s": 0.0001123,
+"refine_s": 0.3153,
+"launch_s": 0.0003249,
+"fight_s": 0.0004094,
+"preflight_s": 0.68,
+"start_s": 0.89
+},
+"monk/windwalker": {
+"row_s": 0.0001032,
+"refine_s": 0.3361,
+"launch_s": 0.0003229,
+"fight_s": 0.0004708,
+"preflight_s": 0.533,
+"start_s": 0.904
+},
+"necromancer/blood": {
+"row_s": 0.0001044,
+"refine_s": 0.2825,
+"launch_s": 0.0001285,
+"fight_s": 0.0001148,
+"preflight_s": 0.675,
+"start_s": 0.897
+},
+"necromancer/bone": {
+"row_s": 9.383e-05,
+"refine_s": 0.1802,
+"launch_s": 0.003073,
+"fight_s": 0.0001206,
+"preflight_s": 0.67,
+"start_s": 0.895
+},
+"necromancer/essence": {
+"row_s": 4.793e-05,
+"refine_s": 0.1137,
+"launch_s": 0.0001368,
+"fight_s": 7.194e-05,
+"preflight_s": 0.489,
+"start_s": 0.892
+},
+"paladin/holy": {
+"row_s": 1.01e-05,
+"refine_s": 0.01868,
+"launch_s": 0.00281,
+"fight_s": 2.08e-05,
+"preflight_s": 0.207,
+"start_s": 0.656
+},
+"paladin/protection": {
+"row_s": 1.012e-05,
+"refine_s": 0.01897,
+"launch_s": 0.000173,
+"fight_s": 2.048e-05,
+"preflight_s": 0.217,
+"start_s": 0.649
+},
+"paladin/retribution": {
+"row_s": 9.88e-06,
+"refine_s": 0.01472,
+"launch_s": 0.0003199,
+"fight_s": 1.614e-05,
+"preflight_s": 0.209,
+"start_s": 0.645
+},
+"rogue/combat": {
+"row_s": 7.058e-06,
+"refine_s": 0.02126,
+"launch_s": 0.001709,
+"fight_s": 1.761e-05,
+"preflight_s": 0.19,
+"start_s": 0.654
+},
+"rogue/subtlety": {
+"row_s": 7.031e-06,
+"refine_s": 0.02478,
+"launch_s": 0.002413,
+"fight_s": 1.905e-05,
+"preflight_s": 0.199,
+"start_s": 0.657
+},
+"shaman/elemental": {
+"row_s": 1.59e-05,
+"refine_s": 0.03696,
+"launch_s": 0.002752,
+"fight_s": 2.658e-05,
+"preflight_s": 0.387,
+"start_s": 0.879
+},
+"shaman/enhancement": {
+"row_s": 1.723e-05,
+"refine_s": 0.05875,
+"launch_s": 0.00682,
+"fight_s": 4.882e-05,
+"preflight_s": 0.394,
+"start_s": 0.888
+},
+"shaman/restoration": {
+"row_s": 1.656e-05,
+"refine_s": 0.03392,
+"launch_s": 0.004346,
+"fight_s": 4.331e-05,
+"preflight_s": 0.391,
+"start_s": 0.883
+},
+"siren/seagrace": {
+"row_s": 4.636e-05,
+"refine_s": 0.08537,
+"launch_s": 0.002557,
+"fight_s": 8.011e-05,
+"preflight_s": 0.352,
+"start_s": 0.663
+},
+"siren/sharpshooter": {
+"row_s": 5.12e-05,
+"refine_s": 0.08005,
+"launch_s": 0.003097,
+"fight_s": 8.572e-05,
+"preflight_s": 0.368,
+"start_s": 0.677
+},
+"siren/watershaper": {
+"row_s": 6.817e-05,
+"refine_s": 0.1007,
+"launch_s": 0.002673,
+"fight_s": 8.741e-05,
+"preflight_s": 0.411,
+"start_s": 0.666
+},
+"tidewarrior/guardian": {
+"row_s": 4.085e-05,
+"refine_s": 0.4406,
+"launch_s": 0.0007682,
+"fight_s": 0.0004388,
+"preflight_s": 0.304,
+"start_s": 0.659
+},
+"tidewarrior/myrmidon": {
+"row_s": 4.524e-05,
+"refine_s": 0.278,
+"launch_s": 0.0006731,
+"fight_s": 0.0004394,
+"preflight_s": 0.288,
+"start_s": 0.668
+},
+"tinker/demolitions": {
+"row_s": 2.237e-05,
+"refine_s": 0.04138,
+"launch_s": 0.002024,
+"fight_s": 4.11e-05,
+"preflight_s": 0.276,
+"start_s": 0.681
+},
+"tinker/engineering": {
+"row_s": 3.924e-05,
+"refine_s": 0.06418,
+"launch_s": 0.001924,
+"fight_s": 6.121e-05,
+"preflight_s": 0.33,
+"start_s": 0.678
+},
+"tinker/nanotech": {
+"row_s": 4.37e-05,
+"refine_s": 0.07863,
+"launch_s": 0.0002369,
+"fight_s": 6.617e-05,
+"preflight_s": 0.35,
+"start_s": 0.677
+},
+"warlock/affliction": {
+"row_s": 0.0001154,
+"refine_s": 0.1933,
+"launch_s": 0.001127,
+"fight_s": 0.0001485,
+"preflight_s": 0.639,
+"start_s": 0.704
+},
+"warlock/demonology": {
+"row_s": 0.0001243,
+"refine_s": 0.4285,
+"launch_s": 0.0005403,
+"fight_s": 0.0004299,
+"preflight_s": 0.651,
+"start_s": 0.713
+},
+"warlock/destruction": {
+"row_s": 8.232e-05,
+"refine_s": 0.2281,
+"launch_s": 0.0002939,
+"fight_s": 0.0002296,
+"preflight_s": 0.468,
+"start_s": 0.696
+},
+"warrior/arms": {
+"row_s": 1.722e-05,
+"refine_s": 0.02258,
+"launch_s": 0.002527,
+"fight_s": 1.906e-05,
+"preflight_s": 0.256,
+"start_s": 0.664
+},
+"warrior/fury": {
+"row_s": 1.636e-05,
+"refine_s": 0.02431,
+"launch_s": 0.001458,
+"fight_s": 2.452e-05,
+"preflight_s": 0.248,
+"start_s": 0.659
+},
+"warrior/protection": {
+"row_s": 1.651e-05,
+"refine_s": 0.01961,
+"launch_s": 0.00157,
+"fight_s": 2.316e-05,
+"preflight_s": 0.243,
+"start_s": 0.661
+},
+"windmaster/combat": {
+"row_s": 1.853e-05,
+"refine_s": 0.04261,
+"launch_s": 0.0002547,
+"fight_s": 5.844e-05,
+"preflight_s": 0.249,
+"start_s": 0.675
+},
+"windmaster/storm": {
+"row_s": 4.301e-05,
+"refine_s": 0.1324,
+"launch_s": 0.002288,
+"fight_s": 0.000105,
+"preflight_s": 0.318,
+"start_s": 0.67
+},
+"windmaster/upheaval": {
+"row_s": 0.0004574,
+"refine_s": 0.8581,
+"launch_s": 0.000651,
+"fight_s": 0.0008346,
+"preflight_s": 1.77,
+"start_s": 0.738
+},
+"witch_doctor/poison": {
+"row_s": 0.0001478,
+"refine_s": 0.2546,
+"launch_s": 0.0003665,
+"fight_s": 0.0002067,
+"preflight_s": 0.663,
+"start_s": 0.672
+},
+"witch_doctor/voodoo": {
+"row_s": 2.508e-05,
+"refine_s": 0.05163,
+"launch_s": 0.001863,
+"fight_s": 5.583e-05,
+"preflight_s": 0.24,
+"start_s": 0.671
+},
+"priest/shadow": {
+"row_s": 1.471e-05,
+"refine_s": 0.02502,
+"launch_s": 0.002791,
+"fight_s": 1.989e-05,
+"preflight_s": 0.255,
+"start_s": 0.669
+},
+"priest/discipline": {
+"row_s": 1.396e-05,
+"refine_s": 0.02844,
+"launch_s": 0.003582,
+"fight_s": 2.903e-05,
+"preflight_s": 0.306,
+"start_s": 0.733
+},
+"priest/holy": {
+"row_s": 5.567e-06,
+"refine_s": 0.01473,
+"launch_s": 0.001062,
+"fight_s": 1.899e-05,
+"preflight_s": 0.25,
+"start_s": 0.736
+},
+"berserker/poison": {
+"row_s": 5.169e-05,
+"refine_s": 0.2032,
+"launch_s": 0.004563,
+"fight_s": 5.16e-05,
+"preflight_s": 0.359,
+"start_s": 7.293
+}
+},
+"targets": {
+"5": 1.0,
+"1": 0.531,
+"8": 1.353
+},
+"gate": [
+-380.0,
+137.0
+],
+"refine_fights": 1084,
+"polish": {
+"fights": 1045000,
+"launches": 16300
+}
+}

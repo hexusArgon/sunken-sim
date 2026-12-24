@@ -29,7 +29,6 @@ HP_FLOOR = 1.0
 STR_HP = 15.0
 AGI_ARMOR = 0.1
 ARMOR_FACTOR = 0.04
-LOW_HP = 0.40
 DEFAULT_TARGETS = 5
 
 
@@ -40,16 +39,6 @@ def melee_count(targets: int) -> int:
     """Melee dummies among `targets`: 69.318...% rounded to the nearest whole dummy."""
     num, den = MELEE_SHARE
     return (2 * targets * num + den) // (2 * den)
-
-
-def dummy_is_melee(dummy: int, targets: int) -> bool:
-    """Dummies 0 .. melee_count-1 are melee (Normal attack); the rest are ranged (Magic attack)."""
-    return dummy < melee_count(targets)
-
-
-def slot_dummies(slot: int, targets: int) -> list[int]:
-    """Dummies that hit in this slot (dummy j uses slot j % 5 of every second)."""
-    return [j for j in range(slot % SLOTS, targets, SLOTS)]
 
 
 def max_hp(base_hp: float, strength: float) -> float:
@@ -64,11 +53,6 @@ def hit_time(slot: int) -> float:
 def slot_hits(slot: int, targets: int) -> int:
     """How many dummies hit in this slot (dummy j uses slot j % 5 of every second)."""
     return targets // SLOTS + (1 if slot % SLOTS < targets % SLOTS else 0)
-
-
-def hit_damage(max_health: float) -> float:
-    """One dummy hit."""
-    return HIT_OF_MAX * max_health
 
 
 @lru_cache(maxsize=256)
@@ -133,10 +117,3 @@ def hero_hp_ratio(time: float, max_health: float, armor: float, heal_cap: float 
     table = _hp_table(int(round(max_health * 1000)), int(round(heal_cap * 1000)), int(targets))
     index = min(3000, max(0, int(time * 100 + 1e-6)))
     return table[index]
-
-
-def hero_below_forty(time: float, max_health: float, armor: float, targets: int = DEFAULT_TARGETS) -> bool:
-    """True when the hero is at 40% of maximum health or lower."""
-    if max_health <= HP_FLOOR:
-        return True
-    return hero_hp_ratio(time, max_health, armor, 1.0, targets) <= LOW_HP

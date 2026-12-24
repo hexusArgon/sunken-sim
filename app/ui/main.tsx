@@ -67,7 +67,7 @@ function App() {
       {lost ? <div className="lost" role="alert">Приложение не отвечает. Закрой окно и запусти его снова с ярлыка: незаконченный прогон сохранил место.</div> : null}
       <main className="page">
         {!cat ? <div className="empty">Загружаю…</div>
-          : page === "new" ? <Form cat={cat} draft={draft} setDraft={setDraft} onStarted={() => { window.location.hash = "#/queue"; refresh(); }} />
+          : page === "new" ? <Form cat={cat} draft={draft} setDraft={setDraft} busy={live > 0} onStarted={() => { window.location.hash = "#/queue"; refresh(); }} />
           : page === "queue" ? <QueueView cat={cat} jobs={jobs} runs={runs ?? []} refresh={refresh} onAgain={again} />
           : page === "class" ? (runs === null ? <div className="empty">Загружаю…</div> : <ClassView cat={cat} runs={runs} route={route.slice(1)} onAgain={again} reload={loadRuns} />)
           : <Home cat={cat} runs={runs} />}

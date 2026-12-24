@@ -1,4 +1,4 @@
-"""OpenCL mirror of sunken_sim.attack_procs (Battle Frenzy + Silent Messenger during the fight).
+"""OpenCL (Battle Frenzy + Silent Messenger during the fight).
 
 Kernels paste ``C`` after their pragmas and keep one ``AP`` in their fight state.
 Silent Messenger is item I0QN only (the one crit -> attack speed item); the host checks

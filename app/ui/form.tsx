@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Wc3Name } from "../../docs/sim-html/sources/sims-ui";
-import { Catalog, DEFAULTS, POOL_NAME, Preview, Settings, plural, post } from "./lib";
+import { Wc3Name } from "./shared/sims-ui";
+import { Catalog, DEFAULTS, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
+
+import { TimeCard } from "./time";
 
 type Common = Omit<Settings, "hero" | "spec">;
 export type Draft = Common & { picks: string[] }; // picks: "hero/spec"
@@ -142,7 +144,9 @@ function Picker({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set:
   );
 }
 
-export function Form({ cat, draft, setDraft, onStarted }: { cat: Catalog; draft: Draft; setDraft: (d: Draft) => void; onStarted: () => void }) {
+export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; draft: Draft; setDraft: (d: Draft) => void; onStarted: () => void; busy: boolean }) {
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [speed, setSpeed] = useState<Speed | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [counting, setCounting] = useState(false);
   const [error, setError] = useState("");
@@ -168,6 +172,32 @@ export function Form({ cat, draft, setDraft, onStarted }: { cat: Catalog; draft:
     }, 350);
     return () => { window.clearTimeout(timer); stop.abort(); };
   }, [key]);
+  // speeds change while samples are taken and after every run
+  useEffect(() => {
+    let on = true;
+    const ask = () => get<Speed>("/api/speed").then((s) => { if (on) setSpeed((old) => (JSON.stringify(old) === JSON.stringify(s) ? old : s)); }, () => {});
+    ask();
+    const timer = window.setInterval(ask, 2000);
+    return () => { on = false; window.clearInterval(timer); };
+  }, []);
+  // the first spec's size is known first: the others are close to it
+  const planKey = JSON.stringify([picks, { ...common, title: "" }, preview?.total, speed?.known, speed?.runs, speed?.measuring]);
+  useEffect(() => {
+    if (!jobs.length) { setPlan(null); return; }
+    if (!preview) return;
+    const stop = new AbortController();
+    post<Plan>("/api/forecast", jobs, stop.signal).then(setPlan, () => { if (!stop.signal.aborted) setPlan(null); });
+    return () => stop.abort();
+  }, [planKey]);
+  const measure = () => { post("/api/measure", jobs).catch((e) => setError((e as Error).message)); };
+  // the very first time there is nothing to estimate from: take one sample without asking
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!tried.current && !busy && preview && picks.length && speed && !speed.known.length && !speed.measuring && !speed.note) {
+      tried.current = true;
+      post("/api/measure", jobs.slice(0, 1)).catch(() => {});
+    }
+  }, [preview, speed, busy]);
   const start = async () => {
     setSending(true);
     setError("");
@@ -250,11 +280,14 @@ export function Form({ cat, draft, setDraft, onStarted }: { cat: Catalog; draft:
         </div>
       </details>
 
+      <TimeCard plan={plan} speed={speed} count={picks.length} busy={busy} name={name} measure={measure} stop={() => { post("/api/measure/stop").catch(() => {}); }} />
+
       <div className="launch">
         <div className="launch-text">
           {error ? <span className="bad" role="alert">{error}</span> : !picks.length ? "Выбери специализацию." : (
             <>
               <b>{picks.length === 1 ? name(picks[0]) : plural(picks.length, "прогон", "прогона", "прогонов")}</b>
+              {plan?.seconds != null && !plan.missing ? <b> · ≈ {about(plan.seconds)}</b> : null}
               {preview ? <span className="muted"> · {picks.length > 1 ? `${name(picks[0])}: ` : ""}{plural(preview.items.length, "предмет", "предмета", "предметов")}, {plural(preview.total, "шестёрка", "шестёрки", "шестёрок")}</span> : counting ? <span className="muted"> · считаю размер…</span> : null}
             </>
           )}

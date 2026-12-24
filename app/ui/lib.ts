@@ -18,7 +18,14 @@ export type Summary = {
 export type Job = {
   id: string; settings: Settings; status: "queued" | "running" | "report" | "paused" | "failed" | "done"; note: string; seconds: number;
   created: number; finished?: number; total?: number; done?: number; polishing?: boolean; line?: string; best?: string; left?: string;
+  eta?: { left: number | null; source: Source | "pace" } | null; forecast?: { seconds: number; source: Source; fights: number } | null;
 };
+export type Source = "run" | "measure" | "near" | "rough";
+export type Plan = {
+  runs: Array<{ seconds: number; low: number; high: number; source: Source; fights: number } | null>; missing: number;
+  seconds?: number; low?: number; high?: number; fights?: number; sources?: Record<Source, number>;
+};
+export type Speed = { device: string; known: string[]; waiting: number; measuring: string | null; note: string; runs: number };
 export type Preview = { total: number; items: string[]; talents: string[]; glyphs: string[] };
 
 export async function get<T>(path: string): Promise<T> {
@@ -45,6 +52,26 @@ export function span(seconds: number | null | undefined): string {
   const m = Math.floor(seconds / 60);
   if (m < 1) return `${Math.round(seconds)} с`;
   return m >= 60 ? `${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, "0")} мин` : `${m} мин`;
+}
+// A forecast is not known to the minute: 7 мин, 45 мин, 1 ч 20 мин, 14 ч.
+export function about(seconds: number): string {
+  const m = seconds / 60;
+  if (m < 1) return "меньше минуты";
+  const step = m < 10 ? 1 : m < 180 ? 5 : m < 600 ? 10 : 60;
+  const r = Math.max(1, Math.round(m / step) * step);
+  if (r < 60) return `${r} мин`;
+  const h = Math.floor(r / 60), rest = r % 60;
+  if (h >= 48) return `${Math.floor(h / 24)} д ${h % 24} ч`;
+  return rest ? `${h} ч ${rest} мин` : `${h} ч`;
+}
+export function until(seconds: number): string {
+  const t = new Date(Date.now() + seconds * 1000), now = new Date();
+  const clock = t.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  return t.toDateString() === now.toDateString() ? clock : `${t.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })} ${clock}`;
+}
+export function big(v: number): string {
+  const f = (x: number) => x.toLocaleString("ru-RU", { maximumFractionDigits: x < 10 ? 1 : 0 });
+  return v >= 1e9 ? `${f(v / 1e9)} млрд` : v >= 1e6 ? `${f(v / 1e6)} млн` : v >= 1e4 ? `${f(v / 1e3)} тыс.` : num(v);
 }
 export const day = (t: number) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 export function plural(n: number, one: string, few: string, many: string): string {

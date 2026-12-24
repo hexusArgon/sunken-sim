@@ -12,5 +12,7 @@ farm-data-*/
 .venv-dml/
 .venv-sheets/
 
-# OpenCL runtime for the Fire GPU scan (vendored wheels, see docs/fire-opencl.md)
+# OpenCL runtime for the Fire GPU scan (vendored wheels, see docs/opencl.md)
 .gpu-deps/
+app/ui/node_modules/
+_to_delete/

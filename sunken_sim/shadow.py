@@ -6,15 +6,12 @@ armor. Damage is the expected value of crits and procs, so the search is stable.
 
 from __future__ import annotations
 
-import heapq
-import itertools
 import math
 import re
 from dataclasses import dataclass
-from pathlib import Path
 
-from sunken_sim.library import Item, load_items
-from sunken_sim.stacking import allows_copies, stack_fields
+from sunken_sim.library import Item
+from sunken_sim.stacking import stack_fields
 
 FIGHT = 30.0
 CAST_POINT = 0.15
@@ -28,7 +25,6 @@ CHAOS_UNARMORED = 1.25
 # excluding locusts, invulnerable units, and hero inventories.
 MEDIAN_MONSTER_HP = 5300.0
 ORB_MODE = {"I07O": "Fire", "I0NS": "Frost", "I0NT": "Shadow"}
-SULFURAS = "I0BR"
 
 # Added to the type bonus before Insanity multiplies the magical bonus.
 # Values are the map's MagicalType_Bonus / PhysicalType_Bonus adds.
@@ -260,14 +256,6 @@ def _passive_mana(items: tuple) -> dict[str, float]:
     }
 
 
-def cast_mana_back(cost: float, stats: dict) -> float:
-    return (
-        cost * stats["cast_refund"]
-        + stats["cast_refund_flat"]
-        + stats["cast_refund_mastery"] * stats["mastery"]
-    )
-
-
 def attack_mana_gain(stats: dict) -> float:
     gain = stats["attack_mana"] + stats["attack_mana_pct"] * stats["mana_max"]
     if stats["attack_mana_crit"]:
@@ -491,15 +479,6 @@ def target_hp(time: float) -> float:
     return max(0.0, 1.0 - time / FIGHT)
 
 
-def _execute_factor(stats: dict, time: float) -> float:
-    hp = target_hp(time)
-    factor = 1.0
-    for threshold, bonus in stats["executes"]:
-        if hp <= threshold:
-            factor *= 1.0 + bonus
-    return factor
-
-
 def _codes(build: Build) -> frozenset[str]:
     return frozenset(item.rawcode for item in build.items) | build.talents | build.glyphs
 
@@ -539,18 +518,6 @@ def _magic_factors(codes: frozenset[str], time: float, extra: float = 0.0) -> tu
 def _magical_multiplier(codes: frozenset[str], time: float, mastery_stat: float, extra: float = 0.0) -> float:
     base, slope = _magic_factors(codes, time, extra)
     return base + slope * mastery_stat
-
-
-def _physical_multiplier(codes: frozenset[str], time: float) -> float:
-    bonus = 1.0 + _type_add(codes, PHYSICAL_ADDS, time)
-    if "I0JA" in codes:
-        bonus *= 1.15
-    return bonus
-
-
-def _ability_cd(base: float, stats: dict, bound: bool = False) -> float:
-    temp = stats["cd_temp"] * (0.70 if bound else 1.0)
-    return max(0.5, (base * temp - stats["flat_cdr"]) / (1.0 + stats["haste"]))
 
 
 _TIMELINE: dict[tuple, tuple] = {}  # the removed Priest fight's timeline cache (kept empty for old callers)
@@ -600,10 +567,6 @@ class Sulfuras:
         return True
 
 
-def sulfuras_echo_chance(luck: float) -> float:
-    return 0.10 * (1.0 + luck)
-
-
 _LUCK_LINE = re.compile(r"(?m)^\+(\d+)% Luck\b")
 
 
@@ -627,11 +590,6 @@ def sheet_luck(build: Build) -> float:
     return luck
 
 
-def _crit_factor(chance: float, multiplier: float) -> float:
-    chance = max(0.0, min(100.0, chance)) / 100
-    return 1 + chance * (multiplier - 1)
-
-
 def score_events(*_args, **_kwargs):
     raise RuntimeError(_REMOVED)
 
@@ -649,32 +607,3 @@ stats_of = character
 
 def simulate(*_args, **_kwargs) -> Report:
     raise RuntimeError(_REMOVED)
-
-
-def _ignored_lines(item: Item) -> list[str]:
-    handled = (
-        "abilities have their base cooldown reduced",
-        "bound spell has its base cooldown reduced",
-        "Increases the damage dealt by Magical Type effects",
-        "Increases damage dealt by Magical and Physical",
-        "base attack cooldown",
-        "Critical Strike bonus damage",
-        "cooldowns of all abilities",
-        "cooldown of all abilities",
-        "base cooldown of all abilities",
-        "Stun you",
-        "stun you",
-        "Potency at double effectiveness",
-        "Magical Type effects benefit from Critical Strike",
-        "more damage to enemies below",
-        "auto-attacks by",
-    )
-    lines = []
-    for line in item.tip.split("\n"):
-        text = line.strip()
-        if not (text.startswith("Equip:") or text.startswith("Use:")):
-            continue
-        if any(phrase in text for phrase in handled):
-            continue
-        lines.append(text)
-    return lines

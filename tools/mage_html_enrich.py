@@ -1,4 +1,4 @@
-"""Re-sim Mage farm top runs for docs/sim-html/mage.html (Fire, Frost, Arcane).
+"""Re-sim Mage farm top runs for the app's pages (Fire, Frost, Arcane).
 
     MAGE_SPEC=frost python tools/mage_html_enrich.py
     MAGE_SPEC=fire MAGE_FARM=<results json> python tools/mage_html_enrich.py 10
@@ -11,7 +11,7 @@ re-sims every displayed run (top = "Shop + drop", top_shop, top_random per
 ESC points) with the report mode of the exact OpenCL kernel (farm/hybrid/mage_cl.py; the Python model was removed
 2026-12-04) and writes Report fields
 (sources, actions, stats, mana_left, bound_spell) plus in-context talent / glyph
-scans to docs/sim-html/sources/mage-<spec>-enriched.json.
+scans to app/old/mage-<spec>-enriched.json.
 
 Modeled on tools/druid_html_enrich.py. Diamond Ring binding: simulate() tries
 every button and keeps the best one; that choice is reported as bound_spell.
@@ -54,7 +54,7 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["MAGE_FARM"]) if os.environ.get("MAGE_FARM") else _default_farm()
-OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"mage-{SPEC}-enriched.json"
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "app" / "old" / f"mage-{SPEC}-enriched.json"
 TARGETS = int(os.environ.get("TARGETS", "5"))
 POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
 PRESET = os.environ.get("PRESET") or None

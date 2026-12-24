@@ -10,7 +10,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from farm.protocol import HERO_NAME, SPECS
+from farm.protocol import SPECS
 
 EXTRACT = Path(__file__).resolve().parents[1] / "extract"
 MIND_AMPLIFIER = "I0IC"
@@ -188,7 +188,3 @@ def top_talents(hero: str, spec: str) -> list[str]:
     include = set(TALENT_INCLUDE.get(hero, set())) | set(TALENT_INCLUDE.get((hero, spec), set()))
     out |= {code for code in include if code in names and code not in exclude}
     return sorted(out)
-
-
-def describe(hero: str) -> str:
-    return f"{HERO_NAME[hero]}: {table(hero)['file']}"

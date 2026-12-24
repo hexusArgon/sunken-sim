@@ -56,6 +56,13 @@ $list | Set-Content -LiteralPath (Join-Path $runs 'autostart.txt') -Encoding UTF
 Write-Host 'Приложение'
 $python = Join-Path $repo '.venv-dml\Scripts\pythonw.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw "нет Python: $python" }
+# библиотеки ботов и старого расчёта через DirectML; numpy и .gpu-deps остаются
+$old = 'torch-directml torchvision torch sympy mpmath networkx fsspec filelock jinja2 MarkupSafe pillow discord.py aiohttp aiohappyeyeballs aiosignal attrs frozenlist multidict propcache yarl idna'
+$pip = Join-Path $repo '.venv-dml\Scripts\python.exe'
+if (Test-Path -LiteralPath (Join-Path $repo '.venv-dml\Lib\site-packages\torch')) {
+    Write-Host '  убираю старые библиотеки, это может занять пару минут'
+    cmd.exe /c "`"$pip`" -m pip uninstall -y $old >nul 2>nul"
+}
 foreach ($place in 'Desktop', 'Programs') {
     $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath($place)) 'Sunken City sims.lnk'))
     $link.TargetPath = $python

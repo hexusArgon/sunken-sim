@@ -1173,7 +1173,6 @@ TALENT_NAMES = {
 
 def paladin_tables(space, items, sources) -> dict:
     """class_cl.character_tables plus the paladin-only per-piece columns and the hammer orbits."""
-    import re
 
     from sunken_sim import shadow
     from sunken_sim.stacking import stack_fields
