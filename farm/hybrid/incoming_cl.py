@@ -403,6 +403,7 @@ INC_ROW_FIELDS = r"""
 INC_ST_FIELDS = r"""
   double hp_max, hp_health, hp_next_heal, hp_cap; int hp_on, hits_on;
   double db[MAXT], dm[MAXT][INC_NG];
+  double nx_t[MAXT], nx_at; int nx_k[MAXT], nx_j, nx_ok;  /* the next attack of every dummy and of them all (dummy_note, inc_next) */
   double dinc;
   double bm_t[INC_NBM], bm_q[INC_NBM]; int bm_n;
   double seal[21];
@@ -411,7 +412,7 @@ INC_ST_FIELDS = r"""
   double tnow;  /* moment of the event being processed (class hooks without a time argument) */
   double cu_e[MAXT][5], cu_m[MAXT][5]; int cu_n[MAXT];  /* Dark Ranger's Longbow Curse A0IY (3 s) per dummy */
   double ap_e[MAXT][3][5], ap_m[MAXT][3][5]; int ap_n[MAXT][3], ap_on;  /* Apocalypse B08A / B08B / B08C (3 s) per dummy */
-  double bv_p[MAXT], bv_w[MAXT]; int bv_on, bv_g;  /* per-damage procs: pending damage instances per dummy, their time */
+  double bv_p[MAXT], bv_w[MAXT]; int bv_on, bv_g, bv_any, ca_any, tick;  /* per-damage procs: pending damage instances per dummy, their time */
   double rv_ready, rv_w; int rv_t;  /* Black Raven: the player's 2 s timer, the hero's last damage (time, dummy) */
   double dn_p[MAXT], sw_p[MAXT], dn_ready;  /* Dinokeeper / Swimsuit: pending procs per dummy; the 0.2 s cooldown */
   double cold_p[MAXT], hg_n, swarm_next, last_w;  /* Coldspine pending Magical hits; Hourglass procs; Swarm timer */
@@ -426,6 +427,7 @@ INC_ST_FIELDS = r"""
   double lk_t[3][INC_LK], lk_w[3][INC_LK]; int lk_n[3];  /* procs of the last 0.2 s: Darkflayer, Dinokeeper's Warmace, the class's */
   double cz_until, dcs_add, arc_n, bh_next, bh_until, bh_v, ig_until, sh_until, bl_until, et_until, cm_until, ht_n, ht_until, ni_c, om_acc, hl_seen;
   double ea_next, ea_per, hf_next, us_next[6], mn_a, mn_b, sl_p[MAXT], sl_w[MAXT]; int om_n, cq_z[INC_CQ];
+  double per_at, us_at;  /* the first moment of inc_periodic / inc_use at which something is due */
 #if SCN_BOSS || SCN_MOVE
   double scn0[64];
 #endif
@@ -641,6 +643,14 @@ double dummy_next(const St* s, int j, int* k) {
   return 1.0e9;
 }
 
+/* After any change of dummy j's grid (dm, db). */
+void dummy_note(St* s, int j) {
+  int k;
+  s->nx_t[j] = dummy_next(s, j, &k);
+  s->nx_k[j] = k;
+  s->nx_ok = 0;
+}
+
 void dummy_push(St* s, int j, int k, double mass) {
   if (k < INC_NG && mass > 0.0) s->dm[j][k] += mass;
 }
@@ -733,7 +743,7 @@ void inc_dyn(const Row* rc, St* s, double now) {
   if (INC_OFF || !rc->x_dyn) return;
   Row* r = (Row*)rc;
   double h = r->b_haste, a = r->b_aspd, m = r->b_mast, mg = r->b_mag, ph = r->b_phys, lk = r->b_luck;
-  double part = inc_frac(r, s);
+  double part = (X3(r, X3_I0T1 | X3_I0D5) || X5(r, X5_I009 | X5_I05E | X5_I0D8)) ? inc_frac(r, s) : 0.0;
   if (X3(r, X3_I0T1)) { a += 0.15 * part; mg += 0.06 * part; }
   if (X3(r, X3_I0D5) && part >= 0.75) h += 0.10;
   if (X3(r, X3_I0SP)) lk += 0.01 * ((s->ax_n < 17.0) ? s->ax_n : 17.0);
@@ -801,6 +811,7 @@ void inc_dyn_init(const Row* rc, St* s) {
   s->cl_acc = 0.0; s->cl_seen = 0.0; s->cq_n = 0; s->ins_until = -1.0; s->avi_until = -1.0; s->avi_next = 0.0;
   s->avi_emp[0] = 0.0; s->avi_emp[1] = 0.0; s->avi_emp[2] = 0.0; s->wd_n = 0; s->code_at = 0; s->bound_x = -1; s->x_on = 0; s->sch_on = 0;
   for (int k = 0; k < 7; k++) s->xp_next[k] = 1.0e9;
+  s->per_at = rc->x_any ? 0.0 : 1.0e9; s->us_at = (rc->x5 != 0 || X4(rc, X4_I0DR)) ? 0.0 : 1.0e9;
   if (rc->x_any) {
     const double first[7] = {0.5, 0.5, 3.0, 2.25, 1.0, 1.25, 0.0};
     const ulong bit[6] = {X4_I029, X4_I02M, X4_sor2, X4_I01Z, X4_sor8 | X4_I0IO | X4_I0DR, X4_I039};
@@ -945,10 +956,10 @@ double inc_apoc_mass(const St* s, int t, int k, double now) {
   return (m < 1.0) ? m : 1.0;
 }
 
-void inc_apoc(const Row* r, St* s, int t, double now, int k, double p) {
-  if (r->x_any && k <= 1 && now < FIGHT) s->rod_c[t][k] += p;  /* Dinokeeper's Rod: the hero's typed damage instances */
+void inc_apoc_(const Row* r, St* s, int t, double now, int k, double p) {
+  if (X4(r, X4_I0SV) && k <= 1 && now < FIGHT) s->rod_c[t][k] += p;  /* Dinokeeper's Rod: the hero's typed damage instances */
   /* Coldspine Rod: every Magical Type damage instance of the hero (the kernels call inc_apoc for them) */
-  if (k == 1 && s->bv_on && p > 0.0 && now < FIGHT && INC2(r, I2_COLD)) { s->cold_p[t] += p; s->bv_w[t] = now; }
+  if (INC2(r, I2_COLD) && k == 1 && s->bv_on && p > 0.0 && now < FIGHT) { s->cold_p[t] += p; s->bv_w[t] = now; }
   if (!(r->imask & I_APOC) || p <= 0.0 || now >= FIGHT) return;
   if (p > 1.0) p = 1.0;
   int c = 0;
@@ -962,6 +973,9 @@ void inc_apoc(const Row* r, St* s, int t, double now, int k, double p) {
   s->ap_e[t][k][c] = now + 3.0; s->ap_m[t][k][c] = p; c++;
   s->ap_n[t][k] = c;
 }
+/* most rows wear nothing that reads this damage */
+#define INC_APOC_ON(r) (((r)->imask & I_APOC) || INC2(r, I2_COLD) || X4(r, X4_I0SV))
+#define inc_apoc(r, s, t, now, k, p) do { if (INC_APOC_ON(r)) inc_apoc_(r, s, t, now, k, p); } while (0)
 
 /* the faerie fires on dummy t as armour states: w2 = P(-2), w4 = P(-4) (B08A and B08B independent) */
 void inc_apoc_w(const Row* r, const St* s, int t, double now, double* w2, double* w4) {
@@ -1002,6 +1016,7 @@ double atk_inc(const Row* r, const St* s, double now) {
 void inc_code(const Row* r, St* s, int t, double when, double n, double chance, double mult, double dealt, int echo) {
   if (INC_OFF || !s->ca_on || n <= 0.0 || when >= FIGHT) return;
   if (r->x_any) s->cl_acc += dealt;  /* the cleaves of Sunfire Sword and Windcutter */
+  s->ca_any = 1;
   if (echo == 1) s->ca_e[t] += n; else s->ca_p[t] += n;
   if (echo == 2) s->ca_q[t] += n;
   if (echo) s->ca_x[t] += dealt;
@@ -1098,10 +1113,14 @@ void inc_skyfeather(const Row* r, St* s, double dealt) {
 #else
 #define INC_BV2 (I2_SWARM | I2_COLD | I2_HOURG | I2_SCOURGE | I2_HANGED)
 #ifdef CLS_SUMMONS
-#define INC_BV_ON(r, g) (((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM)) || INC2(r, INC_BV2)) ? 1 : 0)
+#define INC_BV_ON_(r, g) ((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN | I_DINO | I_SWIM)) || INC2(r, INC_BV2))
+#define INC_BV_USE(r, g) ((g) || X3(r, X3_I0GJ) || ((r)->imask & (I_SIGIL | I_DINO | I_SWIM)) || INC2(r, INC_BV2))
 #else
-#define INC_BV_ON(r, g) (((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN)) || INC2(r, INC_BV2)) ? 1 : 0)
+#define INC_BV_ON_(r, g) ((g) || (r)->x_any || ((r)->imask & (I_SIGIL | I_RAVEN)) || INC2(r, INC_BV2))
+#define INC_BV_USE(r, g) ((g) || X3(r, X3_I0GJ) || ((r)->imask & I_SIGIL) || INC2(r, INC_BV2))
 #endif
+/* 1: on, 2: an item reads the counts per dummy, 4: Black Raven reads the last damage */
+#define INC_BV_ON(r, g) (INC_BV_ON_(r, g) ? 1 | (INC_BV_USE(r, g) ? 2 : 0) | (((r)->imask & I_RAVEN) ? 4 : 0) : 0)
 #endif
 /* Summon items (classes with summons define CLS_SUMMONS and cls_dino / cls_swim; the procs wait like the ones above):
  * - Dinokeeper's Warmace I0P2 (Func002Func005Func012Func008): an IsDamageAttack of the holder, 25% x Luck, the
@@ -1125,17 +1144,15 @@ void inc_bv_summon(St* s, int t, double when, double n) {
   if (when > s->x_now && when < FIGHT) s->x_now = when;
   if (s->sch_on && n > 0.0) s->sch_t[t] = when;  /* Frostwolf Insignia */
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
-  s->bv_p[t] += n;
-  s->bv_w[t] = when;
+  if (s->bv_on & 2) { s->bv_p[t] += n; s->bv_w[t] = when; s->bv_any = 1; }
   if (when > s->last_w) s->last_w = when;
 }
 void inc_bv(St* s, int t, double when, double n) {
   if (when > s->x_now && when < FIGHT) s->x_now = when;
   if (!s->bv_on || n <= 0.0 || when >= FIGHT) return;
-  s->bv_p[t] += n;
-  s->bv_w[t] = when;
+  if (s->bv_on & 2) { s->bv_p[t] += n; s->bv_w[t] = when; s->bv_any = 1; }
   if (when > s->last_w) s->last_w = when;
-  if (when >= s->rv_w) { s->rv_w = when; s->rv_t = t; }
+  if ((s->bv_on & 4) && when >= s->rv_w) { s->rv_w = when; s->rv_t = t; }
 }
 
 /* Legacy of the Hanged (stun 1.5 s) with probability p on dummy j at now: that share of its attacks before
@@ -1153,6 +1170,7 @@ void inc_stun_for(St* s, int j, double now, double p, double dur) {
     s->dm[j][i] -= moved;
     s->dm[j][kn] += moved;
   }
+  dummy_note(s, j);
 }
 
 void inc_stun(St* s, int j, double now, double p) { inc_stun_for(s, j, now, p, 1.5); }
@@ -1218,7 +1236,7 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->bm_n = 0; s->ice_ready = 0.0;
   for (int j = 0; j < MAXT; j++) { s->cu_n[j] = 0; s->ap_n[j][0] = 0; s->ap_n[j][1] = 0; s->ap_n[j][2] = 0; }
   s->ap_on = (r->imask & I_APOC) ? 1 : 0;
-  s->bv_on = 0; s->bv_g = 0;  /* the class sets them: bv_g = its Blood Violence glyph bit, bv_on = INC_BV_ON */
+  s->bv_any = 0; s->ca_any = 0; s->bv_on = 0; s->bv_g = 0;  /* the class sets them: bv_g = its Blood Violence glyph bit, bv_on = INC_BV_ON */
   for (int j = 0; j < MAXT; j++) { s->bv_p[j] = 0.0; s->bv_w[j] = 0.0; }
   s->rv_ready = 0.0; s->rv_w = -1.0; s->rv_t = 0;
   for (int j = 0; j < MAXT; j++) { s->dn_p[j] = 0.0; s->sw_p[j] = 0.0; }
@@ -1227,12 +1245,16 @@ void inc_init(const Row* r, St* s, int targets, int cls_hp, int cls_hits) {
   s->noarm = 0; s->hg_n = 0.0; s->swarm_next = 1.25; s->last_w = 0.0;
   for (int j = 0; j < MAXT; j++) { s->ca_p[j] = 0.0; s->ca_e[j] = 0.0; s->ca_q[j] = 0.0; s->ca_x[j] = 0.0; s->ca_d[j] = 0.0; }
   s->ca_on = !INC_OFF; s->ax_n = 0.0;
+  /* the items whose effects inc_bv_flush works out at every step, not only after damage, a cast or at a set time */
+  s->tick = (r->x_dyn || X3(r, X3_I065 | X3_I0DJ | X3_I0NF) || X4(r, X4_I0E4 | X4_I0SV | X4_I00N | X4_I0D9 | X4_I0GT | X4_I01F | X4_I00O | X4_I09F)
+             || X5(r, X5_I0J5 | X5_I05B | X5_I068 | X5_I0CW) || INC2(r, I2_SWARM | I2_COLD) || (r->imask & (I_RAVEN | I_DINO | I_SWIM))) ? 1 : 0;
   for (int k = 0; k <= 20; k++) s->seal[k] = 0.0;
   s->seal[0] = 1.0;
   for (int j = 0; j < MAXT; j++) {
     s->db[j] = 0.2 * (double)(j % 5 + 1);
     for (int k = 0; k < INC_NG; k++) s->dm[j][k] = 0.0;
     if (j < targets) s->dm[j][0] = 1.0;
+    dummy_note(s, j);
   }
 }
 void inc_echo_curse(const Row* r, St* s, double now);
@@ -1246,7 +1268,7 @@ void inc_ice(const Row* r, St* s, int t, double now, double w, int freeze);
 void cls_chill(const Row* r, St* s, int t, double when, double p);
 /* Chromatic Hourglass: the class's Q ability is cut by 20% of its cooldown cd per proc while it cools down;
  * returns the new ready time (consumes the procs gathered by inc_bv_flush) */
-double inc_hourglass(const Row* r, St* s, double now, double ready, double cd) {
+double inc_hourglass_(const Row* r, St* s, double now, double ready, double cd) {
   double n = s->hg_n, arc = s->arc_n;
   s->hg_n = 0.0; s->arc_n = 0.0;
   if (now < s->x_now) now = s->x_now;
@@ -1269,6 +1291,9 @@ double inc_hourglass(const Row* r, St* s, double now, double ready, double cd) {
   double v = ready - 0.20 * cd * n;
   return (v > now) ? v : now;
 }
+/* most rows have none of its items: the cooldown argument is not even computed for them */
+#define INC_HG_ON(r) (X4(r, X4_uflg) || INC2(r, I2_HOURG) || X5(r, X5_ARC | X5_I02T))
+#define inc_hourglass(r, s, now, ready, cd) (INC_HG_ON(r) ? inc_hourglass_(r, s, now, ready, cd) : (ready))
 void inc_start(const Row* r, St* s);
 #ifdef CLS_SUMMONS
 void cls_dino(const Row* r, St* s, int t, double when, double w);
@@ -1302,6 +1327,7 @@ void taken_event(const Row* r, St* s, double now, double m, double axe);
 #endif
 #ifndef CLS_SRC
 #define CLS_SRC(s, id) (((s)->seen & (1UL << (id))) ? (s)->src[id] : 0.0)
+#define CLS_SEEN(s) ((s)->seen)  /* the bits of the ledger's lines in use */
 #endif
 #ifndef CLS_AXE
 #define CLS_AXE(s) 0.0
@@ -1349,6 +1375,7 @@ void inc_cast(const Row* r, St* s, double now, int spell) {
       /* Earthshaper (Spell_Types_Effects): - 1 s, - 2 s of a Physical cast; one that ends the wait fires at once and
        * leaves 4 s - the excess over the 0.01 s timer it has just started */
       double cut = (f & 8) ? 2.0 : 1.0;
+      s->us_at = 0.0;
       if (s->ea_next - now <= cut) { s->ea_next = now + 0.01; s->ea_per = 4.0 - (cut - 0.01); }
       else s->ea_next -= cut;
     }
@@ -1449,7 +1476,8 @@ void inc_pet_hit(const Row* r, St* s, double raw, double n, int t, double now) {
   item_dmg(r, s, N_XU, ((raw + pot * inc_thorn(r, 1)) * (1.0 + pet) * k - pot) * n, t, now, 0, n);
 }
 /* the Use buttons that hit, the summons and the mana, up to `upto` */
-void inc_use(const Row* r, St* s, double upto) {
+int inc_use(const Row* r, St* s, double upto) {
+  if (upto < s->us_at && !X5(r, X5_I05B | X5_I068 | X5_I0CW)) return 0;  /* nothing is due */
   const int targets = r->targets;
   double speed = 1.0 + inc_x_sspeed(r) + (INC2(r, I2_PACK) ? 0.25 : 0.0) + (INC2(r, I2_HUNTM) ? 0.15 : 0.0);
   while (s->hf_next <= upto && s->hf_next < FIGHT) {
@@ -1506,6 +1534,8 @@ void inc_use(const Row* r, St* s, double upto) {
     }
     s->us_next[5] = (tk == 0.0 && X5(r, X5_I0TN)) ? 2.25 : 1.0e9;
   }
+  s->us_at = (s->hf_next < s->ea_next) ? s->hf_next : s->ea_next;
+  for (int u = 0; u < 6; u++) if (s->us_next[u] < s->us_at) s->us_at = s->us_next[u];
   /* mana: pressed when there is room for it (or less than half is left) */
   double room = r->mana_max - 200.0, half_ = 0.5 * r->mana_max;
   if (X5(r, X5_I05B) && upto >= s->mn_a && s->mana <= ((room > half_) ? room : half_)) {
@@ -1517,9 +1547,11 @@ void inc_use(const Row* r, St* s, double upto) {
     s->mana = (s->mana + 200.0 < r->mana_max) ? s->mana + 200.0 : r->mana_max;
     if (s->hp_on) hp_add(s, -200.0);
   }
+  return 1;
 }
 /* what the items deal on their own up to the time `upto` */
-void inc_periodic(const Row* r, St* s, double primary, double upto) {
+int inc_periodic(const Row* r, St* s, double primary, double upto) {
+  if (upto < s->per_at && !X4(r, X4_I01F) && s->wd_n == 0) return 0;  /* nothing is due */
   const int targets = r->targets;
   const double each = 1.0 / (double)targets;
   const double gap[6] = {0.5, 0.5, 3.0, 2.25, 1.0, 1.25};
@@ -1547,6 +1579,8 @@ void inc_periodic(const Row* r, St* s, double primary, double upto) {
       }
     }
   }
+  s->per_at = 1.0e9;
+  for (int k = 0; k < 6; k++) if (s->xp_next[k] < s->per_at) s->per_at = s->xp_next[k];
   /* the Spirit of Aviana: 25 + 3 x level every 0.45 s; an empowered attack: 35 x level more by the hero */
   while (X4(r, X4_I01F) && s->avi_next < s->avi_until && s->avi_next <= upto && s->avi_next < FIGHT) {
     double tk = s->avi_next;
@@ -1564,10 +1598,11 @@ void inc_periodic(const Row* r, St* s, double primary, double upto) {
       s->wd_next[k] += 1.4;
       inc_helper(r, s, 25.0 + floor(0.10 * cls_dcs(r, s, tk)), 0, tk, s->wd_m[k]);
     }
+  return 1;
 }
 double inc_total(const St* s, ulong mask) {
   double v = 0.0;
-  for (int id = 0; id < NSRC; id++) if (mask & (1UL << id)) v += CLS_SRC(s, id);
+  for (ulong m = mask & CLS_SEEN(s); m != 0UL; m &= m - 1UL) { int id = 63 - (int)clz(m & (~m + 1UL)); v += CLS_SRC(s, id); }
   return v;
 }
 #ifndef CLS_SUMMON_SRC
@@ -1585,9 +1620,13 @@ void inc_x_flush(const Row* r, St* s, double primary, int final) {
     s->sg_base = s->x_seen = inc_total(s, INC_SRC_ALL & ~(1UL << N_XS));
     s->rod_seen = inc_total(s, CLS_SUMMON_SRC | (1UL << N_XU));
   }
+  int did = s->cq_n != 0;
   if (s->cq_n) inc_cast_flush(r, s, primary);
-  inc_periodic(r, s, primary, now);
-  if (r->x5 != 0 || X4(r, X4_I0DR)) { inc_use(r, s, now); inc_dyn(r, s, now); }
+  did |= inc_periodic(r, s, primary, now);
+  if (r->x5 != 0 || X4(r, X4_I0DR)) {
+    did |= inc_use(r, s, now);
+    if (did) inc_dyn(r, s, now);  /* otherwise nothing has changed since the one above */
+  }
   if (X4(r, X4_I0E4))
     for (int t = 0; t < r->targets; t++)
       if (s->sl_p[t] > 0.0) { double w = s->sl_p[t]; s->sl_p[t] = 0.0; inc_sledge(r, s, t, s->sl_w[t], w); }
@@ -1805,7 +1844,8 @@ void cls_on_code(const Row* r, St* s, int t, double when, double own, double ech
 #define CLS_ECHO_DMG(r, s, t, when, w, hit)
 #endif
 void inc_code_flush(const Row* r, St* s, double primary) {
-  if (INC_OFF || !s->ca_on) return;
+  if (INC_OFF || !s->ca_on || !s->ca_any) return;
+  s->ca_any = 0;
   for (int t = 0; t < r->targets; t++) {
     double p = s->ca_p[t], e = s->ca_e[t], n = p + e;
     if (n <= 0.0) continue;
@@ -1894,11 +1934,13 @@ void inc_bv_flush_(const Row* r, St* s, double primary, int final) {
     s->rv_ready = when + 2.0;
     item_magic(r, s, N_RAVEN, 7.0 * 30.0, s->rv_t, when, 7.0);
   }
+  double scourge = 0.0, scourge_when = 0.0;
+  if (s->bv_any) {
+  s->bv_any = 0;
   double c = chance01(0.03 * s->lm);
   int kind = (r->imask & I_BRM) ? 1 : (r->imask & I_BRP) ? 2 : 0;
   double base = (20.0 + 1.6 * primary) * ((kind != 0) ? 1.5 : 1.0);
-  double scourge = 0.0, scourge_when = 0.0;
-  for (int t = 0; t < MAXT; t++) {
+  for (int t = 0; t < r->targets; t++) {
     if (s->bv_p[t] <= 0.0) continue;
     double n = s->bv_p[t], w = n * c, when = s->bv_w[t];
     s->bv_p[t] = 0.0;
@@ -1921,6 +1963,7 @@ void inc_bv_flush_(const Row* r, St* s, double primary, int final) {
     }
     if (r->imask & I_SIGIL) item_dmg(r, s, N_SIGIL, (50.0 + 2.0 * primary) * w, t, when, 0, w);
   }
+  }
   /* Crown of the Scourgelord: the n065 dummy's Carrion Swarm (from the hero towards the target) crosses every dummy;
    * PreDamage_Dummies has the hero deal 0.75 x (AGI + STR + INT) DISEASE to each unit it hits */
   if (scourge > 0.0)
@@ -1936,6 +1979,7 @@ void inc_bv_flush_(const Row* r, St* s, double primary, int final) {
     }
 #ifdef CLS_SUMMONS
   /* Dinokeeper: the expected procs of this flush (one damage event), at most one (the 0.2 s cooldown) */
+  if (!(r->imask & (I_DINO | I_SWIM))) return;
   double dn = 0.0, dn_when = 0.0;
   for (int t = 0; t < MAXT; t++) if (s->dn_p[t] > 0.0) { dn += s->dn_p[t]; dn_when = s->bv_w[t]; }
   if (dn > 0.0) {
@@ -1958,6 +2002,8 @@ void inc_bv_flush_(const Row* r, St* s, double primary, int final) {
 #endif
 }
 void inc_bv_flush(const Row* r, St* s, double primary, int final) {
+  /* nothing was left to deal, nothing is due and no item works at every step */
+  if (!final && !s->tick && !s->ca_any && !s->bv_any && s->cq_n == 0 && s->x_now < s->per_at && s->x_now < s->us_at) return;
   inc_bv_flush_(r, s, primary, final);
 #if SCN_BOSS || SCN_MOVE
   /* the scenarios' multipliers of all damage of the player (PreDamage_Increase, the last lines): Dragonslayer x 1.15 against
@@ -2126,6 +2172,7 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
     for (int i = 0; i < INC_NG; i++) s->dm[j][i] = (i + lead < INC_NG) ? s->dm[j][i + lead] : 0.0;
     s->db[j] += 0.5 * (double)lead;
   }
+  dummy_note(s, j);
 }
 
 /* Spellcasts: Crown of the Highlord 3% max HP, Holy Scepter 2% max HP, Amber's Gaze 50 (doubled < 40%),
@@ -2198,11 +2245,12 @@ double inc_next(St* s, int targets, int* hit_j, int* hit_k) {
   double next = 1.0e9;
   *hit_j = -1; *hit_k = -1;
   if (s->hits_on) {
-    for (int j = 0; j < targets; j++) {
-      int k;
-      double t = dummy_next(s, j, &k);
-      if (t < next) { next = t; *hit_j = j; *hit_k = k; }
+    if (!s->nx_ok) {
+      s->nx_ok = 1; s->nx_at = 1.0e9; s->nx_j = -1;
+      for (int j = 0; j < targets; j++) if (s->nx_t[j] < s->nx_at) { s->nx_at = s->nx_t[j]; s->nx_j = j; }
     }
+    next = s->nx_at;
+    if (s->nx_j >= 0) { *hit_j = s->nx_j; *hit_k = s->nx_k[s->nx_j]; }
   }
   if (s->hp_on && s->hp_next_heal < next) next = s->hp_next_heal;
   if (s->hp_on && s->ida_next < s->ida_end && s->ida_next < next) next = s->ida_next;

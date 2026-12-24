@@ -1,7 +1,7 @@
 """Run a full farm job locally with every fight on OpenCL from the command line (the app, docs/app.md, starts it too).
 
     .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero priest --spec shadow --top 80
-    .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero mage --spec frost --top 100 --workers 4
+    .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero mage --spec frost --top 100
 
 Every class and spec (farm/hybrid/opencl_route.py).  Data (checkpoints,
 results, runtime.json) go to sunken-sim-runs/<hero>-<spec>-opencl-top<N>/.  Running the same command again resumes
@@ -65,9 +65,9 @@ def main() -> int:
     ap.add_argument("--esc-points", type=int, default=-1, help="ESC points to spend (default: 2 per level)")
     ap.add_argument("--esc", default="", help="ESC stats the points may go to, comma separated (default: all; sunken_sim/esc.py)")
     ap.add_argument("--pool", default="mixed", choices=("mixed", "shop", "drop"), help="where the items come from")
-    ap.add_argument("--workers", type=int, default=4, help="worker processes, each with its own OpenCL context")
-    ap.add_argument("--span", type=int, default=16384,
-                    help="chunks per span; admitted chunks bunch at the start, small spans share their refinement")
+    ap.add_argument("--workers", type=int, default=1, help="worker processes, each with its own OpenCL context")
+    ap.add_argument("--span", type=int, default=1 << 20,
+                    help="chunks per task of a worker")
     ap.add_argument("--targets", type=int, default=5)
     ap.add_argument("--name", default="", help="data folder name (default <hero>-<spec>-opencl-top<N>)")
     ap.add_argument("--data", default="", help="explicit data folder (overrides --name)")

@@ -660,6 +660,7 @@ void hold_dummy(St* s, int j, double until) {
   int kn = (int)ceil((until - s->db[j]) / 0.5 - 1e-9);
   if (kn >= INC_NG) kn = INC_NG - 1;
   for (int i = 0; i < kn; i++) { s->dm[j][kn] += s->dm[j][i]; s->dm[j][i] = 0.0; }
+  dummy_note(s, j);
 }
 
 /* ---- incoming-layer hooks ---- */

@@ -28,7 +28,7 @@ import re
 
 import numpy as np
 
-from farm.hybrid import incoming_cl as INC
+from farm.hybrid import class_cl as C, incoming_cl as INC, together
 from sunken_sim.esc import hero_level
 from farm.hybrid.class_cl import level_items, level_opts, scenario_opts
 
@@ -753,6 +753,7 @@ double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; re
 double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(p_armor(r, s, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
 #define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
+#define CLS_SEEN(s) ((s)->dseen)
 #define N_AUTO SRC_AUTO
 #define N_SPLASH SRC_SPLASH
 #define N_SULF SRC_SULF
@@ -2021,7 +2022,7 @@ class PriestCL:
                 buf(np.asarray(tlpoints, dtype=np.int32).reshape(n, NP))]
         kernel.set_args(np.int32(n), np.int32(self.targets), np.int32(mode), *args,
                         *self.tab_args, *self._exp_args(), self.out_dps, self.out_group, self.out_status, self.out_miss)
-        cl.enqueue_nd_range_kernel(self.queue, kernel, (n,), None)
+        cl.enqueue_nd_range_kernel(self.queue, kernel, *C.launch_size(self.cl, self.device, kernel, n))
         out = self._read(n)
         del args
         return out
@@ -2046,7 +2047,7 @@ class PriestCL:
         self._ensure(n)
         self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args, *self._exp_args(),
                              self.out_dps, self.out_group, self.out_status, self.out_miss)
-        cl.enqueue_nd_range_kernel(self.queue, self.k_bare, (n,), None)
+        cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
         dps, group, status, miss = self._read(n)
         self.counts["bare_rows"] += n
         zeros = np.zeros((1, NP), dtype=np.int32)
@@ -2123,7 +2124,7 @@ class PriestCL:
                 buf(np.asarray(gmasks, dtype=np.uint32)), buf(np.asarray(points, dtype=np.int32).reshape(n, NP))]
         self.k_pick.set_args(np.int32(n), np.int32(self.targets), np.int32(mode), *args, *self.tab_args,
                              *self._exp_args(), self.out_dps, self.out_group, self.out_status, self.out_miss)
-        cl.enqueue_nd_range_kernel(self.queue, self.k_pick, (n,), None)
+        cl.enqueue_nd_range_kernel(self.queue, self.k_pick, *C.launch_size(self.cl, self.device, self.k_pick, n))
         out = self._read(n)
         del args
         return out
@@ -2170,7 +2171,7 @@ class PriestCL:
             obufs = {k: cl.Buffer(self.ctx, mf.WRITE_ONLY, v.nbytes) for k, v in outs.items()}
             self.k_report.set_args(np.int32(1), np.int32(self.targets), *bufs, *self.tab_args, *self._exp_args(),
                                    *[obufs[k] for k in outs])
-            cl.enqueue_nd_range_kernel(self.queue, self.k_report, (1,), None)
+            cl.enqueue_nd_range_kernel(self.queue, self.k_report, *C.launch_size(self.cl, self.device, self.k_report, 1))
             for k, v in outs.items():
                 cl.enqueue_copy(self.queue, v, obufs[k])
             self.queue.finish()
@@ -2204,9 +2205,12 @@ class PriestCL:
 
     def scores(self, chunk: int, builds: list, mode: int = 0) -> list[float]:
         """Exact values for (talents, glyphs, points dict[, timeline points dict]) of one chunk."""
+        share = together.ask()  # among other searches the fights join a common launch (farm.hybrid.together)
+        return share((chunk, builds, mode)) if share else self.score_rows([chunk] * len(builds), builds, mode)
+
+    def score_rows(self, chunks: list, builds: list, mode: int = 0) -> list[float]:
         from sunken_sim.esc import ESC_ATTRS
 
-        chunks = [chunk] * len(builds)
         tm = [talent_mask(b[0]) for b in builds]
         gm = [glyph_mask(b[1]) for b in builds]
         pts = [[int(b[2].get(a, 0)) for a in ESC_ATTRS] for b in builds]
@@ -2215,7 +2219,7 @@ class PriestCL:
         out = [float(v) for v in dps]
         for j in np.nonzero((status != 0) | ~np.isfinite(dps))[0]:
             b = builds[int(j)]
-            out[int(j)] = self.oracle_fight(chunk, b[0], b[1], b[2], b[3] if len(b) > 3 else None, mode)
+            out[int(j)] = self.oracle_fight(chunks[int(j)], b[0], b[1], b[2], b[3] if len(b) > 3 else None, mode)
             self.counts["oracle_rows"] += 1
         return out
 

@@ -545,6 +545,7 @@ double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; re
 double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(m_armor(r, s, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) dadd(s, id, v)
 #define CLS_SRC(s, id) (((s)->dseen & (1UL << (id))) ? (s)->dsrc[id] : 0.0)
+#define CLS_SEEN(s) ((s)->dseen)
 
 double cls_primary(const Row* r) { return r->intel; }
 /* Ancient Voodoo Doll: the Mage's debuffs on dummy t (Chill, Freeze, Living Bomb) */
@@ -2361,7 +2362,7 @@ def engine_module(engine):
 
 
 # ---------------------------------------------------------------- farm worker
-TARGET_LAUNCH_S = 0.25   # stay far below the Windows GPU watchdog (TDR, 2 s)
+TARGET_LAUNCH_S = 0.6   # stay far below the Windows GPU watchdog (TDR, 2 s)
 FIRST_LAUNCH = 4096
 MAX_LAUNCH = 1 << 20
 WORKER_CHECK_ROWS = 24
@@ -2424,54 +2425,59 @@ def candidates(dps: np.ndarray, group: np.ndarray, snapshot: dict) -> np.ndarray
     return np.nonzero(keep)[0]
 
 
+ADMIT_TOGETHER = 48  # sets refined side by side: their fights share the launches
+
+
 def _admit(engine, space, chunks, dps, group, order) -> dict:
     """Refine the rows that pass the gate, in the given order. interrupted: the chunk a stop request came at."""
     import time
 
     from farm import runner as R
+    from farm.hybrid.together import refine_many
 
     out = {"hits": [], "fights": 0, "refined": 0, "refine_s": 0.0, "errors": 0, "error": "", "interrupted": None}
-    for j in order:
-        chunk = int(chunks[j])
+    order = list(order)
+    at = 0
+    while at < len(order):
         if R._STOP is not None and R._STOP.is_set():
             # Rows before this candidate are final (non-candidates are rejected by
             # construction); resume rescans from here and claims it then.
-            out["interrupted"] = chunk
+            out["interrupted"] = int(chunks[order[at]])
             break
-        bare = float(dps[j])
-        group_name = GROUP_NAMES[int(group[j])]
-        try:
-            if not R.claim_item_bars(bare, group_name, chunk):
+        let_in = []
+        while at < len(order) and len(let_in) < ADMIT_TOGETHER:
+            j = order[at]
+            at += 1
+            chunk, bare, group_name = int(chunks[j]), float(dps[j]), GROUP_NAMES[int(group[j])]
+            try:
+                if R.claim_item_bars(bare, group_name, chunk):
+                    let_in.append((chunk, bare, group_name, tuple(R._ITEMS[c] for c in space.decode(chunk)[0])))
+            except Exception as exc:
+                out["errors"] += 1
+                out["error"] = out["error"] or f"{chunk}: {exc}"
+        t1 = time.perf_counter()
+        got = refine_many(engine, [(chunk, equipped, space.talents, space.glyphs, space.picks_without, space.picks_with,
+                                    space.glyph_picks) for chunk, _bare, _group, equipped in let_in])
+        out["refine_s"] += time.perf_counter() - t1
+        for (chunk, bare, group_name, equipped), (value, exc) in zip(let_in, got):
+            if exc is not None:
+                out["errors"] += 1
+                out["error"] = out["error"] or f"{chunk}: {exc}"
                 continue
-            codes = space.decode(chunk)[0]
-            equipped = tuple(R._ITEMS[c] for c in codes)
-            sources = [R._SOURCES.get(item.rawcode, "drop") for item in equipped]
-            args = (equipped, space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
-            t1 = time.perf_counter()
-            total, talent_codes, glyph_codes, points, extra = engine.refine(chunk, *args)
-            out["refine_s"] += time.perf_counter() - t1
+            total, talent_codes, glyph_codes, points, extra = value
             out["refined"] += 1
             out["fights"] += extra
-            if isinstance(points, dict):
-                esc_full = dict(points)
-            else:
-                crit, potency, luck, mastery = points
-                esc_full = {"crit": crit, "potency": potency, "luck": luck, "mastery": mastery}
             out["hits"].append({
                 "dps": total,
                 "item_dps": bare,
                 "fights": extra + 1,
                 "chunk": chunk,
                 "group": group_name,
-                "items": [{"name": item.name, "code": item.rawcode, "source": source}
-                          for item, source in zip(equipped, sources)],
+                "items": [{"name": item.name, "code": item.rawcode, "source": R._SOURCES.get(item.rawcode, "drop")} for item in equipped],
                 "talents": sorted(space.talent_names.get(code, code) for code in talent_codes),
                 "glyphs": sorted(space.glyph_names.get(code, code) for code in glyph_codes),
-                "points": esc_full,
+                "points": dict(points) if isinstance(points, dict) else dict(zip(("crit", "potency", "luck", "mastery"), points)),
             })
-        except Exception as exc:
-            out["errors"] += 1
-            out["error"] = out["error"] or f"{chunk}: {exc}"
     return out
 
 
@@ -2560,11 +2566,10 @@ def eval_span(start: int, stop: int) -> dict:
 
 
 # ---------------------------------------------------------------- job entry
-# Refinement (talents, glyphs, greedy ESC) also runs on the device, so a few
-# workers keep the GPU busy; spans stay small because admissions bunch at the
-# start of the space (200 of 825 Top-80 admissions in the first 100k chunks).
-DEFAULT_WORKERS = 4
-DEFAULT_SPAN = 16384
+# One process: a second one only makes the card switch between them (gfx1030, 2026-12-25: 284k sets a second from one
+# process, 210k from two or four). The sets the gate lets in are refined side by side in big launches (_admit).
+DEFAULT_WORKERS = 1
+DEFAULT_SPAN = 1 << 20
 PREFLIGHT_ROWS = 256
 PREFLIGHT_FULL = 256
 

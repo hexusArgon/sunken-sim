@@ -1393,7 +1393,7 @@ class BerserkerCL(C.ExactCL):
                 buf(np.asarray(gmasks, dtype=np.uint32)), buf(pts), buf(pts)]
         self.k_rows_any.set_args(np.int32(n), np.int32(self.targets), *args, *self.tab_args, *self._pow_args(),
                                  self.out_dps, self.out_group, self.out_status, self.out_mb, self.out_me)
-        cl.enqueue_nd_range_kernel(self.queue, self.k_rows_any, (n,), None)
+        cl.enqueue_nd_range_kernel(self.queue, self.k_rows_any, *C.launch_size(self.cl, self.device, self.k_rows_any, n))
         out = self._read5(n)
         del args
         return out
@@ -1412,7 +1412,7 @@ class BerserkerCL(C.ExactCL):
         self._ensure(n)
         self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args, *self._pow_args(),
                              self.out_dps, self.out_group, self.out_status, self.out_mb, self.out_me)
-        self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, (n,), None)
+        self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
         dps, group, status, mb, me = self._read5(n)
         self.counts["bare_rows"] += n
 
@@ -1466,7 +1466,7 @@ class BerserkerCL(C.ExactCL):
                 buf(np.asarray(gmasks, dtype=np.uint32)), buf(np.asarray(points, dtype=np.int32).reshape(n, C.NP))]
         kernel.set_args(np.int32(n), np.int32(self.targets), *args, *self.tab_args, *self._pow_args(),
                         self.out_dps, self.out_group, self.out_status, self.out_mb, self.out_me, *extra_out)
-        cl.enqueue_nd_range_kernel(self.queue, kernel, (n,), None)
+        cl.enqueue_nd_range_kernel(self.queue, kernel, *C.launch_size(self.cl, self.device, kernel, n))
         out = self._read5(n)
         del args
         return out

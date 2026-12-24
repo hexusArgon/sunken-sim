@@ -21,7 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
-SCAN_S, LONGEST = 6.0, 60.0  # seconds of one sample: at least, at most
+SCAN_S, LONGEST = 12.0, 60.0  # seconds of one sample: at least, at most
 
 
 # ---- in the workers
@@ -41,17 +41,25 @@ def strongest(start: int, stop: int) -> list[tuple[float, int]]:
     return [(float(dps[j]), start + int(j)) for j in dps.argsort()[-4:]]
 
 
-def refine(chunk: int) -> tuple:
+def refine(chunks: list) -> list[tuple]:
+    """The sets are refined side by side, as in a run (mage_cl._admit)."""
     from farm import runner as R
     from farm.hybrid import mage_cl
+    from farm.hybrid.together import refine_many
 
     space, engine = R._SPACE, mage_cl._worker_engine()
-    codes = space.decode(chunk)[0]
-    _dps, talents, glyphs, points, fights = engine.refine(
-        chunk, tuple(R._ITEMS[c] for c in codes), space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
-    if not isinstance(points, dict):
-        points = dict(zip(("crit", "potency", "luck", "mastery"), points))
-    return codes, tuple(talents), tuple(glyphs), points, fights
+    codes = [space.decode(c)[0] for c in chunks]
+    out = []
+    for own, (value, error) in zip(codes, refine_many(engine, [
+            (chunk, tuple(R._ITEMS[c] for c in own), space.talents, space.glyphs, space.picks_without, space.picks_with, space.glyph_picks)
+            for chunk, own in zip(chunks, codes)])):
+        if error is not None:
+            raise error
+        _dps, talents, glyphs, points, fights = value
+        if not isinstance(points, dict):
+            points = dict(zip(("crit", "potency", "luck", "mastery"), points))
+        out.append((own, tuple(talents), tuple(glyphs), points, fights))
+    return out
 
 
 def batches(builds: list, sizes: tuple) -> list[float]:
@@ -80,8 +88,8 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=150)
     ap.add_argument("--targets", type=int, default=5)
     ap.add_argument("--pool", default="mixed")
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--span", type=int, default=16384)
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--span", type=int, default=131072)
     ap.add_argument("--scenario", default="")
     ap.add_argument("--data", default="", help="cache folder")
     ap.add_argument("--seconds", type=float, default=SCAN_S, help="length of each of the two samples")
@@ -173,7 +181,8 @@ def main() -> int:
         rows = sum(r["done"] - r["start"] for r in scans)
         best = [x for f in [pool.submit(strongest, *place(i + 7)) for i in range(16)] for x in f.result()]
         chunks = list(dict.fromkeys(c for _d, c in sorted(best, reverse=True)))[:48]
-        built, refine_each = flood(refine, lambda i: (chunks[i % len(chunks)],), args.seconds, 2 * args.workers)
+        groups, refine_each = flood(refine, lambda i: (chunks,), args.seconds, args.workers)
+        built, refine_each = [b for g in groups for b in g], refine_each / len(chunks)
         small, large = pool.submit(batches, [b[:4] for b in built[:16]], (128, 2048)).result()
         if gone["stop"]:
             return 1

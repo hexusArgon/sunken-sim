@@ -18,6 +18,7 @@ import re
 
 import numpy as np
 
+from farm.hybrid import together
 from sunken_sim.esc import hero_level
 
 NF = 15
@@ -269,6 +270,22 @@ def scenario_opts() -> list[str]:
     return [known[x] for x in known if x in names]
 
 
+def launch_size(cl, device, kernel, n: int) -> tuple:
+    """Global and local size of a launch of n fights (kernels return at once above n).
+
+    A CPU driver (pocl) keeps the private memory of a whole work-group on one thread's stack: left to itself it makes
+    groups of up to 4096 fights and a big fight state overflows the stack: 16 there. A graphics card works in waves of 32
+    or 64: groups of one wave were up to a fifth faster than the driver's own 256 (gfx1030, 2026-12-25)."""
+    if device.type & cl.device_type.CPU:
+        local = 16
+    else:
+        info = cl.kernel_work_group_info
+        local = int(kernel.get_work_group_info(info.PREFERRED_WORK_GROUP_SIZE_MULTIPLE, device))
+        if not 1 <= local <= int(kernel.get_work_group_info(info.WORK_GROUP_SIZE, device)):
+            return (n,), None
+    return ((n + local - 1) // local * local,), (local,)
+
+
 class ExactCL:
     """One compiled kernel pair (item-only scan, full fights) plus catalog tables."""
 
@@ -339,13 +356,7 @@ class ExactCL:
         return dps, group, status
 
     def _launch(self, kernel, n: int) -> None:
-        """A CPU driver (pocl) keeps the private memory of a whole work-group on one thread's stack: left to itself it
-        makes groups of up to 4096 fights and a big fight state overflows the stack. Groups of 16 there; a GPU chooses."""
-        if self.device.type & self.cl.device_type.CPU:
-            local = 16
-            self.cl.enqueue_nd_range_kernel(self.queue, kernel, ((n + local - 1) // local * local,), (local,))
-        else:
-            self.cl.enqueue_nd_range_kernel(self.queue, kernel, (n,), None)
+        self.cl.enqueue_nd_range_kernel(self.queue, kernel, *launch_size(self.cl, self.device, kernel, n))
 
     def bare(self, start: int, n: int):
         self._ensure(n)
@@ -506,18 +517,22 @@ class ExactCL:
     def glyph_mask(self, codes) -> int:
         return mask_of(codes, self.GLYPH_BITS, self.NO_EFFECT)
 
-    def scores(self, chunk: int, builds: list) -> list[float]:
+    def scores(self, chunk: int, builds: list, mode: int = 0) -> list[float]:
+        share = together.ask()  # among other searches the fights join a common launch (farm.hybrid.together)
+        return share((chunk, builds, mode)) if share else self.score_rows([chunk] * len(builds), builds, mode)
+
+    def score_rows(self, chunks: list, builds: list, mode: int = 0) -> list[float]:
         from sunken_sim.esc import ESC_ATTRS
 
         tm = [self.talent_mask(b[0]) for b in builds]
         gm = [self.glyph_mask(b[1]) for b in builds]
         pts = [[int(b[2].get(a, 0)) for a in ESC_ATTRS] for b in builds]
         tlp = [[int((b[3] if len(b) > 3 and b[3] is not None else b[2]).get(a, 0)) for a in ESC_ATTRS] for b in builds]
-        dps, _group, status = self.rows([chunk] * len(builds), tm, gm, pts, tlp)
+        dps, _group, status = self.rows(chunks, tm, gm, pts, tlp)
         out = [float(v) for v in dps]
         for j in np.nonzero((status != 0) | ~np.isfinite(dps))[0]:
             b = builds[int(j)]
-            out[int(j)] = self.oracle_fight(chunk, b[0], b[1], b[2], b[3] if len(b) > 3 else None)
+            out[int(j)] = self.oracle_fight(chunks[int(j)], b[0], b[1], b[2], b[3] if len(b) > 3 else None)
             self.counts["oracle_rows"] += 1
         return out
 

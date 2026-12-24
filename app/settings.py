@@ -13,7 +13,7 @@ from sunken_sim.esc import ESC_ATTRS, ESC_CAP, slots_at
 STATIC = Path(__file__).resolve().parent / "static"
 POOLS = ("mixed", "shop", "drop")
 LIMITS = {"top": (10, 250), "targets": (1, 8), "workers": (1, 8), "shown": (1, 20), "budget": (0, 10080), "level": (1, 15), "esc_points": (0, 220)}
-DEFAULTS = {"top": 150, "targets": 5, "workers": 4, "shown": 20, "budget": 0, "boss": False, "moving": False,
+DEFAULTS = {"top": 150, "targets": 5, "workers": 1, "shown": 20, "budget": 0, "boss": False, "moving": False,
             "pool": "mixed", "polish": True, "add": [], "force": [], "ban": [], "on": [], "off": [],
             "level": 15, "esc_points": None, "esc": [], "gone": [], "title": ""}  # esc_points None: two per level; esc []: every stat
 

@@ -19,14 +19,17 @@ import time
 
 import numpy as np
 
+from farm.hybrid import together
+
 SEEDS = {"top": 8, "top_shop_random": 4, "top_shop": 4, "top_random": 4}
 ALLOWED = {"top": None, "top_shop_random": "shop_random", "top_shop": "shop", "top_random": "drop"}
 POOL_LISTS = {"mixed": tuple(ALLOWED), "shop": ("top", "top_shop"), "drop": ("top", "top_random")}
 POOL_SOURCES = {"mixed": {"shop", "drop", "legendary"}, "shop": {"shop", "legendary"}, "drop": {"drop", "legendary"}}
 PAIR_ITEMS = 32      # items of the pair swaps: the best single swaps
 NEIGHBOURS = 48      # sextuples around the best build that get the full refinement
+LEADERS = 4          # builds whose talents, glyphs and points every listed sextuple tries in the end
 ROWS = 1024          # rows of one launch at first; grows while a launch stays under LAUNCH_S (Windows watchdog)
-LAUNCH_S = 0.25
+LAUNCH_S = 0.4
 EPS = 1.0 + 1e-9
 
 
@@ -53,6 +56,27 @@ class Climber:
 
     # ---- fights
     def values(self, builds) -> np.ndarray:
+        share = together.ask()  # climbs that go side by side share the launches (farm.hybrid.together)
+        return share(builds) if share else self.launch(builds)
+
+    def side_by_side(self, jobs: list) -> list:
+        """The results of the callables; their fights share the launches. The first exception is raised."""
+
+        def answer(requests: list) -> list:
+            d = self.launch([b for r in requests for b in r])
+            at, out = 0, []
+            for r in requests:
+                out.append(d[at:at + len(r)])
+                at += len(r)
+            return out
+
+        got = together.run_together(jobs, answer)
+        for _value, error in got:
+            if error is not None:
+                raise error
+        return [value for value, _error in got]
+
+    def launch(self, builds) -> np.ndarray:
         out = []
         at = 0
         while at < len(builds):
@@ -294,11 +318,11 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
         return (tuple(sorted(index[i["code"]] for i in row["items"])), tuple(sorted(tcode.get(t, t) for t in row["talents"])),
                 tuple(sorted(gcode.get(g, g) for g in row["glyphs"])), tuple(int(row["points"].get(a, 0)) for a in ESC_ATTRS))
 
-    def to_row(build, value):
+    def to_row(build, value, item_dps):
         nonlocal serial
         serial -= 1
         b, t, g, p = build
-        return {"dps": value, "item_dps": float(c.values([(b, (), (), c.zero)])[0]), "fights": 0, "chunk": serial,
+        return {"dps": value, "item_dps": item_dps, "fights": 0, "chunk": serial,
                 "group": build_group([src[i] for i in b]),
                 "items": [{"name": full.pieces[i].name, "code": full.pieces[i].code, "source": src[i]} for i in b],
                 "talents": sorted(space.talent_names.get(x, module.TALENT_NAMES.get(x, x)) for x in t),
@@ -319,21 +343,19 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 return forced <= set(b) and (group is None or build_group([src[i] for i in b]) == group)
 
             best = None
-            for n, row in enumerate(spread(rows, SEEDS[name]), start=1):
-                build = of_row(row)
-                value = float(c.values([build])[0])
+            seeds = spread(rows, SEEDS[name])
+            for row, value in zip(seeds, c.values([of_row(row) for row in seeds])):
                 if abs(value - row["dps"]) > 1e-6 * abs(row["dps"]):
                     raise RuntimeError(f"{name}: row {row['dps']} came out as {value}")
-                build, value = c.climb(build, pool, ok)
+            climbed = c.side_by_side([lambda b=of_row(row): c.climb(b, pool, ok) for row in seeds])
+            for n, (row, (build, value)) in enumerate(zip(seeds, climbed), start=1):
                 found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
                 best = max(best or (0.0, None), (value, build), key=lambda x: x[0])
                 say(f"polishing {name}: start {n}, {row['dps']:.0f} -> {value:.0f}, best {best[0]:.0f}, fights {c.fights:,}")
             while True:  # a neighbour that ends above the best build becomes the new start
                 before = best[0]
-                for build, value in c.around(best[1], pool, ok, NEIGHBOURS):
-                    if build[0] in found:
-                        continue
-                    build, value = c.refine(build, value)
+                near = [b for b in c.around(best[1], pool, ok, NEIGHBOURS) if b[0][0] not in found]
+                for build, value in c.side_by_side([lambda b=b: c.refine(*b) for b in near]):
                     found[build[0]] = (value, build)
                     best = max(best, (value, build), key=lambda x: x[0])
                 if best[0] <= before * EPS:
@@ -342,10 +364,28 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
                 best = max(best, (value, build), key=lambda x: x[0])
                 say(f"polishing {name}: neighbours of the best, {before:.0f} -> {best[0]:.0f}, fights {c.fights:,}")
+        # one sextuple can stop at different talents, glyphs and points: the listed ones also try those of the leaders
+        for _ in range(2):
+            ranked = sorted(found.values(), key=lambda x: -x[0])
+            listed = {}
+            for group in {ALLOWED[name] for name in POOL_LISTS[job.get("pool", "mixed")]}:
+                rows = [x for x in ranked if group is None or build_group([src[i] for i in x[1][0]]) == group]
+                listed.update((x[1][0], x) for x in rows[:keep])
+            styles = list(dict.fromkeys(b[1:] for _v, b in ranked[:LEADERS]))
+            tries = [(items, talents, g, p) for items in listed for t, g, p in styles for talents in c.dressed(items, t)[:1]
+                     if (talents, g, p) != listed[items][1][1:]]
+            better = False
+            for build, value in c.side_by_side([lambda b=b: c.refine(b) for b in tries]):
+                if value > found[build[0]][0] * EPS:
+                    found[build[0]] = (value, build)
+                    better = True
+            if not better:
+                break
     except Stopped:
         stopped = True
     c.stop = lambda: False  # the bare DPS of the finished builds still needs fights
-    new = [to_row(b, v) for v, b in found.values()]
+    bare = c.values([(b[0], (), (), c.zero) for _v, b in found.values()])
+    new = [to_row(b, v, float(d)) for (v, b), d in zip(found.values(), bare)]
     for name in ALLOWED:
         old = payload.get(name) or []
         group = ALLOWED[name]

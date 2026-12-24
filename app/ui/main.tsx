@@ -9,7 +9,7 @@ import { QueueView, share, stopping } from "./queue";
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent).filter(Boolean);
 
 function loadDraft(): Draft {
-  try { return { ...emptyDraft(), ...JSON.parse(localStorage.getItem("draft") || "{}") }; } catch { return emptyDraft(); }
+  try { return { ...emptyDraft(), ...JSON.parse(localStorage.getItem("draft-2") || "{}") }; } catch { return emptyDraft(); }
 }
 
 // The run that goes now, on every page.
@@ -34,7 +34,7 @@ function App() {
   const [lost, setLost] = useState(false);
   const [draft, putDraft] = useState<Draft>(loadDraft);
   const doneBefore = useRef("");
-  const setDraft = (d: Draft) => { putDraft(d); try { localStorage.setItem("draft", JSON.stringify(d)); } catch { /* the form still works */ } };
+  const setDraft = (d: Draft) => { putDraft(d); try { localStorage.setItem("draft-2", JSON.stringify(d)); } catch { /* the form still works */ } };
 
   const loadRuns = useCallback(() => get<Summary[]>("/api/runs").then(setRuns, () => setLost(true)), []);
   const refresh = useCallback(async () => {

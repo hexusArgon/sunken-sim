@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import pickle
 import re
+from pathlib import Path
 
 from farm.paths import data_dir
 from farm.protocol import grouped
@@ -169,19 +171,18 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
 
 
 def _scan_order(hero: str, pieces: list) -> list:
-    """Dragon Sentinel: items with their own branch in the GPU kernel come first.
+    """Items that add much work to a fight come first (extract/item-cost.json, tools/item_cost.py).
 
-    The unranking changes the lowest piece indices slowest, so neighbouring chunks (one GPU wave) then share
-    these items and run the same branches. The set of builds and every build's DPS are unchanged; only the chunk
-    numbering (and with it the cache digest) is different.
+    The unranking changes the lowest piece indices slowest, so neighbouring sets share these items and differ in the light
+    ones. A graphics card runs 32 neighbouring fights in step and does the work of every item any of them wears. The sets
+    and every DPS are the same in any order; only their numbers (and the cache digest) are different.
     """
-    if hero != "dragon_sentinel":
+    path = Path(__file__).resolve().parents[1] / "extract" / "item-cost.json"
+    cost = json.loads(path.read_text(encoding="utf-8")).get(hero, {}) if path.exists() else {}
+    if not cost:
         return pieces
-    from farm.hybrid.dragon_sentinel_cl import SPECIAL_BITS
-
-    key = [piece for piece in pieces if piece.code in SPECIAL_BITS]
-    rest = [piece for piece in pieces if piece.code not in SPECIAL_BITS]
-    return key + rest
+    usual = sorted(cost.values())[len(cost) // 2]
+    return sorted(pieces, key=lambda piece: (-cost.get(piece.code, usual), piece.code))
 
 
 def _digest(pieces, talents, glyphs, picks_with, items) -> str:

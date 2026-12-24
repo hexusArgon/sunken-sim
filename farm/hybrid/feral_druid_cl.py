@@ -986,6 +986,7 @@ double cls_dcs(const Row* r, const St* s, double when) { (void)s; (void)when; re
 double cls_enh(const Row* r, St* s, int t, double when) { return INC_ENH(tkt(s, P_PLAIN, t, when, 0)); }
 #define CLS_ADD_SRC(s, id, v) add_src((s)->q, id, v)
 #define CLS_SRC(s, id) (((s)->q->seen & (1UL << (id))) ? (s)->q->src[id] : 0.0)
+#define CLS_SEEN(s) ((s)->q->seen)
 
 double cls_primary(const Row* r) { return r->agi; }
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }

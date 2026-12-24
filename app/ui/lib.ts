@@ -54,7 +54,7 @@ export async function post<T = unknown>(path: string, value: unknown = null, sig
 }
 
 export const DEFAULTS: Omit<Settings, "hero" | "spec"> = {
-  top: 150, targets: 5, boss: false, moving: false, pool: "mixed", polish: true, workers: 4, shown: 20, budget: 0, add: [], force: [], ban: [], on: [], off: [], level: 15, esc_points: null, esc: [], gone: [], title: "",
+  top: 150, targets: 5, boss: false, moving: false, pool: "mixed", polish: true, workers: 1, shown: 20, budget: 0, add: [], force: [], ban: [], on: [], off: [], level: 15, esc_points: null, esc: [], gone: [], title: "",
 };
 export const POOL_NAME: Record<string, string> = { mixed: "Shop + drop", shop: "Shop only", drop: "Drops only" };
 export const num = (v: number) => Math.round(v).toLocaleString("en-US");
