@@ -822,7 +822,7 @@ The rest of the "Not modelled" list of 2026-12-23 and what a second audit of the
   mana, health thresholds, Bloodlord's Regalia or attack speed.
 - **Glyphs**: Arc Striking I0EN in every class (each attack: the Q - 0.25 s - 8% of the rest; Q casts refund 40% of the cost; x 1.4
   with Maelstrom's Fury, x 1.4 under the Q charge of Runic Gauntlets); Hellfire I0H3 in the 19 classes that had it as "no effect";
-  Renewal I0H4 and Class Mastery I0HB can be evaluated but are not in the search pool.
+  Renewal I0H4 and Class Mastery I0HB, both in the search pool since 2026-12-24 (user decision).
 - **Class stuns** for Colossal Sledgehammer in every class that has them (`inc_stunned`): Blazing Shield, Obsidian Worldbreaker,
   Blessed Hammer, Hellscream, Zap, Mind Spike, Niuzao's Power Strike, Cheap Shot, Starfire on a rooted target; Darkspear Vestment
   I0U3 and Cenarion Guardian's Stave I0UZ also hold the dummies.

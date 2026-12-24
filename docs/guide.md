@@ -130,7 +130,7 @@ Potency прибавляется к удару после базы умения 
 
 Предметы выбранного боя, таланты и глифы в канвасе сортируются по убыванию DPS этой специализации из листа. Число берётся из однослотового замера на листе. У предмета с режимом берётся DPS этого режима.
 
-В перебор глифов и в таблицу глифов не входят лечение, снижение входящего урона, выживание, призыв и эффекты, которые не поднимают собственный урон героя: Astral Shift, Beastfury, Bloodthirst, Class Mastery, Commandership, Crippling, Dampening, Deep Healing, Devotion, Diamond Skin, Lightforce, Magic Find, Mana Shield, Protecting, Provoking, Recovery, Renewal, Replenishment, Siphoning, Trepidation.
+В перебор глифов и в таблицу глифов не входят лечение, снижение входящего урона, выживание, призыв и эффекты, которые не поднимают собственный урон героя: Astral Shift, Beastfury, Bloodthirst, Commandership, Crippling, Dampening, Deep Healing, Devotion, Diamond Skin, Lightforce, Magic Find, Mana Shield, Protecting, Provoking, Recovery, Replenishment, Siphoning, Trepidation. Class Mastery и Renewal в переборе с 2026-12-24 (решение пользователя): Class Mastery даёт героям на ловкость +20% урона на 4 с после Q, Renewal лечит с кастов и поднимает урон через вещи и таланты, которым нужно лечение.
 
 ## Копии
 
