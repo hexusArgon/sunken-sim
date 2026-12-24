@@ -218,6 +218,9 @@ class ServerTest(unittest.TestCase):
     def test_pages_and_old_reports(self):
         with urllib.request.urlopen(self.url + "/", timeout=20) as r:
             self.assertIn("app.js", r.read().decode())
+        for path, kind in (("/app.js", "text/javascript"), ("/app.css", "text/css"), ("/icon.png", "image/png"), ("/api/data", "application/json")):
+            with urllib.request.urlopen(self.url + path, timeout=20) as r:
+                self.assertTrue(r.headers["Content-Type"].startswith(kind))
         code, rows = self.ask("/api/runs")
         old = [r for r in rows if r["old"]]
         self.assertGreater(len(old), 30)

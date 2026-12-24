@@ -23,6 +23,24 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 
+def wait_stdin_closed() -> bool:
+    """Block until the other end of the stdin pipe is gone; False when that cannot be told."""
+    if os.name != "nt":
+        while os.read(0, 4096):
+            pass
+        return True
+    # No blocking read on Windows: the worker processes look at the same pipe when they start and would wait for it.
+    import ctypes
+    import msvcrt
+
+    peek = ctypes.WinDLL("kernel32", use_last_error=True).PeekNamedPipe
+    peek.argtypes = [ctypes.c_void_p] * 2 + [ctypes.c_uint32] + [ctypes.c_void_p] * 3
+    handle = msvcrt.get_osfhandle(0)
+    while peek(handle, None, 0, None, None, None):
+        time.sleep(1)
+    return ctypes.get_last_error() == 109  # ERROR_BROKEN_PIPE
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hero", required=True, choices=("mage", "priest", "shaman", "paladin", "druid", "berserker", "death_knight", "demon_hunter", "dragon_sentinel", "feral_druid", "hunter", "monk", "necromancer", "warrior", "rogue", "siren", "tidewarrior", "tinker", "warlock", "windmaster", "witch_doctor"))
@@ -138,10 +156,9 @@ def main() -> int:
     threading.Thread(target=watch, daemon=True).start()
     if args.watch_stdin:
         def orphan():
-            while os.read(0, 4096):
-                pass
-            print("the app is closed: pausing with checkpoint", flush=True)
-            box["stop"] = True
+            if wait_stdin_closed():
+                print("the app is closed: pausing with checkpoint", flush=True)
+                box["stop"] = True
 
         threading.Thread(target=orphan, daemon=True).start()
     print(f"{args.hero} {args.spec} Top-{args.top}: {total:,} chunks -> {data}", flush=True)

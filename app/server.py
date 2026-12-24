@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import mimetypes
 import re
 import threading
 import time
@@ -16,6 +15,9 @@ from app.results import Results
 NAME = "sunken-sims"
 FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.png": "icon.png", "/favicon.ico": "icon.ico",
          "/api/data": "data.json"}
+# not mimetypes: on Windows it reads the registry, where .js is often text/plain, and the browser then refuses the script
+KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+         ".json": "application/json; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon"}
 _PREVIEW = threading.Lock()
 
 
@@ -88,10 +90,7 @@ class Handler(BaseHTTPRequestHandler):
             if not path.exists():
                 self._send(404, b"", "text/plain")
                 return
-            kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-            if kind.startswith("text/") or kind.endswith(("javascript", "json")):
-                kind += "; charset=utf-8"
-            self._send(200, path.read_bytes(), kind)
+            self._send(200, path.read_bytes(), KINDS[path.suffix])
         elif url.path == "/api/hello":
             self._json({"app": NAME})
         elif url.path == "/api/queue":
