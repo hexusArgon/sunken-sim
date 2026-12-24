@@ -834,10 +834,27 @@ Fixed on the way: the timed buffs of 2026-12-23 worked on the sheet before the c
 Visage and class bonuses fell out of builds with such a buff); a stun of 3 s and more pushed a dummy's next attack off the grid of
 the hit stream and it never attacked again.
 
+## Last audit: every class, spec, talent, item (2026-12-24)
+
+Every pool item with an effect line, every talent of every spec outside its pool, and the strongest builds of all 59 specs (a
+climb over items, talents, glyphs and points) were read against the triggers. Fixed:
+
+- **0.2 s timers** (`inc_lock`): Darkflayer, Dinokeeper's Warmace and the Berserker's Axe Mastery fired once per event instead of
+  once per 0.2 s; builds that hit very often were up to 40% too strong.
+- **Paladin**: Blessed Hammer stuns only with the talent Judgement (it did for everyone for one day).
+- **Priest**: the talent Dark Evangelism (8% x Luck per heal on the hero: Mind Spike + 10%, at most 10 charges).
+- **Hit stream**: Sand Aura (Tol'vir Desert Ring) 15% and Frost Aura (Frostguard) 18% fewer enemy attacks, the Curse of Oblivion's
+  Edge (2.5 s of misses).
+- **Healing**: Queen's Scepter, Living Wand, Robes of the Lifebinder, Blood Mage Orb (a Blood Globe per Q, taken at once; the
+  Necromancer's globes with their own effects), Witchwood Staff.
+
+Seen and left as on the map: Thorim's Hand for the Intelligence heroes multiplies where the tooltip adds: 10000+ DPS in a full
+build. Sanguine Gaze drops the damage above 6000; the kernel keeps it (under 1%).
+
 ## Not modelled (2026-12-24)
 
 - By the map they give the wearer nothing in solo: Tribal Feather Crown I0VC (another healed hero), the button of Sarthas
   I0HU (allies only), I07F's discharge (casts of other heroes), Berserker I0U4 (kills), Shaman I0QO (Chain Heal is not cast).
-- Armour and invulnerability buttons, taunts, trophies on kills, the 3 health per second of Pirate Hat.
+- Healing, armour and invulnerability buttons, the freeze of Cap of the Frozen Tundra (needs mitigated damage), taunts, trophies on kills, the 3 health per second of Pirate Hat.
 - Glyphs outside the search pool other than Renewal and Class Mastery (Bloodthirst, Commandership, Trepidation, Devotion).
 - Siren's Viper Sting stun: the dummies stay above 50% mana.

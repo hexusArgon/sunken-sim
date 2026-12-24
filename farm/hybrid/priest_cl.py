@@ -110,6 +110,7 @@ KERNEL = r"""
 #define T_RENW (1u<<8)
 #define T_RADI (1u<<9)
 #define T_SPAN (1u<<10)
+#define T_DEVA (1u<<11)  /* Dark Evangelism I0PT */
 
 /* glyphs */
 #define CLS_NO_AP 1  /* Battle Frenzy is an uptime in the sheet */
@@ -261,7 +262,7 @@ typedef struct {
   int hn, nw, armed, status, nb;
   int has[NS];
   /* the direct path */
-  int direct, renew_tick;
+  int direct, renew_tick; double deva;
   double lm, ins_acc;
   double dsrc[NSRC]; int dord[NSRC]; int dnord; ulong dseen;
   double chill_exp[MAXT], cold_acc[MAXT];
@@ -735,7 +736,11 @@ void cls_taken(const Row* r, St* s, double now, double m, double axe) { (void)r;
 double cls_hit(const Row* r, St* s, double now) { (void)r; (void)s; (void)now; return 1.0; }
 double cls_heal_mod(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
 double cls_heal_flat(const Row* r, St* s) { (void)r; (void)s; return 0.0; }
-void cls_own_heal(const Row* r, St* s, double total) { (void)r; (void)s; (void)total; }
+/* Dark Evangelism (trigger Healing): a heal of the Priest on a hero, 8% x Luck: a charge, at most 10; Mind Spike takes
+ * them all, + 10% damage each */
+void cls_own_heal(const Row* r, St* s, double total) {
+  if (TM(r, T_DEVA) && total > 0.0) { double v = s->deva + chance01(0.08 * s->lm); s->deva = (v < 10.0) ? v : 10.0; }
+}
 /* lifesteal: attack_heal already restores it (heal_plain); no class effect reads it (2026-12-17: was healed twice) */
 void cls_lifesteal(const Row* r, St* s, double amount) { (void)r; (void)s; (void)amount; }
 void cls_attacked(const Row* r, St* s, int j, double now, double m) { (void)r; (void)s; (void)j; (void)now; (void)m; }
@@ -812,7 +817,9 @@ void pdeal(St* s, const Row* r, double when, int kind, double hits, int tsp, dou
   double raw = 0.0, base;
   int id, ak = 2, typedk = 1, pooled = 1, mallet = 1, plain = 0, magic = 1;
   switch (kind) {
-    case K_MIND: raw = (80.0 + 1.50 * intel) * (1.0 + 0.01 * r->ad) * (X4(r, X4_I0SI) ? 1.25 : 1.0); id = SRC_MIND; break;
+    case K_MIND: raw = (80.0 + 1.50 * intel) * (1.0 + 0.01 * r->ad) * (X4(r, X4_I0SI) ? 1.25 : 1.0); id = SRC_MIND;
+      if (TM(r, T_DEVA)) { raw *= 1.0 + 0.10 * s->deva; s->deva = 0.0; }
+      break;
     case K_VOID: raw = (85.0 + 0.15 * r->mana_max) * (1.0 + 0.007 * intel); id = SRC_VOID; break;
     case K_NAARU: raw = (25.0 + 0.40 * intel) * (SP_DISC ? 0.75 : 1.0); id = SRC_NAARU; break;
     case K_SWP: raw = (15.0 + 0.30 * intel) * sm; id = SRC_SWP; break;
@@ -1040,10 +1047,10 @@ NI double fight(const Row* tl, const Row* sc, int bound, Comp* c, int comp, int*
   s.duration = TM(tl, T_LINK) ? 12.0 : 10.0;
   s.seq = 0u; s.hn = 0; s.nw = 0; s.armed = 0; s.status = 0; s.nb = 0;
   /* the direct path: tl == sc (value_of) */
-  s.direct = sc->direct; s.lm = 1.0 + sc->luck; s.tnow = 0.0; s.dnord = 0; s.dseen = 0UL; s.ins_acc = 0.0; s.renew_tick = 0;
+  s.direct = sc->direct; s.lm = 1.0 + sc->luck; s.tnow = 0.0; s.dnord = 0; s.dseen = 0UL; s.ins_acc = 0.0; s.renew_tick = 0; s.deva = 0.0;
   for (int t = 0; t < MAXT; t++) { s.chill_exp[t] = 0.0; s.cold_acc[t] = 0.0; }
   if (s.direct) {
-    inc_init(sc, &s, sc->targets, TM(sc, T_INSA) ? 1 : 0, 0);
+    inc_init(sc, &s, sc->targets, TM(sc, T_INSA | T_DEVA) ? 1 : 0, 0);
     s.bv_g = GM(sc, G_BLOOD) ? 1 : 0;
     s.bv_on = INC_BV_ON(sc, s.bv_g);
     if (TM(sc, T_INSA)) push(&s, 1.0, E_INSA);
@@ -1454,7 +1461,7 @@ NI int sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const in
   /* the direct path: anything of the incoming layer, a map fix or Insanity in the build (docs/priest.md) */
   r->direct = !INC_OFF && (r->x_any || r->imask != 0UL || r->im2 != 0.0 || r->pool_flat != 0.0 || r->voodoo != 0.0
               || r->armor_pen != 0.0 || (mask & (S_ORB | S_SULF | S_VOID | S_ICLV)) != 0UL || GM(r, G_BLOOD)
-              || TM(r, T_INSA));
+              || TM(r, T_INSA | T_DEVA));
   return 0;
 }
 
@@ -1664,7 +1671,7 @@ SPECIAL_BITS = {
 }
 TALENT_BITS = {
     "I0KF": 0, "I0HL": 1, "I0PU": 2, "I0PS": 3, "I0HP": 4, "I0SA": 5, "I0SB": 6, "I0SC": 7,
-    "I0KG": 8, "I0MJ": 9, "I0KH": 10,
+    "I0KG": 8, "I0MJ": 9, "I0KH": 10, "I0PT": 11,
 }
 GLYPH_BITS = {
     "I0EN": 17, "I0H4": 18, "I0HB": 19,
@@ -1685,7 +1692,7 @@ MODEL_FIX_ITEMS = frozenset({"I07W", "I08P", "I06O", "I041", "I0DC", "ram1", "I0
                              "I06K", "I07U", "I0BR", "I07O", "I07Y", "I055", "I0NT", "I0QN", "lgdh", "I08J"})
 MODEL_FIX_GLYPHS = frozenset({"I0H6"})
 _FLAT_HEALTH = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
-NO_EFFECT = {"I0PT"}  # Arc Striking, Dark Evangelism: read nowhere in the fight
+NO_EFFECT = frozenset()
 SPECS = {"shadow": 0, "discipline": 1, "holy": 2}
 TALENT_NAMES = {"I0KF": "Dark Torment", "I0HL": "Psychic Link", "I0PU": "Insanity", "I0PS": "Catharsis",
                 "I0HP": "Cosmic Horrors", "I0SA": "Clairvoyance", "I0SB": "Answered Prayers", "I0SC": "Touch of the Naaru",

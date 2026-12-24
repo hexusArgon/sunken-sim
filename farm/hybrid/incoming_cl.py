@@ -204,6 +204,7 @@ INC_BITS4 = {
     "I0SG": 34,   # Priest: the Naaru 4 s longer
     "I0SH": 35,   # Priest: Radiance - 2 s
     "I0SI": 36,   # Priest: Mind Spike x 1.25
+    "I08V": 38,   # Living Wand: heals + 25% on a hero at or below 40% health
     "I0RX": 37,   # Feral Druid: entering a form + 20 Mastery 10 s, leaving it restores 20% max mana
 }
 # Item effects of 2026-12-24: bits of Row.x5 (pinc column 20): the Use buttons and what the second audit found.
@@ -260,6 +261,13 @@ INC_BITS5 = {
     "I0HZ": 41,   # Motion-powered Enhancer Cape: x 1.12 while moving
     "I0GL": 42,   # Stone of Jordan: DamageIncrease + 0.25 against bosses
     "wild": 43,   # Gladiator's Warmace: + 0.13 against bosses
+    # the last audit (2026-12-24)
+    "I0II": 44,   # Tol'vir Desert Ring: Sand Aura, the enemies attack 15% slower
+    "I08L": 45,   # Frostguard: Frost Aura, 18% slower
+    "I0JL": 46,   # Oblivion's Edge: a cast on an enemy Curses it: its attacks miss for 2.5 s
+    "I01E": 47,   # Blood Mage Orb: a Q cast leaves a Blood Globe: 15% max health (Healing Type), taken at once
+    "I0SS": 48,   # Witchwood Staff: a spell on a friendly unit: 50 + 15% of the missing health (Healing Type)
+    "I0SO": 49,   # Robes of the Lifebinder: + 15% Healing Power for every hero at or below 40% health
 }
 # the glyphs I0EN, I0H4, I0HB and I0H3 as bits of x5 (set in inc_sheet_ex) and their bits in the GLYPH_BITS of the classes
 # (Hellfire: Mage and Priest have it in their own kernels, bit 4)
@@ -316,7 +324,7 @@ NINC = 21
 HIT_FACTOR = {"I07A": 0.88, "I07C": 0.87, "I0IS": 0.84, "I0SU": 0.84, "I0DL": 0.82, "evtl": 0.95, "rwiz": 0.95,
               "rump": 0.95, "dust": 0.95, "I051": 0.92, "I0BM": 0.90, "I0U9": 0.90}
 RECV_MOD = {"I0C4": 0.15, "I06I": 0.18, "I05V": 0.10, "fgrd": -0.30, "I025": -0.50, "oven": 0.12}
-OWN_EXTRA = {"I06I": 0.12}            # Husk of Nordrassil: 30% for the hero's own Healing Type effects
+OWN_EXTRA = {"I06I": 0.12, "I080": 0.15}  # Husk of Nordrassil: 30% for the hero's own Healing Type effects; Queen's Scepter
 HT_ATTACK = {"I0NE": (0.0, 0.03), "I06F": (10.0, 0.01)}  # attacks restore flat + % max HP (Healing Type)
 REGEN_MAXHP = {"I06L": 0.01, "modt": 0.01}
 HEAL_FLAT = {"I07D": 8.0, "I062": 5.0, "rde3": 3.0, "I03N": 5.0}
@@ -415,7 +423,8 @@ INC_ST_FIELDS = r"""
   double xp_next[7]; int cq_i[INC_CQ], cq_n; double cq_t[INC_CQ];
   double ins_until, avi_until, avi_next, avi_emp[3], wd_e[INC_WD], wd_next[INC_WD], wd_m[INC_WD]; int wd_n, code_at, sch_on, bound_x, x_on;
   double sch_t[MAXT];
-  double dcs_add, arc_n, bh_next, bh_until, bh_v, ig_until, sh_until, bl_until, et_until, cm_until, ht_n, ht_until, ni_c, om_acc, hl_seen;
+  double lk_t[3][INC_LK], lk_w[3][INC_LK]; int lk_n[3];  /* procs of the last 0.2 s: Darkflayer, Dinokeeper's Warmace, the class's */
+  double cz_until, dcs_add, arc_n, bh_next, bh_until, bh_v, ig_until, sh_until, bl_until, et_until, cm_until, ht_n, ht_until, ni_c, om_acc, hl_seen;
   double ea_next, ea_per, hf_next, us_next[6], mn_a, mn_b, sl_p[MAXT], sl_w[MAXT]; int om_n, cq_z[INC_CQ];
 #if SCN_BOSS || SCN_MOVE
   double scn0[64];
@@ -425,7 +434,7 @@ INC_ST_FIELDS = r"""
   double ca_p[MAXT], ca_e[MAXT], ca_q[MAXT], ca_x[MAXT], ca_c[MAXT], ca_m[MAXT], ca_d[MAXT], ca_w[MAXT]; int ca_on;  /* pending code attacks (inc_code) */
 """
 
-INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#ifndef SCN_BOSS\n#define SCN_BOSS 0\n#endif\n#ifndef SCN_MOVE\n#define SCN_MOVE 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n#define INC_XB 40\n#define INC_CQ 12\n#define INC_WD 24\n" + _defines() + r"""
+INC_HEAD = "#ifndef INC_OFF\n#define INC_OFF 0\n#endif\n#ifndef SCN_BOSS\n#define SCN_BOSS 0\n#endif\n#ifndef SCN_MOVE\n#define SCN_MOVE 0\n#endif\n#define INC_NG 8\n#define INC_NBM 160\n#define INC_XB 40\n#define INC_CQ 12\n#define INC_WD 24\n#define INC_LK 8\n" + _defines() + r"""
 /* The engine takes armour off DAMAGE_TYPE_NORMAL only; DAMAGE_TYPE_DISEASE gets the plain armour from PreDamage_Increase
  * (Func041). ENHANCED (the Sulfuras echo, cleaves), MAGIC ("Spell Damage" of the map's legend) and UNIVERSAL ignore it.
  * INC_ENH(x): the armour factor x of ENHANCED / MAGIC damage (INC_OFF: the frozen Part A model kept it). */
@@ -765,7 +774,8 @@ void inc_dyn_init(const Row* rc, St* s) {
     r->luck = r->b_luck; r->potency = r->b_pot; r->lifesteal = r->b_ls; r->CLS_DCS_ROW = r->b_dcs;
   }
   for (int b = 0; b < 6; b++) s->xb_n[b] = 0;
-  s->dcs_add = 0.0; s->arc_n = 0.0; s->bh_next = 0.0; s->bh_until = -1.0; s->bh_v = 0.0; s->ig_until = -1.0; s->sh_until = -1.0;
+  s->lk_n[0] = 0; s->lk_n[1] = 0; s->lk_n[2] = 0;
+  s->cz_until = -1.0; s->dcs_add = 0.0; s->arc_n = 0.0; s->bh_next = 0.0; s->bh_until = -1.0; s->bh_v = 0.0; s->ig_until = -1.0; s->sh_until = -1.0;
   s->bl_until = -1.0; s->et_until = -1.0; s->cm_until = -1.0; s->ht_n = 0.0; s->ht_until = -1.0; s->ni_c = 0.0; s->om_acc = 0.0;
   s->om_n = 0; s->hl_seen = 0.0; s->ea_per = 4.0; s->mn_a = 0.0; s->mn_b = 0.0;
   s->ea_next = X5(rc, X5_I0AL) ? 4.0 : 1.0e9;
@@ -798,6 +808,19 @@ double inc_cmast(const Row* r, const St* s) {
   if (!X5(r, X5_CMAST) || s->x_now >= s->cm_until) return 0.0;
   return (X5(r, X5_I0VB) || cls_primary(r) == r->agi) ? 0.20 : 0.0;
 }
+/* an effect behind a 0.2 s timer: p = its chance in this event, returns the chance that it fires: the timer must have run
+ * out, i.e. no proc in the last 0.2 s (each earlier one with its own probability; they exclude one another) */
+double inc_lock(St* s, int b, double now, double p) {
+  double busy = 0.0;
+  int c = 0;
+  for (int k = 0; k < s->lk_n[b]; k++)
+    if (now < s->lk_t[b][k] + 0.2 - 1e-9) { s->lk_t[b][c] = s->lk_t[b][k]; s->lk_w[b][c] = s->lk_w[b][k]; busy += s->lk_w[b][c]; c++; }
+  double w = p * ((busy < 1.0) ? 1.0 - busy : 0.0);
+  if (c == INC_LK) { s->lk_w[b][c - 1] += w; s->lk_t[b][c - 1] = now; }  /* full: the last two share the later time */
+  else { s->lk_t[b][c] = now; s->lk_w[b][c] = w; c++; }
+  s->lk_n[b] = c;
+  return w;
+}
 /* a stun of the class on dummy t: Colossal Sledgehammer deals 100 per stun with the next flush (inc_x_flush); the class
  * itself decides whether it holds the dummy's attacks. dur > 0: the stun of an item, the dummy waits */
 void inc_stunned(const Row* r, St* s, int t, double now, double w, double dur) {
@@ -810,6 +833,7 @@ double inc_x_heal(const Row* r, const St* s) {
   double v = 0.0;
   if (X3(r, X3_I0IW)) v += 0.04 * xb_count(s, 5, s->tnow);
   if (X5(r, X5_I085) && inc_frac(r, s) > 0.70) v += 0.20;
+  if ((X5(r, X5_I0SO) || X4(r, X4_I08V)) && hero_ratio((St*)s, 0.0) <= 0.40) v += (X5(r, X5_I0SO) ? 0.15 : 0.0) + (X4(r, X4_I08V) ? 0.25 : 0.0);
   return v;
 }
 /* the DamageIncrease entries of the items for the hero's damage on dummy i (Void Hunter's x 0.95 on the unmarked
@@ -1308,6 +1332,11 @@ void inc_cast(const Row* r, St* s, double now, int spell) {
       if (X5(r, X5_I0QU)) s->sh_until = now + 12.0;
       if (X5(r, X5_I054)) s->bl_until = now + 12.0;
     }
+    if ((f & 2) && X5(r, X5_I0JL)) s->cz_until = now + 2.5;
+#ifndef CLS_OWN_GLOBE  /* the Necromancer's Blood Globes do more: its kernel */
+    if ((f & 1) && X5(r, X5_I01E) && s->hp_on) heal_mod(r, s, 0.15 * s->hp_max, 1.0, 1, 1, 1);
+#endif
+    if ((f & 64) && X5(r, X5_I0SS) && s->hp_on) heal_mod(r, s, 50.0 + 0.15 * (s->hp_max - s->hp_health), 1.0, 1, 1, 1);
     if (X5(r, X5_I00C) && (f & 16) && s->hp_on) heal_plain(s, 0.07 * (s->hp_max - s->hp_health));
     if (X5(r, X5_I0AL)) {
       /* Earthshaper (Spell_Types_Effects): - 1 s, - 2 s of a Physical cast; one that ends the wait fires at once and
@@ -1564,11 +1593,11 @@ void inc_x_flush(const Row* r, St* s, double primary, int final) {
     if (r->targets > 1 && d > 0.0) CLS_ADD_SRC(s, N_XR, k * d * (double)(r->targets - 1));
   }
   /* Darkflayer: any non-DISEASE damage of the player 3% x Luck (0.2 s): 2 x DCS DISEASE, an attack */
-  if (X3(r, X3_I0GJ) && now >= s->gj_ready) {
+  if (X3(r, X3_I0GJ)) {
     double n = 0.0;
     for (int t = 0; t < r->targets; t++) n += s->bv_p[t];
     if (n > 0.0) {
-      double p = 1.0 - inc_pow(1.0 - chance01(0.03 * s->lm), n);  /* one proc per event: the 0.2 s timer */
+      double p = inc_lock(s, 0, now, 1.0 - inc_pow(1.0 - chance01(0.03 * s->lm), n));
       double cd = (100.0 <= s->x_chance) ? 100.0 : s->x_chance;
       cd = ((0.0 >= cd) ? 0.0 : cd) / 100.0;
       for (int t = 0; t < r->targets; t++) {
@@ -1904,7 +1933,7 @@ void inc_bv_flush_(const Row* r, St* s, double primary, int final) {
   for (int t = 0; t < MAXT; t++) if (s->dn_p[t] > 0.0) { dn += s->dn_p[t]; dn_when = s->bv_w[t]; }
   if (dn > 0.0) {
     double c = chance01(0.25 * s->lm);
-    double p = 1.0 - inc_pow(1.0 - c, dn);  /* the 0.2 s cooldown: one proc per damage event (attacks are slower) */
+    double p = inc_lock(s, 1, dn_when, 1.0 - inc_pow(1.0 - c, dn));
     for (int t = 0; t < MAXT; t++) {
       if (s->dn_p[t] <= 0.0) continue;
       double w = p * s->dn_p[t] / dn;
@@ -2006,6 +2035,9 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
   double hit = 0.05 * s->hp_max;
   const double m0 = m;  /* the attack of the stream; m counts what it does */
   if (X4(r, X4_I0VA)) m *= 1.15;  /* Beads of Madness: the enemies attack 15% faster */
+  if (X5(r, X5_I0II)) m *= 0.85;
+  if (X5(r, X5_I08L)) m *= 0.82;
+  const int cursed = j == 0 && now < s->cz_until;  /* Oblivion's Edge: the attack misses */
   if (X4(r, X4_I0OO) && j == 0 && now < s->ins_until) { m *= 1.25; hit *= 0.60; }  /* Insanity: 25% faster, - 40% damage */
   recover(r, s, now);
   double gain = 0.0;
@@ -2032,10 +2064,11 @@ void dummy_attack(const Row* r, St* s, int j, double m, double now) {
     if (X4(r, X4_I0OO) && j == 0 && now < s->ins_until)
       for (int u = 0; u < r->targets; u++) inc_helper(r, s, 20.0 + 0.60 * prim, u, now, m * (1.0 + chance01(0.40 * s->lm)));
   }
-  taken_event(r, s, now, m, chance01(0.05 * s->lm));
+  if (!cursed) taken_event(r, s, now, m, chance01(0.05 * s->lm));
   cls_attacked(r, s, j, now, m);
   double land = m * hit_chance(r, s, now);
   double evaded = m - land;
+  if (cursed) { land = 0.0; evaded = 0.0; }
   if (evaded > 0.0) {
     if (r->imask & I_DVEIL) { double v = s->mana + evaded * 0.04 * r->mana_max; s->mana = (v < r->mana_max) ? v : r->mana_max; }
     cls_evade(r, s, j, now, evaded);

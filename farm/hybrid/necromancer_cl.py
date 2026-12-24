@@ -44,6 +44,7 @@ KERNEL = r"""
 #define CLS_SUMMONS 1    /* skeletons: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_SUMMON_SRC (1UL<<6 | 1UL<<7 | 1UL<<8 | 1UL<<9 | 1UL<<10 | 1UL<<11 | 1UL<<12 | 1UL<<13 | 1UL<<14 | 1UL<<34 | 1UL<<35)  /* the summons' ledger ids (Dinokeeper's Rod) */
 @INC_HEAD@
+#define CLS_OWN_GLOBE 1
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-12-08 */
 #ifndef INC_OFF
 #define INC_OFF 0
@@ -1011,8 +1012,9 @@ double sim_policy(const Row* r, int use_trans, int use_raise, int* status_out) {
         if (s.hp_on) nheal(r, &s, 0.04 * s.hp_max, (double)s.targets);
         else heal(r, &s, 0.04 * r->hp * (double)s.targets);
         s.teeth_lvl = (s.teeth_lvl + s.targets < 7) ? s.teeth_lvl + s.targets : 7;
-      } else {
-        int globes = 1 + ((r->mask & S_GLOBX) ? 1 : 0);
+      }
+      if (key == K_TRANS || (key == K_GS && X5(r, X5_I01E))) {  /* Transfusion; Blood Mage Orb: a globe per Q */
+        int globes = (key == K_TRANS) ? 1 + ((r->mask & S_GLOBX) ? 1 : 0) : 1;
         for (int g = 0; g < globes; g++) {
           if (s.hp_on) nheal(r, &s, 0.15 * s.hp_max, 1.0);
           else heal(r, &s, 0.15 * r->hp);

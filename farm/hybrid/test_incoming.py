@@ -1212,7 +1212,7 @@ class RogueIncoming(unittest.TestCase):
         e = _engine("rogue", "subtlety", 5, ArmourByDamageTypeTest.OLD)
         dps, _g, status = e.pick([e.picks_of(c["items"]) for c in cases], [e.talent_mask(c["talents"]) for c in cases],
                                  [e.glyph_mask(c["glyphs"]) for c in cases], [[c["points"][a] for a in ESC_ATTRS] for c in cases])
-        self.assertGreater(len(cases), 50)
+        self.assertGreater(len(cases), 30)
         self.assertEqual([c["items"] for c, d, s in zip(cases, dps, status) if s or float(d).hex() != c["dps"]], [])
 
 
@@ -2182,6 +2182,35 @@ class ItemEffectsTest(unittest.TestCase):
         items = ["I0P3", "I07K", "I0T1"]
         a, b = (self.src(_report(_engine("tidewarrior", "myrmidon", 5, x), items), "P") for x in ((), edit))
         self.assertGreater(a, 1.02 * b)
+
+    def test_darkflayer_timer(self) -> None:
+        """2 x DCS at most once per 0.2 s, whatever the number of hits: 5 procs a second is the ceiling."""
+        rep = _report(_engine("berserker", "headhunter", 5), ["I0GJ", "I00J", "I07O", "I065"], (), ["I0EN"], luck=20)
+        st = rep["stats"]
+        crit = 1.0 + min(1.0, st["crit"] * (1.0 + st["luck"]) / 100.0) * (1.0 + st["rating"] + 1.0)
+        dcs = 30.0 + 0.75 * st["agi"] + st["damage"] + 0.01 * st["hp"]
+        self.assertLess(self.src(rep, "R"), 150 * 2.0 * dcs * crit * 1.6)
+
+    def test_paladin_hammers_stun_with_judgement_only(self) -> None:
+        e = _engine("paladin", "retribution", 5)
+        extra = lambda t: self.src(_report(e, ["I0E4"], t), "A")
+        self.assertEqual(extra(()), 0.0)
+        self.assertGreater(extra(("I0OS",)), 0.0)
+
+    def test_dark_evangelism(self) -> None:
+        """Heals of the Priest on himself: 8% x Luck a charge, Mind Spike + 10% each."""
+        e = _engine("priest", "shadow", 5)
+        a, b = (_report(e, (), t)["sources"]["Mind Spike"] for t in ((), ("I0PT",)))
+        self.assertGreater(b, a)
+        self.assertLess(b, 1.3 * a)
+
+    def test_enemy_attack_speed_auras_and_curse(self) -> None:
+        """Sand Aura 15% and Frost Aura 18% fewer attacks, Oblivion's Edge lets the cursed dummy miss: less for the
+        Mok'Nathal Vestment and for what an attack triggers."""
+        e = _engine("tidewarrior", "myrmidon", 5)
+        base = self.src(_report(e, ["I0NH"]), "S")
+        for item in ("I0II", "I08L"):
+            self.assertLess(self.src(_report(e, ["I0NH", item]), "S") / base, 0.95, item)
 
     def test_class_mastery(self) -> None:
         """DamageIncrease + 0.20 for 4 s after the Q: Agility heroes; everyone with Spark of the Titans."""

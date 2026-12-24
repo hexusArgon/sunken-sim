@@ -541,7 +541,7 @@ void axe_hit(const Row* r, St* s, double now, double count) {
 
 /* Class effects of one damage instance taken (PreDamage_Enemies): Axe Mastery, Berserk. */
 void cls_taken(const Row* r, St* s, double now, double m, double axe) {
-  if (TM(r, T_AXE) && axe > 0.0) axe_hit(r, s, now, m * axe);
+  if (TM(r, T_AXE) && axe > 0.0) axe_hit(r, s, now, INC_OFF ? m * axe : inc_lock(s, 2, now, m * axe));  /* AxeMastery_Timer: 0.2 s */
   if (TM(r, T_BERSERK)) {
     if (now < s->bz_end) s->bz_stacks += m;
     else { s->bz_end = now + 6.0; s->bz_stacks = 0.0; }

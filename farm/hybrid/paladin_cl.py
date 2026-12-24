@@ -602,7 +602,8 @@ double fight(const Row* tl, const Row* sc, __global const double* orbit, int ole
         if (!s.due[i]) continue;
         double w = s.h_w[i];
         pemit(sc, &s, N_HAMMER, (5.0 + 10.0 + 0.45 * tl->str), w, 1, tg, moment, 1.0, tl->mastery + mastery_bonus, 0, P_MAG, -1);
-        for (int k = 0; k < sc->targets; k++) inc_stunned(sc, &s, k, moment, w * chance01(0.05 * s.lm), 0.0);  /* Sledgehammer */
+        if (TM(tl, (1u<<24)))  /* Judgement I0OS: a hit stuns (Colossal Sledgehammer) */
+          for (int k = 0; k < sc->targets; k++) inc_stunned(sc, &s, k, moment, w * chance01(0.05 * s.lm), 0.0);
         damage_mana(&s, tl, tg);
         s.h_idx[i] += 1;
         s.h_next[i] = (s.h_idx[i] < olen) ? (s.h_start[i] + orbit[s.h_idx[i]]) : s.h_end[i];
