@@ -134,26 +134,26 @@
       148.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       127.1
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -246,19 +246,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "240"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "191.0"
      ],
      [
@@ -270,23 +270,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -298,35 +298,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2255"
      ],
      [
-      "Реген маны",
-      "20.16/с"
+      "Mana regen",
+      "20.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -334,7 +334,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -451,26 +451,26 @@
       166.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       102.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       89.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -571,19 +571,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "201"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.8"
      ],
      [
@@ -595,23 +595,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -623,35 +623,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1982"
      ],
      [
-      "Реген маны",
-      "17.04/с"
+      "Mana regen",
+      "17.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -659,7 +659,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -776,26 +776,26 @@
       147.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.3
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -888,19 +888,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "222"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "177.5"
      ],
      [
@@ -912,23 +912,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -940,35 +940,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2129"
      ],
      [
-      "Реген маны",
-      "18.72/с"
+      "Mana regen",
+      "18.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -976,7 +976,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -1093,26 +1093,26 @@
       143.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       124.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       87.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -1209,19 +1209,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "225"
      ],
      [
-      "Сила",
+      "Strength",
       "52"
      ],
      [
-      "Ловкость",
+      "Agility",
       "53"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.8"
      ],
      [
@@ -1233,23 +1233,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "66.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1261,35 +1261,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2150"
      ],
      [
-      "Реген маны",
-      "18.96/с"
+      "Mana regen",
+      "18.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.20 с"
+      "Attack interval",
+      "1.20 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1297,7 +1297,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -1414,26 +1414,26 @@
       146.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       141.5
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -1526,19 +1526,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "199"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "169.2"
      ],
      [
@@ -1550,23 +1550,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1578,35 +1578,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1968"
      ],
      [
-      "Реген маны",
-      "16.88/с"
+      "Mana regen",
+      "16.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "76%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.012"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1614,7 +1614,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -1731,26 +1731,26 @@
       138.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       117.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       85.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -1843,19 +1843,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "221"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.8"
      ],
      [
@@ -1867,23 +1867,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1895,35 +1895,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2122"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1931,7 +1931,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -2048,22 +2048,22 @@
       133.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       111.7
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       81.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.5
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -2152,19 +2152,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "226"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "180.5"
      ],
      [
@@ -2176,23 +2176,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2204,35 +2204,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2157"
      ],
      [
-      "Реген маны",
-      "19.04/с"
+      "Mana regen",
+      "19.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.36 с"
+      "Attack interval",
+      "1.36 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -2345,7 +2345,7 @@
       409.5
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       249.2
      ],
      [
@@ -2353,26 +2353,26 @@
       126.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       77.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -2465,19 +2465,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "240"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "191.0"
      ],
      [
@@ -2489,23 +2489,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2517,31 +2517,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2255"
      ],
      [
-      "Реген маны",
-      "20.16/с"
+      "Mana regen",
+      "20.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
@@ -2549,7 +2549,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -2666,22 +2666,22 @@
       131.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       112.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       79.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.6
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -2770,19 +2770,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "241"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "191.8"
      ],
      [
@@ -2794,23 +2794,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "44.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2822,35 +2822,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2262"
      ],
      [
-      "Реген маны",
-      "20.24/с"
+      "Mana regen",
+      "20.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -2967,26 +2967,26 @@
       143.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       130.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       89.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -3079,19 +3079,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.8"
      ],
      [
@@ -3103,23 +3103,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3131,35 +3131,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1842"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "71%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3167,7 +3167,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -3280,26 +3280,26 @@
       154.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.5
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       94.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -3388,19 +3388,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "226"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "180.5"
      ],
      [
@@ -3412,23 +3412,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3440,35 +3440,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2157"
      ],
      [
-      "Реген маны",
-      "19.04/с"
+      "Mana regen",
+      "19.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.50 с"
+      "Attack interval",
+      "1.50 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3476,7 +3476,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -3593,26 +3593,26 @@
       142.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       119.7
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       88.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -3705,19 +3705,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "195"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "157.2"
      ],
      [
@@ -3729,23 +3729,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3757,35 +3757,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1940"
      ],
      [
-      "Реген маны",
-      "16.56/с"
+      "Mana regen",
+      "16.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "75%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3793,7 +3793,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -3910,22 +3910,22 @@
       134.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       81.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.3
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -4014,19 +4014,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "223"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "178.2"
      ],
      [
@@ -4038,23 +4038,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4066,35 +4066,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2136"
      ],
      [
-      "Реген маны",
-      "18.80/с"
+      "Mana regen",
+      "18.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "85%"
      ],
      [
-      "Интервал атаки",
-      "1.34 с"
+      "Attack interval",
+      "1.34 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -4207,7 +4207,7 @@
       454.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       130.8
      ],
      [
@@ -4215,22 +4215,22 @@
       129.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       77.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -4311,19 +4311,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "227"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "181.2"
      ],
      [
@@ -4335,23 +4335,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "28%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4363,35 +4363,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1984"
      ],
      [
-      "Реген маны",
-      "19.12/с"
+      "Mana regen",
+      "19.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4399,7 +4399,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -4512,7 +4512,7 @@
       399.8
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       234.1
      ],
      [
@@ -4520,26 +4520,26 @@
       125.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       100.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       76.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -4632,19 +4632,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "222"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "177.5"
      ],
      [
@@ -4656,23 +4656,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4684,31 +4684,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2129"
      ],
      [
-      "Реген маны",
-      "18.72/с"
+      "Mana regen",
+      "18.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -4716,7 +4716,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -4829,7 +4829,7 @@
       436.8
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       178.8
      ],
      [
@@ -4837,26 +4837,26 @@
       141.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       87.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       75.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -4957,19 +4957,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "201"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.8"
      ],
      [
@@ -4981,23 +4981,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5009,31 +5009,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1982"
      ],
      [
-      "Реген маны",
-      "17.04/с"
+      "Mana regen",
+      "17.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
@@ -5041,7 +5041,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -5158,26 +5158,26 @@
       132.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       120.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       80.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -5262,19 +5262,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "221"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.8"
      ],
      [
@@ -5286,23 +5286,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5314,35 +5314,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2122"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5350,7 +5350,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -5467,22 +5467,22 @@
       132.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       130.3
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       81.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.9
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -5571,19 +5571,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.0"
      ],
      [
@@ -5595,23 +5595,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5623,35 +5623,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "16.96/с"
+      "Mana regen",
+      "16.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.34 с"
+      "Attack interval",
+      "1.34 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.012"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -5764,7 +5764,7 @@
       398.4
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       246.9
      ],
      [
@@ -5772,26 +5772,26 @@
       122.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       105.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       74.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -5888,19 +5888,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "225"
      ],
      [
-      "Сила",
+      "Strength",
       "52"
      ],
      [
-      "Ловкость",
+      "Agility",
       "53"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.8"
      ],
      [
@@ -5912,23 +5912,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "66.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5940,31 +5940,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2150"
      ],
      [
-      "Реген маны",
-      "18.96/с"
+      "Mana regen",
+      "18.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.20 с"
+      "Attack interval",
+      "1.20 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -5972,7 +5972,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -6089,26 +6089,26 @@
       136.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.5
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       83.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -6185,19 +6185,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "224"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.0"
      ],
      [
@@ -6209,23 +6209,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6237,35 +6237,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2143"
      ],
      [
-      "Реген маны",
-      "18.88/с"
+      "Mana regen",
+      "18.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.50 с"
+      "Attack interval",
+      "1.50 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6273,7 +6273,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -6388,7 +6388,7 @@
       454.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       130.8
      ],
      [
@@ -6396,22 +6396,22 @@
       129.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       77.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -6492,19 +6492,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "227"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "181.2"
      ],
      [
@@ -6516,23 +6516,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "28%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6544,35 +6544,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1984"
      ],
      [
-      "Реген маны",
-      "19.12/с"
+      "Mana regen",
+      "19.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6580,7 +6580,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -6697,26 +6697,26 @@
       132.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       120.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       80.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -6801,19 +6801,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "221"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.8"
      ],
      [
@@ -6825,23 +6825,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6853,35 +6853,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2122"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6889,7 +6889,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -7006,26 +7006,26 @@
       128.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       107.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       78.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -7114,19 +7114,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "220"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.0"
      ],
      [
@@ -7138,23 +7138,23 @@
       "34"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7166,35 +7166,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2115"
      ],
      [
-      "Реген маны",
-      "19.84/с"
+      "Mana regen",
+      "19.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7202,7 +7202,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -7315,7 +7315,7 @@
       410.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       129.1
      ],
      [
@@ -7323,22 +7323,22 @@
       125.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       76.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -7435,19 +7435,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "225"
      ],
      [
-      "Сила",
+      "Strength",
       "52"
      ],
      [
-      "Ловкость",
+      "Agility",
       "47"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.8"
      ],
      [
@@ -7459,23 +7459,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7487,35 +7487,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2150"
      ],
      [
-      "Реген маны",
-      "18.96/с"
+      "Mana regen",
+      "18.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.19 с"
+      "Attack interval",
+      "1.19 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7523,7 +7523,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -7640,22 +7640,22 @@
       143.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       110.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.0
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -7744,19 +7744,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "215"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "172.2"
      ],
      [
@@ -7768,23 +7768,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "78.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7796,35 +7796,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2080"
      ],
      [
-      "Реген маны",
-      "18.16/с"
+      "Mana regen",
+      "18.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -7941,26 +7941,26 @@
       139.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       105.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       86.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -8041,19 +8041,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "224"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.0"
      ],
      [
@@ -8065,23 +8065,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8093,35 +8093,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2143"
      ],
      [
-      "Реген маны",
-      "20.32/с"
+      "Mana regen",
+      "20.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8129,7 +8129,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -8246,26 +8246,26 @@
       124.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       104.5
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       76.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -8354,19 +8354,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "214"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "171.5"
      ],
      [
@@ -8378,23 +8378,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "6%"
      ],
      [
@@ -8406,35 +8406,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2073"
      ],
      [
-      "Реген маны",
-      "18.08/с"
+      "Mana regen",
+      "18.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8442,7 +8442,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -8555,7 +8555,7 @@
       368.3
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       227.4
      ],
      [
@@ -8563,26 +8563,26 @@
       132.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       83.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -8675,19 +8675,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "214"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "171.5"
      ],
      [
@@ -8699,23 +8699,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8727,31 +8727,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2073"
      ],
      [
-      "Реген маны",
-      "18.08/с"
+      "Mana regen",
+      "18.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "80%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -8759,7 +8759,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -8876,26 +8876,26 @@
       124.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       75.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -8976,19 +8976,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "239"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "190.2"
      ],
      [
@@ -9000,23 +9000,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9028,35 +9028,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2248"
      ],
      [
-      "Реген маны",
-      "20.08/с"
+      "Mana regen",
+      "20.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9064,7 +9064,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -9181,26 +9181,26 @@
       124.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       75.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -9281,19 +9281,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "239"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "190.2"
      ],
      [
@@ -9305,23 +9305,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9333,35 +9333,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2248"
      ],
      [
-      "Реген маны",
-      "20.08/с"
+      "Mana regen",
+      "20.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9369,7 +9369,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -9486,26 +9486,26 @@
       124.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       75.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -9586,19 +9586,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "239"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "190.2"
      ],
      [
@@ -9610,23 +9610,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9638,35 +9638,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2248"
      ],
      [
-      "Реген маны",
-      "20.08/с"
+      "Mana regen",
+      "20.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9674,7 +9674,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -9791,26 +9791,26 @@
       124.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       75.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -9891,19 +9891,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "239"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "190.2"
      ],
      [
@@ -9915,23 +9915,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9943,35 +9943,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2248"
      ],
      [
-      "Реген маны",
-      "20.08/с"
+      "Mana regen",
+      "20.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9979,7 +9979,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -10092,11 +10092,11 @@
       386.4
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       207.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       111.2
      ],
      [
@@ -10104,22 +10104,22 @@
       110.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       65.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -10200,19 +10200,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "227"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "181.2"
      ],
      [
@@ -10224,23 +10224,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "28%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10252,31 +10252,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1984"
      ],
      [
-      "Реген маны",
-      "19.12/с"
+      "Mana regen",
+      "19.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -10284,7 +10284,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -10397,7 +10397,7 @@
       383.2
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       243.4
      ],
      [
@@ -10405,26 +10405,26 @@
       112.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       102.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       68.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -10509,19 +10509,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "221"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.8"
      ],
      [
@@ -10533,23 +10533,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10561,31 +10561,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2122"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -10593,7 +10593,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -10706,7 +10706,7 @@
       411.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       131.5
      ],
      [
@@ -10714,22 +10714,22 @@
       128.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       78.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -10802,19 +10802,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "228"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "191.0"
      ],
      [
@@ -10826,23 +10826,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10854,35 +10854,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2171"
      ],
      [
-      "Реген маны",
-      "19.20/с"
+      "Mana regen",
+      "19.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10890,7 +10890,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -11011,26 +11011,26 @@
       122.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       105.3
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       74.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -11119,19 +11119,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "229"
      ],
      [
-      "Сила",
+      "Strength",
       "52"
      ],
      [
-      "Ловкость",
+      "Agility",
       "47"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "182.8"
      ],
      [
@@ -11143,23 +11143,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11171,35 +11171,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2178"
      ],
      [
-      "Реген маны",
-      "19.28/с"
+      "Mana regen",
+      "19.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11207,7 +11207,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -11328,26 +11328,26 @@
       130.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       122.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       78.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -11412,19 +11412,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "269"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "212.8"
      ],
      [
@@ -11436,23 +11436,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11464,35 +11464,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2458"
      ],
      [
-      "Реген маны",
-      "22.48/с"
+      "Mana regen",
+      "22.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.50 с"
+      "Attack interval",
+      "1.50 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11500,7 +11500,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -11617,26 +11617,26 @@
       120.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.1
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       73.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -11721,19 +11721,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "224"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "189.0"
      ],
      [
@@ -11745,23 +11745,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11773,35 +11773,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2143"
      ],
      [
-      "Реген маны",
-      "18.88/с"
+      "Mana regen",
+      "18.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11809,7 +11809,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -11922,11 +11922,11 @@
       349.2
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       257.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.8
      ],
      [
@@ -11934,22 +11934,22 @@
       107.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       65.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -12046,19 +12046,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "225"
      ],
      [
-      "Сила",
+      "Strength",
       "52"
      ],
      [
-      "Ловкость",
+      "Agility",
       "47"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "179.8"
      ],
      [
@@ -12070,23 +12070,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12098,31 +12098,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2150"
      ],
      [
-      "Реген маны",
-      "18.96/с"
+      "Mana regen",
+      "18.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.19 с"
+      "Attack interval",
+      "1.19 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
@@ -12130,7 +12130,7 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -12247,26 +12247,26 @@
       133.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       107.7
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       82.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Arcane Blast"
+      "pre",
+      "Diamond Ring → bind Arcane Blast"
      ],
      [
       "0.00",
@@ -12347,19 +12347,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "228"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "182.0"
      ],
      [
@@ -12371,23 +12371,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12399,35 +12399,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2171"
      ],
      [
-      "Реген маны",
-      "19.20/с"
+      "Mana regen",
+      "19.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки",
-      "1.47 с"
+      "Attack interval",
+      "1.47 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -12435,7 +12435,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Arcane Blast"
      ]
     ],
@@ -12554,15 +12554,15 @@
       132.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       104.4
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       81.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
@@ -12642,19 +12642,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "166.2"
      ],
      [
@@ -12666,23 +12666,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12694,31 +12694,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2024"
      ],
      [
-      "Реген маны",
-      "18.16/с"
+      "Mana regen",
+      "18.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -12835,15 +12835,15 @@
       144.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       106.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
@@ -12923,19 +12923,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "205"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "164.8"
      ],
      [
@@ -12947,23 +12947,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12975,31 +12975,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1790"
      ],
      [
-      "Реген маны",
-      "18.00/с"
+      "Mana regen",
+      "18.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -13116,15 +13116,15 @@
       130.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       98.3
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       80.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.3
      ]
     ],
@@ -13204,19 +13204,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "204"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "164.0"
      ],
      [
@@ -13228,23 +13228,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13256,31 +13256,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2103"
      ],
      [
-      "Реген маны",
-      "17.92/с"
+      "Mana regen",
+      "17.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -13397,15 +13397,15 @@
       138.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       86.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.1
      ]
     ],
@@ -13485,19 +13485,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "199"
      ],
      [
-      "Сила",
+      "Strength",
       "29"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "172.2"
      ],
      [
@@ -13509,23 +13509,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13537,31 +13537,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2033"
      ],
      [
-      "Реген маны",
-      "17.52/с"
+      "Mana regen",
+      "17.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -13682,15 +13682,15 @@
       151.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       128.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       96.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -13770,19 +13770,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "187"
      ],
      [
-      "Сила",
+      "Strength",
       "29"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "163.2"
      ],
      [
@@ -13794,23 +13794,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13822,31 +13822,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1869"
      ],
      [
-      "Реген маны",
-      "15.92/с"
+      "Mana regen",
+      "15.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -13967,15 +13967,15 @@
       143.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       90.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
@@ -14055,19 +14055,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "190"
      ],
      [
-      "Сила",
+      "Strength",
       "32"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "153.5"
      ],
      [
@@ -14079,23 +14079,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "47.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14107,31 +14107,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1845"
      ],
      [
-      "Реген маны",
-      "16.16/с"
+      "Mana regen",
+      "16.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.36 с"
+      "Attack interval",
+      "1.36 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -14248,15 +14248,15 @@
       131.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       100.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       81.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
@@ -14336,19 +14336,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.0"
      ],
      [
@@ -14360,23 +14360,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14388,31 +14388,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -14533,15 +14533,15 @@
       140.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       88.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
@@ -14617,19 +14617,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "197"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "158.8"
      ],
      [
@@ -14641,23 +14641,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "40.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14669,31 +14669,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1934"
      ],
      [
-      "Реген маны",
-      "16.72/с"
+      "Mana regen",
+      "16.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -14814,15 +14814,15 @@
       141.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       112.9
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       89.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
@@ -14902,19 +14902,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "189"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "152.8"
      ],
      [
@@ -14926,23 +14926,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "42.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14954,31 +14954,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1878"
      ],
      [
-      "Реген маны",
-      "16.08/с"
+      "Mana regen",
+      "16.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.40 с"
+      "Attack interval",
+      "1.40 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -15095,15 +15095,15 @@
       143.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       98.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       91.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
@@ -15183,19 +15183,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "194"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "156.5"
      ],
      [
@@ -15207,23 +15207,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15235,31 +15235,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1933"
      ],
      [
-      "Реген маны",
-      "17.12/с"
+      "Mana regen",
+      "17.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -15376,15 +15376,15 @@
       123.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.7
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       75.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
@@ -15464,19 +15464,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "210"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "168.5"
      ],
      [
@@ -15488,23 +15488,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15516,31 +15516,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2245"
      ],
      [
-      "Реген маны",
-      "17.76/с"
+      "Mana regen",
+      "17.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -15661,15 +15661,15 @@
       138.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       115.6
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       87.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
@@ -15745,19 +15745,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.0"
      ],
      [
@@ -15769,23 +15769,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "40.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15797,36 +15797,36 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1899"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.50 с"
+      "Flat cooldown reduction",
+      "0.50 s"
      ]
     ],
     "talentDps": {
@@ -15942,15 +15942,15 @@
       135.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       106.7
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       85.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.3
      ]
     ],
@@ -16030,19 +16030,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "197"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "158.8"
      ],
      [
@@ -16054,23 +16054,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16082,31 +16082,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1934"
      ],
      [
-      "Реген маны",
-      "17.36/с"
+      "Mana regen",
+      "17.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -16223,15 +16223,15 @@
       132.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       112.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       83.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
@@ -16311,19 +16311,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "208"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "167.0"
      ],
      [
@@ -16335,23 +16335,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16363,31 +16363,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2031"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -16512,15 +16512,15 @@
       192.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       122.1
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       121.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.3
      ]
     ],
@@ -16584,19 +16584,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "194"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "156.5"
      ],
      [
@@ -16608,23 +16608,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16636,31 +16636,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1913"
      ],
      [
-      "Реген маны",
-      "17.12/с"
+      "Mana regen",
+      "17.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -16777,15 +16777,15 @@
       134.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       105.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       85.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
@@ -16865,19 +16865,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "195"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "157.2"
      ],
      [
@@ -16889,23 +16889,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16917,31 +16917,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1920"
      ],
      [
-      "Реген маны",
-      "17.20/с"
+      "Mana regen",
+      "17.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -17066,15 +17066,15 @@
       154.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       112.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       108.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.9
      ]
     ],
@@ -17142,19 +17142,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "201"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.8"
      ],
      [
@@ -17166,23 +17166,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17194,31 +17194,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1682"
      ],
      [
-      "Реген маны",
-      "17.68/с"
+      "Mana regen",
+      "17.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -17343,15 +17343,15 @@
       159.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       110.0
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       108.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.5
      ]
     ],
@@ -17419,19 +17419,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.0"
      ],
      [
@@ -17443,23 +17443,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17471,31 +17471,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1999"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -17620,15 +17620,15 @@
       175.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       124.8
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
@@ -17692,19 +17692,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "189"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "152.8"
      ],
      [
@@ -17716,23 +17716,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "54.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17744,31 +17744,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1878"
      ],
      [
-      "Реген маны",
-      "16.08/с"
+      "Mana regen",
+      "16.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],
@@ -17885,15 +17885,15 @@
       128.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.2
      ],
      [
-      "Взрыв Living Bomb",
+      "Living Bomb explosion",
       79.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -17973,19 +17973,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.0"
      ],
      [
@@ -17997,23 +17997,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Скорость (Haste)",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -18025,31 +18025,31 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Living Bomb",
-      "0.75 с"
+      "Living Bomb tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ]
     ],

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app import settings as S
 from app.jobs import REPO, Queue, read
+from tools.report_names import modern
 
 OLD = REPO / "app" / "old"
 OLD_PREFIX = "old-"
@@ -38,7 +39,7 @@ class Results:
         path = self.old_files().get(job) if job.startswith(OLD_PREFIX) else self.queue.folder(job) / "enriched.json"
         if path is None or not path.exists():
             raise KeyError(job)
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(modern(path.read_text(encoding="utf-8")))
 
     def _short(self, path: Path) -> dict:
         """Place 1 of every list."""
@@ -47,7 +48,7 @@ class Results:
             hit = self.cache.get(path)
             if hit and hit[0] == stamp:
                 return hit[1]
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(modern(path.read_text(encoding="utf-8")))
         pools = {}
         for pool in POOLS:
             rows = data["runs"].get(pool) or []

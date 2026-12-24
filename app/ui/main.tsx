@@ -41,7 +41,7 @@ function App() {
     const timer = window.setInterval(refresh, 3000);
     return () => { window.removeEventListener("hashchange", onHash); window.clearInterval(timer); };
   }, []);
-  useEffect(() => { // «#/new/mage» picks the class
+  useEffect(() => { // "#/new/mage" picks the class
     if (cat && route[0] === "new" && route[1]) {
       const h = cat.heroes.find((x) => x.id === route[1]);
       if (h) setDraft({ ...draft, picks: h.specs.map((s) => `${h.id}/${s.id}`) });
@@ -57,19 +57,19 @@ function App() {
 
   return (
     <>
-      <nav className="topnav" aria-label="Разделы">
+      <nav className="topnav" aria-label="Sections">
         {nav("#/", page === "", "Sunken City sims")}
-        {nav("#/new", page === "new", "Новый прогон")}
-        {nav("#/queue", page === "queue", <>Прогоны{live ? <span className="count">{live}</span> : null}</>)}
+        {nav("#/new", page === "new", "New run")}
+        {nav("#/queue", page === "queue", <>Runs{live ? <span className="count">{live}</span> : null}</>)}
         <span className="nav-line" />
         {shown.map((h) => nav(`#/class/${h.id}`, page === "class" && route[1] === h.id, h.name, h.color))}
       </nav>
-      {lost ? <div className="lost" role="alert">Приложение не отвечает. Закрой окно и запусти его снова с ярлыка: незаконченный прогон сохранил место.</div> : null}
+      {lost ? <div className="lost" role="alert">The app is not responding. Close the window and start it again from the shortcut: an unfinished run has saved its place.</div> : null}
       <main className="page">
-        {!cat ? <div className="empty">Загружаю…</div>
+        {!cat ? <div className="empty">Loading…</div>
           : page === "new" ? <Form cat={cat} draft={draft} setDraft={setDraft} busy={live > 0} onStarted={() => { window.location.hash = "#/queue"; refresh(); }} />
           : page === "queue" ? <QueueView cat={cat} jobs={jobs} runs={runs ?? []} refresh={refresh} onAgain={again} />
-          : page === "class" ? (runs === null ? <div className="empty">Загружаю…</div> : <ClassView cat={cat} runs={runs} route={route.slice(1)} onAgain={again} reload={loadRuns} />)
+          : page === "class" ? (runs === null ? <div className="empty">Loading…</div> : <ClassView cat={cat} runs={runs} route={route.slice(1)} onAgain={again} reload={loadRuns} />)
           : <Home cat={cat} runs={runs} />}
       </main>
     </>

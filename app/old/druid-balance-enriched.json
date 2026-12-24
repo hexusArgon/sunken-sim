@@ -10,16 +10,16 @@
  "errors": 0,
  "stopped": false,
  "spec_talents": [
-  "Wisp Spread (I08O)",
-  "Starlight (I0JY)",
-  "Entangle (I0JZ)",
-  "Starsurge (I0K0)",
-  "Starfall Missile (I0K1)",
-  "Starfire Echo (I0K4)",
-  "Druidism (I0MS)",
-  "Wisp (I0P5)",
-  "Force of Nature (I0P7)",
-  "Nature's Wrath (I0P8)"
+  "Convoke the Spirits",
+  "Celestial Alignment",
+  "Growing Roots",
+  "Starsurge",
+  "Moon and Stars",
+  "Stellar Power",
+  "Druidism",
+  "Will of the Wisps",
+  "Force of Nature",
+  "Nature's Wrath"
  ],
  "glyphs": [
   "Fortitude",
@@ -77,9 +77,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -118,18 +118,18 @@
       338.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       45.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -294,19 +294,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "154"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "126.5"
      ],
      [
@@ -318,23 +318,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "30.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -346,35 +346,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2303"
      ],
      [
-      "Реген маны",
-      "13.28/с"
+      "Mana regen",
+      "13.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "73%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -382,21 +382,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 5056.9,
-     "Starlight (I0JY)": 5056.9,
-     "Entangle (I0JZ)": 4176.5,
-     "Starsurge (I0K0)": 5056.9,
-     "Starfall Missile (I0K1)": 4168.7,
-     "Starfire Echo (I0K4)": 4231.8,
-     "Druidism (I0MS)": 4100.9,
-     "Wisp (I0P5)": 4545.1,
-     "Force of Nature (I0P7)": 3923.0,
-     "Nature's Wrath (I0P8)": 4386.4
+     "Convoke the Spirits": 5056.9,
+     "Celestial Alignment": 5056.9,
+     "Growing Roots": 4176.5,
+     "Starsurge": 5056.9,
+     "Moon and Stars": 4168.7,
+     "Stellar Power": 4231.8,
+     "Druidism": 4100.9,
+     "Will of the Wisps": 4545.1,
+     "Force of Nature": 3923.0,
+     "Nature's Wrath": 4386.4
     },
     "glyphDps": {
      "Fortitude": 5056.9,
@@ -453,9 +453,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -492,8 +492,8 @@
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -658,19 +658,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "152"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "125.0"
      ],
      [
@@ -682,23 +682,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -710,53 +710,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2289"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "2.17 с"
+      "Attack interval",
+      "2.17 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "2.00 с"
+      "Flat cooldown reduction",
+      "2.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 5009.0,
-     "Starlight (I0JY)": 5009.0,
-     "Entangle (I0JZ)": 3814.2,
-     "Starsurge (I0K0)": 5009.0,
-     "Starfall Missile (I0K1)": 4183.3,
-     "Starfire Echo (I0K4)": 4304.2,
-     "Druidism (I0MS)": 4024.7,
-     "Wisp (I0P5)": 4580.9,
-     "Force of Nature (I0P7)": 3814.2,
-     "Nature's Wrath (I0P8)": 4146.8
+     "Convoke the Spirits": 5009.0,
+     "Celestial Alignment": 5009.0,
+     "Growing Roots": 3814.2,
+     "Starsurge": 5009.0,
+     "Moon and Stars": 4183.3,
+     "Stellar Power": 4304.2,
+     "Druidism": 4024.7,
+     "Will of the Wisps": 4580.9,
+     "Force of Nature": 3814.2,
+     "Nature's Wrath": 4146.8
     },
     "glyphDps": {
      "Fortitude": 5009.0,
@@ -813,9 +813,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -854,18 +854,18 @@
       284.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       40.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -1026,19 +1026,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "129.5"
      ],
      [
@@ -1050,23 +1050,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "27.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1078,35 +1078,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2331"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "75%"
      ],
      [
-      "Интервал атаки",
-      "1.88 с"
+      "Attack interval",
+      "1.88 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1114,21 +1114,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4990.3,
-     "Starlight (I0JY)": 4990.3,
-     "Entangle (I0JZ)": 4161.3,
-     "Starsurge (I0K0)": 4990.3,
-     "Starfall Missile (I0K1)": 4172.2,
-     "Starfire Echo (I0K4)": 4220.1,
-     "Druidism (I0MS)": 4076.6,
-     "Wisp (I0P5)": 4533.3,
-     "Force of Nature (I0P7)": 3898.2,
-     "Nature's Wrath (I0P8)": 4333.4
+     "Convoke the Spirits": 4990.3,
+     "Celestial Alignment": 4990.3,
+     "Growing Roots": 4161.3,
+     "Starsurge": 4990.3,
+     "Moon and Stars": 4172.2,
+     "Stellar Power": 4220.1,
+     "Druidism": 4076.6,
+     "Will of the Wisps": 4533.3,
+     "Force of Nature": 3898.2,
+     "Nature's Wrath": 4333.4
     },
     "glyphDps": {
      "Fortitude": 4990.3,
@@ -1185,9 +1185,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -1224,8 +1224,8 @@
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -1390,19 +1390,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "178"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "144.5"
      ],
      [
@@ -1414,23 +1414,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -1442,53 +1442,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2471"
      ],
      [
-      "Реген маны",
-      "15.20/с"
+      "Mana regen",
+      "15.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.77 с"
+      "Attack interval",
+      "1.77 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4844.6,
-     "Starlight (I0JY)": 4844.6,
-     "Entangle (I0JZ)": 3962.9,
-     "Starsurge (I0K0)": 4844.6,
-     "Starfall Missile (I0K1)": 3967.5,
-     "Starfire Echo (I0K4)": 4070.6,
-     "Druidism (I0MS)": 3813.6,
-     "Wisp (I0P5)": 4346.8,
-     "Force of Nature (I0P7)": 3631.3,
-     "Nature's Wrath (I0P8)": 4016.0
+     "Convoke the Spirits": 4844.6,
+     "Celestial Alignment": 4844.6,
+     "Growing Roots": 3962.9,
+     "Starsurge": 4844.6,
+     "Moon and Stars": 3967.5,
+     "Stellar Power": 4070.6,
+     "Druidism": 3813.6,
+     "Will of the Wisps": 4346.8,
+     "Force of Nature": 3631.3,
+     "Nature's Wrath": 4016.0
     },
     "glyphDps": {
      "Fortitude": 4844.6,
@@ -1545,9 +1545,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -1584,8 +1584,8 @@
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -1750,19 +1750,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "160"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "131.0"
      ],
      [
@@ -1774,23 +1774,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "39.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
@@ -1802,53 +1802,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2345"
      ],
      [
-      "Реген маны",
-      "13.76/с"
+      "Mana regen",
+      "13.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "78%"
      ],
      [
-      "Интервал атаки",
-      "1.77 с"
+      "Attack interval",
+      "1.77 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4838.6,
-     "Starlight (I0JY)": 4838.6,
-     "Entangle (I0JZ)": 3913.2,
-     "Starsurge (I0K0)": 4838.6,
-     "Starfall Missile (I0K1)": 3958.1,
-     "Starfire Echo (I0K4)": 4068.5,
-     "Druidism (I0MS)": 3816.2,
-     "Wisp (I0P5)": 4355.0,
-     "Force of Nature (I0P7)": 3612.2,
-     "Nature's Wrath (I0P8)": 3942.7
+     "Convoke the Spirits": 4838.6,
+     "Celestial Alignment": 4838.6,
+     "Growing Roots": 3913.2,
+     "Starsurge": 4838.6,
+     "Moon and Stars": 3958.1,
+     "Stellar Power": 4068.5,
+     "Druidism": 3816.2,
+     "Will of the Wisps": 4355.0,
+     "Force of Nature": 3612.2,
+     "Nature's Wrath": 3942.7
     },
     "glyphDps": {
      "Fortitude": 4838.6,
@@ -1905,9 +1905,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -1944,8 +1944,8 @@
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -2110,19 +2110,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "148"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "122.0"
      ],
      [
@@ -2134,23 +2134,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -2162,53 +2162,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2261"
      ],
      [
-      "Реген маны",
-      "14.72/с"
+      "Mana regen",
+      "14.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "85%"
      ],
      [
-      "Интервал атаки",
-      "1.77 с"
+      "Attack interval",
+      "1.77 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "2.00 с"
+      "Flat cooldown reduction",
+      "2.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4798.2,
-     "Starlight (I0JY)": 4798.2,
-     "Entangle (I0JZ)": 4001.3,
-     "Starsurge (I0K0)": 4798.2,
-     "Starfall Missile (I0K1)": 3984.8,
-     "Starfire Echo (I0K4)": 4100.9,
-     "Druidism (I0MS)": 3852.3,
-     "Wisp (I0P5)": 4399.6,
-     "Force of Nature (I0P7)": 3653.5,
-     "Nature's Wrath (I0P8)": 3997.2
+     "Convoke the Spirits": 4798.2,
+     "Celestial Alignment": 4798.2,
+     "Growing Roots": 4001.3,
+     "Starsurge": 4798.2,
+     "Moon and Stars": 3984.8,
+     "Stellar Power": 4100.9,
+     "Druidism": 3852.3,
+     "Will of the Wisps": 4399.6,
+     "Force of Nature": 3653.5,
+     "Nature's Wrath": 3997.2
     },
     "glyphDps": {
      "Fortitude": 4798.2,
@@ -2265,9 +2265,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -2306,14 +2306,14 @@
       210.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       49.0
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -2474,19 +2474,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "164"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "134.0"
      ],
      [
@@ -2498,23 +2498,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2526,53 +2526,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2373"
      ],
      [
-      "Реген маны",
-      "14.08/с"
+      "Mana regen",
+      "14.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "76%"
      ],
      [
-      "Интервал атаки",
-      "2.13 с"
+      "Attack interval",
+      "2.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 5215.3,
-     "Starlight (I0JY)": 5215.3,
-     "Entangle (I0JZ)": 4276.9,
-     "Starsurge (I0K0)": 5215.3,
-     "Starfall Missile (I0K1)": 4294.0,
-     "Starfire Echo (I0K4)": 4341.8,
-     "Druidism (I0MS)": 4189.2,
-     "Wisp (I0P5)": 4650.4,
-     "Force of Nature (I0P7)": 4005.6,
-     "Nature's Wrath (I0P8)": 4363.7
+     "Convoke the Spirits": 5215.3,
+     "Celestial Alignment": 5215.3,
+     "Growing Roots": 4276.9,
+     "Starsurge": 5215.3,
+     "Moon and Stars": 4294.0,
+     "Stellar Power": 4341.8,
+     "Druidism": 4189.2,
+     "Will of the Wisps": 4650.4,
+     "Force of Nature": 4005.6,
+     "Nature's Wrath": 4363.7
     },
     "glyphDps": {
      "Fortitude": 4650.4,
@@ -2629,9 +2629,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -2670,14 +2670,14 @@
       429.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       64.2
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -2802,19 +2802,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "160"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "131.0"
      ],
      [
@@ -2826,23 +2826,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2854,53 +2854,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2345"
      ],
      [
-      "Реген маны",
-      "13.76/с"
+      "Mana regen",
+      "13.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "83%"
      ],
      [
-      "Интервал атаки",
-      "1.77 с"
+      "Attack interval",
+      "1.77 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4645.7,
-     "Starlight (I0JY)": 4640.4,
-     "Entangle (I0JZ)": 3974.7,
-     "Starsurge (I0K0)": 4645.7,
-     "Starfall Missile (I0K1)": 3768.8,
-     "Starfire Echo (I0K4)": 3788.9,
-     "Druidism (I0MS)": 3727.0,
-     "Wisp (I0P5)": 4645.7,
-     "Force of Nature (I0P7)": 3626.5,
-     "Nature's Wrath (I0P8)": 3923.7
+     "Convoke the Spirits": 4645.7,
+     "Celestial Alignment": 4640.4,
+     "Growing Roots": 3974.7,
+     "Starsurge": 4645.7,
+     "Moon and Stars": 3768.8,
+     "Stellar Power": 3788.9,
+     "Druidism": 3727.0,
+     "Will of the Wisps": 4645.7,
+     "Force of Nature": 3626.5,
+     "Nature's Wrath": 3923.7
     },
     "glyphDps": {
      "Fortitude": 4645.7,
@@ -2957,9 +2957,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -2998,14 +2998,14 @@
       290.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       35.5
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -3170,19 +3170,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "163"
      ],
      [
-      "Сила",
+      "Strength",
       "55"
      ],
      [
-      "Ловкость",
+      "Agility",
       "47"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "133.2"
      ],
      [
@@ -3194,23 +3194,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "18.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3222,53 +3222,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2366"
      ],
      [
-      "Реген маны",
-      "14.00/с"
+      "Mana regen",
+      "14.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "75%"
      ],
      [
-      "Интервал атаки",
-      "1.68 с"
+      "Attack interval",
+      "1.68 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4609.3,
-     "Starlight (I0JY)": 4609.3,
-     "Entangle (I0JZ)": 3742.7,
-     "Starsurge (I0K0)": 4609.3,
-     "Starfall Missile (I0K1)": 3769.2,
-     "Starfire Echo (I0K4)": 3824.8,
-     "Druidism (I0MS)": 3677.5,
-     "Wisp (I0P5)": 4082.7,
-     "Force of Nature (I0P7)": 3524.7,
-     "Nature's Wrath (I0P8)": 3944.4
+     "Convoke the Spirits": 4609.3,
+     "Celestial Alignment": 4609.3,
+     "Growing Roots": 3742.7,
+     "Starsurge": 4609.3,
+     "Moon and Stars": 3769.2,
+     "Stellar Power": 3824.8,
+     "Druidism": 3677.5,
+     "Will of the Wisps": 4082.7,
+     "Force of Nature": 3524.7,
+     "Nature's Wrath": 3944.4
     },
     "glyphDps": {
      "Fortitude": 4609.3,
@@ -3325,9 +3325,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -3366,14 +3366,14 @@
       319.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       35.4
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -3538,19 +3538,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "152"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "125.0"
      ],
      [
@@ -3562,23 +3562,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "42.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3590,53 +3590,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2289"
      ],
      [
-      "Реген маны",
-      "13.12/с"
+      "Mana regen",
+      "13.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "73%"
      ],
      [
-      "Интервал атаки",
-      "1.69 с"
+      "Attack interval",
+      "1.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4456.3,
-     "Starlight (I0JY)": 4456.3,
-     "Entangle (I0JZ)": 3713.3,
-     "Starsurge (I0K0)": 4456.3,
-     "Starfall Missile (I0K1)": 3735.5,
-     "Starfire Echo (I0K4)": 3770.5,
-     "Druidism (I0MS)": 3634.3,
-     "Wisp (I0P5)": 4009.1,
-     "Force of Nature (I0P7)": 3500.2,
-     "Nature's Wrath (I0P8)": 3903.5
+     "Convoke the Spirits": 4456.3,
+     "Celestial Alignment": 4456.3,
+     "Growing Roots": 3713.3,
+     "Starsurge": 4456.3,
+     "Moon and Stars": 3735.5,
+     "Stellar Power": 3770.5,
+     "Druidism": 3634.3,
+     "Will of the Wisps": 4009.1,
+     "Force of Nature": 3500.2,
+     "Nature's Wrath": 3903.5
     },
     "glyphDps": {
      "Fortitude": 4456.3,
@@ -3693,9 +3693,9 @@
      }
     ],
     "talents": [
-     "Starlight (I0JY)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Celestial Alignment",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -3732,8 +3732,8 @@
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -3898,19 +3898,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "148"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "122.0"
      ],
      [
@@ -3922,23 +3922,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "44.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -3950,53 +3950,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2261"
      ],
      [
-      "Реген маны",
-      "12.80/с"
+      "Mana regen",
+      "12.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "76%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4405.5,
-     "Starlight (I0JY)": 4405.5,
-     "Entangle (I0JZ)": 3658.4,
-     "Starsurge (I0K0)": 4405.5,
-     "Starfall Missile (I0K1)": 3702.7,
-     "Starfire Echo (I0K4)": 3782.5,
-     "Druidism (I0MS)": 3551.4,
-     "Wisp (I0P5)": 4051.3,
-     "Force of Nature (I0P7)": 3365.4,
-     "Nature's Wrath (I0P8)": 3693.8
+     "Convoke the Spirits": 4405.5,
+     "Celestial Alignment": 4405.5,
+     "Growing Roots": 3658.4,
+     "Starsurge": 4405.5,
+     "Moon and Stars": 3702.7,
+     "Stellar Power": 3782.5,
+     "Druidism": 3551.4,
+     "Will of the Wisps": 4051.3,
+     "Force of Nature": 3365.4,
+     "Nature's Wrath": 3693.8
     },
     "glyphDps": {
      "Fortitude": 4405.5,
@@ -4053,9 +4053,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -4094,14 +4094,14 @@
       456.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       39.7
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -4246,19 +4246,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "135.5"
      ],
      [
@@ -4270,23 +4270,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4298,53 +4298,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2387"
      ],
      [
-      "Реген маны",
-      "16.16/с"
+      "Mana regen",
+      "16.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.81 с"
+      "Attack interval",
+      "1.81 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "2.00 с"
+      "Flat cooldown reduction",
+      "2.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4325.8,
-     "Starlight (I0JY)": 4194.1,
-     "Entangle (I0JZ)": 3959.5,
-     "Starsurge (I0K0)": 4325.8,
-     "Starfall Missile (I0K1)": 3772.5,
-     "Starfire Echo (I0K4)": 3789.7,
-     "Druidism (I0MS)": 3763.5,
-     "Wisp (I0P5)": 4325.8,
-     "Force of Nature (I0P7)": 3634.0,
-     "Nature's Wrath (I0P8)": 4068.8
+     "Convoke the Spirits": 4325.8,
+     "Celestial Alignment": 4194.1,
+     "Growing Roots": 3959.5,
+     "Starsurge": 4325.8,
+     "Moon and Stars": 3772.5,
+     "Stellar Power": 3789.7,
+     "Druidism": 3763.5,
+     "Will of the Wisps": 4325.8,
+     "Force of Nature": 3634.0,
+     "Nature's Wrath": 4068.8
     },
     "glyphDps": {
      "Fortitude": 4325.8,
@@ -4401,9 +4401,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -4442,18 +4442,18 @@
       457.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       106.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -4558,19 +4558,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "162"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "132.5"
      ],
      [
@@ -4582,23 +4582,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "30.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4610,35 +4610,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2159"
      ],
      [
-      "Реген маны",
-      "13.92/с"
+      "Mana regen",
+      "13.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "1.84 с"
+      "Attack interval",
+      "1.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4646,21 +4646,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4287.6,
-     "Starlight (I0JY)": 3761.7,
-     "Entangle (I0JZ)": 3836.2,
-     "Starsurge (I0K0)": 4287.6,
-     "Starfall Missile (I0K1)": 3470.5,
-     "Starfire Echo (I0K4)": 3397.9,
-     "Druidism (I0MS)": 3494.0,
-     "Wisp (I0P5)": 4287.6,
-     "Force of Nature (I0P7)": 3385.3,
-     "Nature's Wrath (I0P8)": 3604.3
+     "Convoke the Spirits": 4287.6,
+     "Celestial Alignment": 3761.7,
+     "Growing Roots": 3836.2,
+     "Starsurge": 4287.6,
+     "Moon and Stars": 3470.5,
+     "Stellar Power": 3397.9,
+     "Druidism": 3494.0,
+     "Will of the Wisps": 4287.6,
+     "Force of Nature": 3385.3,
+     "Nature's Wrath": 3604.3
     },
     "glyphDps": {
      "Fortitude": 4287.6,
@@ -4717,9 +4717,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -4758,14 +4758,14 @@
       395.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       74.7
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -4886,19 +4886,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "170"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "138.5"
      ],
      [
@@ -4910,23 +4910,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4938,53 +4938,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2215"
      ],
      [
-      "Реген маны",
-      "16.48/с"
+      "Mana regen",
+      "16.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки",
-      "1.77 с"
+      "Attack interval",
+      "1.77 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "2.00 с"
+      "Flat cooldown reduction",
+      "2.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4101.5,
-     "Starlight (I0JY)": 4065.6,
-     "Entangle (I0JZ)": 3782.5,
-     "Starsurge (I0K0)": 4101.5,
-     "Starfall Missile (I0K1)": 3418.5,
-     "Starfire Echo (I0K4)": 3377.7,
-     "Druidism (I0MS)": 3434.0,
-     "Wisp (I0P5)": 4101.5,
-     "Force of Nature (I0P7)": 3319.4,
-     "Nature's Wrath (I0P8)": 3566.0
+     "Convoke the Spirits": 4101.5,
+     "Celestial Alignment": 4065.6,
+     "Growing Roots": 3782.5,
+     "Starsurge": 4101.5,
+     "Moon and Stars": 3418.5,
+     "Stellar Power": 3377.7,
+     "Druidism": 3434.0,
+     "Will of the Wisps": 4101.5,
+     "Force of Nature": 3319.4,
+     "Nature's Wrath": 3566.0
     },
     "glyphDps": {
      "Fortitude": 4101.5,
@@ -5041,9 +5041,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -5082,22 +5082,22 @@
       374.0
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       92.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       67.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -5222,19 +5222,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "154"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "126.5"
      ],
      [
@@ -5246,23 +5246,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "30.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5274,35 +5274,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2303"
      ],
      [
-      "Реген маны",
-      "13.28/с"
+      "Mana regen",
+      "13.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -5310,21 +5310,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 4060.3,
-     "Starlight (I0JY)": 4060.3,
-     "Entangle (I0JZ)": 3592.6,
-     "Starsurge (I0K0)": 4060.3,
-     "Starfall Missile (I0K1)": 3419.8,
-     "Starfire Echo (I0K4)": 3441.2,
-     "Druidism (I0MS)": 3366.0,
-     "Wisp (I0P5)": 4025.2,
-     "Force of Nature (I0P7)": 3250.3,
-     "Nature's Wrath (I0P8)": 3522.5
+     "Convoke the Spirits": 4060.3,
+     "Celestial Alignment": 4060.3,
+     "Growing Roots": 3592.6,
+     "Starsurge": 4060.3,
+     "Moon and Stars": 3419.8,
+     "Stellar Power": 3441.2,
+     "Druidism": 3366.0,
+     "Will of the Wisps": 4025.2,
+     "Force of Nature": 3250.3,
+     "Nature's Wrath": 3522.5
     },
     "glyphDps": {
      "Fortitude": 4025.2,
@@ -5381,9 +5381,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -5422,7 +5422,7 @@
       341.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       64.9
      ]
     ],
@@ -5538,19 +5538,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.2"
      ],
      [
@@ -5562,23 +5562,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5590,49 +5590,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2506"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3945.0,
-     "Starlight (I0JY)": 3945.0,
-     "Entangle (I0JZ)": 3337.7,
-     "Starsurge (I0K0)": 3945.0,
-     "Starfall Missile (I0K1)": 3310.0,
-     "Starfire Echo (I0K4)": 3231.3,
-     "Druidism (I0MS)": 3241.4,
-     "Wisp (I0P5)": 3939.4,
-     "Force of Nature (I0P7)": 3098.6,
-     "Nature's Wrath (I0P8)": 3435.5
+     "Convoke the Spirits": 3945.0,
+     "Celestial Alignment": 3945.0,
+     "Growing Roots": 3337.7,
+     "Starsurge": 3945.0,
+     "Moon and Stars": 3310.0,
+     "Stellar Power": 3231.3,
+     "Druidism": 3241.4,
+     "Will of the Wisps": 3939.4,
+     "Force of Nature": 3098.6,
+     "Nature's Wrath": 3435.5
     },
     "glyphDps": {
      "Fortitude": 3939.4,
@@ -5689,9 +5689,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -5730,7 +5730,7 @@
       343.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       75.4
      ]
     ],
@@ -5838,19 +5838,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.2"
      ],
      [
@@ -5862,23 +5862,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5890,49 +5890,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2622"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3727.0,
-     "Starlight (I0JY)": 3593.7,
-     "Entangle (I0JZ)": 3425.6,
-     "Starsurge (I0K0)": 3727.0,
-     "Starfall Missile (I0K1)": 3035.9,
-     "Starfire Echo (I0K4)": 2966.4,
-     "Druidism (I0MS)": 3093.2,
-     "Wisp (I0P5)": 3727.0,
-     "Force of Nature (I0P7)": 2998.5,
-     "Nature's Wrath (I0P8)": 3170.3
+     "Convoke the Spirits": 3727.0,
+     "Celestial Alignment": 3593.7,
+     "Growing Roots": 3425.6,
+     "Starsurge": 3727.0,
+     "Moon and Stars": 3035.9,
+     "Stellar Power": 2966.4,
+     "Druidism": 3093.2,
+     "Will of the Wisps": 3727.0,
+     "Force of Nature": 2998.5,
+     "Nature's Wrath": 3170.3
     },
     "glyphDps": {
      "Fortitude": 3727.0,
@@ -5989,9 +5989,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -6030,18 +6030,18 @@
       402.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       183.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -6146,19 +6146,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "146"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "120.5"
      ],
      [
@@ -6170,23 +6170,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "62.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "94.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6198,35 +6198,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1847"
      ],
      [
-      "Реген маны",
-      "12.64/с"
+      "Mana regen",
+      "12.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.03 с"
+      "Attack interval",
+      "1.03 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6234,21 +6234,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3660.8,
-     "Starlight (I0JY)": 3122.3,
-     "Entangle (I0JZ)": 3486.9,
-     "Starsurge (I0K0)": 3660.8,
-     "Starfall Missile (I0K1)": 3102.7,
-     "Starfire Echo (I0K4)": 2982.1,
-     "Druidism (I0MS)": 3087.7,
-     "Wisp (I0P5)": 3660.8,
-     "Force of Nature (I0P7)": 3053.2,
-     "Nature's Wrath (I0P8)": 3262.3
+     "Convoke the Spirits": 3660.8,
+     "Celestial Alignment": 3122.3,
+     "Growing Roots": 3486.9,
+     "Starsurge": 3660.8,
+     "Moon and Stars": 3102.7,
+     "Stellar Power": 2982.1,
+     "Druidism": 3087.7,
+     "Will of the Wisps": 3660.8,
+     "Force of Nature": 3053.2,
+     "Nature's Wrath": 3262.3
     },
     "glyphDps": {
      "Fortitude": 3660.8,
@@ -6305,9 +6305,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -6346,7 +6346,7 @@
       317.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       68.8
      ]
     ],
@@ -6454,19 +6454,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "38"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "141.5"
      ],
      [
@@ -6478,23 +6478,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6506,49 +6506,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2396"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.79 с"
+      "Attack interval",
+      "1.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3641.7,
-     "Starlight (I0JY)": 3214.6,
-     "Entangle (I0JZ)": 3161.7,
-     "Starsurge (I0K0)": 3641.7,
-     "Starfall Missile (I0K1)": 2843.7,
-     "Starfire Echo (I0K4)": 2801.0,
-     "Druidism (I0MS)": 2929.7,
-     "Wisp (I0P5)": 3641.7,
-     "Force of Nature (I0P7)": 2809.0,
-     "Nature's Wrath (I0P8)": 3106.5
+     "Convoke the Spirits": 3641.7,
+     "Celestial Alignment": 3214.6,
+     "Growing Roots": 3161.7,
+     "Starsurge": 3641.7,
+     "Moon and Stars": 2843.7,
+     "Stellar Power": 2801.0,
+     "Druidism": 2929.7,
+     "Will of the Wisps": 3641.7,
+     "Force of Nature": 2809.0,
+     "Nature's Wrath": 3106.5
     },
     "glyphDps": {
      "Fortitude": 3641.7,
@@ -6605,9 +6605,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -6646,7 +6646,7 @@
       319.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       60.0
      ]
     ],
@@ -6758,19 +6758,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "135.5"
      ],
      [
@@ -6782,23 +6782,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6810,49 +6810,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2387"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3541.0,
-     "Starlight (I0JY)": 3306.3,
-     "Entangle (I0JZ)": 3074.5,
-     "Starsurge (I0K0)": 3541.0,
-     "Starfall Missile (I0K1)": 2752.1,
-     "Starfire Echo (I0K4)": 2725.6,
-     "Druidism (I0MS)": 2811.8,
-     "Wisp (I0P5)": 3541.0,
-     "Force of Nature (I0P7)": 2718.9,
-     "Nature's Wrath (I0P8)": 3013.7
+     "Convoke the Spirits": 3541.0,
+     "Celestial Alignment": 3306.3,
+     "Growing Roots": 3074.5,
+     "Starsurge": 3541.0,
+     "Moon and Stars": 2752.1,
+     "Stellar Power": 2725.6,
+     "Druidism": 2811.8,
+     "Will of the Wisps": 3541.0,
+     "Force of Nature": 2718.9,
+     "Nature's Wrath": 3013.7
     },
     "glyphDps": {
      "Fortitude": 3541.0,
@@ -6911,9 +6911,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -6952,14 +6952,14 @@
       372.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       115.7
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -7068,19 +7068,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "144"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "119.0"
      ],
      [
@@ -7092,23 +7092,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "56.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "74.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7120,53 +7120,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1833"
      ],
      [
-      "Реген маны",
-      "14.40/с"
+      "Mana regen",
+      "14.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.50 с"
+      "Flat cooldown reduction",
+      "0.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3381.2,
-     "Starlight (I0JY)": 2749.1,
-     "Entangle (I0JZ)": 3242.4,
-     "Starsurge (I0K0)": 3381.2,
-     "Starfall Missile (I0K1)": 2911.4,
-     "Starfire Echo (I0K4)": 2807.6,
-     "Druidism (I0MS)": 2877.4,
-     "Wisp (I0P5)": 3381.2,
-     "Force of Nature (I0P7)": 2846.3,
-     "Nature's Wrath (I0P8)": 3007.1
+     "Convoke the Spirits": 3381.2,
+     "Celestial Alignment": 2749.1,
+     "Growing Roots": 3242.4,
+     "Starsurge": 3381.2,
+     "Moon and Stars": 2911.4,
+     "Stellar Power": 2807.6,
+     "Druidism": 2877.4,
+     "Will of the Wisps": 3381.2,
+     "Force of Nature": 2846.3,
+     "Nature's Wrath": 3007.1
     },
     "glyphDps": {
      "Fortitude": 3381.2,
@@ -7223,9 +7223,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -7264,13 +7264,13 @@
       323.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       164.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -7364,19 +7364,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "155"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "127.2"
      ],
      [
@@ -7388,23 +7388,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "62.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
@@ -7416,35 +7416,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1910"
      ],
      [
-      "Реген маны",
-      "13.36/с"
+      "Mana regen",
+      "13.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7453,16 +7453,16 @@
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3256.5,
-     "Starlight (I0JY)": 2822.9,
-     "Entangle (I0JZ)": 3163.7,
-     "Starsurge (I0K0)": 3256.5,
-     "Starfall Missile (I0K1)": 2748.0,
-     "Starfire Echo (I0K4)": 2631.1,
-     "Druidism (I0MS)": 2736.6,
-     "Wisp (I0P5)": 3256.5,
-     "Force of Nature (I0P7)": 2784.2,
-     "Nature's Wrath (I0P8)": 2859.5
+     "Convoke the Spirits": 3256.5,
+     "Celestial Alignment": 2822.9,
+     "Growing Roots": 3163.7,
+     "Starsurge": 3256.5,
+     "Moon and Stars": 2748.0,
+     "Stellar Power": 2631.1,
+     "Druidism": 2736.6,
+     "Will of the Wisps": 3256.5,
+     "Force of Nature": 2784.2,
+     "Nature's Wrath": 2859.5
     },
     "glyphDps": {
      "Fortitude": 3256.5,
@@ -7519,9 +7519,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -7560,13 +7560,13 @@
       296.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       154.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -7672,19 +7672,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "143"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "118.2"
      ],
      [
@@ -7696,23 +7696,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "72.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7724,35 +7724,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1826"
      ],
      [
-      "Реген маны",
-      "12.40/с"
+      "Mana regen",
+      "12.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "79%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.20 с"
+      "Flat cooldown reduction",
+      "0.20 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7761,16 +7761,16 @@
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3238.8,
-     "Starlight (I0JY)": 2633.0,
-     "Entangle (I0JZ)": 2989.1,
-     "Starsurge (I0K0)": 3238.8,
-     "Starfall Missile (I0K1)": 2741.4,
-     "Starfire Echo (I0K4)": 2632.6,
-     "Druidism (I0MS)": 2731.7,
-     "Wisp (I0P5)": 3238.8,
-     "Force of Nature (I0P7)": 2748.6,
-     "Nature's Wrath (I0P8)": 2943.7
+     "Convoke the Spirits": 3238.8,
+     "Celestial Alignment": 2633.0,
+     "Growing Roots": 2989.1,
+     "Starsurge": 3238.8,
+     "Moon and Stars": 2741.4,
+     "Stellar Power": 2632.6,
+     "Druidism": 2731.7,
+     "Will of the Wisps": 3238.8,
+     "Force of Nature": 2748.6,
+     "Nature's Wrath": 2943.7
     },
     "glyphDps": {
      "Fortitude": 3238.8,
@@ -7827,9 +7827,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -7868,14 +7868,14 @@
       377.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       140.7
      ]
     ],
     "actions": [
      [
-      "до боя",
-      "Diamond Ring → привязка Starfire"
+      "pre",
+      "Diamond Ring → bind Starfire"
      ],
      [
       "0.00",
@@ -7980,19 +7980,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "144"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Ловкость",
+      "Agility",
       "26"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "119.0"
      ],
      [
@@ -8004,23 +8004,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "62.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "106.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8032,53 +8032,53 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1833"
      ],
      [
-      "Реген маны",
-      "12.48/с"
+      "Mana regen",
+      "12.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки",
-      "1.16 с"
+      "Attack interval",
+      "1.16 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Starfire"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3205.8,
-     "Starlight (I0JY)": 2769.2,
-     "Entangle (I0JZ)": 3081.4,
-     "Starsurge (I0K0)": 3205.8,
-     "Starfall Missile (I0K1)": 2766.8,
-     "Starfire Echo (I0K4)": 2640.3,
-     "Druidism (I0MS)": 2718.4,
-     "Wisp (I0P5)": 3205.8,
-     "Force of Nature (I0P7)": 2716.8,
-     "Nature's Wrath (I0P8)": 2885.0
+     "Convoke the Spirits": 3205.8,
+     "Celestial Alignment": 2769.2,
+     "Growing Roots": 3081.4,
+     "Starsurge": 3205.8,
+     "Moon and Stars": 2766.8,
+     "Stellar Power": 2640.3,
+     "Druidism": 2718.4,
+     "Will of the Wisps": 3205.8,
+     "Force of Nature": 2716.8,
+     "Nature's Wrath": 2885.0
     },
     "glyphDps": {
      "Fortitude": 3205.8,
@@ -8135,9 +8135,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -8176,17 +8176,17 @@
       270.6
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       162.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       137.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
@@ -8280,19 +8280,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "155"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "127.2"
      ],
      [
@@ -8304,23 +8304,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "62.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
@@ -8332,35 +8332,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1910"
      ],
      [
-      "Реген маны",
-      "13.36/с"
+      "Mana regen",
+      "13.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -8369,16 +8369,16 @@
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2892.6,
-     "Starlight (I0JY)": 2529.5,
-     "Entangle (I0JZ)": 2822.4,
-     "Starsurge (I0K0)": 2892.6,
-     "Starfall Missile (I0K1)": 2482.9,
-     "Starfire Echo (I0K4)": 2383.3,
-     "Druidism (I0MS)": 2471.9,
-     "Wisp (I0P5)": 2892.6,
-     "Force of Nature (I0P7)": 2512.5,
-     "Nature's Wrath (I0P8)": 2559.7
+     "Convoke the Spirits": 2892.6,
+     "Celestial Alignment": 2529.5,
+     "Growing Roots": 2822.4,
+     "Starsurge": 2892.6,
+     "Moon and Stars": 2482.9,
+     "Stellar Power": 2383.3,
+     "Druidism": 2471.9,
+     "Will of the Wisps": 2892.6,
+     "Force of Nature": 2512.5,
+     "Nature's Wrath": 2559.7
     },
     "glyphDps": {
      "Fortitude": 2892.6,
@@ -8435,9 +8435,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -8476,17 +8476,17 @@
       248.8
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       167.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       129.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
@@ -8592,19 +8592,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "143"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "118.2"
      ],
      [
@@ -8616,23 +8616,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "72.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8644,35 +8644,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1826"
      ],
      [
-      "Реген маны",
-      "12.40/с"
+      "Mana regen",
+      "12.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "79%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.20 с"
+      "Flat cooldown reduction",
+      "0.20 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -8681,16 +8681,16 @@
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2883.9,
-     "Starlight (I0JY)": 2383.1,
-     "Entangle (I0JZ)": 2675.1,
-     "Starsurge (I0K0)": 2883.9,
-     "Starfall Missile (I0K1)": 2467.1,
-     "Starfire Echo (I0K4)": 2375.8,
-     "Druidism (I0MS)": 2458.9,
-     "Wisp (I0P5)": 2883.9,
-     "Force of Nature (I0P7)": 2473.5,
-     "Nature's Wrath (I0P8)": 2636.5
+     "Convoke the Spirits": 2883.9,
+     "Celestial Alignment": 2383.1,
+     "Growing Roots": 2675.1,
+     "Starsurge": 2883.9,
+     "Moon and Stars": 2467.1,
+     "Stellar Power": 2375.8,
+     "Druidism": 2458.9,
+     "Will of the Wisps": 2883.9,
+     "Force of Nature": 2473.5,
+     "Nature's Wrath": 2636.5
     },
     "glyphDps": {
      "Fortitude": 2883.9,
@@ -8747,9 +8747,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -8792,22 +8792,22 @@
       240.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       149.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -8896,19 +8896,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "162"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "132.5"
      ],
      [
@@ -8920,23 +8920,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "51.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8948,35 +8948,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1709"
      ],
      [
-      "Реген маны",
-      "13.92/с"
+      "Mana regen",
+      "13.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8984,21 +8984,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2882.4,
-     "Starlight (I0JY)": 2694.9,
-     "Entangle (I0JZ)": 2882.4,
-     "Starsurge (I0K0)": 2882.4,
-     "Starfall Missile (I0K1)": 2656.1,
-     "Starfire Echo (I0K4)": 2566.8,
-     "Druidism (I0MS)": 2651.0,
-     "Wisp (I0P5)": 2818.9,
-     "Force of Nature (I0P7)": 2726.0,
-     "Nature's Wrath (I0P8)": 2675.1
+     "Convoke the Spirits": 2882.4,
+     "Celestial Alignment": 2694.9,
+     "Growing Roots": 2882.4,
+     "Starsurge": 2882.4,
+     "Moon and Stars": 2656.1,
+     "Stellar Power": 2566.8,
+     "Druidism": 2651.0,
+     "Will of the Wisps": 2818.9,
+     "Force of Nature": 2726.0,
+     "Nature's Wrath": 2675.1
     },
     "glyphDps": {
      "Fortitude": 2882.4,
@@ -9055,9 +9055,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -9100,22 +9100,22 @@
       216.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       157.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -9204,19 +9204,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "150"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "123.5"
      ],
      [
@@ -9228,23 +9228,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "54.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9256,35 +9256,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1625"
      ],
      [
-      "Реген маны",
-      "12.96/с"
+      "Mana regen",
+      "12.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9292,21 +9292,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2773.3,
-     "Starlight (I0JY)": 2516.6,
-     "Entangle (I0JZ)": 2773.3,
-     "Starsurge (I0K0)": 2773.3,
-     "Starfall Missile (I0K1)": 2541.0,
-     "Starfire Echo (I0K4)": 2475.3,
-     "Druidism (I0MS)": 2548.7,
-     "Wisp (I0P5)": 2705.7,
-     "Force of Nature (I0P7)": 2649.2,
-     "Nature's Wrath (I0P8)": 2594.3
+     "Convoke the Spirits": 2773.3,
+     "Celestial Alignment": 2516.6,
+     "Growing Roots": 2773.3,
+     "Starsurge": 2773.3,
+     "Moon and Stars": 2541.0,
+     "Stellar Power": 2475.3,
+     "Druidism": 2548.7,
+     "Will of the Wisps": 2705.7,
+     "Force of Nature": 2649.2,
+     "Nature's Wrath": 2594.3
     },
     "glyphDps": {
      "Fortitude": 2773.3,
@@ -9363,9 +9363,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -9408,22 +9408,22 @@
       227.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       142.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -9500,19 +9500,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "172"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "140.0"
      ],
      [
@@ -9524,23 +9524,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9552,35 +9552,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1779"
      ],
      [
-      "Реген маны",
-      "16.16/с"
+      "Mana regen",
+      "16.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9588,21 +9588,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2718.1,
-     "Starlight (I0JY)": 2595.8,
-     "Entangle (I0JZ)": 2718.1,
-     "Starsurge (I0K0)": 2718.1,
-     "Starfall Missile (I0K1)": 2557.8,
-     "Starfire Echo (I0K4)": 2466.0,
-     "Druidism (I0MS)": 2562.0,
-     "Wisp (I0P5)": 2619.9,
-     "Force of Nature (I0P7)": 2624.1,
-     "Nature's Wrath (I0P8)": 2559.5
+     "Convoke the Spirits": 2718.1,
+     "Celestial Alignment": 2595.8,
+     "Growing Roots": 2718.1,
+     "Starsurge": 2718.1,
+     "Moon and Stars": 2557.8,
+     "Stellar Power": 2466.0,
+     "Druidism": 2562.0,
+     "Will of the Wisps": 2619.9,
+     "Force of Nature": 2624.1,
+     "Nature's Wrath": 2559.5
     },
     "glyphDps": {
      "Fortitude": 2718.1,
@@ -9659,9 +9659,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -9704,22 +9704,22 @@
       209.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       180.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -9796,19 +9796,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "164"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.0"
      ],
      [
@@ -9820,23 +9820,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9848,35 +9848,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1723"
      ],
      [
-      "Реген маны",
-      "14.08/с"
+      "Mana regen",
+      "14.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9884,21 +9884,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2705.4,
-     "Starlight (I0JY)": 2571.5,
-     "Entangle (I0JZ)": 2705.4,
-     "Starsurge (I0K0)": 2705.4,
-     "Starfall Missile (I0K1)": 2552.3,
-     "Starfire Echo (I0K4)": 2465.9,
-     "Druidism (I0MS)": 2564.9,
-     "Wisp (I0P5)": 2585.0,
-     "Force of Nature (I0P7)": 2618.4,
-     "Nature's Wrath (I0P8)": 2562.5
+     "Convoke the Spirits": 2705.4,
+     "Celestial Alignment": 2571.5,
+     "Growing Roots": 2705.4,
+     "Starsurge": 2705.4,
+     "Moon and Stars": 2552.3,
+     "Stellar Power": 2465.9,
+     "Druidism": 2564.9,
+     "Will of the Wisps": 2585.0,
+     "Force of Nature": 2618.4,
+     "Nature's Wrath": 2562.5
     },
     "glyphDps": {
      "Fortitude": 2705.4,
@@ -9955,9 +9955,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -10000,22 +10000,22 @@
       229.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       157.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -10088,19 +10088,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "176"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "152.0"
      ],
      [
@@ -10112,23 +10112,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10140,35 +10140,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1807"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10176,21 +10176,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2677.2,
-     "Starlight (I0JY)": 2517.7,
-     "Entangle (I0JZ)": 2677.2,
-     "Starsurge (I0K0)": 2677.2,
-     "Starfall Missile (I0K1)": 2528.3,
-     "Starfire Echo (I0K4)": 2445.1,
-     "Druidism (I0MS)": 2546.7,
-     "Wisp (I0P5)": 2530.5,
-     "Force of Nature (I0P7)": 2582.2,
-     "Nature's Wrath (I0P8)": 2519.9
+     "Convoke the Spirits": 2677.2,
+     "Celestial Alignment": 2517.7,
+     "Growing Roots": 2677.2,
+     "Starsurge": 2677.2,
+     "Moon and Stars": 2528.3,
+     "Stellar Power": 2445.1,
+     "Druidism": 2546.7,
+     "Will of the Wisps": 2530.5,
+     "Force of Nature": 2582.2,
+     "Nature's Wrath": 2519.9
     },
     "glyphDps": {
      "Fortitude": 2677.2,
@@ -10247,9 +10247,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -10292,22 +10292,22 @@
       202.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       161.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -10384,19 +10384,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "160"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "131.0"
      ],
      [
@@ -10408,23 +10408,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10436,35 +10436,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1695"
      ],
      [
-      "Реген маны",
-      "15.20/с"
+      "Mana regen",
+      "15.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10472,21 +10472,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2669.8,
-     "Starlight (I0JY)": 2515.5,
-     "Entangle (I0JZ)": 2669.8,
-     "Starsurge (I0K0)": 2669.8,
-     "Starfall Missile (I0K1)": 2513.4,
-     "Starfire Echo (I0K4)": 2417.9,
-     "Druidism (I0MS)": 2507.8,
-     "Wisp (I0P5)": 2550.2,
-     "Force of Nature (I0P7)": 2592.1,
-     "Nature's Wrath (I0P8)": 2529.9
+     "Convoke the Spirits": 2669.8,
+     "Celestial Alignment": 2515.5,
+     "Growing Roots": 2669.8,
+     "Starsurge": 2669.8,
+     "Moon and Stars": 2513.4,
+     "Stellar Power": 2417.9,
+     "Druidism": 2507.8,
+     "Will of the Wisps": 2550.2,
+     "Force of Nature": 2592.1,
+     "Nature's Wrath": 2529.9
     },
     "glyphDps": {
      "Fortitude": 2669.8,
@@ -10543,9 +10543,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -10588,22 +10588,22 @@
       241.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       154.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -10676,19 +10676,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "217"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "173.8"
      ],
      [
@@ -10700,23 +10700,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10728,35 +10728,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2094"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10764,21 +10764,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2667.4,
-     "Starlight (I0JY)": 2511.1,
-     "Entangle (I0JZ)": 2667.4,
-     "Starsurge (I0K0)": 2667.4,
-     "Starfall Missile (I0K1)": 2541.5,
-     "Starfire Echo (I0K4)": 2460.5,
-     "Druidism (I0MS)": 2554.5,
-     "Wisp (I0P5)": 2514.3,
-     "Force of Nature (I0P7)": 2584.4,
-     "Nature's Wrath (I0P8)": 2554.3
+     "Convoke the Spirits": 2667.4,
+     "Celestial Alignment": 2511.1,
+     "Growing Roots": 2667.4,
+     "Starsurge": 2667.4,
+     "Moon and Stars": 2541.5,
+     "Stellar Power": 2460.5,
+     "Druidism": 2554.5,
+     "Will of the Wisps": 2514.3,
+     "Force of Nature": 2584.4,
+     "Nature's Wrath": 2554.3
     },
     "glyphDps": {
      "Fortitude": 2667.4,
@@ -10835,9 +10835,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -10880,26 +10880,26 @@
       202.1
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       175.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       126.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -10988,19 +10988,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "162"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "132.5"
      ],
      [
@@ -11012,23 +11012,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "51.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11040,35 +11040,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1709"
      ],
      [
-      "Реген маны",
-      "13.92/с"
+      "Mana regen",
+      "13.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -11076,21 +11076,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2606.2,
-     "Starlight (I0JY)": 2448.2,
-     "Entangle (I0JZ)": 2606.2,
-     "Starsurge (I0K0)": 2606.2,
-     "Starfall Missile (I0K1)": 2423.1,
-     "Starfire Echo (I0K4)": 2346.9,
-     "Druidism (I0MS)": 2418.6,
-     "Wisp (I0P5)": 2546.3,
-     "Force of Nature (I0P7)": 2481.7,
-     "Nature's Wrath (I0P8)": 2438.2
+     "Convoke the Spirits": 2606.2,
+     "Celestial Alignment": 2448.2,
+     "Growing Roots": 2606.2,
+     "Starsurge": 2606.2,
+     "Moon and Stars": 2423.1,
+     "Stellar Power": 2346.9,
+     "Druidism": 2418.6,
+     "Will of the Wisps": 2546.3,
+     "Force of Nature": 2481.7,
+     "Nature's Wrath": 2438.2
     },
     "glyphDps": {
      "Fortitude": 2606.2,
@@ -11147,9 +11147,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -11192,22 +11192,22 @@
       207.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       175.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -11280,19 +11280,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "205"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "164.8"
      ],
      [
@@ -11304,23 +11304,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11332,35 +11332,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2010"
      ],
      [
-      "Реген маны",
-      "17.36/с"
+      "Mana regen",
+      "17.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11368,21 +11368,21 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2558.8,
-     "Starlight (I0JY)": 2456.8,
-     "Entangle (I0JZ)": 2558.8,
-     "Starsurge (I0K0)": 2558.8,
-     "Starfall Missile (I0K1)": 2434.7,
-     "Starfire Echo (I0K4)": 2346.6,
-     "Druidism (I0MS)": 2436.3,
-     "Wisp (I0P5)": 2456.8,
-     "Force of Nature (I0P7)": 2489.6,
-     "Nature's Wrath (I0P8)": 2456.7
+     "Convoke the Spirits": 2558.8,
+     "Celestial Alignment": 2456.8,
+     "Growing Roots": 2558.8,
+     "Starsurge": 2558.8,
+     "Moon and Stars": 2434.7,
+     "Stellar Power": 2346.6,
+     "Druidism": 2436.3,
+     "Will of the Wisps": 2456.8,
+     "Force of Nature": 2489.6,
+     "Nature's Wrath": 2456.7
     },
     "glyphDps": {
      "Fortitude": 2558.8,
@@ -11439,9 +11439,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -11480,7 +11480,7 @@
       204.8
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       188.8
      ],
      [
@@ -11488,22 +11488,22 @@
       181.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       133.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -11592,19 +11592,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "150"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "123.5"
      ],
      [
@@ -11616,23 +11616,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "54.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11644,35 +11644,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1625"
      ],
      [
-      "Реген маны",
-      "12.96/с"
+      "Mana regen",
+      "12.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -11680,21 +11680,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2527.5,
-     "Starlight (I0JY)": 2318.2,
-     "Entangle (I0JZ)": 2527.5,
-     "Starsurge (I0K0)": 2527.5,
-     "Starfall Missile (I0K1)": 2338.9,
-     "Starfire Echo (I0K4)": 2282.8,
-     "Druidism (I0MS)": 2345.3,
-     "Wisp (I0P5)": 2464.4,
-     "Force of Nature (I0P7)": 2429.8,
-     "Nature's Wrath (I0P8)": 2383.1
+     "Convoke the Spirits": 2527.5,
+     "Celestial Alignment": 2318.2,
+     "Growing Roots": 2527.5,
+     "Starsurge": 2527.5,
+     "Moon and Stars": 2338.9,
+     "Stellar Power": 2282.8,
+     "Druidism": 2345.3,
+     "Will of the Wisps": 2464.4,
+     "Force of Nature": 2429.8,
+     "Nature's Wrath": 2383.1
     },
     "glyphDps": {
      "Fortitude": 2527.5,
@@ -11751,9 +11751,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -11792,7 +11792,7 @@
       208.0
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       177.4
      ],
      [
@@ -11800,22 +11800,22 @@
       175.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       151.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -11892,19 +11892,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "164"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.0"
      ],
      [
@@ -11916,23 +11916,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11944,35 +11944,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1723"
      ],
      [
-      "Реген маны",
-      "14.08/с"
+      "Mana regen",
+      "14.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "92%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -11980,21 +11980,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2459.4,
-     "Starlight (I0JY)": 2352.4,
-     "Entangle (I0JZ)": 2459.4,
-     "Starsurge (I0K0)": 2459.4,
-     "Starfall Missile (I0K1)": 2336.9,
-     "Starfire Echo (I0K4)": 2263.2,
-     "Druidism (I0MS)": 2347.3,
-     "Wisp (I0P5)": 2362.1,
-     "Force of Nature (I0P7)": 2391.2,
-     "Nature's Wrath (I0P8)": 2344.5
+     "Convoke the Spirits": 2459.4,
+     "Celestial Alignment": 2352.4,
+     "Growing Roots": 2459.4,
+     "Starsurge": 2459.4,
+     "Moon and Stars": 2336.9,
+     "Stellar Power": 2263.2,
+     "Druidism": 2347.3,
+     "Will of the Wisps": 2362.1,
+     "Force of Nature": 2391.2,
+     "Nature's Wrath": 2344.5
     },
     "glyphDps": {
      "Fortitude": 2459.4,
@@ -12051,9 +12051,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -12096,26 +12096,26 @@
       202.4
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       179.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       129.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -12188,19 +12188,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "217"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "173.8"
      ],
      [
@@ -12212,23 +12212,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12240,35 +12240,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2094"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -12276,21 +12276,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2430.5,
-     "Starlight (I0JY)": 2304.0,
-     "Entangle (I0JZ)": 2430.5,
-     "Starsurge (I0K0)": 2430.5,
-     "Starfall Missile (I0K1)": 2330.4,
-     "Starfire Echo (I0K4)": 2261.2,
-     "Druidism (I0MS)": 2341.2,
-     "Wisp (I0P5)": 2305.8,
-     "Force of Nature (I0P7)": 2365.3,
-     "Nature's Wrath (I0P8)": 2340.2
+     "Convoke the Spirits": 2430.5,
+     "Celestial Alignment": 2304.0,
+     "Growing Roots": 2430.5,
+     "Starsurge": 2430.5,
+     "Moon and Stars": 2330.4,
+     "Stellar Power": 2261.2,
+     "Druidism": 2341.2,
+     "Will of the Wisps": 2305.8,
+     "Force of Nature": 2365.3,
+     "Nature's Wrath": 2340.2
     },
     "glyphDps": {
      "Fortitude": 2430.5,
@@ -12347,9 +12347,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -12388,7 +12388,7 @@
       220.3
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       174.2
      ],
      [
@@ -12396,22 +12396,22 @@
       169.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       135.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -12488,19 +12488,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "160"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "131.0"
      ],
      [
@@ -12512,23 +12512,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12540,35 +12540,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1695"
      ],
      [
-      "Реген маны",
-      "15.20/с"
+      "Mana regen",
+      "15.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -12576,21 +12576,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2425.2,
-     "Starlight (I0JY)": 2292.8,
-     "Entangle (I0JZ)": 2425.2,
-     "Starsurge (I0K0)": 2425.2,
-     "Starfall Missile (I0K1)": 2300.1,
-     "Starfire Echo (I0K4)": 2218.8,
-     "Druidism (I0MS)": 2295.1,
-     "Wisp (I0P5)": 2320.6,
-     "Force of Nature (I0P7)": 2364.7,
-     "Nature's Wrath (I0P8)": 2313.0
+     "Convoke the Spirits": 2425.2,
+     "Celestial Alignment": 2292.8,
+     "Growing Roots": 2425.2,
+     "Starsurge": 2425.2,
+     "Moon and Stars": 2300.1,
+     "Stellar Power": 2218.8,
+     "Druidism": 2295.1,
+     "Will of the Wisps": 2320.6,
+     "Force of Nature": 2364.7,
+     "Nature's Wrath": 2313.0
     },
     "glyphDps": {
      "Fortitude": 2425.2,
@@ -12647,9 +12647,9 @@
      }
     ],
     "talents": [
-     "Entangle (I0JZ)",
-     "Starsurge (I0K0)",
-     "Wisp Spread (I08O)"
+     "Growing Roots",
+     "Starsurge",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -12692,26 +12692,26 @@
       192.5
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       153.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       132.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       5.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Mass Entanglement"
+      "pre",
+      "Diamond Ring → bind Mass Entanglement"
      ],
      [
       "0.00",
@@ -12784,19 +12784,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "176"
      ],
      [
-      "Сила",
+      "Strength",
       "46"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "152.0"
      ],
      [
@@ -12808,23 +12808,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12836,35 +12836,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1807"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -12872,21 +12872,21 @@
       "Fire"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Mass Entanglement"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 2411.6,
-     "Starlight (I0JY)": 2282.5,
-     "Entangle (I0JZ)": 2411.6,
-     "Starsurge (I0K0)": 2411.6,
-     "Starfall Missile (I0K1)": 2292.2,
-     "Starfire Echo (I0K4)": 2221.2,
-     "Druidism (I0MS)": 2307.6,
-     "Wisp (I0P5)": 2288.3,
-     "Force of Nature (I0P7)": 2336.3,
-     "Nature's Wrath (I0P8)": 2284.2
+     "Convoke the Spirits": 2411.6,
+     "Celestial Alignment": 2282.5,
+     "Growing Roots": 2411.6,
+     "Starsurge": 2411.6,
+     "Moon and Stars": 2292.2,
+     "Stellar Power": 2221.2,
+     "Druidism": 2307.6,
+     "Will of the Wisps": 2288.3,
+     "Force of Nature": 2336.3,
+     "Nature's Wrath": 2284.2
     },
     "glyphDps": {
      "Fortitude": 2411.6,
@@ -12945,9 +12945,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -12986,7 +12986,7 @@
       341.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       64.9
      ]
     ],
@@ -13102,19 +13102,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.2"
      ],
      [
@@ -13126,23 +13126,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13154,49 +13154,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2506"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3945.0,
-     "Starlight (I0JY)": 3945.0,
-     "Entangle (I0JZ)": 3337.7,
-     "Starsurge (I0K0)": 3945.0,
-     "Starfall Missile (I0K1)": 3310.0,
-     "Starfire Echo (I0K4)": 3231.3,
-     "Druidism (I0MS)": 3241.4,
-     "Wisp (I0P5)": 3939.4,
-     "Force of Nature (I0P7)": 3098.6,
-     "Nature's Wrath (I0P8)": 3435.5
+     "Convoke the Spirits": 3945.0,
+     "Celestial Alignment": 3945.0,
+     "Growing Roots": 3337.7,
+     "Starsurge": 3945.0,
+     "Moon and Stars": 3310.0,
+     "Stellar Power": 3231.3,
+     "Druidism": 3241.4,
+     "Will of the Wisps": 3939.4,
+     "Force of Nature": 3098.6,
+     "Nature's Wrath": 3435.5
     },
     "glyphDps": {
      "Fortitude": 3939.4,
@@ -13253,9 +13253,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -13294,7 +13294,7 @@
       343.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       75.4
      ]
     ],
@@ -13402,19 +13402,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.2"
      ],
      [
@@ -13426,23 +13426,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13454,49 +13454,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2622"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3727.0,
-     "Starlight (I0JY)": 3593.7,
-     "Entangle (I0JZ)": 3425.6,
-     "Starsurge (I0K0)": 3727.0,
-     "Starfall Missile (I0K1)": 3035.9,
-     "Starfire Echo (I0K4)": 2966.4,
-     "Druidism (I0MS)": 3093.2,
-     "Wisp (I0P5)": 3727.0,
-     "Force of Nature (I0P7)": 2998.5,
-     "Nature's Wrath (I0P8)": 3170.3
+     "Convoke the Spirits": 3727.0,
+     "Celestial Alignment": 3593.7,
+     "Growing Roots": 3425.6,
+     "Starsurge": 3727.0,
+     "Moon and Stars": 3035.9,
+     "Stellar Power": 2966.4,
+     "Druidism": 3093.2,
+     "Will of the Wisps": 3727.0,
+     "Force of Nature": 2998.5,
+     "Nature's Wrath": 3170.3
     },
     "glyphDps": {
      "Fortitude": 3727.0,
@@ -13553,9 +13553,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -13594,7 +13594,7 @@
       317.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       68.8
      ]
     ],
@@ -13702,19 +13702,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "38"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "141.5"
      ],
      [
@@ -13726,23 +13726,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13754,49 +13754,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2396"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.79 с"
+      "Attack interval",
+      "1.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3641.7,
-     "Starlight (I0JY)": 3214.6,
-     "Entangle (I0JZ)": 3161.7,
-     "Starsurge (I0K0)": 3641.7,
-     "Starfall Missile (I0K1)": 2843.7,
-     "Starfire Echo (I0K4)": 2801.0,
-     "Druidism (I0MS)": 2929.7,
-     "Wisp (I0P5)": 3641.7,
-     "Force of Nature (I0P7)": 2809.0,
-     "Nature's Wrath (I0P8)": 3106.5
+     "Convoke the Spirits": 3641.7,
+     "Celestial Alignment": 3214.6,
+     "Growing Roots": 3161.7,
+     "Starsurge": 3641.7,
+     "Moon and Stars": 2843.7,
+     "Stellar Power": 2801.0,
+     "Druidism": 2929.7,
+     "Will of the Wisps": 3641.7,
+     "Force of Nature": 2809.0,
+     "Nature's Wrath": 3106.5
     },
     "glyphDps": {
      "Fortitude": 3641.7,
@@ -13853,9 +13853,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -13894,7 +13894,7 @@
       319.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       60.0
      ]
     ],
@@ -14006,19 +14006,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "135.5"
      ],
      [
@@ -14030,23 +14030,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14058,49 +14058,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2387"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "86%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3541.0,
-     "Starlight (I0JY)": 3306.3,
-     "Entangle (I0JZ)": 3074.5,
-     "Starsurge (I0K0)": 3541.0,
-     "Starfall Missile (I0K1)": 2752.1,
-     "Starfire Echo (I0K4)": 2725.6,
-     "Druidism (I0MS)": 2811.8,
-     "Wisp (I0P5)": 3541.0,
-     "Force of Nature (I0P7)": 2718.9,
-     "Nature's Wrath (I0P8)": 3013.7
+     "Convoke the Spirits": 3541.0,
+     "Celestial Alignment": 3306.3,
+     "Growing Roots": 3074.5,
+     "Starsurge": 3541.0,
+     "Moon and Stars": 2752.1,
+     "Stellar Power": 2725.6,
+     "Druidism": 2811.8,
+     "Will of the Wisps": 3541.0,
+     "Force of Nature": 2718.9,
+     "Nature's Wrath": 3013.7
     },
     "glyphDps": {
      "Fortitude": 3541.0,
@@ -14157,9 +14157,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -14198,7 +14198,7 @@
       323.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       68.9
      ],
      [
@@ -14310,19 +14310,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.2"
      ],
      [
@@ -14334,23 +14334,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14362,49 +14362,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2602"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3530.1,
-     "Starlight (I0JY)": 3406.0,
-     "Entangle (I0JZ)": 3300.8,
-     "Starsurge (I0K0)": 3530.1,
-     "Starfall Missile (I0K1)": 2916.2,
-     "Starfire Echo (I0K4)": 2856.3,
-     "Druidism (I0MS)": 2995.5,
-     "Wisp (I0P5)": 3530.1,
-     "Force of Nature (I0P7)": 2724.2,
-     "Nature's Wrath (I0P8)": 3104.5
+     "Convoke the Spirits": 3530.1,
+     "Celestial Alignment": 3406.0,
+     "Growing Roots": 3300.8,
+     "Starsurge": 3530.1,
+     "Moon and Stars": 2916.2,
+     "Stellar Power": 2856.3,
+     "Druidism": 2995.5,
+     "Will of the Wisps": 3530.1,
+     "Force of Nature": 2724.2,
+     "Nature's Wrath": 3104.5
     },
     "glyphDps": {
      "Fortitude": 3530.1,
@@ -14461,9 +14461,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -14502,7 +14502,7 @@
       284.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       81.4
      ]
     ],
@@ -14602,19 +14602,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "175"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.2"
      ],
      [
@@ -14626,23 +14626,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -14654,49 +14654,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2450"
      ],
      [
-      "Реген маны",
-      "14.96/с"
+      "Mana regen",
+      "14.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3466.4,
-     "Starlight (I0JY)": 2850.3,
-     "Entangle (I0JZ)": 3051.2,
-     "Starsurge (I0K0)": 3466.4,
-     "Starfall Missile (I0K1)": 2653.2,
-     "Starfire Echo (I0K4)": 2601.0,
-     "Druidism (I0MS)": 2740.6,
-     "Wisp (I0P5)": 3466.4,
-     "Force of Nature (I0P7)": 2648.6,
-     "Nature's Wrath (I0P8)": 2869.3
+     "Convoke the Spirits": 3466.4,
+     "Celestial Alignment": 2850.3,
+     "Growing Roots": 3051.2,
+     "Starsurge": 3466.4,
+     "Moon and Stars": 2653.2,
+     "Stellar Power": 2601.0,
+     "Druidism": 2740.6,
+     "Will of the Wisps": 3466.4,
+     "Force of Nature": 2648.6,
+     "Nature's Wrath": 2869.3
     },
     "glyphDps": {
      "Fortitude": 3466.4,
@@ -14753,9 +14753,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -14794,7 +14794,7 @@
       349.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       65.8
      ]
     ],
@@ -14910,19 +14910,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "184"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "149.0"
      ],
      [
@@ -14934,23 +14934,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14962,49 +14962,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2513"
      ],
      [
-      "Реген маны",
-      "15.68/с"
+      "Mana regen",
+      "15.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3540.2,
-     "Starlight (I0JY)": 3540.2,
-     "Entangle (I0JZ)": 3072.0,
-     "Starsurge (I0K0)": 3540.2,
-     "Starfall Missile (I0K1)": 3043.2,
-     "Starfire Echo (I0K4)": 2959.5,
-     "Druidism (I0MS)": 2952.8,
-     "Wisp (I0P5)": 3445.8,
-     "Force of Nature (I0P7)": 2827.8,
-     "Nature's Wrath (I0P8)": 3118.6
+     "Convoke the Spirits": 3540.2,
+     "Celestial Alignment": 3540.2,
+     "Growing Roots": 3072.0,
+     "Starsurge": 3540.2,
+     "Moon and Stars": 3043.2,
+     "Stellar Power": 2959.5,
+     "Druidism": 2952.8,
+     "Will of the Wisps": 3445.8,
+     "Force of Nature": 2827.8,
+     "Nature's Wrath": 3118.6
     },
     "glyphDps": {
      "Fortitude": 3445.8,
@@ -15061,9 +15061,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -15102,7 +15102,7 @@
       306.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       65.6
      ]
     ],
@@ -15210,19 +15210,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "184"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "19"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "149.0"
      ],
      [
@@ -15234,23 +15234,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "7.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15262,49 +15262,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2513"
      ],
      [
-      "Реген маны",
-      "15.68/с"
+      "Mana regen",
+      "15.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.86 с"
+      "Attack interval",
+      "1.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3444.5,
-     "Starlight (I0JY)": 2980.2,
-     "Entangle (I0JZ)": 2991.3,
-     "Starsurge (I0K0)": 3444.5,
-     "Starfall Missile (I0K1)": 2744.4,
-     "Starfire Echo (I0K4)": 2675.7,
-     "Druidism (I0MS)": 2803.3,
-     "Wisp (I0P5)": 3444.5,
-     "Force of Nature (I0P7)": 2674.7,
-     "Nature's Wrath (I0P8)": 3000.6
+     "Convoke the Spirits": 3444.5,
+     "Celestial Alignment": 2980.2,
+     "Growing Roots": 2991.3,
+     "Starsurge": 3444.5,
+     "Moon and Stars": 2744.4,
+     "Stellar Power": 2675.7,
+     "Druidism": 2803.3,
+     "Will of the Wisps": 3444.5,
+     "Force of Nature": 2674.7,
+     "Nature's Wrath": 3000.6
     },
     "glyphDps": {
      "Fortitude": 3444.5,
@@ -15361,9 +15361,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -15402,7 +15402,7 @@
       335.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       61.4
      ]
     ],
@@ -15518,19 +15518,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.2"
      ],
      [
@@ -15542,23 +15542,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15570,49 +15570,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2522"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3553.8,
-     "Starlight (I0JY)": 3553.8,
-     "Entangle (I0JZ)": 3104.6,
-     "Starsurge (I0K0)": 3553.8,
-     "Starfall Missile (I0K1)": 3016.2,
-     "Starfire Echo (I0K4)": 2943.5,
-     "Druidism (I0MS)": 2959.2,
-     "Wisp (I0P5)": 3440.4,
-     "Force of Nature (I0P7)": 2820.0,
-     "Nature's Wrath (I0P8)": 3111.1
+     "Convoke the Spirits": 3553.8,
+     "Celestial Alignment": 3553.8,
+     "Growing Roots": 3104.6,
+     "Starsurge": 3553.8,
+     "Moon and Stars": 3016.2,
+     "Stellar Power": 2943.5,
+     "Druidism": 2959.2,
+     "Will of the Wisps": 3440.4,
+     "Force of Nature": 2820.0,
+     "Nature's Wrath": 3111.1
     },
     "glyphDps": {
      "Fortitude": 3636.1,
@@ -15669,9 +15669,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -15710,7 +15710,7 @@
       332.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       62.9
      ]
     ],
@@ -15826,19 +15826,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "177"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.8"
      ],
      [
@@ -15850,23 +15850,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15878,49 +15878,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2464"
      ],
      [
-      "Реген маны",
-      "15.12/с"
+      "Mana regen",
+      "15.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.78 с"
+      "Attack interval",
+      "1.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3440.4,
-     "Starlight (I0JY)": 3440.4,
-     "Entangle (I0JZ)": 2985.6,
-     "Starsurge (I0K0)": 3440.4,
-     "Starfall Missile (I0K1)": 2812.1,
-     "Starfire Echo (I0K4)": 2789.0,
-     "Druidism (I0MS)": 2781.5,
-     "Wisp (I0P5)": 3353.4,
-     "Force of Nature (I0P7)": 2666.3,
-     "Nature's Wrath (I0P8)": 2939.6
+     "Convoke the Spirits": 3440.4,
+     "Celestial Alignment": 3440.4,
+     "Growing Roots": 2985.6,
+     "Starsurge": 3440.4,
+     "Moon and Stars": 2812.1,
+     "Stellar Power": 2789.0,
+     "Druidism": 2781.5,
+     "Will of the Wisps": 3353.4,
+     "Force of Nature": 2666.3,
+     "Nature's Wrath": 2939.6
     },
     "glyphDps": {
      "Fortitude": 3353.4,
@@ -15977,9 +15977,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -16018,7 +16018,7 @@
       335.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       64.9
      ]
     ],
@@ -16130,19 +16130,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "146.8"
      ],
      [
@@ -16154,23 +16154,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16182,49 +16182,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2592"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3350.7,
-     "Starlight (I0JY)": 3350.7,
-     "Entangle (I0JZ)": 3007.3,
-     "Starsurge (I0K0)": 3350.7,
-     "Starfall Missile (I0K1)": 2845.5,
-     "Starfire Echo (I0K4)": 2762.0,
-     "Druidism (I0MS)": 2799.8,
-     "Wisp (I0P5)": 3305.5,
-     "Force of Nature (I0P7)": 2684.8,
-     "Nature's Wrath (I0P8)": 2939.1
+     "Convoke the Spirits": 3350.7,
+     "Celestial Alignment": 3350.7,
+     "Growing Roots": 3007.3,
+     "Starsurge": 3350.7,
+     "Moon and Stars": 2845.5,
+     "Stellar Power": 2762.0,
+     "Druidism": 2799.8,
+     "Will of the Wisps": 3305.5,
+     "Force of Nature": 2684.8,
+     "Nature's Wrath": 2939.1
     },
     "glyphDps": {
      "Fortitude": 3305.5,
@@ -16281,9 +16281,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -16322,7 +16322,7 @@
       349.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       69.7
      ]
     ],
@@ -16434,19 +16434,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "176"
      ],
      [
-      "Сила",
+      "Strength",
       "38"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.0"
      ],
      [
@@ -16458,23 +16458,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16486,49 +16486,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2522"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.79 с"
+      "Attack interval",
+      "1.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3361.9,
-     "Starlight (I0JY)": 3361.9,
-     "Entangle (I0JZ)": 3013.5,
-     "Starsurge (I0K0)": 3361.9,
-     "Starfall Missile (I0K1)": 2884.3,
-     "Starfire Echo (I0K4)": 2792.4,
-     "Druidism (I0MS)": 2819.0,
-     "Wisp (I0P5)": 3301.6,
-     "Force of Nature (I0P7)": 2714.3,
-     "Nature's Wrath (I0P8)": 2967.5
+     "Convoke the Spirits": 3361.9,
+     "Celestial Alignment": 3361.9,
+     "Growing Roots": 3013.5,
+     "Starsurge": 3361.9,
+     "Moon and Stars": 2884.3,
+     "Stellar Power": 2792.4,
+     "Druidism": 2819.0,
+     "Will of the Wisps": 3301.6,
+     "Force of Nature": 2714.3,
+     "Nature's Wrath": 2967.5
     },
     "glyphDps": {
      "Fortitude": 3301.6,
@@ -16585,9 +16585,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -16626,7 +16626,7 @@
       268.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       74.4
      ],
      [
@@ -16730,19 +16730,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "175"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.2"
      ],
      [
@@ -16754,23 +16754,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -16782,49 +16782,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2430"
      ],
      [
-      "Реген маны",
-      "14.96/с"
+      "Mana regen",
+      "14.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3282.9,
-     "Starlight (I0JY)": 2709.1,
-     "Entangle (I0JZ)": 2954.7,
-     "Starsurge (I0K0)": 3282.9,
-     "Starfall Missile (I0K1)": 2535.8,
-     "Starfire Echo (I0K4)": 2482.3,
-     "Druidism (I0MS)": 2634.5,
-     "Wisp (I0P5)": 3282.9,
-     "Force of Nature (I0P7)": 2406.0,
-     "Nature's Wrath (I0P8)": 2786.0
+     "Convoke the Spirits": 3282.9,
+     "Celestial Alignment": 2709.1,
+     "Growing Roots": 2954.7,
+     "Starsurge": 3282.9,
+     "Moon and Stars": 2535.8,
+     "Stellar Power": 2482.3,
+     "Druidism": 2634.5,
+     "Will of the Wisps": 3282.9,
+     "Force of Nature": 2406.0,
+     "Nature's Wrath": 2786.0
     },
     "glyphDps": {
      "Fortitude": 3282.9,
@@ -16881,9 +16881,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -16922,7 +16922,7 @@
       351.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       64.6
      ]
     ],
@@ -17034,19 +17034,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.2"
      ],
      [
@@ -17058,23 +17058,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17086,49 +17086,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2422"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.70 с"
+      "Flat cooldown reduction",
+      "1.70 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3286.4,
-     "Starlight (I0JY)": 3286.4,
-     "Entangle (I0JZ)": 2956.7,
-     "Starsurge (I0K0)": 3286.4,
-     "Starfall Missile (I0K1)": 2725.7,
-     "Starfire Echo (I0K4)": 2682.9,
-     "Druidism (I0MS)": 2703.2,
-     "Wisp (I0P5)": 3228.2,
-     "Force of Nature (I0P7)": 2619.4,
-     "Nature's Wrath (I0P8)": 2853.3
+     "Convoke the Spirits": 3286.4,
+     "Celestial Alignment": 3286.4,
+     "Growing Roots": 2956.7,
+     "Starsurge": 3286.4,
+     "Moon and Stars": 2725.7,
+     "Stellar Power": 2682.9,
+     "Druidism": 2703.2,
+     "Will of the Wisps": 3228.2,
+     "Force of Nature": 2619.4,
+     "Nature's Wrath": 2853.3
     },
     "glyphDps": {
      "Fortitude": 3228.2,
@@ -17185,9 +17185,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -17226,7 +17226,7 @@
       340.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       66.9
      ]
     ],
@@ -17334,19 +17334,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "167"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "136.2"
      ],
      [
@@ -17358,23 +17358,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17386,49 +17386,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2394"
      ],
      [
-      "Реген маны",
-      "14.32/с"
+      "Mana regen",
+      "14.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3225.2,
-     "Starlight (I0JY)": 3035.9,
-     "Entangle (I0JZ)": 2888.1,
-     "Starsurge (I0K0)": 3225.2,
-     "Starfall Missile (I0K1)": 2577.5,
-     "Starfire Echo (I0K4)": 2516.1,
-     "Druidism (I0MS)": 2595.6,
-     "Wisp (I0P5)": 3225.2,
-     "Force of Nature (I0P7)": 2539.7,
-     "Nature's Wrath (I0P8)": 2719.1
+     "Convoke the Spirits": 3225.2,
+     "Celestial Alignment": 3035.9,
+     "Growing Roots": 2888.1,
+     "Starsurge": 3225.2,
+     "Moon and Stars": 2577.5,
+     "Stellar Power": 2516.1,
+     "Druidism": 2595.6,
+     "Will of the Wisps": 3225.2,
+     "Force of Nature": 2539.7,
+     "Nature's Wrath": 2719.1
     },
     "glyphDps": {
      "Fortitude": 3259.3,
@@ -17485,9 +17485,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -17526,7 +17526,7 @@
       234.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       75.2
      ],
      [
@@ -17626,19 +17626,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "129.5"
      ],
      [
@@ -17650,23 +17650,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "32.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
@@ -17678,49 +17678,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2311"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3211.5,
-     "Starlight (I0JY)": 2730.0,
-     "Entangle (I0JZ)": 2957.6,
-     "Starsurge (I0K0)": 3211.5,
-     "Starfall Missile (I0K1)": 2504.8,
-     "Starfire Echo (I0K4)": 2457.2,
-     "Druidism (I0MS)": 2610.4,
-     "Wisp (I0P5)": 3211.5,
-     "Force of Nature (I0P7)": 2377.0,
-     "Nature's Wrath (I0P8)": 2711.0
+     "Convoke the Spirits": 3211.5,
+     "Celestial Alignment": 2730.0,
+     "Growing Roots": 2957.6,
+     "Starsurge": 3211.5,
+     "Moon and Stars": 2504.8,
+     "Stellar Power": 2457.2,
+     "Druidism": 2610.4,
+     "Will of the Wisps": 3211.5,
+     "Force of Nature": 2377.0,
+     "Nature's Wrath": 2711.0
     },
     "glyphDps": {
      "Fortitude": 3211.5,
@@ -17777,9 +17777,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -17818,7 +17818,7 @@
       220.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       69.8
      ],
      [
@@ -17918,19 +17918,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "145"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "119.8"
      ],
      [
@@ -17942,23 +17942,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "32.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -17970,49 +17970,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2320"
      ],
      [
-      "Реген маны",
-      "12.56/с"
+      "Mana regen",
+      "12.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3206.2,
-     "Starlight (I0JY)": 2716.0,
-     "Entangle (I0JZ)": 2946.7,
-     "Starsurge (I0K0)": 3206.2,
-     "Starfall Missile (I0K1)": 2486.0,
-     "Starfire Echo (I0K4)": 2443.3,
-     "Druidism (I0MS)": 2600.8,
-     "Wisp (I0P5)": 3206.2,
-     "Force of Nature (I0P7)": 2366.3,
-     "Nature's Wrath (I0P8)": 2699.1
+     "Convoke the Spirits": 3206.2,
+     "Celestial Alignment": 2716.0,
+     "Growing Roots": 2946.7,
+     "Starsurge": 3206.2,
+     "Moon and Stars": 2486.0,
+     "Stellar Power": 2443.3,
+     "Druidism": 2600.8,
+     "Will of the Wisps": 3206.2,
+     "Force of Nature": 2366.3,
+     "Nature's Wrath": 2699.1
     },
     "glyphDps": {
      "Fortitude": 3206.2,
@@ -18069,9 +18069,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -18110,7 +18110,7 @@
       280.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       104.5
      ]
     ],
@@ -18206,19 +18206,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "201"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.8"
      ],
      [
@@ -18230,23 +18230,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "44.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -18258,49 +18258,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2232"
      ],
      [
-      "Реген маны",
-      "17.04/с"
+      "Mana regen",
+      "17.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3089.6,
-     "Starlight (I0JY)": 2473.4,
-     "Entangle (I0JZ)": 2833.6,
-     "Starsurge (I0K0)": 3089.6,
-     "Starfall Missile (I0K1)": 2441.5,
-     "Starfire Echo (I0K4)": 2378.7,
-     "Druidism (I0MS)": 2504.5,
-     "Wisp (I0P5)": 3089.6,
-     "Force of Nature (I0P7)": 2406.0,
-     "Nature's Wrath (I0P8)": 2610.6
+     "Convoke the Spirits": 3089.6,
+     "Celestial Alignment": 2473.4,
+     "Growing Roots": 2833.6,
+     "Starsurge": 3089.6,
+     "Moon and Stars": 2441.5,
+     "Stellar Power": 2378.7,
+     "Druidism": 2504.5,
+     "Will of the Wisps": 3089.6,
+     "Force of Nature": 2406.0,
+     "Nature's Wrath": 2610.6
     },
     "glyphDps": {
      "Fortitude": 3089.6,
@@ -18357,9 +18357,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -18398,7 +18398,7 @@
       242.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       68.2
      ],
      [
@@ -18494,19 +18494,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "155"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "127.2"
      ],
      [
@@ -18518,23 +18518,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -18546,49 +18546,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2390"
      ],
      [
-      "Реген маны",
-      "13.36/с"
+      "Mana regen",
+      "13.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3073.2,
-     "Starlight (I0JY)": 2650.2,
-     "Entangle (I0JZ)": 2837.4,
-     "Starsurge (I0K0)": 3073.2,
-     "Starfall Missile (I0K1)": 2426.2,
-     "Starfire Echo (I0K4)": 2354.1,
-     "Druidism (I0MS)": 2500.4,
-     "Wisp (I0P5)": 3073.2,
-     "Force of Nature (I0P7)": 2279.6,
-     "Nature's Wrath (I0P8)": 2576.6
+     "Convoke the Spirits": 3073.2,
+     "Celestial Alignment": 2650.2,
+     "Growing Roots": 2837.4,
+     "Starsurge": 3073.2,
+     "Moon and Stars": 2426.2,
+     "Stellar Power": 2354.1,
+     "Druidism": 2500.4,
+     "Will of the Wisps": 3073.2,
+     "Force of Nature": 2279.6,
+     "Nature's Wrath": 2576.6
     },
     "glyphDps": {
      "Fortitude": 3073.2,
@@ -18645,9 +18645,9 @@
      }
     ],
     "talents": [
-     "Starsurge (I0K0)",
-     "Wisp (I0P5)",
-     "Wisp Spread (I08O)"
+     "Starsurge",
+     "Will of the Wisps",
+     "Convoke the Spirits"
     ],
     "glyphs": [
      "Fortitude",
@@ -18686,7 +18686,7 @@
       297.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       89.5
      ]
     ],
@@ -18782,19 +18782,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "176"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.0"
      ],
      [
@@ -18806,23 +18806,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
@@ -18834,49 +18834,49 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2457"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
-     "Wisp Spread (I08O)": 3060.9,
-     "Starlight (I0JY)": 2462.7,
-     "Entangle (I0JZ)": 2928.2,
-     "Starsurge (I0K0)": 3060.9,
-     "Starfall Missile (I0K1)": 2459.3,
-     "Starfire Echo (I0K4)": 2389.7,
-     "Druidism (I0MS)": 2520.5,
-     "Wisp (I0P5)": 3060.9,
-     "Force of Nature (I0P7)": 2501.4,
-     "Nature's Wrath (I0P8)": 2526.7
+     "Convoke the Spirits": 3060.9,
+     "Celestial Alignment": 2462.7,
+     "Growing Roots": 2928.2,
+     "Starsurge": 3060.9,
+     "Moon and Stars": 2459.3,
+     "Stellar Power": 2389.7,
+     "Druidism": 2520.5,
+     "Will of the Wisps": 3060.9,
+     "Force of Nature": 2501.4,
+     "Nature's Wrath": 2526.7
     },
     "glyphDps": {
      "Fortitude": 3060.9,

@@ -1,7 +1,7 @@
 // Shared page UI for the class sim pages (mage, priest, shaman, paladin, druid).
 // Each <class>.tsx keeps only its data (TALENTS, GLYPHS, <SPEC>_DATA, ITEM_TIPS, NAME_TIPS) and renders <ClassPage>.
-// Run selection: spec → pool ("Shop + drop" = top, "Только Shop Item" = top_shop, "Только Random drop" = top_random;
-// no other tabs (the Shadow "С Soul Lantern" tab was removed 2026-11-12);
+// Run selection: spec → pool ("Shop + drop" = top, "Shop only" = top_shop, "Drops only" = top_random;
+// no other tabs (the Shadow "With Soul Lantern" tab was removed 2026-11-12);
 // top_shop_random is never shown, .cursor/rules/sim-canvas.mdc) → place 1..10. No all-runs summary table.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useCanvasState } from "cursor/canvas";
@@ -37,9 +37,9 @@ export type PageConfig = {
 };
 
 export const POOLS: Array<[string, string, string]> = [
-  ["mixed", "Shop + drop", "Общий топ: Shop, Random drop и связки"],
-  ["shop", "Только Shop Item", "Все шесть предметов из магазина"],
-  ["drop", "Только Random drop", "Все шесть предметов из дропа"],
+  ["mixed", "Shop + drop", "Overall top: shop items, random drops and their mixes"],
+  ["shop", "Shop only", "All six items from the shop"],
+  ["drop", "Drops only", "All six items from random drops"],
 ];
 const SOURCE_LABEL: Record<string, string> = { shop: "Shop", drop: "Drop", legendary: "Legendary" };
 const SOURCE_TITLE: Record<string, string> = { shop: "Shop Item", drop: "Random drop", legendary: "Mysterious Wanderer" };
@@ -53,7 +53,7 @@ const DIAMOND_RING = "I00D";
 const FIGHT = 30;
 
 const fmt1 = (v: number) => v.toFixed(1);
-const fmtInt = (v: number) => Math.round(v).toLocaleString("ru-RU");
+const fmtInt = (v: number) => Math.round(v).toLocaleString("en-US");
 const pct = (v: number) => `${v.toFixed(1)}%`;
 const pointsTotal = (p: Points) => Object.values(p).reduce((a, b) => a + (Number(b) || 0), 0);
 
@@ -153,10 +153,10 @@ function SourceBars({ run, tipName }: { run: Run; tipName: (n: string) => ReactN
   return (
     <div className="srcbars" role="table">
       <div className="srcbar srcbar-head" role="row">
-        <div>Источник</div>
+        <div>Source</div>
         <div />
         <div className="num">DPS</div>
-        <div className="num">Доля</div>
+        <div className="num">Share</div>
       </div>
       {run.sources.map(([name, dps]) => (
         <div className="srcbar" role="row" key={name}>
@@ -187,15 +187,15 @@ function Timeline({ run, tipName, label }: { run: Run; tipName: (n: string) => R
   const half = (rows: Array<[string, string]>) =>
     rows.length ? (
       <table className="tbl striped">
-        <thead><tr><th className="num">Секунда</th><th>{label}</th></tr></thead>
+        <thead><tr><th className="num">Second</th><th>{label}</th></tr></thead>
         <tbody>{rows.map(([t, n], i) => <tr key={i}><td className="num mono">{t}</td><td>{tipName(n)}</td></tr>)}</tbody>
       </table>
-    ) : <div className="muted small">Нажатий нет.</div>;
+    ) : <div className="muted small">No button presses.</div>;
   return (
     <>
       {pre.length ? (
         <div className="chips" style={{ marginBottom: 10 }}>
-          {pre.map(([, n], i) => <span className="chip" key={i}>до боя · {tipName(n)}</span>)}
+          {pre.map(([, n], i) => <span className="chip" key={i}>before the fight · {tipName(n)}</span>)}
         </div>
       ) : null}
       <div className="lanes">
@@ -214,7 +214,7 @@ function Timeline({ run, tipName, label }: { run: Run; tipName: (n: string) => R
               <div className="lane-label">{tipName(name)}</div>
               <div className="lane-track">
                 {hits.map(([t], i) => (
-                  <span key={i} className="tick" title={`${t} с — ${name}`} style={{ left: `${(actionSec(t) / FIGHT) * 100}%`, background: color }} />
+                  <span key={i} className="tick" title={`${t} s: ${name}`} style={{ left: `${(actionSec(t) / FIGHT) * 100}%`, background: color }} />
                 ))}
               </div>
               <div className="lane-count mono">×{hits.length}</div>
@@ -223,7 +223,7 @@ function Timeline({ run, tipName, label }: { run: Run; tipName: (n: string) => R
         })}
       </div>
       <button type="button" className="linkbtn" onClick={() => setOpen(!open)}>
-        {open ? "Скрыть список нажатий" : `Показать все нажатия по секундам (${run.actions.length})`}
+        {open ? "Hide the list of presses" : `Show every press by second (${run.actions.length})`}
       </button>
       {open ? (
         <div className="two-col" style={{ marginTop: 10 }}>
@@ -236,7 +236,7 @@ function Timeline({ run, tipName, label }: { run: Run; tipName: (n: string) => R
 }
 
 function ScanBars({ values, picked, table }: { values?: Record<string, number>; picked: string[]; table: TipTable }) {
-  if (!values || !Object.keys(values).length) return <div className="muted small">Нет данных.</div>;
+  if (!values || !Object.keys(values).length) return <div className="muted small">No data.</div>;
   const rows = Object.entries(values).sort((a, b) => b[1] - a[1]);
   const max = rows[0][1] || 1;
   const min = Math.min(...rows.map((r) => r[1]));
@@ -295,9 +295,9 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
       <div className="chips">
         {names.map((n) => <span className="chip" key={n}><Wc3Name name={n} tip={table.find((r) => r[0] === n)?.[1]} /></span>)}
       </div>
-    ) : <span className="muted">нет</span>;
+    ) : <span className="muted">none</span>;
   const top = data.top ?? Number((/top(\d+)/.exec(data.farm_file) || [])[1] || 0);
-  const attrs = run.stats.filter(([label]) => label !== "Мана в конце");
+  const attrs = run.stats.filter(([label]) => label !== "Mana at the end");
   const esc = ESC_LABELS.filter(([k]) => (run.points[k] ?? 0) !== 0);
   const delta = best.dps ? (run.dps / best.dps - 1) * 100 : 0;
   const poolHint = pools.find(([id]) => id === mode)?.[2] ?? "";
@@ -307,29 +307,29 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
       <header className="hero">
         <div className="hero-row">
           <div>
-            <div className="eyebrow">{cfg.eyebrow ?? `Sunken City v2.5.2c · уровень ${data.level} · ${data.targets} целей · 30 секунд · ожидаемый урон`}</div>
+            <div className="eyebrow">{cfg.eyebrow ?? `Sunken City v2.5.2c · level ${data.level} · ${data.targets} targets · 30 seconds · expected damage`}</div>
             <h1 className="hero-title">{spec.title}</h1>
           </div>
           {specTabs}
         </div>
         <div className="hero-meta">
-          {cfg.meta ?? <>Полный перебор Top-{top || "?"} + Mind Amplifier на GPU (OpenCL, бит в бит с CPU): {fmtInt(data.done)} шестёрок · ESC {pointsTotal(run.points)} очков</>}
+          {cfg.meta ?? <>Full scan of the top {top || "?"} + Mind Amplifier on the GPU: {fmtInt(data.done)} item sets · {pointsTotal(run.points)} ESC points</>}
         </div>
       </header>
 
       <div className="toolbar">
-        <div className="seg" role="tablist" aria-label="Пул предметов">
+        <div className="seg" role="tablist" aria-label="Item pool">
           {pools.map(([id, label, hint]) => (
             <button key={id} type="button" role="tab" title={hint} aria-selected={mode === id}
               className={"seg-btn" + (mode === id ? " on" : "")} onClick={() => { setMode(id); setPlace(1); }}>{label}</button>
           ))}
         </div>
         {cfg.tools}
-        <div className="muted small">{poolHint} · ← → — соседнее место</div>
+        <div className="muted small">{poolHint} · ← → next place</div>
       </div>
 
       <div className="layout">
-        <aside className="ranks" aria-label="Места">
+        <aside className="ranks" aria-label="Places">
           {list.map((r, i) => {
             const d = best.dps ? (r.dps / best.dps) * 100 : 100;
             return (
@@ -339,7 +339,7 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
                   <span className="rank-dps mono">{fmt1(r.dps)}</span>
                   <span className="rank-bar"><span style={{ width: `${Math.max(4, (d - 80) * 5)}%` }} /></span>
                 </span>
-                <span className="rank-delta mono">{i ? `${(d - 100).toFixed(1)}%` : "лучший"}</span>
+                <span className="rank-delta mono">{i ? `${(d - 100).toFixed(1)}%` : "best"}</span>
               </button>
             );
           })}
@@ -349,43 +349,43 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
           <div className="kpis">
             <div className="kpi main">
               <div className="kpi-v mono">{fmt1(run.dps)}</div>
-              <div className="kpi-l">DPS · место {place} {place > 1 ? <span className="neg">{delta.toFixed(1)}% от №1</span> : null}</div>
+              <div className="kpi-l">DPS · place {place} {place > 1 ? <span className="neg">{delta.toFixed(1)}% vs. place 1</span> : null}</div>
             </div>
-            <div className="kpi"><div className="kpi-v mono">{fmtInt(run.total)}</div><div className="kpi-l">Урон за 30 с</div></div>
-            <div className="kpi"><div className="kpi-v mono">{run.manaLeft.toFixed(0)}%</div><div className="kpi-l">Мана в конце</div></div>
-            <div className="kpi"><div className="kpi-v mono">{pointsTotal(run.points)}</div><div className="kpi-l">Очков ESC</div></div>
+            <div className="kpi"><div className="kpi-v mono">{fmtInt(run.total)}</div><div className="kpi-l">Damage in 30 s</div></div>
+            <div className="kpi"><div className="kpi-v mono">{run.manaLeft.toFixed(0)}%</div><div className="kpi-l">Mana at the end</div></div>
+            <div className="kpi"><div className="kpi-v mono">{pointsTotal(run.points)}</div><div className="kpi-l">ESC points</div></div>
           </div>
 
-          <Section title="Сборка" aside={<span className="muted small mono">{run.chunk < 0 ? "найдена доводкой" : `чанк ${run.chunk}`}</span>}>
+          <Section title="Build" aside={<span className="muted small mono">{run.chunk < 0 ? "found by polishing" : `chunk ${run.chunk}`}</span>}>
             <div className="items">
               {groupItems(run.items).map(([it, n], i) => (
                 <div className="item" key={i}>
                   <span className="item-top">
                     <span className={"src src-" + it.source} title={SOURCE_TITLE[it.source] ?? it.source}>{SOURCE_LABEL[it.source] ?? it.source}</span>
-                    {n > 1 ? <span className="item-count mono" title={`${n} копии в сборке`}>×{n}</span> : null}
+                    {n > 1 ? <span className="item-count mono" title={`${n} copies in the build`}>×{n}</span> : null}
                   </span>
                   <span className="item-name"><Wc3Name name={it.name} tip={cfg.itemTips[it.code]} /></span>
-                  {it.code === DIAMOND_RING ? <span className="item-note">привязан: {run.bound_spell ?? "нет"}</span> : null}
+                  {it.code === DIAMOND_RING ? <span className="item-note">bound to: {run.bound_spell ?? "nothing"}</span> : null}
                 </div>
               ))}
             </div>
             <div className="kv">
-              <div className="kv-k">Таланты</div><div>{tipList(run.talents, cfg.talents)}</div>
-              <div className="kv-k">Глифы</div><div>{tipList(run.glyphs, cfg.glyphs)}</div>
-              <div className="kv-k">Очки ESC</div>
+              <div className="kv-k">Talents</div><div>{tipList(run.talents, cfg.talents)}</div>
+              <div className="kv-k">Glyphs</div><div>{tipList(run.glyphs, cfg.glyphs)}</div>
+              <div className="kv-k">ESC points</div>
               <div>
-                {esc.length ? <div className="chips">{esc.map(([k, label]) => <span className="chip esc" key={k}>{label} <b className="mono">{run.points[k]}</b></span>)}</div> : <span className="muted">все 0</span>}
+                {esc.length ? <div className="chips">{esc.map(([k, label]) => <span className="chip esc" key={k}>{label} <b className="mono">{run.points[k]}</b></span>)}</div> : <span className="muted">all 0</span>}
               </div>
-              {run.bound_spell ? <><div className="kv-k">Diamond Ring</div><div>привязан к {run.bound_spell}</div></> : null}
+              {run.bound_spell ? <><div className="kv-k">Diamond Ring</div><div>bound to {run.bound_spell}</div></> : null}
               {run.orb_mode ? <><div className="kv-k">Elemental Orb</div><div>{run.orb_mode}</div></> : null}
             </div>
           </Section>
 
-          <Section title="Урон по источникам" aside={<span className="muted small">{run.sources.length} источников</span>}>
+          <Section title="Damage by source" aside={<span className="muted small">{run.sources.length} sources</span>}>
             <SourceBars run={run} tipName={tipName} />
           </Section>
 
-          <Section title="Атрибуты в бою">
+          <Section title="Attributes in the fight">
             <div className="attrs">
               {attrs.map(([label, value]) => (
                 <div className="attr" key={label}><div className="attr-v mono">{value}</div><div className="attr-l">{label}</div></div>
@@ -393,16 +393,16 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
             </div>
           </Section>
 
-          <Section title="Порядок кнопок" aside={<span className="muted small">0–30 с, отметка = нажатие</span>}>
-            <Timeline run={run} tipName={tipName} label={cfg.actionLabel ?? "Кнопка"} />
+          <Section title="Button order" aside={<span className="muted small">0–30 s, a mark is a press</span>}>
+            <Timeline run={run} tipName={tipName} label={cfg.actionLabel ?? "Button"} />
           </Section>
 
           {run.talentDps || run.glyphDps ? (
             <details className="card fold">
-              <summary className="card-head"><h2 className="card-title">Альтернативы: таланты и глифы для этой сборки</h2><span className="muted small">лучший DPS с каждым, остальное как в сборке</span></summary>
+              <summary className="card-head"><h2 className="card-title">Alternatives: talents and glyphs for this build</h2><span className="muted small">best DPS with each one, the rest as in the build</span></summary>
               <div className="two-col">
-                <div><h3 className="h3">Таланты</h3><ScanBars values={run.talentDps} picked={run.talents} table={cfg.talents} /></div>
-                <div><h3 className="h3">Глифы</h3><ScanBars values={run.glyphDps} picked={run.glyphs} table={cfg.glyphs} /></div>
+                <div><h3 className="h3">Talents</h3><ScanBars values={run.talentDps} picked={run.talents} table={cfg.talents} /></div>
+                <div><h3 className="h3">Glyphs</h3><ScanBars values={run.glyphDps} picked={run.glyphs} table={cfg.glyphs} /></div>
               </div>
             </details>
           ) : null}
@@ -418,7 +418,7 @@ export function ClassPage({ cfg }: { cfg: PageConfig }) {
   useEffect(() => { if (hash.spec) setSpec(hash.spec); }, []);
   const spec = cfg.specs.find((s) => s.id === (cfg.onSpec ? cfg.start?.spec : rawSpec)) ?? cfg.specs[0];
   const specTabs = (
-    <div className="seg spec" role="tablist" aria-label="Специализация">
+    <div className="seg spec" role="tablist" aria-label="Specialization">
       {cfg.specs.map((s) => (
         <button key={s.id} type="button" role="tab" aria-selected={s.id === spec.id}
           className={"seg-btn" + (s.id === spec.id ? " on" : "")} onClick={() => (cfg.onSpec ? cfg.onSpec(s.id) : setSpec(s.id))}>{s.pill}</button>

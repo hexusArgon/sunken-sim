@@ -228,17 +228,17 @@ _LOAD = threading.Lock()
 
 
 def _size_key(s: dict) -> tuple:
-    return (s["hero"], s["spec"], s["pool"], S.preset(s), s["top"])
+    return (s["hero"], s["spec"], s["pool"], tuple(s["add"]), tuple(s["force"]), tuple(s["ban"]), s["top"])
 
 
 def size(s: dict) -> dict:
-    """The run's own items, talents, glyphs and number of sextuples."""
-    from farm.catalog import load
+    """The run's own items and the number of sextuples (talents and glyphs do not change it)."""
+    from farm.catalog import load, own_preset
 
     with _LOAD:  # the catalog's cache is not made for two threads
-        space, _items = load(s["hero"], s["spec"], s["pool"], S.preset(s) or None, s["top"])
+        space, _items = load(s["hero"], s["spec"], s["pool"], own_preset(s["add"], s["force"], s["ban"]) or None, s["top"])
     _TOTALS[_size_key(s)] = space.total
-    return {"total": space.total, "items": sorted(p.code for p in space.pieces), "talents": list(space.talents), "glyphs": list(space.glyphs)}
+    return {"total": space.total, "items": sorted(p.code for p in space.pieces)}
 
 
 def total_of(s: dict) -> int:
@@ -246,6 +246,5 @@ def total_of(s: dict) -> int:
     key = _size_key(s)
     if key in _TOTALS:
         return _TOTALS[key]
-    alike = [v for k, v in _TOTALS.items() if k[2] == s["pool"] and k[4] == s["top"] and len(k[3].split("+")) == len(key[3].split("+"))
-             and ("force:" in k[3]) == ("force:" in key[3])]
+    alike = [v for k, v in _TOTALS.items() if k[2] == s["pool"] and k[6] == s["top"] and [len(x) for x in k[3:6]] == [len(x) for x in key[3:6]]]
     return int(statistics.median(alike)) if alike else size(s)["total"]

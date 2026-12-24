@@ -24,7 +24,7 @@
   "Volley",
   "Mongoose Bite",
   "Howl of the Packleader",
-  "Unmatched Percision"
+  "Unmatched Precision"
  ],
  "glyphs": [
   "Fortitude",
@@ -107,7 +107,7 @@
     "chunk": 284267094,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1633.0
      ],
      [
@@ -135,11 +135,11 @@
       140.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.2
      ]
     ],
@@ -247,19 +247,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "182"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "259.5"
      ],
      [
@@ -271,71 +271,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "31%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "137.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "14%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.67 с"
+      "Attack interval (no buffs)",
+      "0.67 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -354,7 +354,7 @@
      "Volley": 3414.0,
      "Mongoose Bite": 3377.3,
      "Howl of the Packleader": 3232.5,
-     "Unmatched Percision": 3357.4
+     "Unmatched Precision": 3357.4
     },
     "glyphDps": {
      "Fortitude": 3577.8,
@@ -436,7 +436,7 @@
     "chunk": 284241470,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1674.5
      ],
      [
@@ -464,11 +464,11 @@
       163.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       43.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.1
      ]
     ],
@@ -572,19 +572,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "141"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "237.8"
      ],
      [
@@ -596,71 +596,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "26%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+6.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "16%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.73 с"
+      "Attack interval (no buffs)",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -679,7 +679,7 @@
      "Volley": 3425.6,
      "Mongoose Bite": 3372.5,
      "Howl of the Packleader": 3219.1,
-     "Unmatched Percision": 3342.8
+     "Unmatched Precision": 3342.8
     },
     "glyphDps": {
      "Fortitude": 3497.5,
@@ -761,7 +761,7 @@
     "chunk": 1235312,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1619.9
      ],
      [
@@ -789,11 +789,11 @@
       104.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.7
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       31.4
      ]
     ],
@@ -893,19 +893,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "140"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "246.0"
      ],
      [
@@ -917,71 +917,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "50%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "38%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.73 с"
+      "Attack interval (no buffs)",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -1000,7 +1000,7 @@
      "Volley": 3366.2,
      "Mongoose Bite": 3355.9,
      "Howl of the Packleader": 3210.0,
-     "Unmatched Percision": 3463.4
+     "Unmatched Precision": 3463.4
     },
     "glyphDps": {
      "Fortitude": 3489.9,
@@ -1082,7 +1082,7 @@
     "chunk": 1365846,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1494.2
      ],
      [
@@ -1110,11 +1110,11 @@
       142.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       36.5
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       25.7
      ]
     ],
@@ -1230,19 +1230,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "140"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "220.0"
      ],
      [
@@ -1254,71 +1254,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "42%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "27%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -1337,7 +1337,7 @@
      "Volley": 3058.0,
      "Mongoose Bite": 2969.6,
      "Howl of the Packleader": 2850.7,
-     "Unmatched Percision": 3011.5
+     "Unmatched Precision": 3011.5
     },
     "glyphDps": {
      "Fortitude": 3488.9,
@@ -1419,7 +1419,7 @@
     "chunk": 262078176,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1824.8
      ],
      [
@@ -1447,11 +1447,11 @@
       121.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       28.5
      ]
     ],
@@ -1535,19 +1535,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "259.0"
      ],
      [
@@ -1559,71 +1559,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "31%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "141.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.66 с"
+      "Attack interval (no buffs)",
+      "0.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -1642,7 +1642,7 @@
      "Volley": 3379.5,
      "Mongoose Bite": 3371.9,
      "Howl of the Packleader": 3208.9,
-     "Unmatched Percision": 3339.0
+     "Unmatched Precision": 3339.0
     },
     "glyphDps": {
      "Fortitude": 3470.6,
@@ -1724,7 +1724,7 @@
     "chunk": 1235310,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1466.7
      ],
      [
@@ -1752,11 +1752,11 @@
       126.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       34.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.2
      ]
     ],
@@ -1864,19 +1864,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "140"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "208.0"
      ],
      [
@@ -1888,71 +1888,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "40%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "658"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "53%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.73 с"
+      "Attack interval (no buffs)",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -1971,7 +1971,7 @@
      "Volley": 3300.8,
      "Mongoose Bite": 3270.5,
      "Howl of the Packleader": 3134.2,
-     "Unmatched Percision": 3344.3
+     "Unmatched Precision": 3344.3
     },
     "glyphDps": {
      "Fortitude": 3447.2,
@@ -2053,7 +2053,7 @@
     "chunk": 1235500,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -2081,11 +2081,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -2193,19 +2193,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -2217,71 +2217,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -2300,7 +2300,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -2382,7 +2382,7 @@
     "chunk": 1238518,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -2410,11 +2410,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -2522,19 +2522,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -2546,71 +2546,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -2629,7 +2629,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -2711,7 +2711,7 @@
     "chunk": 1239222,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -2739,11 +2739,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -2851,19 +2851,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -2875,71 +2875,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -2958,7 +2958,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -3040,7 +3040,7 @@
     "chunk": 1271836,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -3068,11 +3068,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -3180,19 +3180,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -3204,71 +3204,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -3287,7 +3287,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -3369,7 +3369,7 @@
     "chunk": 242080917,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       960.8
      ],
      [
@@ -3409,11 +3409,11 @@
       69.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       44.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -3521,19 +3521,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "211"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "49"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "260.2"
      ],
      [
@@ -3545,71 +3545,71 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "127.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "905"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "463"
      ],
      [
-      "Реген маны",
-      "4.88/с"
+      "Mana regen",
+      "4.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "41%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.70 с"
+      "Attack interval (no buffs)",
+      "0.70 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -3628,7 +3628,7 @@
      "Volley": 3027.6,
      "Mongoose Bite": 2922.3,
      "Howl of the Packleader": 2823.7,
-     "Unmatched Percision": 2867.1
+     "Unmatched Precision": 2867.1
     },
     "glyphDps": {
      "Fortitude": 3372.8,
@@ -3710,7 +3710,7 @@
     "chunk": 262816430,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1618.8
      ],
      [
@@ -3738,11 +3738,11 @@
       124.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.6
      ]
     ],
@@ -3842,19 +3842,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "156"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "49"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "229.0"
      ],
      [
@@ -3866,71 +3866,71 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "27%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "905"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "463"
      ],
      [
-      "Реген маны",
-      "4.88/с"
+      "Mana regen",
+      "4.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "46%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -3949,7 +3949,7 @@
      "Volley": 3127.5,
      "Mongoose Bite": 3075.9,
      "Howl of the Packleader": 2943.2,
-     "Unmatched Percision": 3041.7
+     "Unmatched Precision": 3041.7
     },
     "glyphDps": {
      "Fortitude": 3367.7,
@@ -4031,7 +4031,7 @@
     "chunk": 262103800,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1514.0
      ],
      [
@@ -4059,11 +4059,11 @@
       115.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       52.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -4151,19 +4151,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "237"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "280.8"
      ],
      [
@@ -4175,71 +4175,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "25%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "157.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+7.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "40%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.62 с"
+      "Attack interval (no buffs)",
+      "0.62 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -4258,7 +4258,7 @@
      "Volley": 3165.3,
      "Mongoose Bite": 3132.2,
      "Howl of the Packleader": 3016.5,
-     "Unmatched Percision": 3075.9
+     "Unmatched Precision": 3075.9
     },
     "glyphDps": {
      "Fortitude": 3361.6,
@@ -4340,7 +4340,7 @@
     "chunk": 261690690,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1558.2
      ],
      [
@@ -4368,11 +4368,11 @@
       111.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       50.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       34.2
      ]
     ],
@@ -4472,19 +4472,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "139"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "271.2"
      ],
      [
@@ -4496,71 +4496,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "35%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "120.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "21%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.73 с"
+      "Attack interval (no buffs)",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -4579,7 +4579,7 @@
      "Volley": 3280.5,
      "Mongoose Bite": 3207.5,
      "Howl of the Packleader": 3057.8,
-     "Unmatched Percision": 3194.5
+     "Unmatched Precision": 3194.5
     },
     "glyphDps": {
      "Fortitude": 3348.9,
@@ -4637,7 +4637,7 @@
     ],
     "talents": [
      "Talon Strikes",
-     "Unmatched Percision",
+     "Unmatched Precision",
      "Windrunner's Quiver"
     ],
     "glyphs": [
@@ -4661,7 +4661,7 @@
     "chunk": 44359,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1231.9
      ],
      [
@@ -4689,11 +4689,11 @@
       103.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       28.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       23.4
      ]
     ],
@@ -4797,19 +4797,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "146"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "197.5"
      ],
      [
@@ -4821,71 +4821,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "69%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "35%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.93 с"
+      "Attack interval (no buffs)",
+      "0.93 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -4904,7 +4904,7 @@
      "Volley": 3136.7,
      "Mongoose Bite": 3105.4,
      "Howl of the Packleader": 3008.6,
-     "Unmatched Percision": 3346.8
+     "Unmatched Precision": 3346.8
     },
     "glyphDps": {
      "Fortitude": 3346.8,
@@ -4986,11 +4986,11 @@
     "chunk": 3037846801,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1625.2
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       501.5
      ],
      [
@@ -5014,7 +5014,7 @@
       106.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       38.6
      ]
     ],
@@ -5094,19 +5094,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "231"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "310.2"
      ],
      [
@@ -5118,71 +5118,71 @@
       "1"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "32%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.30"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "122.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+1.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "47%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -5201,7 +5201,7 @@
      "Volley": 3164.0,
      "Mongoose Bite": 3141.6,
      "Howl of the Packleader": 2998.0,
-     "Unmatched Percision": 3118.2
+     "Unmatched Precision": 3118.2
     },
     "glyphDps": {
      "Fortitude": 3334.1,
@@ -5283,7 +5283,7 @@
     "chunk": 261690882,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1834.3
      ],
      [
@@ -5311,11 +5311,11 @@
       108.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.7
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       26.6
      ]
     ],
@@ -5403,19 +5403,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "141"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "232.8"
      ],
      [
@@ -5427,71 +5427,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "61%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "91.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "40%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.84 с"
+      "Attack interval (no buffs)",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -5510,7 +5510,7 @@
      "Volley": 3251.2,
      "Mongoose Bite": 3234.8,
      "Howl of the Packleader": 3059.6,
-     "Unmatched Percision": 3277.0
+     "Unmatched Precision": 3277.0
     },
     "glyphDps": {
      "Fortitude": 3331.2,
@@ -5592,7 +5592,7 @@
     "chunk": 281753330,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1395.5
      ],
      [
@@ -5620,11 +5620,11 @@
       149.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       47.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.3
      ]
     ],
@@ -5724,19 +5724,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "141"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "277.8"
      ],
      [
@@ -5748,71 +5748,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "19%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "99.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "21%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.80 с"
+      "Attack interval (no buffs)",
+      "0.80 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -5831,7 +5831,7 @@
      "Volley": 3200.8,
      "Mongoose Bite": 3094.7,
      "Howl of the Packleader": 2967.1,
-     "Unmatched Percision": 3060.1
+     "Unmatched Precision": 3060.1
     },
     "glyphDps": {
      "Fortitude": 3319.9,
@@ -5913,7 +5913,7 @@
     "chunk": 282140631,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1361.7
      ],
      [
@@ -5941,11 +5941,11 @@
       142.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       47.9
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       37.3
      ]
     ],
@@ -6041,19 +6041,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "269.0"
      ],
      [
@@ -6065,71 +6065,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "26%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -6148,7 +6148,7 @@
      "Volley": 3138.0,
      "Mongoose Bite": 3022.9,
      "Howl of the Packleader": 2909.6,
-     "Unmatched Percision": 2963.6
+     "Unmatched Precision": 2963.6
     },
     "glyphDps": {
      "Fortitude": 3317.8,
@@ -6230,7 +6230,7 @@
     "chunk": 652774184,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1219.6
      ],
      [
@@ -6238,7 +6238,7 @@
       596.9
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       533.3
      ],
      [
@@ -6262,11 +6262,11 @@
       93.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       42.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -6354,19 +6354,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "237"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "280.8"
      ],
      [
@@ -6378,71 +6378,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "25%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "157.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+7.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "40%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.62 с"
+      "Attack interval (no buffs)",
+      "0.62 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -6461,7 +6461,7 @@
      "Volley": 3161.8,
      "Mongoose Bite": 3129.2,
      "Howl of the Packleader": 3046.2,
-     "Unmatched Percision": 3071.4
+     "Unmatched Precision": 3071.4
     },
     "glyphDps": {
      "Fortitude": 3314.9,
@@ -6545,7 +6545,7 @@
     "chunk": 284267094,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1633.0
      ],
      [
@@ -6573,11 +6573,11 @@
       140.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.2
      ]
     ],
@@ -6685,19 +6685,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "182"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "259.5"
      ],
      [
@@ -6709,71 +6709,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "31%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "137.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "14%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.67 с"
+      "Attack interval (no buffs)",
+      "0.67 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -6792,7 +6792,7 @@
      "Volley": 3414.0,
      "Mongoose Bite": 3377.3,
      "Howl of the Packleader": 3232.5,
-     "Unmatched Percision": 3357.4
+     "Unmatched Precision": 3357.4
     },
     "glyphDps": {
      "Fortitude": 3577.8,
@@ -6874,7 +6874,7 @@
     "chunk": 284241470,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1674.5
      ],
      [
@@ -6902,11 +6902,11 @@
       163.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       43.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.1
      ]
     ],
@@ -7010,19 +7010,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "141"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "237.8"
      ],
      [
@@ -7034,71 +7034,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "26%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+6.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "16%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.73 с"
+      "Attack interval (no buffs)",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -7117,7 +7117,7 @@
      "Volley": 3425.6,
      "Mongoose Bite": 3372.5,
      "Howl of the Packleader": 3219.1,
-     "Unmatched Percision": 3342.8
+     "Unmatched Precision": 3342.8
     },
     "glyphDps": {
      "Fortitude": 3497.5,
@@ -7199,7 +7199,7 @@
     "chunk": 1365846,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1494.2
      ],
      [
@@ -7227,11 +7227,11 @@
       142.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       36.5
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       25.7
      ]
     ],
@@ -7347,19 +7347,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "140"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "220.0"
      ],
      [
@@ -7371,71 +7371,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "42%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "27%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -7454,7 +7454,7 @@
      "Volley": 3058.0,
      "Mongoose Bite": 2969.6,
      "Howl of the Packleader": 2850.7,
-     "Unmatched Percision": 3011.5
+     "Unmatched Precision": 3011.5
     },
     "glyphDps": {
      "Fortitude": 3488.9,
@@ -7536,7 +7536,7 @@
     "chunk": 262078176,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1824.8
      ],
      [
@@ -7564,11 +7564,11 @@
       121.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       28.5
      ]
     ],
@@ -7652,19 +7652,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "259.0"
      ],
      [
@@ -7676,71 +7676,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "31%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "141.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.66 с"
+      "Attack interval (no buffs)",
+      "0.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -7759,7 +7759,7 @@
      "Volley": 3379.5,
      "Mongoose Bite": 3371.9,
      "Howl of the Packleader": 3208.9,
-     "Unmatched Percision": 3339.0
+     "Unmatched Precision": 3339.0
     },
     "glyphDps": {
      "Fortitude": 3470.6,
@@ -7841,7 +7841,7 @@
     "chunk": 1235500,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -7869,11 +7869,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -7981,19 +7981,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -8005,71 +8005,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -8088,7 +8088,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -8170,7 +8170,7 @@
     "chunk": 1238518,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -8198,11 +8198,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -8310,19 +8310,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -8334,71 +8334,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -8417,7 +8417,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -8499,7 +8499,7 @@
     "chunk": 1239222,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -8527,11 +8527,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -8639,19 +8639,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -8663,71 +8663,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -8746,7 +8746,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -8828,7 +8828,7 @@
     "chunk": 1271836,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1403.3
      ],
      [
@@ -8856,11 +8856,11 @@
       110.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       35.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       24.1
      ]
     ],
@@ -8968,19 +8968,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "206.8"
      ],
      [
@@ -8992,71 +8992,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "32%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -9075,7 +9075,7 @@
      "Volley": 3091.8,
      "Mongoose Bite": 3071.5,
      "Howl of the Packleader": 2956.0,
-     "Unmatched Percision": 3176.8
+     "Unmatched Precision": 3176.8
     },
     "glyphDps": {
      "Fortitude": 3374.9,
@@ -9157,7 +9157,7 @@
     "chunk": 242080917,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       960.8
      ],
      [
@@ -9197,11 +9197,11 @@
       69.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       44.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -9309,19 +9309,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "211"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "49"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "260.2"
      ],
      [
@@ -9333,71 +9333,71 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "127.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "905"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "463"
      ],
      [
-      "Реген маны",
-      "4.88/с"
+      "Mana regen",
+      "4.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "41%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.70 с"
+      "Attack interval (no buffs)",
+      "0.70 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -9416,7 +9416,7 @@
      "Volley": 3027.6,
      "Mongoose Bite": 2922.3,
      "Howl of the Packleader": 2823.7,
-     "Unmatched Percision": 2867.1
+     "Unmatched Precision": 2867.1
     },
     "glyphDps": {
      "Fortitude": 3372.8,
@@ -9498,7 +9498,7 @@
     "chunk": 262816430,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1618.8
      ],
      [
@@ -9526,11 +9526,11 @@
       124.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       45.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.6
      ]
     ],
@@ -9630,19 +9630,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "156"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "49"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "229.0"
      ],
      [
@@ -9654,71 +9654,71 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "27%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "131.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "905"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "463"
      ],
      [
-      "Реген маны",
-      "4.88/с"
+      "Mana regen",
+      "4.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "46%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.69 с"
+      "Attack interval (no buffs)",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -9737,7 +9737,7 @@
      "Volley": 3127.5,
      "Mongoose Bite": 3075.9,
      "Howl of the Packleader": 2943.2,
-     "Unmatched Percision": 3041.7
+     "Unmatched Precision": 3041.7
     },
     "glyphDps": {
      "Fortitude": 3367.7,
@@ -9819,7 +9819,7 @@
     "chunk": 262103800,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1514.0
      ],
      [
@@ -9847,11 +9847,11 @@
       115.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       52.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -9939,19 +9939,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "237"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "280.8"
      ],
      [
@@ -9963,71 +9963,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "25%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "157.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+7.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "40%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.62 с"
+      "Attack interval (no buffs)",
+      "0.62 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -10046,7 +10046,7 @@
      "Volley": 3165.3,
      "Mongoose Bite": 3132.2,
      "Howl of the Packleader": 3016.5,
-     "Unmatched Percision": 3075.9
+     "Unmatched Precision": 3075.9
     },
     "glyphDps": {
      "Fortitude": 3361.6,
@@ -10128,11 +10128,11 @@
     "chunk": 3037846801,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1625.2
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       501.5
      ],
      [
@@ -10156,7 +10156,7 @@
       106.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       38.6
      ]
     ],
@@ -10236,19 +10236,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "231"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "310.2"
      ],
      [
@@ -10260,71 +10260,71 @@
       "1"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "32%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.30"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "122.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+1.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "47%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -10343,7 +10343,7 @@
      "Volley": 3164.0,
      "Mongoose Bite": 3141.6,
      "Howl of the Packleader": 2998.0,
-     "Unmatched Percision": 3118.2
+     "Unmatched Precision": 3118.2
     },
     "glyphDps": {
      "Fortitude": 3334.1,
@@ -10425,7 +10425,7 @@
     "chunk": 282140631,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1361.7
      ],
      [
@@ -10453,11 +10453,11 @@
       142.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       47.9
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       37.3
      ]
     ],
@@ -10553,19 +10553,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "269.0"
      ],
      [
@@ -10577,71 +10577,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "26%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -10660,7 +10660,7 @@
      "Volley": 3138.0,
      "Mongoose Bite": 3022.9,
      "Howl of the Packleader": 2909.6,
-     "Unmatched Percision": 2963.6
+     "Unmatched Precision": 2963.6
     },
     "glyphDps": {
      "Fortitude": 3317.8,
@@ -10742,7 +10742,7 @@
     "chunk": 652774184,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1219.6
      ],
      [
@@ -10750,7 +10750,7 @@
       596.9
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       533.3
      ],
      [
@@ -10774,11 +10774,11 @@
       93.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       42.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.8
      ]
     ],
@@ -10866,19 +10866,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "237"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "280.8"
      ],
      [
@@ -10890,71 +10890,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "25%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "157.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+7.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "40%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.62 с"
+      "Attack interval (no buffs)",
+      "0.62 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -10973,7 +10973,7 @@
      "Volley": 3161.8,
      "Mongoose Bite": 3129.2,
      "Howl of the Packleader": 3046.2,
-     "Unmatched Percision": 3071.4
+     "Unmatched Precision": 3071.4
     },
     "glyphDps": {
      "Fortitude": 3314.9,
@@ -11055,11 +11055,11 @@
     "chunk": 650873485,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       855.2
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       578.0
      ],
      [
@@ -11095,7 +11095,7 @@
       90.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       47.0
      ],
      [
@@ -11103,7 +11103,7 @@
       41.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.9
      ]
     ],
@@ -11187,19 +11187,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "292"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "312.0"
      ],
      [
@@ -11211,71 +11211,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "14%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "12.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "143.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+9.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.66 с"
+      "Attack interval (no buffs)",
+      "0.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.360"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -11294,7 +11294,7 @@
      "Volley": 3128.0,
      "Mongoose Bite": 3064.6,
      "Howl of the Packleader": 3014.1,
-     "Unmatched Percision": 2999.7
+     "Unmatched Precision": 2999.7
     },
     "glyphDps": {
      "Fortitude": 3295.7,
@@ -11376,7 +11376,7 @@
     "chunk": 230257897,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1161.4
      ],
      [
@@ -11416,11 +11416,11 @@
       61.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       54.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.5
      ]
     ],
@@ -11504,19 +11504,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "251"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "290.2"
      ],
      [
@@ -11528,71 +11528,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "143.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.66 с"
+      "Attack interval (no buffs)",
+      "0.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -11611,7 +11611,7 @@
      "Volley": 3149.0,
      "Mongoose Bite": 3057.0,
      "Howl of the Packleader": 2968.6,
-     "Unmatched Percision": 2975.4
+     "Unmatched Precision": 2975.4
     },
     "glyphDps": {
      "Fortitude": 3291.5,
@@ -11693,11 +11693,11 @@
     "chunk": 650872243,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       933.9
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       510.1
      ],
      [
@@ -11737,11 +11737,11 @@
       49.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       43.7
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.5
      ]
     ],
@@ -11825,19 +11825,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "251"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "290.2"
      ],
      [
@@ -11849,71 +11849,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "143.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.66 с"
+      "Attack interval (no buffs)",
+      "0.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
@@ -11932,7 +11932,7 @@
      "Volley": 3148.8,
      "Mongoose Bite": 3067.7,
      "Howl of the Packleader": 3007.6,
-     "Unmatched Percision": 2996.2
+     "Unmatched Precision": 2996.2
     },
     "glyphDps": {
      "Fortitude": 3289.0,
@@ -12014,7 +12014,7 @@
     "chunk": 353099313,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1108.1
      ],
      [
@@ -12042,11 +12042,11 @@
       137.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       40.5
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       28.8
      ]
     ],
@@ -12158,19 +12158,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "182"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "249.5"
      ],
      [
@@ -12182,71 +12182,71 @@
       "12"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "17%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "40.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "115.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "358"
      ],
      [
-      "Реген маны",
-      "5.60/с"
+      "Mana regen",
+      "5.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "42%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.74 с"
+      "Attack interval (no buffs)",
+      "0.74 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.50 с"
+      "Flat cooldown reduction",
+      "0.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -12265,7 +12265,7 @@
      "Volley": 3285.5,
      "Mongoose Bite": 3180.7,
      "Howl of the Packleader": 3080.7,
-     "Unmatched Percision": 3153.0
+     "Unmatched Precision": 3153.0
     },
     "glyphDps": {
      "Fortitude": 3285.5,
@@ -12347,7 +12347,7 @@
     "chunk": 1303236,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1337.9
      ],
      [
@@ -12375,11 +12375,11 @@
       165.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       40.9
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.4
      ]
     ],
@@ -12483,19 +12483,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "154"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "34"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "237.5"
      ],
      [
@@ -12507,71 +12507,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "24%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "104.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+28%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+6.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "680"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "458"
      ],
      [
-      "Реген маны",
-      "3.68/с"
+      "Mana regen",
+      "3.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "35%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.78 с"
+      "Attack interval (no buffs)",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -12590,7 +12590,7 @@
      "Volley": 3238.7,
      "Mongoose Bite": 3149.9,
      "Howl of the Packleader": 3029.4,
-     "Unmatched Percision": 3170.2
+     "Unmatched Precision": 3170.2
     },
     "glyphDps": {
      "Fortitude": 3276.4,
@@ -12672,7 +12672,7 @@
     "chunk": 1242428,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       1477.7
      ],
      [
@@ -12700,11 +12700,11 @@
       96.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       40.0
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       28.0
      ]
     ],
@@ -12804,19 +12804,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "150"
      ],
      [
-      "Сила",
+      "Strength",
       "40"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "44"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "215.5"
      ],
      [
@@ -12828,71 +12828,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "49%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.25"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "123.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "830"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "528"
      ],
      [
-      "Реген маны",
-      "4.48/с"
+      "Mana regen",
+      "4.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "51%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.72 с"
+      "Attack interval (no buffs)",
+      "0.72 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -12911,7 +12911,7 @@
      "Volley": 3069.6,
      "Mongoose Bite": 3051.1,
      "Howl of the Packleader": 2929.5,
-     "Unmatched Percision": 3149.1
+     "Unmatched Precision": 3149.1
     },
     "glyphDps": {
      "Fortitude": 3270.4,
@@ -12995,7 +12995,7 @@
     "chunk": 7073573082,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       513.2
      ],
      [
@@ -13035,11 +13035,11 @@
       61.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       31.7
      ]
     ],
@@ -13151,19 +13151,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "163"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "58"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "280.2"
      ],
      [
@@ -13175,71 +13175,71 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "7%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1055"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "691"
      ],
      [
-      "Реген маны",
-      "5.60/с"
+      "Mana regen",
+      "5.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "61%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.83 с"
+      "Attack interval (no buffs)",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13258,7 +13258,7 @@
      "Volley": 2377.2,
      "Mongoose Bite": 2211.9,
      "Howl of the Packleader": 2189.9,
-     "Unmatched Percision": 2161.2
+     "Unmatched Precision": 2161.2
     },
     "glyphDps": {
      "Fortitude": 2566.7,
@@ -13340,7 +13340,7 @@
     "chunk": 10058376711,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       880.2
      ],
      [
@@ -13368,11 +13368,11 @@
       118.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       34.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       31.1
      ]
     ],
@@ -13476,19 +13476,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "258.8"
      ],
      [
@@ -13500,71 +13500,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "10%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "17.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "103.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+50%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+3.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "790"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "49%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.79 с"
+      "Attack interval (no buffs)",
+      "0.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13583,7 +13583,7 @@
      "Volley": 2487.4,
      "Mongoose Bite": 2402.0,
      "Howl of the Packleader": 2330.2,
-     "Unmatched Percision": 2376.7
+     "Unmatched Precision": 2376.7
     },
     "glyphDps": {
      "Fortitude": 2559.5,
@@ -13665,7 +13665,7 @@
     "chunk": 8867433124,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       935.9
      ],
      [
@@ -13693,11 +13693,11 @@
       94.0
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       35.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       27.8
      ]
     ],
@@ -13797,19 +13797,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "261.8"
      ],
      [
@@ -13821,71 +13821,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "40%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+4.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "51%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.93 с"
+      "Attack interval (no buffs)",
+      "0.93 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13904,7 +13904,7 @@
      "Volley": 2348.6,
      "Mongoose Bite": 2277.8,
      "Howl of the Packleader": 2205.9,
-     "Unmatched Percision": 2290.8
+     "Unmatched Precision": 2290.8
     },
     "glyphDps": {
      "Fortitude": 2519.7,
@@ -13986,7 +13986,7 @@
     "chunk": 608350928,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       727.9
      ],
      [
@@ -14014,11 +14014,11 @@
       94.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       31.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       26.5
      ]
     ],
@@ -14122,19 +14122,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "268.8"
      ],
      [
@@ -14146,71 +14146,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "10%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "85.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+3.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "49%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.86 с"
+      "Attack interval (no buffs)",
+      "0.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14229,7 +14229,7 @@
      "Volley": 2515.0,
      "Mongoose Bite": 2390.2,
      "Howl of the Packleader": 2324.1,
-     "Unmatched Percision": 2364.2
+     "Unmatched Precision": 2364.2
     },
     "glyphDps": {
      "Fortitude": 2515.0,
@@ -14311,7 +14311,7 @@
     "chunk": 8868157172,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       800.8
      ],
      [
@@ -14339,11 +14339,11 @@
       102.4
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       31.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       28.5
      ]
     ],
@@ -14455,19 +14455,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "146"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "256.5"
      ],
      [
@@ -14479,71 +14479,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "9%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "106.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+7.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "45%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.78 с"
+      "Attack interval (no buffs)",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14562,7 +14562,7 @@
      "Volley": 2251.9,
      "Mongoose Bite": 2150.9,
      "Howl of the Packleader": 2102.8,
-     "Unmatched Percision": 2090.7
+     "Unmatched Precision": 2090.7
     },
     "glyphDps": {
      "Fortitude": 2499.3,
@@ -14644,7 +14644,7 @@
     "chunk": 225214541,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       729.0
      ],
      [
@@ -14672,11 +14672,11 @@
       94.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       37.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       28.3
      ]
     ],
@@ -14780,19 +14780,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "139"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "250.2"
      ],
      [
@@ -14804,71 +14804,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "5%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "49%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.87 с"
+      "Attack interval (no buffs)",
+      "0.87 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14887,7 +14887,7 @@
      "Volley": 2486.2,
      "Mongoose Bite": 2361.2,
      "Howl of the Packleader": 2308.7,
-     "Unmatched Percision": 2332.1
+     "Unmatched Precision": 2332.1
     },
     "glyphDps": {
      "Fortitude": 2495.4,
@@ -14969,7 +14969,7 @@
     "chunk": 8867432952,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       860.0
      ],
      [
@@ -14997,11 +14997,11 @@
       94.8
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       36.1
      ]
     ],
@@ -15097,19 +15097,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "145"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "267.8"
      ],
      [
@@ -15121,71 +15121,71 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "8%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "1.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "106.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+17.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "516"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "48%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.78 с"
+      "Attack interval (no buffs)",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15204,7 +15204,7 @@
      "Volley": 2273.6,
      "Mongoose Bite": 2155.5,
      "Howl of the Packleader": 2089.9,
-     "Unmatched Percision": 2108.0
+     "Unmatched Precision": 2108.0
     },
     "glyphDps": {
      "Fortitude": 2495.3,
@@ -15286,7 +15286,7 @@
     "chunk": 225214710,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       530.8
      ],
      [
@@ -15326,11 +15326,11 @@
       46.3
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       39.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       29.8
      ]
     ],
@@ -15434,19 +15434,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "255.8"
      ],
      [
@@ -15458,71 +15458,71 @@
       "19"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "6%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "81.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+20.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "49%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.88 с"
+      "Attack interval (no buffs)",
+      "0.88 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15541,7 +15541,7 @@
      "Volley": 2355.2,
      "Mongoose Bite": 2196.3,
      "Howl of the Packleader": 2162.3,
-     "Unmatched Percision": 2133.5
+     "Unmatched Precision": 2133.5
     },
     "glyphDps": {
      "Fortitude": 2490.3,
@@ -15623,7 +15623,7 @@
     "chunk": 8868413754,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       955.3
      ],
      [
@@ -15651,11 +15651,11 @@
       88.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       32.0
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       31.8
      ]
     ],
@@ -15755,19 +15755,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "246.8"
      ],
      [
@@ -15779,71 +15779,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "30%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "125.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "51%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.71 с"
+      "Attack interval (no buffs)",
+      "0.71 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15862,7 +15862,7 @@
      "Volley": 2316.3,
      "Mongoose Bite": 2225.3,
      "Howl of the Packleader": 2165.1,
-     "Unmatched Percision": 2215.4
+     "Unmatched Precision": 2215.4
     },
     "glyphDps": {
      "Fortitude": 2479.4,
@@ -15944,7 +15944,7 @@
     "chunk": 9678017886,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       489.3
      ],
      [
@@ -15984,11 +15984,11 @@
       55.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       41.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       29.3
      ]
     ],
@@ -16100,19 +16100,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "133"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "267.8"
      ],
      [
@@ -16124,71 +16124,71 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "5%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "81.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+30%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+23.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "790"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "416"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "17%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.88 с"
+      "Attack interval (no buffs)",
+      "0.88 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16207,7 +16207,7 @@
      "Volley": 2316.7,
      "Mongoose Bite": 2179.4,
      "Howl of the Packleader": 2156.8,
-     "Unmatched Percision": 2128.7
+     "Unmatched Precision": 2128.7
     },
     "glyphDps": {
      "Fortitude": 2479.3,
@@ -16289,7 +16289,7 @@
     "chunk": 8867432989,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       892.4
      ],
      [
@@ -16317,11 +16317,11 @@
       84.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       43.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       34.5
      ]
     ],
@@ -16417,19 +16417,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "145"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "282.8"
      ],
      [
@@ -16441,71 +16441,71 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "35%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "0.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "76.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+23.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "316"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "15%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.91 с"
+      "Attack interval (no buffs)",
+      "0.91 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16524,7 +16524,7 @@
      "Volley": 2275.1,
      "Mongoose Bite": 2180.8,
      "Howl of the Packleader": 2119.6,
-     "Unmatched Percision": 2184.6
+     "Unmatched Precision": 2184.6
     },
     "glyphDps": {
      "Fortitude": 2475.4,
@@ -16606,7 +16606,7 @@
     "chunk": 225214242,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       758.2
      ],
      [
@@ -16634,11 +16634,11 @@
       102.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       35.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       28.5
      ]
     ],
@@ -16742,19 +16742,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "127"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "237.2"
      ],
      [
@@ -16766,71 +16766,71 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "11%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "78.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+14.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "49%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.89 с"
+      "Attack interval (no buffs)",
+      "0.89 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16849,7 +16849,7 @@
      "Volley": 2271.7,
      "Mongoose Bite": 2150.2,
      "Howl of the Packleader": 2125.9,
-     "Unmatched Percision": 2107.6
+     "Unmatched Precision": 2107.6
     },
     "glyphDps": {
      "Fortitude": 2473.5,
@@ -16931,7 +16931,7 @@
     "chunk": 234804814,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       796.1
      ],
      [
@@ -16959,11 +16959,11 @@
       101.9
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       26.2
      ]
     ],
@@ -17079,19 +17079,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "144"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "240.0"
      ],
      [
@@ -17103,71 +17103,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "16%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "105.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+6.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.78 с"
+      "Attack interval (no buffs)",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17186,7 +17186,7 @@
      "Volley": 2221.2,
      "Mongoose Bite": 2110.0,
      "Howl of the Packleader": 2075.6,
-     "Unmatched Percision": 2071.4
+     "Unmatched Precision": 2071.4
     },
     "glyphDps": {
      "Fortitude": 2472.5,
@@ -17268,7 +17268,7 @@
     "chunk": 8867433446,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       892.1
      ],
      [
@@ -17296,11 +17296,11 @@
       86.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       36.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       30.2
      ]
     ],
@@ -17400,19 +17400,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "145"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "284.8"
      ],
      [
@@ -17424,71 +17424,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "44%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "9.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "76.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "416"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "28%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.91 с"
+      "Attack interval (no buffs)",
+      "0.91 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17507,7 +17507,7 @@
      "Volley": 2333.3,
      "Mongoose Bite": 2233.3,
      "Howl of the Packleader": 2160.2,
-     "Unmatched Percision": 2247.1
+     "Unmatched Precision": 2247.1
     },
     "glyphDps": {
      "Fortitude": 2471.1,
@@ -17589,7 +17589,7 @@
     "chunk": 234244442,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       707.8
      ],
      [
@@ -17617,11 +17617,11 @@
       88.6
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       32.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       24.5
      ]
     ],
@@ -17733,19 +17733,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "146"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "255.5"
      ],
      [
@@ -17757,71 +17757,71 @@
       "11"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "6%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "86.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "45%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.86 с"
+      "Attack interval (no buffs)",
+      "0.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17840,7 +17840,7 @@
      "Volley": 2360.4,
      "Mongoose Bite": 2284.2,
      "Howl of the Packleader": 2231.1,
-     "Unmatched Percision": 2197.5
+     "Unmatched Precision": 2197.5
     },
     "glyphDps": {
      "Fortitude": 2469.7,
@@ -17926,7 +17926,7 @@
       589.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       436.3
      ],
      [
@@ -17962,11 +17962,11 @@
       51.2
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       31.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       22.9
      ]
     ],
@@ -18094,19 +18094,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "147"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "242.2"
      ],
      [
@@ -18118,71 +18118,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "7%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "86.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+12.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "36%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.86 с"
+      "Attack interval (no buffs)",
+      "0.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18201,7 +18201,7 @@
      "Volley": 2328.3,
      "Mongoose Bite": 2216.8,
      "Howl of the Packleader": 2185.3,
-     "Unmatched Percision": 2167.4
+     "Unmatched Precision": 2167.4
     },
     "glyphDps": {
      "Fortitude": 2465.5,
@@ -18283,7 +18283,7 @@
     "chunk": 632745743,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       606.1
      ],
      [
@@ -18323,11 +18323,11 @@
       55.0
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       36.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       24.6
      ]
     ],
@@ -18451,19 +18451,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "134"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "278.5"
      ],
      [
@@ -18475,71 +18475,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "5%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "43.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "81.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "416"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "6%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.88 с"
+      "Attack interval (no buffs)",
+      "0.88 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18558,7 +18558,7 @@
      "Volley": 2411.9,
      "Mongoose Bite": 2265.0,
      "Howl of the Packleader": 2248.5,
-     "Unmatched Percision": 2218.2
+     "Unmatched Precision": 2218.2
     },
     "glyphDps": {
      "Fortitude": 2464.7,
@@ -18640,7 +18640,7 @@
     "chunk": 7072472641,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       746.6
      ],
      [
@@ -18668,11 +18668,11 @@
       91.1
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       38.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       29.0
      ]
     ],
@@ -18772,19 +18772,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "53"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "264.5"
      ],
      [
@@ -18796,71 +18796,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "5%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "91.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "980"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "791"
      ],
      [
-      "Реген маны",
-      "5.20/с"
+      "Mana regen",
+      "5.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "70%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.84 с"
+      "Attack interval (no buffs)",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18879,7 +18879,7 @@
      "Volley": 2359.6,
      "Mongoose Bite": 2226.0,
      "Howl of the Packleader": 2176.6,
-     "Unmatched Percision": 2191.0
+     "Unmatched Precision": 2191.0
     },
     "glyphDps": {
      "Fortitude": 2464.6,
@@ -18961,7 +18961,7 @@
     "chunk": 7073241934,
     "sources": [
      [
-      "Автоатака",
+      "Auto attack",
       595.5
      ],
      [
@@ -19001,11 +19001,11 @@
       54.7
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       34.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       24.7
      ]
     ],
@@ -19125,19 +19125,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "172"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "53"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "261.0"
      ],
      [
@@ -19149,71 +19149,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "5%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "98.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+13.5%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "980"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "591"
      ],
      [
-      "Реген маны",
-      "5.20/с"
+      "Mana regen",
+      "5.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "48%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.80 с"
+      "Attack interval (no buffs)",
+      "0.80 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -19232,7 +19232,7 @@
      "Volley": 2294.4,
      "Mongoose Bite": 2193.2,
      "Howl of the Packleader": 2173.1,
-     "Unmatched Percision": 2148.5
+     "Unmatched Precision": 2148.5
     },
     "glyphDps": {
      "Fortitude": 2461.6,
@@ -19322,7 +19322,7 @@
       400.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       386.8
      ],
      [
@@ -19354,11 +19354,11 @@
       45.7
      ],
      [
-      "Serpent Sting (тики)",
+      "Serpent Sting (ticks)",
       29.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       20.9
      ]
     ],
@@ -19486,19 +19486,19 @@
     ],
     "stats": [
      [
-      "Ловкость",
+      "Agility",
       "159"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "28"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "215.2"
      ],
      [
@@ -19510,71 +19510,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "91.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+15.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "590"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "616"
      ],
      [
-      "Реген маны",
-      "3.20/с"
+      "Mana regen",
+      "3.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "36%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.84 с"
+      "Attack interval (no buffs)",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -19593,7 +19593,7 @@
      "Volley": 2247.2,
      "Mongoose Bite": 2099.3,
      "Howl of the Packleader": 2074.3,
-     "Unmatched Percision": 2040.3
+     "Unmatched Precision": 2040.3
     },
     "glyphDps": {
      "Fortitude": 2461.3,

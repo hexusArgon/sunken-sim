@@ -85,7 +85,7 @@ def table(hero: str) -> dict:
     if hero in CLASSES_BLOCK:
         block = json.loads((EXTRACT / "one-slot-classes.json").read_text(encoding="utf-8"))[CLASSES_BLOCK[hero]]
         if [_key(s) for s in block["specs"]] != specs:
-            raise RuntimeError(f"порядок спеков {hero} в one-slot-classes.json: {block['specs']}")
+            raise RuntimeError(f"order of the specs of {hero} in one-slot-classes.json: {block['specs']}")
         items = [
             {"code": row["code"], "name": row["name"], "source": row.get("source") or "", "dps": [float(v) for v in row["dps"]]}
             for row in block["items"]
@@ -106,7 +106,7 @@ def table(hero: str) -> dict:
             if text.endswith(" DPS") and _key(text[: -len(" DPS")]) == spec:
                 label = i
         if label is None:
-            raise RuntimeError(f"{filename}: нет колонки DPS для {spec}")
+            raise RuntimeError(f"{filename}: no DPS column for {spec}")
         cols.append(label)
     items = []
     bare = None
@@ -125,7 +125,7 @@ def table(hero: str) -> dict:
                 t_cols.append(i)
                 break
         else:
-            raise RuntimeError(f"{filename}: нет колонки DPS талантов для {spec}")
+            raise RuntimeError(f"{filename}: no talent DPS column for {spec}")
     has_code = len(t_head) > 1 and str(t_head[1]) == "Код"
     talents = []
     t_bare = None

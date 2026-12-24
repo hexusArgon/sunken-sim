@@ -120,23 +120,23 @@
       720.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       318.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       199.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       165.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       160.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       116.4
      ],
      [
@@ -144,7 +144,7 @@
       28.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.0
      ]
     ],
@@ -228,19 +228,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "205"
      ],
      [
-      "Сила",
+      "Strength",
       "64"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "167.8"
      ],
      [
@@ -252,71 +252,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1580"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1610"
      ],
      [
-      "Реген маны",
-      "17.36/с"
+      "Mana regen",
+      "17.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.33 с"
+      "Attack interval (no buffs)",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -430,23 +430,23 @@
       763.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       322.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       177.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       168.8
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       142.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       126.3
      ],
      [
@@ -454,7 +454,7 @@
       30.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.5
      ]
     ],
@@ -578,19 +578,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.0"
      ],
      [
@@ -602,71 +602,71 @@
       "27"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+88%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1519"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "78%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.41 с"
+      "Attack interval (no buffs)",
+      "1.41 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -780,23 +780,23 @@
       587.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       321.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       189.1
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       178.7
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       153.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       135.3
      ],
      [
@@ -804,7 +804,7 @@
       33.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
@@ -900,19 +900,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "180"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.0"
      ],
      [
@@ -924,71 +924,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1435"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.17 с"
+      "Attack interval (no buffs)",
+      "1.17 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -1102,23 +1102,23 @@
       733.8
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       312.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       179.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       158.0
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       150.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       118.6
      ],
      [
@@ -1126,7 +1126,7 @@
       27.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.2
      ]
     ],
@@ -1242,19 +1242,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "195"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "51"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.2"
      ],
      [
@@ -1266,71 +1266,71 @@
       "44"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1540"
      ],
      [
-      "Реген маны",
-      "16.56/с"
+      "Mana regen",
+      "16.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.34 с"
+      "Attack interval (no buffs)",
+      "1.34 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -1444,23 +1444,23 @@
       656.5
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       336.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       177.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       159.8
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       144.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       122.0
      ],
      [
@@ -1468,7 +1468,7 @@
       28.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
@@ -1560,19 +1560,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "177"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "51"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "146.8"
      ],
      [
@@ -1584,71 +1584,71 @@
       "42"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "47.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+88%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1414"
      ],
      [
-      "Реген маны",
-      "15.12/с"
+      "Mana regen",
+      "15.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.34 с"
+      "Attack interval (no buffs)",
+      "1.34 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -1758,23 +1758,23 @@
       1118.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       398.6
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       210.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       185.5
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       153.9
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       142.6
      ],
      [
@@ -1882,19 +1882,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "51"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "137.8"
      ],
      [
@@ -1906,71 +1906,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "48.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+98%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1580"
      ],
      [
-      "Реген маны",
-      "14.16/с"
+      "Mana regen",
+      "14.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "83%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.33 с"
+      "Attack interval (no buffs)",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -2084,23 +2084,23 @@
       778.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       311.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       213.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       170.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       149.9
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       115.7
      ],
      [
@@ -2108,7 +2108,7 @@
       27.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.8
      ]
     ],
@@ -2184,19 +2184,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "235"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "190.2"
      ],
      [
@@ -2208,71 +2208,71 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1820"
      ],
      [
-      "Реген маны",
-      "19.76/с"
+      "Mana regen",
+      "19.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.39 с"
+      "Attack interval (no buffs)",
+      "1.39 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -2386,23 +2386,23 @@
       693.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       310.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       249.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       159.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       158.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       114.9
      ],
      [
@@ -2410,7 +2410,7 @@
       29.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.2
      ]
     ],
@@ -2494,19 +2494,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "180"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "172.0"
      ],
      [
@@ -2518,71 +2518,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "12%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1435"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.41 с"
+      "Attack interval (no buffs)",
+      "1.41 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
@@ -2696,23 +2696,23 @@
       600.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       324.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       181.7
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       174.5
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       150.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       132.9
      ],
      [
@@ -2720,7 +2720,7 @@
       31.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.3
      ]
     ],
@@ -2816,19 +2816,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "162"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "135.5"
      ],
      [
@@ -2840,71 +2840,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "53.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+88%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1309"
      ],
      [
-      "Реген маны",
-      "13.92/с"
+      "Mana regen",
+      "13.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.17 с"
+      "Attack interval (no buffs)",
+      "1.17 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -3018,23 +3018,23 @@
       712.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       318.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       198.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       160.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       148.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       110.9
      ],
      [
@@ -3042,7 +3042,7 @@
       27.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.4
      ]
     ],
@@ -3126,19 +3126,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "190"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "156.5"
      ],
      [
@@ -3150,71 +3150,71 @@
       "34"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "77.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+90%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1505"
      ],
      [
-      "Реген маны",
-      "16.16/с"
+      "Mana regen",
+      "16.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.25 с"
+      "Attack interval (no buffs)",
+      "1.25 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -3328,23 +3328,23 @@
       719.8
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       311.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       202.7
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       162.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       148.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       112.8
      ],
      [
@@ -3352,7 +3352,7 @@
       28.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -3436,19 +3436,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.0"
      ],
      [
@@ -3460,71 +3460,71 @@
       "26"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+90%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1519"
      ],
      [
-      "Реген маны",
-      "16.96/с"
+      "Mana regen",
+      "16.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.33 с"
+      "Attack interval (no buffs)",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -3634,23 +3634,23 @@
       1159.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       376.3
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       196.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       188.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       155.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       142.8
      ],
      [
@@ -3758,19 +3758,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "180"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "149.0"
      ],
      [
@@ -3782,71 +3782,71 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+98%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1685"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "87%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.38 с"
+      "Attack interval (no buffs)",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -3960,23 +3960,23 @@
       564.4
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       327.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       216.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       198.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       183.1
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       143.5
      ],
      [
@@ -3984,7 +3984,7 @@
       35.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.7
      ]
     ],
@@ -4080,19 +4080,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "150"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "126.5"
      ],
      [
@@ -4104,71 +4104,71 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "54.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1225"
      ],
      [
-      "Реген маны",
-      "12.96/с"
+      "Mana regen",
+      "12.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "78%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.00 с"
+      "Attack interval (no buffs)",
+      "1.00 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -4282,23 +4282,23 @@
       696.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       365.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       183.7
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       154.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       151.1
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       101.0
      ],
      [
@@ -4306,7 +4306,7 @@
       24.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.8
      ]
     ],
@@ -4422,19 +4422,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "51"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "137.8"
      ],
      [
@@ -4446,71 +4446,71 @@
       "62"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1690"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1330"
      ],
      [
-      "Реген маны",
-      "14.16/с"
+      "Mana regen",
+      "14.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "74%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.36 с"
+      "Attack interval (no buffs)",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -4624,23 +4624,23 @@
       681.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       337.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       189.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       152.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       142.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       92.5
      ],
      [
@@ -4648,7 +4648,7 @@
       22.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
@@ -4732,19 +4732,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "180"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "149.0"
      ],
      [
@@ -4756,71 +4756,71 @@
       "47"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1465"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1435"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.36 с"
+      "Attack interval (no buffs)",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -4934,23 +4934,23 @@
       644.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       320.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       188.1
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       161.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       151.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       117.1
      ],
      [
@@ -4958,7 +4958,7 @@
       27.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.0
      ]
     ],
@@ -5042,19 +5042,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "187"
      ],
      [
-      "Сила",
+      "Strength",
       "64"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "156.2"
      ],
      [
@@ -5066,71 +5066,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+88%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1580"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1484"
      ],
      [
-      "Реген маны",
-      "15.92/с"
+      "Mana regen",
+      "15.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.33 с"
+      "Attack interval (no buffs)",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -5244,23 +5244,23 @@
       660.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       326.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       307.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       184.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       154.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       111.9
      ],
      [
@@ -5268,7 +5268,7 @@
       27.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -5352,19 +5352,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "188"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "155.0"
      ],
      [
@@ -5376,71 +5376,71 @@
       "26"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "74.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "3%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1491"
      ],
      [
-      "Реген маны",
-      "16.00/с"
+      "Mana regen",
+      "16.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.27 с"
+      "Attack interval (no buffs)",
+      "1.27 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -5550,23 +5550,23 @@
       1130.6
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       378.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       191.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       182.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       151.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       143.3
      ],
      [
@@ -5674,19 +5674,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "162"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "135.5"
      ],
      [
@@ -5698,71 +5698,71 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "51.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+108%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1559"
      ],
      [
-      "Реген маны",
-      "13.92/с"
+      "Mana regen",
+      "13.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.38 с"
+      "Attack interval (no buffs)",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -5876,23 +5876,23 @@
       623.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       320.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       159.0
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       135.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       130.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       87.8
      ],
      [
@@ -5900,7 +5900,7 @@
       20.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
@@ -5980,19 +5980,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "150"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "126.5"
      ],
      [
@@ -6004,71 +6004,71 @@
       "55"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1615"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1225"
      ],
      [
-      "Реген маны",
-      "12.96/с"
+      "Mana regen",
+      "12.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.39 с"
+      "Attack interval (no buffs)",
+      "1.39 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -6182,23 +6182,23 @@
       678.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       322.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       194.7
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       157.0
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       144.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       111.3
      ],
      [
@@ -6206,7 +6206,7 @@
       26.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.8
      ]
     ],
@@ -6290,19 +6290,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "172"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "145.0"
      ],
      [
@@ -6314,71 +6314,71 @@
       "36"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+100%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1379"
      ],
      [
-      "Реген маны",
-      "14.72/с"
+      "Mana regen",
+      "14.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.28 с"
+      "Attack interval (no buffs)",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -6494,23 +6494,23 @@
       628.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       421.0
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       417.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       173.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       144.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       132.7
      ],
      [
@@ -6518,7 +6518,7 @@
       31.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -6634,19 +6634,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "163"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "136.2"
      ],
      [
@@ -6658,71 +6658,71 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "42.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "95.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "7%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+61%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1316"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.14 с"
+      "Attack interval (no buffs)",
+      "1.14 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -6824,7 +6824,7 @@
     "chunk": 5277069498,
     "sources": [
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       708.3
      ],
      [
@@ -6836,23 +6836,23 @@
       673.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       465.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       241.1
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       195.3
      ],
      [
-      "Bloody Scythe (взрыв)",
+      "Bloody Scythe (explosion)",
       171.3
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       157.0
      ],
      [
@@ -6940,19 +6940,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "136"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "125.0"
      ],
      [
@@ -6964,71 +6964,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "64.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "123.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+38%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1377"
      ],
      [
-      "Реген маны",
-      "11.84/с"
+      "Mana regen",
+      "11.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.83 с"
+      "Attack interval (no buffs)",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.957"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -7138,7 +7138,7 @@
       584.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       541.1
      ],
      [
@@ -7146,23 +7146,23 @@
       483.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       428.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       198.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       158.1
      ],
      [
-      "Bloody Scythe (взрыв)",
+      "Bloody Scythe (explosion)",
       144.7
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       119.9
      ],
      [
@@ -7170,7 +7170,7 @@
       27.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
@@ -7274,19 +7274,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "152"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "137.0"
      ],
      [
@@ -7298,71 +7298,71 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "46.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "119.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1239"
      ],
      [
-      "Реген маны",
-      "13.12/с"
+      "Mana regen",
+      "13.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "74%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.01 с"
+      "Attack interval (no buffs)",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -7476,23 +7476,23 @@
       588.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       467.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       421.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       210.3
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       171.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       144.7
      ],
      [
@@ -7500,7 +7500,7 @@
       34.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.5
      ]
     ],
@@ -7604,19 +7604,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "193"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.8"
      ],
      [
@@ -7628,71 +7628,71 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "46.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "121.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1526"
      ],
      [
-      "Реген маны",
-      "16.40/с"
+      "Mana regen",
+      "16.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.00 с"
+      "Attack interval (no buffs)",
+      "1.00 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -7806,23 +7806,23 @@
       561.0
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       436.8
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       427.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       222.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       170.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       128.4
      ],
      [
@@ -7830,7 +7830,7 @@
       22.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.0
      ]
     ],
@@ -7914,19 +7914,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "180.2"
      ],
      [
@@ -7938,71 +7938,71 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1624"
      ],
      [
-      "Реген маны",
-      "17.52/с"
+      "Mana regen",
+      "17.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.19 с"
+      "Attack interval (no buffs)",
+      "1.19 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -8116,23 +8116,23 @@
       622.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       406.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       366.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       188.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       152.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       129.0
      ],
      [
@@ -8140,7 +8140,7 @@
       29.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.0
      ]
     ],
@@ -8244,19 +8244,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "208"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "170.0"
      ],
      [
@@ -8268,71 +8268,71 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "40.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1631"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -8446,23 +8446,23 @@
       588.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       399.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       345.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       167.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       138.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       123.7
      ],
      [
@@ -8470,7 +8470,7 @@
       28.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.7
      ]
     ],
@@ -8582,19 +8582,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "163"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "136.2"
      ],
      [
@@ -8606,71 +8606,71 @@
       "44"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "109.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1316"
      ],
      [
-      "Реген маны",
-      "14.00/с"
+      "Mana regen",
+      "14.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.06 с"
+      "Attack interval (no buffs)",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -8784,23 +8784,23 @@
       639.1
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       292.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       200.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       176.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       163.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       136.6
      ],
      [
@@ -8808,7 +8808,7 @@
       31.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.9
      ]
     ],
@@ -8888,19 +8888,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "205"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "167.8"
      ],
      [
@@ -8912,71 +8912,71 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "43.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+58%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1610"
      ],
      [
-      "Реген маны",
-      "17.36/с"
+      "Mana regen",
+      "17.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.19 с"
+      "Attack interval (no buffs)",
+      "1.19 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -9086,23 +9086,23 @@
       1005.8
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       354.1
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       201.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       166.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       144.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       138.3
      ],
      [
@@ -9210,19 +9210,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "137.8"
      ],
      [
@@ -9234,71 +9234,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "55.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+78%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1580"
      ],
      [
-      "Реген маны",
-      "14.16/с"
+      "Mana regen",
+      "14.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.35 с"
+      "Attack interval (no buffs)",
+      "1.35 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -9412,23 +9412,23 @@
       567.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       304.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       214.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       208.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       161.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       125.7
      ],
      [
@@ -9436,7 +9436,7 @@
       30.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
@@ -9516,19 +9516,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "167"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "150.2"
      ],
      [
@@ -9540,71 +9540,71 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1344"
      ],
      [
-      "Реген маны",
-      "14.32/с"
+      "Mana regen",
+      "14.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -9718,23 +9718,23 @@
       514.4
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       300.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       183.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       162.3
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       134.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       133.9
      ],
      [
@@ -9742,7 +9742,7 @@
       32.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.8
      ]
     ],
@@ -9838,19 +9838,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "137.8"
      ],
      [
@@ -9862,71 +9862,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "55.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+58%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1330"
      ],
      [
-      "Реген маны",
-      "14.16/с"
+      "Mana regen",
+      "14.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -10040,23 +10040,23 @@
       725.4
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       291.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       189.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       170.6
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       153.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       123.1
      ],
      [
@@ -10064,7 +10064,7 @@
       29.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -10168,19 +10168,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "215"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "175.2"
      ],
      [
@@ -10192,71 +10192,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+71%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1680"
      ],
      [
-      "Реген маны",
-      "19.60/с"
+      "Mana regen",
+      "19.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.43 с"
+      "Attack interval (no buffs)",
+      "1.43 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -10366,23 +10366,23 @@
       929.6
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       352.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       240.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       170.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       163.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       137.0
      ],
      [
@@ -10538,19 +10538,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "153"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "130.8"
      ],
      [
@@ -10562,71 +10562,71 @@
       "44"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "58.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "97.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1496"
      ],
      [
-      "Реген маны",
-      "13.20/с"
+      "Mana regen",
+      "13.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "59%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.13 с"
+      "Attack interval (no buffs)",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -10740,23 +10740,23 @@
       690.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       287.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       199.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       182.1
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       163.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       130.6
      ],
      [
@@ -10764,7 +10764,7 @@
       31.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.4
      ]
     ],
@@ -10840,19 +10840,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "203"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "166.2"
      ],
      [
@@ -10864,71 +10864,71 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+61%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1596"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.19 с"
+      "Attack interval (no buffs)",
+      "1.19 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -11042,23 +11042,23 @@
       548.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       302.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       213.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       205.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       161.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       125.5
      ],
      [
@@ -11066,7 +11066,7 @@
       29.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.6
      ]
     ],
@@ -11146,19 +11146,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "164"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "146.0"
      ],
      [
@@ -11170,71 +11170,71 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "43.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+58%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1323"
      ],
      [
-      "Реген маны",
-      "14.08/с"
+      "Mana regen",
+      "14.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "90%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.19 с"
+      "Attack interval (no buffs)",
+      "1.19 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -11348,23 +11348,23 @@
       658.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       270.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       249.5
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       176.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       164.3
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       89.4
      ],
      [
@@ -11372,7 +11372,7 @@
       21.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
@@ -11460,19 +11460,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "220"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "188.0"
      ],
      [
@@ -11484,71 +11484,71 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "28%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1815"
      ],
      [
-      "Реген маны",
-      "18.56/с"
+      "Mana regen",
+      "18.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.43 с"
+      "Attack interval (no buffs)",
+      "1.43 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -11658,23 +11658,23 @@
       763.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       487.0
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       481.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       212.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       172.9
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       152.9
      ],
      [
@@ -11758,19 +11758,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "193"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.8"
      ],
      [
@@ -11782,71 +11782,71 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "47.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "91.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1776"
      ],
      [
-      "Реген маны",
-      "16.40/с"
+      "Mana regen",
+      "16.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.16 с"
+      "Attack interval (no buffs)",
+      "1.16 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -11960,23 +11960,23 @@
       675.5
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       285.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       206.6
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       168.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       158.3
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       107.5
      ],
      [
@@ -11984,7 +11984,7 @@
       23.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
@@ -12052,19 +12052,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "219"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "187.2"
      ],
      [
@@ -12076,71 +12076,71 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+58%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1190"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1708"
      ],
      [
-      "Реген маны",
-      "18.48/с"
+      "Mana regen",
+      "18.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.43 с"
+      "Attack interval (no buffs)",
+      "1.43 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -12254,23 +12254,23 @@
       645.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       299.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       208.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       187.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       147.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       106.9
      ],
      [
@@ -12278,7 +12278,7 @@
       25.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
@@ -12378,19 +12378,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "177"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "155.8"
      ],
      [
@@ -12402,71 +12402,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+61%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1414"
      ],
      [
-      "Реген маны",
-      "16.56/с"
+      "Mana regen",
+      "16.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "88%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.38 с"
+      "Attack interval (no buffs)",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -12580,23 +12580,23 @@
       548.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       302.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       181.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       154.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       127.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       127.3
      ],
      [
@@ -12604,7 +12604,7 @@
       30.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.8
      ]
     ],
@@ -12720,19 +12720,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "175"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "145.2"
      ],
      [
@@ -12744,71 +12744,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+71%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1415"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1400"
      ],
      [
-      "Реген маны",
-      "16.40/с"
+      "Mana regen",
+      "16.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "80%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.38 с"
+      "Attack interval (no buffs)",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
@@ -12924,23 +12924,23 @@
       593.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       261.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       225.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       150.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       126.1
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       97.7
      ],
      [
@@ -12948,7 +12948,7 @@
       24.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.9
      ]
     ],
@@ -13068,19 +13068,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "138.5"
      ],
      [
@@ -13092,71 +13092,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1525"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1337"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "73%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.16 с"
+      "Attack interval (no buffs)",
+      "1.16 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13270,23 +13270,23 @@
       498.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       243.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       149.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       126.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       105.3
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       98.1
      ],
      [
@@ -13294,7 +13294,7 @@
       25.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       5.5
      ]
     ],
@@ -13418,19 +13418,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "132.5"
      ],
      [
@@ -13442,71 +13442,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "17.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "40.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1775"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1281"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.32 с"
+      "Attack interval (no buffs)",
+      "1.32 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13616,23 +13616,23 @@
       736.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       269.5
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       232.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       165.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       125.5
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       123.0
      ],
      [
@@ -13740,19 +13740,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "138.5"
      ],
      [
@@ -13764,71 +13764,71 @@
       "27"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "29.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1500"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1587"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.43 с"
+      "Attack interval (no buffs)",
+      "1.43 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13938,23 +13938,23 @@
       855.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       245.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       176.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       121.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       78.7
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       65.3
      ],
      [
@@ -14078,19 +14078,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "132.5"
      ],
      [
@@ -14102,71 +14102,71 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "12.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1500"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1731"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "80%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.65 с"
+      "Attack interval (no buffs)",
+      "1.65 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14280,23 +14280,23 @@
       522.8
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       255.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       147.6
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       140.9
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       112.9
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       108.2
      ],
      [
@@ -14304,7 +14304,7 @@
       27.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
@@ -14424,19 +14424,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "163"
      ],
      [
-      "Сила",
+      "Strength",
       "38"
      ],
      [
-      "Ловкость",
+      "Agility",
       "35"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "148.2"
      ],
      [
@@ -14448,71 +14448,71 @@
       "51"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "44.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1600"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1381"
      ],
      [
-      "Реген маны",
-      "14.00/с"
+      "Mana regen",
+      "14.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "73%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.28 с"
+      "Attack interval (no buffs)",
+      "1.28 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14626,23 +14626,23 @@
       526.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       253.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       155.1
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       147.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       126.1
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       100.7
      ],
      [
@@ -14650,7 +14650,7 @@
       26.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
@@ -14734,19 +14734,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.2"
      ],
      [
@@ -14758,71 +14758,71 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2015"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1456"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14936,23 +14936,23 @@
       596.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       241.5
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       240.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       156.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       150.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       120.5
      ],
      [
@@ -14960,7 +14960,7 @@
       30.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
@@ -15088,19 +15088,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "201"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "166.8"
      ],
      [
@@ -15112,71 +15112,71 @@
       "13"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "17.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "2%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1495"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1582"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.50 с"
+      "Flat cooldown reduction",
+      "0.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15290,23 +15290,23 @@
       644.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       262.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       158.7
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       146.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       128.7
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       109.4
      ],
      [
@@ -15314,7 +15314,7 @@
       28.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.4
      ]
     ],
@@ -15434,19 +15434,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "161.0"
      ],
      [
@@ -15458,71 +15458,71 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "52.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1765"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1547"
      ],
      [
-      "Реген маны",
-      "16.64/с"
+      "Mana regen",
+      "16.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.22 с"
+      "Attack interval (no buffs)",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15636,23 +15636,23 @@
       575.2
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       233.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       130.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       115.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       112.7
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       97.4
      ],
      [
@@ -15660,7 +15660,7 @@
       21.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
@@ -15772,19 +15772,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "142.2"
      ],
      [
@@ -15796,71 +15796,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "40.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1525"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1372"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.32 с"
+      "Attack interval (no buffs)",
+      "1.32 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15974,23 +15974,23 @@
       619.2
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       242.7
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       181.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       166.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       135.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       119.3
      ],
      [
@@ -15998,7 +15998,7 @@
       30.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
@@ -16118,19 +16118,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "161.0"
      ],
      [
@@ -16142,71 +16142,71 @@
       "17"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "54.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1490"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1747"
      ],
      [
-      "Реген маны",
-      "16.64/с"
+      "Mana regen",
+      "16.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "84%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.20 с"
+      "Attack interval (no buffs)",
+      "1.20 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16320,23 +16320,23 @@
       610.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       254.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       152.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       124.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       123.7
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       94.4
      ],
      [
@@ -16344,7 +16344,7 @@
       24.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
@@ -16460,19 +16460,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "170"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "141.5"
      ],
      [
@@ -16484,71 +16484,71 @@
       "45"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1525"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1365"
      ],
      [
-      "Реген маны",
-      "15.20/с"
+      "Mana regen",
+      "15.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "78%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16662,23 +16662,23 @@
       575.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       238.3
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       223.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       152.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       149.2
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       118.3
      ],
      [
@@ -16686,7 +16686,7 @@
       29.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
@@ -16806,19 +16806,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "191"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "157.2"
      ],
      [
@@ -16830,71 +16830,71 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "1%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1640"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1512"
      ],
      [
-      "Реген маны",
-      "16.24/с"
+      "Mana regen",
+      "16.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "80%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17008,23 +17008,23 @@
       615.2
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       241.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       166.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       152.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       134.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       123.8
      ],
      [
@@ -17032,7 +17032,7 @@
       31.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
@@ -17152,19 +17152,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "208"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "170.0"
      ],
      [
@@ -17176,71 +17176,71 @@
       "19"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1490"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1631"
      ],
      [
-      "Реген маны",
-      "18.24/с"
+      "Mana regen",
+      "18.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "85%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.17 с"
+      "Attack interval (no buffs)",
+      "1.17 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17354,23 +17354,23 @@
       558.4
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       263.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       151.3
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       121.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       116.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       99.8
      ],
      [
@@ -17378,7 +17378,7 @@
       24.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.0
      ]
     ],
@@ -17462,19 +17462,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "186"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "153.5"
      ],
      [
@@ -17486,71 +17486,71 @@
       "52"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "42.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1375"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1477"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.30 с"
+      "Attack interval (no buffs)",
+      "1.30 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17664,23 +17664,23 @@
       581.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       222.5
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       153.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       140.1
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       119.1
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       112.8
      ],
      [
@@ -17688,7 +17688,7 @@
       30.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.4
      ]
     ],
@@ -17816,19 +17816,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "193"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "160.8"
      ],
      [
@@ -17840,71 +17840,71 @@
       "26"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "52.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1645"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1526"
      ],
      [
-      "Реген маны",
-      "17.68/с"
+      "Mana regen",
+      "17.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "81%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.22 с"
+      "Attack interval (no buffs)",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.50 с"
+      "Flat cooldown reduction",
+      "0.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18014,23 +18014,23 @@
       756.3
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       298.7
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       275.1
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       168.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       124.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       102.5
      ],
      [
@@ -18146,19 +18146,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "191"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "157.2"
      ],
      [
@@ -18170,71 +18170,71 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "43.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "7%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1490"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1962"
      ],
      [
-      "Реген маны",
-      "16.24/с"
+      "Mana regen",
+      "16.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.29 с"
+      "Attack interval (no buffs)",
+      "1.29 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18348,23 +18348,23 @@
       515.6
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       235.2
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       187.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       157.0
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       128.6
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       109.8
      ],
      [
@@ -18372,7 +18372,7 @@
       28.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
@@ -18456,19 +18456,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "58"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.2"
      ],
      [
@@ -18480,71 +18480,71 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1740"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1656"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -18658,23 +18658,23 @@
       567.9
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       236.1
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       225.4
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       161.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       151.0
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       108.2
      ],
      [
@@ -18682,7 +18682,7 @@
       27.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.1
      ]
     ],
@@ -18802,19 +18802,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "140.5"
      ],
      [
@@ -18826,71 +18826,71 @@
       "23"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "1%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1250"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1537"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "77%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.16 с"
+      "Attack interval (no buffs)",
+      "1.16 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -19004,23 +19004,23 @@
       563.2
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       254.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       153.4
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       123.8
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       116.8
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       100.3
      ],
      [
@@ -19028,7 +19028,7 @@
       24.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.9
      ]
     ],
@@ -19112,19 +19112,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "33"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.2"
      ],
      [
@@ -19136,71 +19136,71 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1375"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1456"
      ],
      [
-      "Реген маны",
-      "16.24/с"
+      "Mana regen",
+      "16.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.25 с"
+      "Attack interval (no buffs)",
+      "1.25 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -19314,23 +19314,23 @@
       590.7
      ],
      [
-      "Corpse Explosion (пассив)",
+      "Corpse Explosion (passive)",
       250.2
      ],
      [
-      "Grim Scythe (пассив)",
+      "Grim Scythe (passive)",
       238.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       166.9
      ],
      [
-      "Tombstone (аура)",
+      "Tombstone (aura)",
       159.4
      ],
      [
-      "Скелеты (Raise Dead/Tombstone)",
+      "Skeletons (Raise Dead/Tombstone)",
       130.4
      ],
      [
@@ -19338,7 +19338,7 @@
       32.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.3
      ]
     ],
@@ -19458,19 +19458,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "63"
      ],
      [
-      "Ловкость",
+      "Agility",
       "60"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "175.0"
      ],
      [
@@ -19482,71 +19482,71 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "6%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Урон питомцев",
+      "Pet damage",
       "+0.0%"
      ],
      [
-      "Крит питомцев",
+      "Pet crit",
       "0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "1565"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1612"
      ],
      [
-      "Реген маны",
-      "16.64/с"
+      "Mana regen",
+      "16.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "82%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],

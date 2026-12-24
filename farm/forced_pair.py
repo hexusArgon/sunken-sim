@@ -21,18 +21,18 @@ class ForcedPieces(Space):
         by_code = {piece.code: piece for piece in pieces}
         missing = [code for code in forced if code not in by_code]
         if missing:
-            raise RuntimeError("закреплённых вещей нет в пуле: " + ", ".join(missing))
+            raise RuntimeError("always-worn items are not in the pool: " + ", ".join(missing))
         if len(set(forced)) != len(forced) or not 1 <= len(forced) <= 5:
-            raise RuntimeError(f"закреплённые вещи: {forced}")
+            raise RuntimeError(f"always-worn items: {forced}")
         fixed = [by_code[code] for code in forced]
         for piece in fixed:
             if piece.kind == "stack":
-                raise RuntimeError(f"{piece.code}: стакающуюся вещь закрепить нельзя")
+                raise RuntimeError(f"{piece.code}: an item that can be worn several times cannot be always worn")
         legs = sum(piece.kind == "leg" for piece in fixed)
         orbs = sum(piece.kind == "orb" for piece in fixed)
         amps = sum(1 for piece in fixed if piece.amp)
         if legs > 1 or orbs > 1:
-            raise RuntimeError("две легендарки или две сферы среди закреплённых")
+            raise RuntimeError("two legendaries or two orbs among the always-worn items")
         rest = [piece for piece in pieces if piece.code not in forced]
         super().__init__(rest, talents, glyphs, slots=6, **kwargs)
         self.forced = tuple(forced)
@@ -57,7 +57,7 @@ class ForcedPieces(Space):
         while slots > 0:
             guard += 1
             if guard > 100000 or item >= self.n_free:
-                raise RuntimeError("сбой нумерации предметов")
+                raise RuntimeError("item numbering failed")
             piece = self.pieces[item]
             skip = self._cell(table, item + 1, slots, leg, orb, amp)
             if rank < skip:
@@ -82,21 +82,21 @@ class ForcedPieces(Space):
                         break
                     rank -= branch
                 if not taken:
-                    raise RuntimeError("сбой нумерации стака")
+                    raise RuntimeError("stack numbering failed")
                 continue
             if piece.kind == "leg":
                 if leg != 0:
-                    raise RuntimeError("сбой нумерации легендарки")
+                    raise RuntimeError("legendary numbering failed")
                 leg = 1
             elif piece.kind == "orb":
                 if orb != 0:
-                    raise RuntimeError("сбой нумерации сферы")
+                    raise RuntimeError("orb numbering failed")
                 orb = 1
             chosen.append(piece.code)
             item += 1
             slots -= 1
         if rank != 0:
-            raise RuntimeError("сбой нумерации хвоста")
+            raise RuntimeError("tail numbering failed")
         return tuple(chosen)
 
     def decode(self, index: int):

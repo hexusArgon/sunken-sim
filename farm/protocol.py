@@ -9,8 +9,8 @@ SHAMAN_SPECS = ("restoration", "enhancement", "elemental")
 
 POOL_LABEL = {
     "mixed": "Shop + drop",
-    "shop": "только Shop",
-    "drop": "только Random drop",
+    "shop": "shop only",
+    "drop": "drops only",
 }
 # Classes whose Python fight model was removed: only the exact OpenCL kernel (farm/hybrid/<hero>_cl.py) fights,
 # names and constants live there, checks replay farm/hybrid/fixtures/<hero>.json.
@@ -39,29 +39,6 @@ SPECS = {
     "warrior": ("protection", "arms", "fury"),
     "windmaster": ("upheaval", "storm", "combat"),
     "witch_doctor": ("voodoo", "poison"),
-}
-HERO_LABEL = {
-    "priest": "жрец",
-    "mage": "маг",
-    "paladin": "паладин",
-    "shaman": "шаман",
-    "berserker": "берсерк",
-    "death_knight": "рыцарь смерти",
-    "demon_hunter": "охотник на демонов",
-    "dragon_sentinel": "драконий страж",
-    "druid": "друид",
-    "feral_druid": "друид-зверь",
-    "hunter": "охотник",
-    "monk": "монах",
-    "necromancer": "некромант",
-    "rogue": "разбойник",
-    "siren": "сирена",
-    "tidewarrior": "воин прилива",
-    "tinker": "механик",
-    "warlock": "чернокнижник",
-    "warrior": "воин",
-    "windmaster": "мастер ветра",
-    "witch_doctor": "знахарь",
 }
 HERO_NAME = {
     "priest": "Priest",
@@ -137,33 +114,33 @@ def status_text(
 ) -> str:
     lines = []
     if final and stopped:
-        lines.append(f"{worker} остановлен")
+        lines.append(f"{worker} stopped")
     elif final:
-        lines.append(f"{worker} готово")
+        lines.append(f"{worker} done")
     lines.append(
-        f"{worker} · {HERO_LABEL[hero]} · {spec}{top_label(top)} · {POOL_LABEL[pool]} · {targets} целей"
+        f"{worker} · {HERO_NAME[hero]} · {spec}{top_label(top)} · {POOL_LABEL[pool]} · {targets} targets"
     )
-    lines.append(f"чанки {grouped(start)}–{grouped(end)}")
+    lines.append(f"chunks {grouped(start)}–{grouped(end)}")
     if final:
-        lines.append(f"сделано {grouped(done)} из {grouped(done + left)}")
+        lines.append(f"done {grouped(done)} of {grouped(done + left)}")
     else:
-        lines.append(f"посчитано {grouped(done)} · осталось {grouped(left)}")
+        lines.append(f"counted {grouped(done)} · left {grouped(left)}")
     if best is None:
-        lines.append("лучший DPS ещё нет")
+        lines.append("no best DPS yet")
     else:
-        lines.append(f"лучший DPS {best:.1f}")
+        lines.append(f"best DPS {best:.1f}")
     if elapsed is not None or rate is not None or cpu is not None:
-        lines.append(f"прошло {clock(elapsed)} · осталось {clock(remaining)}")
-        lines.append(f"бои/с {rate_text(rate)} · макс {rate_text(rate_max)} · мин {rate_text(rate_min)}")
-        lines.append(f"ЦП {rate_text(cpu)}%")
+        lines.append(f"elapsed {clock(elapsed)} · left {clock(remaining)}")
+        lines.append(f"fights/s {rate_text(rate)} · max {rate_text(rate_max)} · min {rate_text(rate_min)}")
+        lines.append(f"CPU {rate_text(cpu)}%")
     if admission_policy is not None:
         lines.append('Bare top-10 heuristic; no global optimum guarantee' if admission_policy in ('bare-top10', 'unsafe-bare-top10')
                      else 'Bare top-50 gate, top-20 written; no global optimum guarantee' if admission_policy == 'bare-top50'
                      else 'Legacy admission policy: ' + str(admission_policy) + ' (not a production mode)')
     if errors:
-        lines.append(f"ошибок {grouped(errors)}")
+        lines.append(f"errors {grouped(errors)}")
     return "\n".join(lines)
 
 
 def top_label(top: int | None) -> str:
-    return f" · топ {int(top)} + Mind Amplifier" if top else ""
+    return f" · top {int(top)} + Mind Amplifier" if top else ""

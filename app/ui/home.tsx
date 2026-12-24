@@ -32,43 +32,43 @@ export function Home({ cat, runs }: { cat: Catalog; runs: Summary[] | null }) {
 
   return (
     <>
-      <h1 className="h1">Sunken City v2.5.2c — симы классов</h1>
+      <h1 className="h1">Sunken City v2.5.2c class sims</h1>
       <div className="note" style={{ marginTop: 4 }}>
-        30 секунд · лучший билд (место 1) последнего прогона каждой специализации. Клик по строке открывает сборки прогона.
-        {hasOld ? " Метка «ноябрь» — прогон до декабрьских исправлений, его цифры устарели." : ""}
+        30 seconds · the best build (place 1) of the latest run of each specialization. Click a row to open its builds.
+        {hasOld ? " Rows marked “November” were run before the December fixes, so their numbers are outdated." : ""}
       </div>
       <div className="sec">
         <div className="home-head">
           <h2 className="h2">Raid Summary</h2>
-          <a className="btn primary" href="#/new">Новый прогон</a>
+          <a className="btn primary" href="#/new">New run</a>
         </div>
         <div className="home-head">
           <div className="pills">
             {POOLS.map(([id, t]) => <button key={id} type="button" className={"pill" + (id === pool ? " active" : "")} aria-pressed={id === pool} onClick={() => setPool(id)}>{t}</button>)}
           </div>
           {conds.length > 1 ? (
-            <label className="inline">Условия{" "}
+            <label className="inline">Conditions{" "}
               <select value={cond} onChange={(e) => setCond(e.target.value)}>
                 {conds.map(([c, r]) => <option key={c} value={c}>{foes(r.settings)}</option>)}
               </select>
             </label>
           ) : null}
         </div>
-        {runs === null ? <div className="empty">Загружаю прогоны…</div> : !rows.length ? (
-          <div className="empty">Готовых прогонов с этими условиями нет. <a href="#/new">Запустить первый</a></div>
+        {runs === null ? <div className="empty">Loading runs…</div> : !rows.length ? (
+          <div className="empty">No finished runs with these conditions. <a href="#/new">Start the first one</a></div>
         ) : (
           <div className="chart">
-            <div className="srow shead"><div className="rl">Специализация</div><div>Урон по источникам</div><div className="rv">DPS</div><div className="rv">Время прогона</div></div>
+            <div className="srow shead"><div className="rl">Specialization</div><div>Damage by source</div><div className="rv">DPS</div><div className="rv">Run time</div></div>
             {rows.map((r) => {
               const p = r.pools[pool], h = hero(r.hero);
               const total = p.sources.reduce((a, s) => a + s[1], 0) || 1;
               const spec = h.specs.find((s) => s.id === r.spec)?.name ?? r.spec;
               return (
                 <a className="srow" key={r.id} href={`#/class/${r.hero}/${r.spec}/${r.id}/${pool}/1`}
-                  title={`${r.settings.title ? r.settings.title + "\n" : ""}${r.old ? "Ноябрьский прогон" : day(r.finished)}\n${p.items.join(", ")}`}>
+                  title={`${r.settings.title ? r.settings.title + "\n" : ""}${r.old ? "November run" : day(r.finished)}\n${p.items.join(", ")}`}>
                   <div className="rl">
                     <span style={{ color: h.color }}>{spec} {h.name}</span>
-                    <span className="lv">{r.old ? "ноябрь" : `топ ${r.settings.top}`}</span>
+                    <span className="lv">{r.old ? "November" : `top ${r.settings.top}`}</span>
                   </div>
                   <div>
                     <div className="stack">
@@ -86,7 +86,7 @@ export function Home({ cat, runs }: { cat: Catalog; runs: Summary[] | null }) {
             })}
           </div>
         )}
-        {rows.length ? <div className="note">{plural(rows.length, "специализация", "специализации", "специализаций")} · {foes(rows[0].settings)}</div> : null}
+        {rows.length ? <div className="note">{plural(rows.length, "specialization")} · {foes(rows[0].settings)}</div> : null}
       </div>
     </>
   );

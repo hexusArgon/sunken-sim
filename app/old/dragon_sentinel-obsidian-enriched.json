@@ -12,7 +12,7 @@
  "spec_talents": [
   "Melting Flames",
   "Draconic Scales",
-  "Alexstrasza's Gift",
+  "Alextrasza's Gift",
   "Burning Heart",
   "Engulfing Flames",
   "Explosive Impact",
@@ -76,7 +76,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -101,7 +101,7 @@
     "chunk": 10175173910,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1536.9
      ],
      [
@@ -109,7 +109,7 @@
       927.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       733.1
      ],
      [
@@ -121,7 +121,7 @@
       336.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       251.8
      ],
      [
@@ -213,19 +213,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "192.2"
      ],
      [
@@ -237,74 +237,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3874.5,
      "Draconic Scales": 4032.4,
-     "Alexstrasza's Gift": 4258.6,
+     "Alextrasza's Gift": 4258.6,
      "Burning Heart": 4258.6,
      "Engulfing Flames": 4004.8,
      "Explosive Impact": 3888.4,
@@ -367,7 +367,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -392,7 +392,7 @@
     "chunk": 9887604287,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1282.3
      ],
      [
@@ -400,7 +400,7 @@
       1196.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       446.9
      ],
      [
@@ -408,7 +408,7 @@
       375.9
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       342.4
      ],
      [
@@ -520,19 +520,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "133"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "171.8"
      ],
      [
@@ -544,74 +544,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "45.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2295"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "61%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.38 с"
+      "Attack interval (no buffs)",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 4020.4,
      "Draconic Scales": 4147.2,
-     "Alexstrasza's Gift": 4261.6,
+     "Alextrasza's Gift": 4261.6,
      "Burning Heart": 4261.6,
      "Engulfing Flames": 4257.5,
      "Explosive Impact": 4053.5,
@@ -674,7 +674,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -699,7 +699,7 @@
     "chunk": 367804807,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1219.9
      ],
      [
@@ -711,7 +711,7 @@
       819.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       311.7
      ],
      [
@@ -723,7 +723,7 @@
       255.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       223.5
      ],
      [
@@ -731,7 +731,7 @@
       112.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.2
      ]
     ],
@@ -831,19 +831,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "153"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "166.8"
      ],
      [
@@ -855,74 +855,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "87%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.15"
      ],
      [
-      "Спешка",
+      "Haste",
       "20.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2595"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "61%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.37 с"
+      "Attack interval (no buffs)",
+      "1.37 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3984.9,
      "Draconic Scales": 4054.7,
-     "Alexstrasza's Gift": 4236.0,
+     "Alextrasza's Gift": 4236.0,
      "Burning Heart": 4236.0,
      "Engulfing Flames": 4079.4,
      "Explosive Impact": 3835.3,
@@ -985,7 +985,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -1010,7 +1010,7 @@
     "chunk": 10131871803,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1487.4
      ],
      [
@@ -1022,7 +1022,7 @@
       566.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       486.9
      ],
      [
@@ -1030,7 +1030,7 @@
       294.8
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       271.6
      ],
      [
@@ -1126,19 +1126,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "127"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "177.2"
      ],
      [
@@ -1150,74 +1150,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "86%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "8.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "13%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2205"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.05 с"
+      "Attack interval (no buffs)",
+      "1.05 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3897.4,
      "Draconic Scales": 4026.8,
-     "Alexstrasza's Gift": 4185.8,
+     "Alextrasza's Gift": 4185.8,
      "Burning Heart": 4185.8,
      "Engulfing Flames": 4018.1,
      "Explosive Impact": 3947.0,
@@ -1280,7 +1280,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -1305,7 +1305,7 @@
     "chunk": 10183205097,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1298.2
      ],
      [
@@ -1313,7 +1313,7 @@
       808.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       550.2
      ],
      [
@@ -1329,7 +1329,7 @@
       313.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       258.8
      ],
      [
@@ -1421,19 +1421,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "182.2"
      ],
      [
@@ -1445,74 +1445,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "76%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.45"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "14%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3836.2,
      "Draconic Scales": 3967.2,
-     "Alexstrasza's Gift": 4178.8,
+     "Alextrasza's Gift": 4178.8,
      "Burning Heart": 4178.8,
      "Engulfing Flames": 3914.0,
      "Explosive Impact": 3814.9,
@@ -1575,7 +1575,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -1600,7 +1600,7 @@
     "chunk": 10175176712,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1487.7
      ],
      [
@@ -1608,7 +1608,7 @@
       978.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       597.0
      ],
      [
@@ -1620,7 +1620,7 @@
       336.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       277.5
      ],
      [
@@ -1712,19 +1712,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "182.2"
      ],
      [
@@ -1736,74 +1736,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "87%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.24 с"
+      "Attack interval (no buffs)",
+      "1.24 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3855.1,
      "Draconic Scales": 4039.4,
-     "Alexstrasza's Gift": 4178.7,
+     "Alextrasza's Gift": 4178.7,
      "Burning Heart": 4178.7,
      "Engulfing Flames": 4080.0,
      "Explosive Impact": 3910.6,
@@ -1866,7 +1866,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -1891,7 +1891,7 @@
     "chunk": 10131874605,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1454.4
      ],
      [
@@ -1903,7 +1903,7 @@
       564.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       417.0
      ],
      [
@@ -1911,7 +1911,7 @@
       315.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       297.6
      ],
      [
@@ -2007,19 +2007,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "127"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "167.2"
      ],
      [
@@ -2031,74 +2031,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "91%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "9.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "14%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2205"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.21 с"
+      "Attack interval (no buffs)",
+      "1.21 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3863.6,
      "Draconic Scales": 4001.7,
-     "Alexstrasza's Gift": 4172.9,
+     "Alextrasza's Gift": 4172.9,
      "Burning Heart": 4172.9,
      "Engulfing Flames": 4068.1,
      "Explosive Impact": 3892.8,
@@ -2161,7 +2161,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -2186,7 +2186,7 @@
     "chunk": 367842606,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1159.0
      ],
      [
@@ -2198,7 +2198,7 @@
       828.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       390.9
      ],
      [
@@ -2210,7 +2210,7 @@
       255.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       229.9
      ],
      [
@@ -2218,7 +2218,7 @@
       113.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.5
      ]
     ],
@@ -2314,19 +2314,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "153"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "161.8"
      ],
      [
@@ -2338,74 +2338,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.40"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "96.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2595"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.02 с"
+      "Attack interval (no buffs)",
+      "1.02 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3927.1,
      "Draconic Scales": 3993.6,
-     "Alexstrasza's Gift": 4165.4,
+     "Alextrasza's Gift": 4165.4,
      "Burning Heart": 4165.4,
      "Engulfing Flames": 4032.3,
      "Explosive Impact": 3684.8,
@@ -2468,7 +2468,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -2493,7 +2493,7 @@
     "chunk": 9887605941,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1699.9
      ],
      [
@@ -2501,7 +2501,7 @@
       930.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       549.8
      ],
      [
@@ -2509,7 +2509,7 @@
       361.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       290.9
      ],
      [
@@ -2605,19 +2605,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "127"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "177.2"
      ],
      [
@@ -2629,74 +2629,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "97%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "9.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2205"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.21 с"
+      "Attack interval (no buffs)",
+      "1.21 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3818.2,
      "Draconic Scales": 4012.6,
-     "Alexstrasza's Gift": 4158.8,
+     "Alextrasza's Gift": 4158.8,
      "Burning Heart": 4158.8,
      "Engulfing Flames": 4073.1,
      "Explosive Impact": 3885.8,
@@ -2759,7 +2759,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -2784,7 +2784,7 @@
     "chunk": 10175172242,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1428.9
      ],
      [
@@ -2792,7 +2792,7 @@
       1059.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       525.4
      ],
      [
@@ -2804,7 +2804,7 @@
       336.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       287.6
      ],
      [
@@ -2896,19 +2896,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "147"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "191.2"
      ],
      [
@@ -2920,74 +2920,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "72%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.45"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2505"
      ],
      [
-      "Броня",
+      "Armor",
       "11.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3795.6,
      "Draconic Scales": 3954.4,
-     "Alexstrasza's Gift": 4151.5,
+     "Alextrasza's Gift": 4151.5,
      "Burning Heart": 4151.5,
      "Engulfing Flames": 3947.5,
      "Explosive Impact": 3859.5,
@@ -3050,7 +3050,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -3083,7 +3083,7 @@
       991.1
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       636.5
      ],
      [
@@ -3091,7 +3091,7 @@
       387.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       299.1
      ],
      [
@@ -3099,7 +3099,7 @@
       255.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       205.6
      ],
      [
@@ -3111,7 +3111,7 @@
       120.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
@@ -3215,19 +3215,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "169"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "163.8"
      ],
      [
@@ -3239,74 +3239,74 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "52%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.15"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "56.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2835"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "58%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.54 с"
+      "Attack interval (no buffs)",
+      "1.54 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3988.7,
      "Draconic Scales": 4050.0,
-     "Alexstrasza's Gift": 4205.3,
+     "Alextrasza's Gift": 4205.3,
      "Burning Heart": 4205.3,
      "Engulfing Flames": 4147.1,
      "Explosive Impact": 3841.2,
@@ -3369,7 +3369,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -3394,7 +3394,7 @@
     "chunk": 367955292,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       952.5
      ],
      [
@@ -3406,7 +3406,7 @@
       806.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       325.5
      ],
      [
@@ -3414,7 +3414,7 @@
       314.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       301.0
      ],
      [
@@ -3430,7 +3430,7 @@
       115.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.8
      ]
     ],
@@ -3526,19 +3526,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "153"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.8"
      ],
      [
@@ -3550,74 +3550,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.35"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "1%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2595"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.26 с"
+      "Attack interval (no buffs)",
+      "1.26 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3993.6,
      "Draconic Scales": 4155.6,
-     "Alexstrasza's Gift": 4235.7,
+     "Alextrasza's Gift": 4235.7,
      "Burning Heart": 4235.7,
      "Engulfing Flames": 4188.0,
      "Explosive Impact": 3727.6,
@@ -3680,7 +3680,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -3705,7 +3705,7 @@
     "chunk": 10131874657,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1492.3
      ],
      [
@@ -3713,7 +3713,7 @@
       689.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       572.7
      ],
      [
@@ -3725,7 +3725,7 @@
       287.6
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       263.4
      ],
      [
@@ -3821,19 +3821,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "115"
      ],
      [
-      "Ловкость",
+      "Agility",
       "21"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "168.2"
      ],
      [
@@ -3845,74 +3845,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "100%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "0.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "16%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2025"
      ],
      [
-      "Броня",
+      "Armor",
       "6.1"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3873.2,
      "Draconic Scales": 4012.7,
-     "Alexstrasza's Gift": 4130.4,
+     "Alextrasza's Gift": 4130.4,
      "Burning Heart": 4130.4,
      "Engulfing Flames": 4039.5,
      "Explosive Impact": 3909.7,
@@ -3975,7 +3975,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -4000,7 +4000,7 @@
     "chunk": 375908250,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1109.0
      ],
      [
@@ -4012,7 +4012,7 @@
       701.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       529.5
      ],
      [
@@ -4024,7 +4024,7 @@
       293.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       218.3
      ],
      [
@@ -4032,7 +4032,7 @@
       98.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.3
      ]
     ],
@@ -4120,19 +4120,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "155"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "172.2"
      ],
      [
@@ -4144,74 +4144,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.40"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "7%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2625"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.03 с"
+      "Attack interval (no buffs)",
+      "1.03 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3795.6,
      "Draconic Scales": 3910.2,
-     "Alexstrasza's Gift": 4108.7,
+     "Alextrasza's Gift": 4108.7,
      "Burning Heart": 4108.7,
      "Engulfing Flames": 3909.7,
      "Explosive Impact": 3706.4,
@@ -4274,7 +4274,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -4299,7 +4299,7 @@
     "chunk": 9887491601,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1577.1
      ],
      [
@@ -4307,7 +4307,7 @@
       938.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       545.0
      ],
      [
@@ -4315,7 +4315,7 @@
       354.5
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       272.4
      ],
      [
@@ -4419,19 +4419,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "133"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "181.8"
      ],
      [
@@ -4443,74 +4443,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2295"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3789.4,
      "Draconic Scales": 3987.3,
-     "Alexstrasza's Gift": 4085.4,
+     "Alextrasza's Gift": 4085.4,
      "Burning Heart": 4085.4,
      "Engulfing Flames": 3987.3,
      "Explosive Impact": 3748.1,
@@ -4573,7 +4573,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -4598,7 +4598,7 @@
     "chunk": 11067934184,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1563.7
      ],
      [
@@ -4606,7 +4606,7 @@
       941.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       655.5
      ],
      [
@@ -4614,7 +4614,7 @@
       330.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       254.3
      ],
      [
@@ -4710,19 +4710,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "176"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "214.0"
      ],
      [
@@ -4734,74 +4734,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "12.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2940"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3733.1,
      "Draconic Scales": 3836.6,
-     "Alexstrasza's Gift": 4081.6,
+     "Alextrasza's Gift": 4081.6,
      "Burning Heart": 4081.6,
      "Engulfing Flames": 3889.9,
      "Explosive Impact": 3783.9,
@@ -4864,7 +4864,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -4889,7 +4889,7 @@
     "chunk": 9887605955,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1607.3
      ],
      [
@@ -4897,7 +4897,7 @@
       849.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       690.4
      ],
      [
@@ -4905,7 +4905,7 @@
       335.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       270.1
      ],
      [
@@ -5001,19 +5001,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "121"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "172.8"
      ],
      [
@@ -5025,74 +5025,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "97%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2115"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3772.3,
      "Draconic Scales": 3931.6,
-     "Alexstrasza's Gift": 4081.2,
+     "Alextrasza's Gift": 4081.2,
      "Burning Heart": 4081.2,
      "Engulfing Flames": 3979.4,
      "Explosive Impact": 3794.1,
@@ -5155,7 +5155,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -5180,7 +5180,7 @@
     "chunk": 10131874619,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1375.2
      ],
      [
@@ -5192,7 +5192,7 @@
       545.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       523.0
      ],
      [
@@ -5200,7 +5200,7 @@
       292.4
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       277.0
      ],
      [
@@ -5296,19 +5296,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "121"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "162.8"
      ],
      [
@@ -5320,74 +5320,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "91%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "14%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2115"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3774.8,
      "Draconic Scales": 3902.9,
-     "Alexstrasza's Gift": 4070.0,
+     "Alextrasza's Gift": 4070.0,
      "Burning Heart": 4070.0,
      "Engulfing Flames": 3949.5,
      "Explosive Impact": 3775.4,
@@ -5450,7 +5450,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -5475,7 +5475,7 @@
     "chunk": 9472042205,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1432.4
      ],
      [
@@ -5483,7 +5483,7 @@
       964.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       597.8
      ],
      [
@@ -5495,7 +5495,7 @@
       305.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       269.2
      ],
      [
@@ -5587,19 +5587,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "169.2"
      ],
      [
@@ -5611,74 +5611,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "85%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3696.3,
      "Draconic Scales": 3902.3,
-     "Alexstrasza's Gift": 4064.5,
+     "Alextrasza's Gift": 4064.5,
      "Burning Heart": 4064.5,
      "Engulfing Flames": 3904.5,
      "Explosive Impact": 3720.7,
@@ -5741,7 +5741,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -5766,7 +5766,7 @@
     "chunk": 10131870149,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1331.6
      ],
      [
@@ -5778,7 +5778,7 @@
       531.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       411.1
      ],
      [
@@ -5786,7 +5786,7 @@
       308.9
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       278.5
      ],
      [
@@ -5890,19 +5890,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "133"
      ],
      [
-      "Ловкость",
+      "Agility",
       "33"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "171.8"
      ],
      [
@@ -5914,74 +5914,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "76%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.45"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "15%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2295"
      ],
      [
-      "Броня",
+      "Armor",
       "7.3"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "64%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3778.6,
      "Draconic Scales": 3936.6,
-     "Alexstrasza's Gift": 4060.6,
+     "Alextrasza's Gift": 4060.6,
      "Burning Heart": 4060.6,
      "Engulfing Flames": 3936.6,
      "Explosive Impact": 3692.0,
@@ -6046,7 +6046,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -6071,7 +6071,7 @@
     "chunk": 10175173910,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1536.9
      ],
      [
@@ -6079,7 +6079,7 @@
       927.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       733.1
      ],
      [
@@ -6091,7 +6091,7 @@
       336.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       251.8
      ],
      [
@@ -6183,19 +6183,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "192.2"
      ],
      [
@@ -6207,74 +6207,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3874.5,
      "Draconic Scales": 4032.4,
-     "Alexstrasza's Gift": 4258.6,
+     "Alextrasza's Gift": 4258.6,
      "Burning Heart": 4258.6,
      "Engulfing Flames": 4004.8,
      "Explosive Impact": 3888.4,
@@ -6337,7 +6337,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -6362,7 +6362,7 @@
     "chunk": 10175176712,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1487.7
      ],
      [
@@ -6370,7 +6370,7 @@
       978.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       597.0
      ],
      [
@@ -6382,7 +6382,7 @@
       336.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       277.5
      ],
      [
@@ -6474,19 +6474,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "182.2"
      ],
      [
@@ -6498,74 +6498,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "87%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.24 с"
+      "Attack interval (no buffs)",
+      "1.24 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3855.1,
      "Draconic Scales": 4039.4,
-     "Alexstrasza's Gift": 4178.7,
+     "Alextrasza's Gift": 4178.7,
      "Burning Heart": 4178.7,
      "Engulfing Flames": 4080.0,
      "Explosive Impact": 3910.6,
@@ -6628,7 +6628,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -6653,7 +6653,7 @@
     "chunk": 375908250,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1109.0
      ],
      [
@@ -6665,7 +6665,7 @@
       701.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       529.5
      ],
      [
@@ -6677,7 +6677,7 @@
       293.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       218.3
      ],
      [
@@ -6685,7 +6685,7 @@
       98.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.3
      ]
     ],
@@ -6773,19 +6773,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "155"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "172.2"
      ],
      [
@@ -6797,74 +6797,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.40"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "7%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2625"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.03 с"
+      "Attack interval (no buffs)",
+      "1.03 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3795.6,
      "Draconic Scales": 3910.2,
-     "Alexstrasza's Gift": 4108.7,
+     "Alextrasza's Gift": 4108.7,
      "Burning Heart": 4108.7,
      "Engulfing Flames": 3909.7,
      "Explosive Impact": 3706.4,
@@ -6927,7 +6927,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -6952,7 +6952,7 @@
     "chunk": 11067934184,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1563.7
      ],
      [
@@ -6960,7 +6960,7 @@
       941.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       655.5
      ],
      [
@@ -6968,7 +6968,7 @@
       330.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       254.3
      ],
      [
@@ -7064,19 +7064,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "176"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "214.0"
      ],
      [
@@ -7088,74 +7088,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "12.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2940"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3733.1,
      "Draconic Scales": 3836.6,
-     "Alexstrasza's Gift": 4081.6,
+     "Alextrasza's Gift": 4081.6,
      "Burning Heart": 4081.6,
      "Engulfing Flames": 3889.9,
      "Explosive Impact": 3783.9,
@@ -7218,7 +7218,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -7243,7 +7243,7 @@
     "chunk": 9887605955,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1607.3
      ],
      [
@@ -7251,7 +7251,7 @@
       849.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       690.4
      ],
      [
@@ -7259,7 +7259,7 @@
       335.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       270.1
      ],
      [
@@ -7355,19 +7355,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "121"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "172.8"
      ],
      [
@@ -7379,74 +7379,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "97%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2115"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3772.3,
      "Draconic Scales": 3931.6,
-     "Alexstrasza's Gift": 4081.2,
+     "Alextrasza's Gift": 4081.2,
      "Burning Heart": 4081.2,
      "Engulfing Flames": 3979.4,
      "Explosive Impact": 3794.1,
@@ -7509,7 +7509,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -7534,7 +7534,7 @@
     "chunk": 9472042205,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1432.4
      ],
      [
@@ -7542,7 +7542,7 @@
       964.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       597.8
      ],
      [
@@ -7554,7 +7554,7 @@
       305.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       269.2
      ],
      [
@@ -7646,19 +7646,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "135"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "169.2"
      ],
      [
@@ -7670,74 +7670,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "85%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2325"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3696.3,
      "Draconic Scales": 3902.3,
-     "Alexstrasza's Gift": 4064.5,
+     "Alextrasza's Gift": 4064.5,
      "Burning Heart": 4064.5,
      "Engulfing Flames": 3904.5,
      "Explosive Impact": 3720.7,
@@ -7800,7 +7800,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -7825,7 +7825,7 @@
     "chunk": 375911052,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       893.5
      ],
      [
@@ -7837,7 +7837,7 @@
       635.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       426.0
      ],
      [
@@ -7849,7 +7849,7 @@
       311.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       282.8
      ],
      [
@@ -7861,7 +7861,7 @@
       100.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.1
      ]
     ],
@@ -7949,19 +7949,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "155"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "162.2"
      ],
      [
@@ -7973,74 +7973,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.35"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "53.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2625"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.30 с"
+      "Attack interval (no buffs)",
+      "1.30 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3805.3,
      "Draconic Scales": 3940.6,
-     "Alexstrasza's Gift": 4112.8,
+     "Alextrasza's Gift": 4112.8,
      "Burning Heart": 4112.8,
      "Engulfing Flames": 4047.4,
      "Explosive Impact": 3681.5,
@@ -8103,7 +8103,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -8128,7 +8128,7 @@
     "chunk": 10175176750,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1642.3
      ],
      [
@@ -8136,7 +8136,7 @@
       744.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       703.2
      ],
      [
@@ -8148,7 +8148,7 @@
       278.5
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       267.9
      ],
      [
@@ -8228,19 +8228,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "129"
      ],
      [
-      "Ловкость",
+      "Agility",
       "21"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "187.8"
      ],
      [
@@ -8252,74 +8252,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "97%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "1.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2235"
      ],
      [
-      "Броня",
+      "Armor",
       "10.1"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "74%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.22 с"
+      "Attack interval (no buffs)",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3672.6,
      "Draconic Scales": 3911.2,
-     "Alexstrasza's Gift": 4036.0,
+     "Alextrasza's Gift": 4036.0,
      "Burning Heart": 4036.0,
      "Engulfing Flames": 3911.2,
      "Explosive Impact": 3641.6,
@@ -8382,7 +8382,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -8407,7 +8407,7 @@
     "chunk": 367956960,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1027.7
      ],
      [
@@ -8419,7 +8419,7 @@
       688.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       471.5
      ],
      [
@@ -8427,7 +8427,7 @@
       280.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       273.1
      ],
      [
@@ -8443,7 +8443,7 @@
       81.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.7
      ]
     ],
@@ -8531,19 +8531,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "141"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "152.8"
      ],
      [
@@ -8555,74 +8555,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "77%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.60"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "1%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2415"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3958.5,
      "Draconic Scales": 4040.7,
-     "Alexstrasza's Gift": 4213.6,
+     "Alextrasza's Gift": 4213.6,
      "Burning Heart": 4213.6,
      "Engulfing Flames": 4143.2,
      "Explosive Impact": 3804.5,
@@ -8685,7 +8685,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -8710,7 +8710,7 @@
     "chunk": 368003394,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       993.1
      ],
      [
@@ -8722,7 +8722,7 @@
       845.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       410.3
      ],
      [
@@ -8734,7 +8734,7 @@
       221.7
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       203.1
      ],
      [
@@ -8742,7 +8742,7 @@
       95.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.0
      ]
     ],
@@ -8846,19 +8846,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "153"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "161.8"
      ],
      [
@@ -8870,74 +8870,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "67%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.40"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+28%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2595"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "58%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.03 с"
+      "Attack interval (no buffs)",
+      "1.03 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3717.9,
      "Draconic Scales": 3765.8,
-     "Alexstrasza's Gift": 3932.6,
+     "Alextrasza's Gift": 3932.6,
      "Burning Heart": 3932.6,
      "Engulfing Flames": 3784.1,
      "Explosive Impact": 3419.7,
@@ -9000,7 +9000,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -9025,7 +9025,7 @@
     "chunk": 354669567,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       851.5
      ],
      [
@@ -9037,7 +9037,7 @@
       625.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       423.1
      ],
      [
@@ -9049,7 +9049,7 @@
       292.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       277.2
      ],
      [
@@ -9061,7 +9061,7 @@
       98.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.3
      ]
     ],
@@ -9149,19 +9149,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "155"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "149.2"
      ],
      [
@@ -9173,74 +9173,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "65%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.60"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2625"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3686.3,
      "Draconic Scales": 3835.6,
-     "Alexstrasza's Gift": 3931.7,
+     "Alextrasza's Gift": 3931.7,
      "Burning Heart": 3931.7,
      "Engulfing Flames": 3931.7,
      "Explosive Impact": 3504.5,
@@ -9303,7 +9303,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -9328,7 +9328,7 @@
     "chunk": 368006196,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       994.2
      ],
      [
@@ -9340,7 +9340,7 @@
       806.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       357.4
      ],
      [
@@ -9348,7 +9348,7 @@
       319.4
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       223.4
      ],
      [
@@ -9360,7 +9360,7 @@
       99.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.6
      ]
     ],
@@ -9464,19 +9464,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "153"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "151.8"
      ],
      [
@@ -9488,74 +9488,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "72%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.35"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+28%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2595"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "58%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.15 с"
+      "Attack interval (no buffs)",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3705.6,
      "Draconic Scales": 3765.8,
-     "Alexstrasza's Gift": 3924.0,
+     "Alextrasza's Gift": 3924.0,
      "Burning Heart": 3924.0,
      "Engulfing Flames": 3834.1,
      "Explosive Impact": 3595.9,
@@ -9643,7 +9643,7 @@
     "chunk": 390002059,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       914.4
      ],
      [
@@ -9659,11 +9659,11 @@
       298.5
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       295.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       282.5
      ],
      [
@@ -9679,7 +9679,7 @@
       88.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.3
      ]
     ],
@@ -9767,19 +9767,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "157"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "154.8"
      ],
      [
@@ -9791,74 +9791,74 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "72%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.35"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "75.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "3%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2655"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.37 с"
+      "Attack interval (no buffs)",
+      "1.37 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3713.8,
      "Draconic Scales": 3825.0,
-     "Alexstrasza's Gift": 3931.9,
+     "Alextrasza's Gift": 3931.9,
      "Burning Heart": 3931.9,
      "Engulfing Flames": 3930.8,
      "Explosive Impact": 3639.2,
@@ -9921,7 +9921,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -9946,7 +9946,7 @@
     "chunk": 11077249624,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1526.9
      ],
      [
@@ -9954,7 +9954,7 @@
       811.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       664.8
      ],
      [
@@ -9966,7 +9966,7 @@
       277.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       263.7
      ],
      [
@@ -10042,19 +10042,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "184"
      ],
      [
-      "Ловкость",
+      "Agility",
       "21"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "229.0"
      ],
      [
@@ -10066,74 +10066,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.70"
      ],
      [
-      "Спешка",
+      "Haste",
       "1.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3060"
      ],
      [
-      "Броня",
+      "Armor",
       "10.1"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "76%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.22 с"
+      "Attack interval (no buffs)",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3557.2,
      "Draconic Scales": 3708.0,
-     "Alexstrasza's Gift": 3912.0,
+     "Alextrasza's Gift": 3912.0,
      "Burning Heart": 3912.0,
      "Engulfing Flames": 3689.2,
      "Explosive Impact": 3621.9,
@@ -10196,7 +10196,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -10221,7 +10221,7 @@
     "chunk": 375911090,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1294.3
      ],
      [
@@ -10233,7 +10233,7 @@
       555.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       546.7
      ],
      [
@@ -10245,7 +10245,7 @@
       244.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       226.1
      ],
      [
@@ -10253,7 +10253,7 @@
       94.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.3
      ]
     ],
@@ -10329,19 +10329,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "149"
      ],
      [
-      "Ловкость",
+      "Agility",
       "21"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "167.8"
      ],
      [
@@ -10353,74 +10353,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "82%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.60"
      ],
      [
-      "Спешка",
+      "Haste",
       "0.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "80.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "8%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2535"
      ],
      [
-      "Броня",
+      "Armor",
       "10.1"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "74%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.11 с"
+      "Attack interval (no buffs)",
+      "1.11 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3596.7,
      "Draconic Scales": 3769.8,
-     "Alexstrasza's Gift": 3891.4,
+     "Alextrasza's Gift": 3891.4,
      "Burning Heart": 3891.4,
      "Engulfing Flames": 3779.1,
      "Explosive Impact": 3621.3,
@@ -10483,7 +10483,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -10508,7 +10508,7 @@
     "chunk": 11067937024,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1651.2
      ],
      [
@@ -10516,11 +10516,11 @@
       755.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       632.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       273.5
      ],
      [
@@ -10608,19 +10608,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "170"
      ],
      [
-      "Ловкость",
+      "Agility",
       "21"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "209.5"
      ],
      [
@@ -10632,74 +10632,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "97%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.90"
      ],
      [
-      "Спешка",
+      "Haste",
       "1.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+18%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2850"
      ],
      [
-      "Броня",
+      "Armor",
       "6.1"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "479"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "74%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.22 с"
+      "Attack interval (no buffs)",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "3"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3559.1,
      "Draconic Scales": 3704.4,
-     "Alexstrasza's Gift": 3875.0,
+     "Alextrasza's Gift": 3875.0,
      "Burning Heart": 3875.0,
      "Engulfing Flames": 3779.1,
      "Explosive Impact": 3581.9,
@@ -10762,7 +10762,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -10787,7 +10787,7 @@
     "chunk": 11077249586,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1379.3
      ],
      [
@@ -10795,7 +10795,7 @@
       875.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       579.6
      ],
      [
@@ -10807,7 +10807,7 @@
       292.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       271.2
      ],
      [
@@ -10887,19 +10887,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "190"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "223.5"
      ],
      [
@@ -10911,74 +10911,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "72%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.45"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "62.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+0%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3150"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "79%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3503.3,
      "Draconic Scales": 3620.2,
-     "Alexstrasza's Gift": 3858.4,
+     "Alextrasza's Gift": 3858.4,
      "Burning Heart": 3858.4,
      "Engulfing Flames": 3636.9,
      "Explosive Impact": 3543.2,
@@ -11041,7 +11041,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -11066,7 +11066,7 @@
     "chunk": 9888064375,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1336.5
      ],
      [
@@ -11074,7 +11074,7 @@
       1008.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       498.3
      ],
      [
@@ -11082,7 +11082,7 @@
       391.7
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       268.0
      ],
      [
@@ -11194,19 +11194,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "133"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "171.8"
      ],
      [
@@ -11218,74 +11218,74 @@
       "0"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "87%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+28%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2295"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "58%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.24 с"
+      "Attack interval (no buffs)",
+      "1.24 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3568.5,
      "Draconic Scales": 3672.4,
-     "Alexstrasza's Gift": 3850.4,
+     "Alextrasza's Gift": 3850.4,
      "Burning Heart": 3850.4,
      "Engulfing Flames": 3737.2,
      "Explosive Impact": 3593.1,
@@ -11348,7 +11348,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -11373,7 +11373,7 @@
     "chunk": 10630645918,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1187.1
      ],
      [
@@ -11381,7 +11381,7 @@
       1078.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       429.4
      ],
      [
@@ -11393,7 +11393,7 @@
       336.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       262.5
      ],
      [
@@ -11485,19 +11485,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "151"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "194.2"
      ],
      [
@@ -11509,74 +11509,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "72%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.45"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "10%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2565"
      ],
      [
-      "Броня",
+      "Armor",
       "10.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.49 с"
+      "Attack interval (no buffs)",
+      "1.49 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3526.0,
      "Draconic Scales": 3667.3,
-     "Alexstrasza's Gift": 3824.0,
+     "Alextrasza's Gift": 3824.0,
      "Burning Heart": 3824.0,
      "Engulfing Flames": 3719.4,
      "Explosive Impact": 3571.6,
@@ -11664,7 +11664,7 @@
     "chunk": 10621333318,
     "sources": [
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       1217.8
      ],
      [
@@ -11672,7 +11672,7 @@
       939.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       391.7
      ],
      [
@@ -11680,7 +11680,7 @@
       354.9
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       339.2
      ],
      [
@@ -11780,19 +11780,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "137"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "43"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "174.8"
      ],
      [
@@ -11804,74 +11804,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "87%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.65"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "62.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "2%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+30%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+0%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2355"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "521"
      ],
      [
-      "Реген маны",
-      "4.40/с"
+      "Mana regen",
+      "4.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "69%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.47 с"
+      "Attack interval (no buffs)",
+      "1.47 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "9"
      ]
     ],
     "talentDps": {
      "Melting Flames": 3556.6,
      "Draconic Scales": 3706.3,
-     "Alexstrasza's Gift": 3852.9,
+     "Alextrasza's Gift": 3852.9,
      "Burning Heart": 3852.9,
      "Engulfing Flames": 3817.5,
      "Explosive Impact": 3614.8,
@@ -11936,7 +11936,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -11969,7 +11969,7 @@
       550.3
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       353.1
      ],
      [
@@ -11985,11 +11985,11 @@
       193.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       185.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       178.6
      ],
      [
@@ -11997,7 +11997,7 @@
       67.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.7
      ]
     ],
@@ -12101,19 +12101,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "187"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "154.2"
      ],
      [
@@ -12125,74 +12125,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "29%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "78.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "16%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3105"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "38%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.12 с"
+      "Attack interval (no buffs)",
+      "1.12 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2561.2,
      "Draconic Scales": 2570.3,
-     "Alexstrasza's Gift": 2703.3,
+     "Alextrasza's Gift": 2703.3,
      "Burning Heart": 2703.3,
      "Engulfing Flames": 2620.6,
      "Explosive Impact": 2453.5,
@@ -12255,7 +12255,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -12292,11 +12292,11 @@
       232.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       231.7
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       201.7
      ],
      [
@@ -12304,7 +12304,7 @@
       196.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       143.0
      ],
      [
@@ -12316,7 +12316,7 @@
       77.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.3
      ]
     ],
@@ -12420,19 +12420,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "199"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "163.2"
      ],
      [
@@ -12444,74 +12444,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3285"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.36 с"
+      "Attack interval (no buffs)",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2577.8,
      "Draconic Scales": 2595.0,
-     "Alexstrasza's Gift": 2688.1,
+     "Alextrasza's Gift": 2688.1,
      "Burning Heart": 2688.1,
      "Engulfing Flames": 2688.1,
      "Explosive Impact": 2480.5,
@@ -12574,7 +12574,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -12607,7 +12607,7 @@
       622.9
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       226.3
      ],
      [
@@ -12615,7 +12615,7 @@
       223.1
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       197.4
      ],
      [
@@ -12623,7 +12623,7 @@
       196.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       151.2
      ],
      [
@@ -12635,7 +12635,7 @@
       79.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.8
      ]
     ],
@@ -12739,19 +12739,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "212"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "173.0"
      ],
      [
@@ -12763,74 +12763,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3495"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "68%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.34 с"
+      "Attack interval (no buffs)",
+      "1.34 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2543.2,
      "Draconic Scales": 2591.7,
-     "Alexstrasza's Gift": 2651.5,
+     "Alextrasza's Gift": 2651.5,
      "Burning Heart": 2651.5,
      "Engulfing Flames": 2651.5,
      "Explosive Impact": 2448.8,
@@ -12893,7 +12893,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -12926,11 +12926,11 @@
       536.8
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       242.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       229.0
      ],
      [
@@ -12946,7 +12946,7 @@
       161.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       141.9
      ],
      [
@@ -12958,7 +12958,7 @@
       68.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.3
      ]
     ],
@@ -13062,19 +13062,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "169"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "140.8"
      ],
      [
@@ -13086,74 +13086,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "24%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "66.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "9%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2835"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "43%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.20 с"
+      "Attack interval (no buffs)",
+      "1.20 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2551.8,
      "Draconic Scales": 2569.0,
-     "Alexstrasza's Gift": 2659.0,
+     "Alextrasza's Gift": 2659.0,
      "Burning Heart": 2659.0,
      "Engulfing Flames": 2648.6,
      "Explosive Impact": 2451.8,
@@ -13216,7 +13216,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -13249,7 +13249,7 @@
       534.7
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       353.6
      ],
      [
@@ -13261,11 +13261,11 @@
       196.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       181.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       180.5
      ],
      [
@@ -13277,7 +13277,7 @@
       70.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.1
      ]
     ],
@@ -13377,19 +13377,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "182"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "150.5"
      ],
      [
@@ -13401,74 +13401,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "29%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "88.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "19%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3045"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "71%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.06 с"
+      "Attack interval (no buffs)",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2507.2,
      "Draconic Scales": 2554.3,
-     "Alexstrasza's Gift": 2646.9,
+     "Alextrasza's Gift": 2646.9,
      "Burning Heart": 2646.9,
      "Engulfing Flames": 2572.9,
      "Explosive Impact": 2405.9,
@@ -13531,7 +13531,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -13564,7 +13564,7 @@
       617.2
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       318.2
      ],
      [
@@ -13576,11 +13576,11 @@
       190.6
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       180.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       178.4
      ],
      [
@@ -13588,7 +13588,7 @@
       79.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.7
      ]
     ],
@@ -13688,19 +13688,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "194"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "159.5"
      ],
      [
@@ -13712,74 +13712,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "25%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "76.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "13%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3225"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "6.56/с"
+      "Mana regen",
+      "6.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "75%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.13 с"
+      "Attack interval (no buffs)",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2484.1,
      "Draconic Scales": 2533.1,
-     "Alexstrasza's Gift": 2625.4,
+     "Alextrasza's Gift": 2625.4,
      "Burning Heart": 2625.4,
      "Engulfing Flames": 2570.7,
      "Explosive Impact": 2417.6,
@@ -13842,7 +13842,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -13879,7 +13879,7 @@
       233.2
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       224.0
      ],
      [
@@ -13887,11 +13887,11 @@
       195.2
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       194.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       153.7
      ],
      [
@@ -13903,7 +13903,7 @@
       70.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.7
      ]
     ],
@@ -14007,19 +14007,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "182"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "150.5"
      ],
      [
@@ -14031,74 +14031,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3045"
      ],
      [
-      "Броня",
+      "Armor",
       "4.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "754"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "77%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.34 с"
+      "Attack interval (no buffs)",
+      "1.34 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2510.4,
      "Draconic Scales": 2533.3,
-     "Alexstrasza's Gift": 2616.2,
+     "Alextrasza's Gift": 2616.2,
      "Burning Heart": 2616.2,
      "Engulfing Flames": 2616.2,
      "Explosive Impact": 2417.8,
@@ -14161,7 +14161,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -14194,7 +14194,7 @@
       617.6
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       229.1
      ],
      [
@@ -14206,11 +14206,11 @@
       194.5
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       189.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       157.5
      ],
      [
@@ -14222,7 +14222,7 @@
       68.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.9
      ]
     ],
@@ -14322,19 +14322,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "187"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "154.2"
      ],
      [
@@ -14346,74 +14346,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3105"
      ],
      [
-      "Броня",
+      "Armor",
       "1.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "579"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "62%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.44 с"
+      "Attack interval (no buffs)",
+      "1.44 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2503.0,
      "Draconic Scales": 2533.2,
-     "Alexstrasza's Gift": 2609.1,
+     "Alextrasza's Gift": 2609.1,
      "Burning Heart": 2609.1,
      "Engulfing Flames": 2609.1,
      "Explosive Impact": 2400.4,
@@ -14476,7 +14476,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -14509,11 +14509,11 @@
       516.7
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       287.5
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       252.2
      ],
      [
@@ -14529,7 +14529,7 @@
       182.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       157.3
      ],
      [
@@ -14541,7 +14541,7 @@
       59.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.8
      ]
     ],
@@ -14629,19 +14629,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "186"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "153.5"
      ],
      [
@@ -14653,74 +14653,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "24%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "9.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "68.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "15%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3090"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "59%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.18 с"
+      "Attack interval (no buffs)",
+      "1.18 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2515.7,
      "Draconic Scales": 2529.3,
-     "Alexstrasza's Gift": 2665.5,
+     "Alextrasza's Gift": 2665.5,
      "Burning Heart": 2665.5,
      "Engulfing Flames": 2607.0,
      "Explosive Impact": 2438.4,
@@ -14783,7 +14783,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -14820,7 +14820,7 @@
       237.7
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       224.1
      ],
      [
@@ -14828,11 +14828,11 @@
       194.5
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       194.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       143.4
      ],
      [
@@ -14844,7 +14844,7 @@
       67.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.3
      ]
     ],
@@ -14948,19 +14948,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "169"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "140.8"
      ],
      [
@@ -14972,74 +14972,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "24.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+80%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2835"
      ],
      [
-      "Броня",
+      "Armor",
       "1.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "579"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "63%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.36 с"
+      "Attack interval (no buffs)",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2489.5,
      "Draconic Scales": 2521.9,
-     "Alexstrasza's Gift": 2594.1,
+     "Alextrasza's Gift": 2594.1,
      "Burning Heart": 2594.1,
      "Engulfing Flames": 2594.1,
      "Explosive Impact": 2391.7,
@@ -15102,7 +15102,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -15135,7 +15135,7 @@
       614.4
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       230.5
      ],
      [
@@ -15147,11 +15147,11 @@
       196.0
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       186.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       132.9
      ],
      [
@@ -15163,7 +15163,7 @@
       75.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.9
      ]
     ],
@@ -15263,19 +15263,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "187"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "154.2"
      ],
      [
@@ -15287,74 +15287,74 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "20%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3380"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "42%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.44 с"
+      "Attack interval (no buffs)",
+      "1.44 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2468.7,
      "Draconic Scales": 2506.3,
-     "Alexstrasza's Gift": 2586.3,
+     "Alextrasza's Gift": 2586.3,
      "Burning Heart": 2586.3,
      "Engulfing Flames": 2586.3,
      "Explosive Impact": 2371.1,
@@ -15417,7 +15417,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -15450,11 +15450,11 @@
       511.4
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       289.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       252.9
      ],
      [
@@ -15470,7 +15470,7 @@
       178.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       166.0
      ],
      [
@@ -15482,7 +15482,7 @@
       61.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.6
      ]
     ],
@@ -15570,19 +15570,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "199"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "163.2"
      ],
      [
@@ -15594,74 +15594,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "24%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "9.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "68.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "18%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3300"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "79%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.18 с"
+      "Attack interval (no buffs)",
+      "1.18 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2498.6,
      "Draconic Scales": 2539.1,
-     "Alexstrasza's Gift": 2649.2,
+     "Alextrasza's Gift": 2649.2,
      "Burning Heart": 2649.2,
      "Engulfing Flames": 2585.3,
      "Explosive Impact": 2423.2,
@@ -15724,7 +15724,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -15757,7 +15757,7 @@
       518.5
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       334.8
      ],
      [
@@ -15769,7 +15769,7 @@
       194.4
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       177.2
      ],
      [
@@ -15777,7 +15777,7 @@
       176.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       176.7
      ],
      [
@@ -15785,7 +15785,7 @@
       58.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.4
      ]
     ],
@@ -15885,19 +15885,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "157"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "131.8"
      ],
      [
@@ -15909,74 +15909,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "29%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "78.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "19%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+68%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+38%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2655"
      ],
      [
-      "Броня",
+      "Armor",
       "1.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "579"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "62%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.12 с"
+      "Attack interval (no buffs)",
+      "1.12 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2446.5,
      "Draconic Scales": 2470.2,
-     "Alexstrasza's Gift": 2583.4,
+     "Alextrasza's Gift": 2583.4,
      "Burning Heart": 2583.4,
      "Engulfing Flames": 2503.0,
      "Explosive Impact": 2340.1,
@@ -16039,7 +16039,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -16072,11 +16072,11 @@
       461.3
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       401.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       219.5
      ],
      [
@@ -16088,7 +16088,7 @@
       194.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       164.7
      ],
      [
@@ -16104,7 +16104,7 @@
       59.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.5
      ]
     ],
@@ -16204,19 +16204,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "157"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "131.8"
      ],
      [
@@ -16228,74 +16228,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "39%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "19%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2655"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "42%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.09 с"
+      "Attack interval (no buffs)",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2516.2,
      "Draconic Scales": 2533.6,
-     "Alexstrasza's Gift": 2578.6,
+     "Alextrasza's Gift": 2578.6,
      "Burning Heart": 2578.6,
      "Engulfing Flames": 2578.6,
      "Explosive Impact": 2421.6,
@@ -16358,7 +16358,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -16391,7 +16391,7 @@
       600.3
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       300.1
      ],
      [
@@ -16407,11 +16407,11 @@
       184.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       183.1
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       150.7
      ],
      [
@@ -16419,7 +16419,7 @@
       73.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.0
      ]
     ],
@@ -16519,19 +16519,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "189"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "155.8"
      ],
      [
@@ -16543,74 +16543,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "29%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "88.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "14%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3135"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "47%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.06 с"
+      "Attack interval (no buffs)",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2441.9,
      "Draconic Scales": 2456.1,
-     "Alexstrasza's Gift": 2569.6,
+     "Alextrasza's Gift": 2569.6,
      "Burning Heart": 2569.6,
      "Engulfing Flames": 2485.4,
      "Explosive Impact": 2327.8,
@@ -16673,7 +16673,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -16706,11 +16706,11 @@
       549.4
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       326.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       207.3
      ],
      [
@@ -16722,7 +16722,7 @@
       177.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       169.7
      ],
      [
@@ -16734,7 +16734,7 @@
       68.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
@@ -16834,19 +16834,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "187"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "154.2"
      ],
      [
@@ -16858,74 +16858,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "35%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "62.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3105"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "3.92/с"
+      "Mana regen",
+      "3.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "42%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.23 с"
+      "Attack interval (no buffs)",
+      "1.23 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2458.4,
      "Draconic Scales": 2476.5,
-     "Alexstrasza's Gift": 2562.6,
+     "Alextrasza's Gift": 2562.6,
      "Burning Heart": 2562.6,
      "Engulfing Flames": 2562.6,
      "Explosive Impact": 2319.4,
@@ -16988,7 +16988,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -17021,7 +17021,7 @@
       536.3
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       440.9
      ],
      [
@@ -17033,7 +17033,7 @@
       196.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       195.0
      ],
      [
@@ -17041,7 +17041,7 @@
       168.0
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       143.1
      ],
      [
@@ -17049,7 +17049,7 @@
       63.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.6
      ]
     ],
@@ -17149,19 +17149,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "159"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "133.2"
      ],
      [
@@ -17173,74 +17173,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "44%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "110.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "15%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2685"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "47%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.95 с"
+      "Attack interval (no buffs)",
+      "0.95 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2434.9,
      "Draconic Scales": 2451.6,
-     "Alexstrasza's Gift": 2560.6,
+     "Alextrasza's Gift": 2560.6,
      "Burning Heart": 2560.6,
      "Engulfing Flames": 2467.8,
      "Explosive Impact": 2293.4,
@@ -17303,7 +17303,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -17336,7 +17336,7 @@
       537.5
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       437.3
      ],
      [
@@ -17344,7 +17344,7 @@
       232.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       209.4
      ],
      [
@@ -17356,7 +17356,7 @@
       162.4
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       142.0
      ],
      [
@@ -17364,7 +17364,7 @@
       66.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.3
      ]
     ],
@@ -17464,19 +17464,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "172"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "143.0"
      ],
      [
@@ -17488,74 +17488,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "44%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "112.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "15%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2895"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "71%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "0.94 с"
+      "Attack interval (no buffs)",
+      "0.94 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2431.4,
      "Draconic Scales": 2481.7,
-     "Alexstrasza's Gift": 2556.6,
+     "Alextrasza's Gift": 2556.6,
      "Burning Heart": 2556.6,
      "Engulfing Flames": 2463.9,
      "Explosive Impact": 2289.4,
@@ -17618,7 +17618,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Burning Heart",
      "Engulfing Flames"
     ],
@@ -17651,11 +17651,11 @@
       503.6
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       353.8
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       208.3
      ],
      [
@@ -17667,7 +17667,7 @@
       182.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       169.8
      ],
      [
@@ -17679,7 +17679,7 @@
       68.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
@@ -17779,19 +17779,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "169"
      ],
      [
-      "Ловкость",
+      "Agility",
       "27"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "37"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "140.8"
      ],
      [
@@ -17803,74 +17803,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "35%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "70.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "4%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+60%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "2835"
      ],
      [
-      "Броня",
+      "Armor",
       "6.7"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "379"
      ],
      [
-      "Реген маны",
-      "4.56/с"
+      "Mana regen",
+      "4.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "47%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.17 с"
+      "Attack interval (no buffs)",
+      "1.17 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2439.0,
      "Draconic Scales": 2461.7,
-     "Alexstrasza's Gift": 2548.9,
+     "Alextrasza's Gift": 2548.9,
      "Burning Heart": 2548.9,
      "Engulfing Flames": 2548.9,
      "Explosive Impact": 2310.5,
@@ -17933,7 +17933,7 @@
      }
     ],
     "talents": [
-     "Alexstrasza's Gift",
+     "Alextrasza's Gift",
      "Blazing Strikes",
      "Burning Heart"
     ],
@@ -17966,7 +17966,7 @@
       593.5
      ],
      [
-      "Burnout (крит, Blazing Strikes)",
+      "Burnout (crit, Blazing Strikes)",
       297.4
      ],
      [
@@ -17978,7 +17978,7 @@
       196.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       194.6
      ],
      [
@@ -17986,7 +17986,7 @@
       177.3
      ],
      [
-      "Burnout (пассив)",
+      "Burnout (passive)",
       149.6
      ],
      [
@@ -17994,7 +17994,7 @@
       75.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.7
      ]
     ],
@@ -18094,19 +18094,19 @@
     ],
     "stats": [
      [
-      "Сила",
+      "Strength",
       "202"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Интеллект",
+      "Intelligence",
       "62"
      ],
      [
-      "Урон автоатаки",
+      "Auto attack damage",
       "165.5"
      ],
      [
@@ -18118,74 +18118,74 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "29%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "88.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "15%"
      ],
      [
-      "Магический бонус",
+      "Magic damage bonus",
       "+48%"
      ],
      [
-      "Физический бонус",
+      "Physical damage bonus",
       "+18%"
      ],
      [
-      "Здоровье",
+      "Health",
       "3345"
      ],
      [
-      "Броня",
+      "Armor",
       "9.2"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "554"
      ],
      [
-      "Реген маны",
-      "5.92/с"
+      "Mana regen",
+      "5.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "71%"
      ],
      [
-      "Интервал атаки (без баффов)",
-      "1.06 с"
+      "Attack interval (no buffs)",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
     "talentDps": {
      "Melting Flames": 2422.7,
      "Draconic Scales": 2469.2,
-     "Alexstrasza's Gift": 2548.9,
+     "Alextrasza's Gift": 2548.9,
      "Burning Heart": 2548.9,
      "Engulfing Flames": 2467.2,
      "Explosive Impact": 2310.0,

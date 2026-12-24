@@ -15,11 +15,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from farm.protocol import HERO_LABEL, HERO_NAME, SPECS  # noqa: E402
+from farm.protocol import HERO_NAME, SPECS  # noqa: E402
 from farm.runner import source_map  # noqa: E402
-from farm.top import GLYPH_INCLUDE, SEALS, TALENT_EXCLUDE  # noqa: E402
+from report_names import talent_names  # noqa: E402
+from farm.top import GLYPH_INCLUDE, SEALS, TALENT_EXCLUDE, table, top_talents  # noqa: E402
 from sunken_sim import library as L  # noqa: E402
 from sunken_sim.search import GLYPHS, _item_kind, pools_for  # noqa: E402
 from sunken_sim.shadow import MIND_AMPLIFIER, TALENT_SLOT_ITEMS  # noqa: E402
@@ -115,6 +116,23 @@ def name_tips(hero: str) -> dict:
     return json.loads((ROOT / "app" / "ui" / "name_tips.json").read_text(encoding="utf-8")).get(hero, {})
 
 
+def gains(hero: str, codes) -> dict[str, list[float]]:
+    """DPS gain of each item alone on the bare hero, percent, one number per spec (tools/one_slot_gpu.py)."""
+    t = table(hero)
+    return {r["code"]: [round((v / b - 1) * 100, 2) for v, b in zip(r["dps"], t["bare"])] for r in t["items"] if r["code"] in codes}
+
+
+def pays() -> dict:
+    """What every talent and glyph adds, alone or with one partner (tools/pair_gains.py): the app's default choice."""
+    data = json.loads((ROOT / "extract" / "pair-gains.json").read_text(encoding="utf-8"))
+    for hero, specs in SPECS.items():
+        for spec in specs:
+            lost = [c for c in top_talents(hero, spec) if not data[hero][spec][c][0]]
+            if lost:
+                raise SystemExit(f"{hero} {spec}: talents of the scan pool never pay: {lost}")
+    return data
+
+
 def main() -> None:
     strings = L._parse_strings(L.map_wts_text())
     # the same strings with their comment lines ("// Items: ...") between the number and the brace
@@ -129,7 +147,7 @@ def main() -> None:
     items, hero_items, talents = {}, {}, {}
     by_code = {item.rawcode: item for item in L.load_items()}
     for hero in ORDER:
-        names = importlib.import_module(f"farm.hybrid.{hero}_cl").TALENT_NAMES
+        names = talent_names(hero)
         shop, drop, legs = pools_for(list(by_code.values()), HERO_NAME[hero].replace(" ", ""))
         found = {**{i.rawcode: i for i in shop + drop + legs}, **{c: by_code[c] for c in (MIND_AMPLIFIER, *SEALS) if c in by_code}}
         source = source_map(found)
@@ -143,10 +161,11 @@ def main() -> None:
     for more in GLYPH_INCLUDE.values():
         glyphs.update(more)
     data = {
-        "heroes": [{"id": h, "name": HERO_NAME[h], "label": HERO_LABEL[h], "color": COLOR[h],
+        "heroes": [{"id": h, "name": HERO_NAME[h], "color": COLOR[h],
                     "specs": [{"id": s, "name": s.replace("_", " ").title()} for s in SPECS[h]]} for h in ORDER],
         "items": items, "heroItems": hero_items, "talents": talents,
         "glyphs": {c: {"name": n, "tip": tip(c)} for c, n in sorted(glyphs.items(), key=lambda x: x[1])},
+        "gains": {h: gains(h, set(hero_items[h])) for h in ORDER}, "pays": pays(),
         "nameTips": {h: name_tips(h) for h in ORDER}, "abilityTips": ability_tips(strings),
     }
     assert sorted(ORDER) == sorted(SPECS)

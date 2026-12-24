@@ -23,9 +23,11 @@ function nameTips(cat: Catalog, hero: string, data: Data): Record<string, [strin
 function describe(cat: Catalog, s: Settings): string[] {
   const name = (c: string) => cat.items[c]?.name ?? cat.talents[s.hero]?.[c]?.name ?? cat.glyphs[c]?.name ?? c;
   const out: string[] = [];
-  if (s.add.length) out.push("добавлены: " + s.add.map(name).join(", "));
-  if (s.force.length) out.push("закреплены: " + s.force.map(name).join(", "));
-  if (s.ban.length) out.push("запрещены: " + s.ban.map(name).join(", "));
+  if (s.add.length) out.push("added: " + s.add.map(name).join(", "));
+  if (s.force.length) out.push("always worn: " + s.force.map(name).join(", "));
+  if (s.ban.length) out.push("banned: " + s.ban.map(name).join(", "));
+  if (s.on.length) out.push("talents and glyphs switched on: " + s.on.map(name).join(", "));
+  if (s.off.length) out.push("talents and glyphs switched off: " + s.off.map(name).join(", "));
   return out;
 }
 
@@ -54,18 +56,18 @@ export function ClassView({ cat, runs, route, onAgain, reload }: {
     items: Object.fromEntries(Object.entries(cat.items).map(([c, i]) => [c, i.tip])),
   }, [cat, hero?.id]);
 
-  if (!hero) return <div className="empty">Нет такого класса. <a href="#/">На главную</a></div>;
+  if (!hero) return <div className="empty">No such class. <a href="#/">Go to the main page</a></div>;
   if (!run || !tables) return (
     <div className="empty">
-      У класса <b style={{ color: hero.color }}>{hero.name}</b> ещё нет готовых прогонов. <a href={`#/new/${hero.id}`}>Запустить прогон</a>
+      <b style={{ color: hero.color }}>{hero.name}</b> has no finished runs yet. <a href={`#/new/${hero.id}`}>Start a run</a>
     </div>
   );
-  if (error) return <div className="empty bad">Отчёт не открылся: {error}</div>;
-  if (!data || data.id !== run.id) return <div className="empty">Загружаю отчёт…</div>;
+  if (error) return <div className="empty bad">The report did not open: {error}</div>;
+  if (!data || data.id !== run.id) return <div className="empty">Loading the report…</div>;
 
   const s = run.settings;
   const remove = async () => {
-    if (!window.confirm(run.old ? "Убрать этот старый прогон из приложения?" : "Удалить этот прогон с диска? Вернуть его нельзя.")) return;
+    if (!window.confirm(run.old ? "Remove this old run from the app?" : "Delete this run from the disk? It cannot be restored.")) return;
     try { await post(`/api/runs/${run.id}/remove`); window.location.hash = `#/class/${hero.id}/${spec.id}`; reload(); } catch (e) { setError((e as Error).message); }
   };
   const extra = describe(cat, s);
@@ -75,25 +77,25 @@ export function ClassView({ cat, runs, route, onAgain, reload }: {
     specs: specs.map((x) => ({ id: x.id, title: `${x.name} ${hero.name}`, pill: x.name, data: data.data })),
     talents: tables.talents, glyphs: tables.glyphs, itemTips: tables.items, nameTips: nameTips(cat, hero.id, data.data),
     start: { spec: spec.id, pool, place: Number(place) || undefined },
-    eyebrow: `Sunken City v2.5.2c · уровень ${data.data.level} · ${foes(s)} · 30 секунд · ожидаемый урон`,
+    eyebrow: `Sunken City v2.5.2c · level ${data.data.level} · ${foes(s)} · 30 seconds · expected damage`,
     meta: (
       <>
         {s.title ? <b>{s.title} · </b> : null}
-        Перебор топ-{s.top} ({POOL_NAME[s.pool]}): {plural(run.done, "шестёрка", "шестёрки", "шестёрок")}{s.polish ? " и доводка по всем предметам" : ""} · {run.old ? "ноябрь, до исправлений модели" : day(run.finished)}
+        Scan of the top {s.top} items ({POOL_NAME[s.pool]}): {plural(run.done, "item set")}{s.polish ? ", then polishing over all items" : ""} · {run.old ? "November, before the model fixes" : day(run.finished)}
         {extra.map((t) => <div key={t}>{t[0].toUpperCase() + t.slice(1)}</div>)}
       </>
     ),
     tools: (
       <div className="run-tools">
         {list.length > 1 ? (
-          <label className="inline">Прогон{" "}
+          <label className="inline">Run{" "}
             <select value={run.id} onChange={(e) => { window.location.hash = `#/class/${hero.id}/${spec.id}/${e.target.value}`; }}>
-              {list.map((r) => <option key={r.id} value={r.id}>{r.old ? "ноябрь" : day(r.finished)} · топ {r.settings.top} · {foes(r.settings)}{r.settings.title ? ` · ${r.settings.title}` : ""}</option>)}
+              {list.map((r) => <option key={r.id} value={r.id}>{r.old ? "November" : day(r.finished)} · top {r.settings.top} · {foes(r.settings)}{r.settings.title ? ` · ${r.settings.title}` : ""}</option>)}
             </select>
           </label>
         ) : null}
-        <button type="button" className="btn" onClick={() => onAgain(s)}>Повторить с настройками</button>
-        <button type="button" className="btn danger" onClick={remove}>{run.old ? "Убрать" : "Удалить"}</button>
+        <button type="button" className="btn" onClick={() => onAgain(s)}>Reuse settings</button>
+        <button type="button" className="btn danger" onClick={remove}>{run.old ? "Remove" : "Delete"}</button>
       </div>
     ),
     onSpec: (to) => { window.location.hash = `#/class/${hero.id}/${to}`; },

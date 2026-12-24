@@ -24,7 +24,7 @@ KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 
 
 def preview(raw: dict) -> dict:
-    """What the run will go through: its items, talents, glyphs and the number of item sets."""
+    """What the run will go through: its items and the number of item sets."""
     return size(S.check(raw))
 
 
@@ -72,10 +72,10 @@ class Handler(BaseHTTPRequestHandler):
         """Another web page must not read or start anything: its requests carry another host, or lack the app's header."""
         port = self.server.server_address[1]
         if self.headers.get("Host", "") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
-            self._json({"error": "чужой адрес"}, 403)
+            self._json({"error": "foreign address"}, 403)
             return False
         if change and self.headers.get("X-Sunken-Sims") != "1":
-            self._json({"error": "запрос не из приложения"}, 403)
+            self._json({"error": "the request is not from the app"}, 403)
             return False
         return True
 
@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
         except S.Bad as exc:
             self._json({"error": str(exc)}, 400)
         except KeyError as exc:
-            self._json({"error": f"нет такого прогона: {exc.args[0] if exc.args else ''}"}, 404)
+            self._json({"error": f"no such run: {exc.args[0] if exc.args else ''}"}, 404)
         except (BrokenPipeError, ConnectionError):
             pass
         except Exception as exc:
@@ -116,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
         elif m := re.fullmatch(r"/api/queue/([^/]+)/log", url.path):
             self._answer(lambda: {"log": self.queue.log(m[1])})
         else:
-            self._json({"error": "нет такой страницы", "query": parse_qs(url.query)}, 404)
+            self._json({"error": "no such page", "query": parse_qs(url.query)}, 404)
 
     def do_POST(self) -> None:
         if not self._allowed(True):
@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(size) or b"null") if size <= 1 << 20 else None
         except ValueError:
-            self._json({"error": "не JSON"}, 400)
+            self._json({"error": "not JSON"}, 400)
             return
         path = urlparse(self.path).path
         done = {"ok": True}
@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         elif m := re.fullmatch(r"/api/runs/([^/]+)/remove", path):
             self._answer(lambda: self.results.remove(m[1]) or done)
         else:
-            self._json({"error": "нет такой команды"}, 404)
+            self._json({"error": "no such command"}, 404)
 
 
 class Server(ThreadingHTTPServer):

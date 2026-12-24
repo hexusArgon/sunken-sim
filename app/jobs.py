@@ -69,7 +69,7 @@ class Queue:
                 if state["status"] == "report":
                     self.put(job, status="queued", note="")
                 else:
-                    self.put(job, status="paused", note="Прогон прервался вместе с приложением. Продолжится с сохранённого места.")
+                    self.put(job, status="paused", note="The run stopped together with the app. It will go on from the saved place.")
         self.thread = threading.Thread(target=self._work, name="queue", daemon=True)
 
     def start(self) -> None:
@@ -109,11 +109,11 @@ class Queue:
             text = run.get("status_text", "")
             out["total"] = run.get("N")
             out["done"] = run.get("done", 0)
-            out["polishing"] = text.startswith("доводка")
+            out["polishing"] = text.startswith("polishing")
             out["line"] = text.splitlines()[0] if out["polishing"] else ""
-            best = re.search(r"лучший DPS ([0-9][0-9 \u00a0.,]*)", text)
+            best = re.search(r"best DPS ([0-9][0-9 \u00a0.,]*)", text)
             out["best"] = best.group(1).strip() if best and not out["polishing"] else ""
-            left = re.search(r"осталось ([0-9:]*:[0-9]{2})\s*$", text, re.M)
+            left = re.search(r"left ([0-9:]*:[0-9]{2})\s*$", text, re.M)
             out["left"] = left.group(1) if left and not out["polishing"] else ""
         now = time.time()
         if state["status"] == "running" and state.get("began"):
@@ -145,7 +145,7 @@ class Queue:
 
     def sample(self, job: str) -> None:
         run = read(self.root / job / "runtime.json", {}) or {}
-        if run.get("status_text", "").startswith("доводка"):
+        if run.get("status_text", "").startswith("polishing"):
             self.polish_from.setdefault(job, time.time())
         elif run.get("done") and run.get("started_unix", 0) >= (self.state(job).get("began") or 0) - 1:
             self.pace.setdefault(job, (run.get("updated_unix") or time.time(), run["done"]))
@@ -171,7 +171,7 @@ class Queue:
     # ---- buttons
     def add(self, raw: list[dict]) -> list[str]:
         if not raw:
-            raise S.Bad("выбери хотя бы одну специализацию")
+            raise S.Bad("choose at least one specialization")
         ready = [S.check(one) for one in raw]  # all or none
         out = []
         with self.lock:
@@ -232,7 +232,7 @@ class Queue:
                 self.put(job, status="paused", note="")
             elif status == "running" and job == self.current:
                 (self.folder(job) / "request-stop").write_text("", encoding="utf-8")
-                self.put(job, note="Останавливается, сохраняет место…")
+                self.put(job, note="Stopping, saving the place…")
 
     def resume(self, job: str) -> None:
         with self.lock:
@@ -250,7 +250,7 @@ class Queue:
     def remove(self, job: str) -> None:
         with self.lock:
             if job == self.current or self.state(job)["status"] in ACTIVE:
-                raise S.Bad("прогон идёт: сначала поставь его на паузу")
+                raise S.Bad("the run is going: pause it first")
             shutil.rmtree(self.folder(job))
 
     @property
@@ -319,7 +319,7 @@ class Queue:
     def _process(self, job: str, cmd: list[str], env: dict) -> int:
         env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", **env}
         with (self.folder(job) / "log.txt").open("ab") as log:
-            log.write(f"\n== {time.strftime('%d.%m.%Y %H:%M:%S')} {' '.join(cmd[2:])}\n".encode())
+            log.write(f"\n== {time.strftime('%Y-%m-%d %H:%M:%S')} {' '.join(cmd[2:])}\n".encode())
             log.flush()
             # the pipe is never written: when the app dies it closes, and the run pauses itself with its checkpoint
             self.proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdin=subprocess.PIPE, stdout=log,
@@ -351,7 +351,7 @@ class Queue:
                 if not self.closing and any(self.state(j)["status"] == "queued" for j in self.ids()):
                     self.to_measure.insert(0, s)
         else:
-            self.measure_note = "Скорость не измерена: " + (next((r for r in reversed(rows) if "Error" in r or "failed" in r), f"код {code}"))[:300]
+            self.measure_note = "Speed not measured: " + (next((r for r in reversed(rows) if "Error" in r or "failed" in r), f"code {code}"))[:300]
 
     def _run(self, job: str) -> None:
         folder = self.folder(job)
@@ -370,18 +370,18 @@ class Queue:
             self.put(job, seconds=spent, began=None)
             run = read(folder / "runtime.json", {}) or {}
             if code == 2 and run.get("status") == "preflight-failed":
-                self.put(job, status="failed", note="Видеокарта не прошла проверку точности, прогон не начат. Подробности в журнале.")
+                self.put(job, status="failed", note="The graphics card failed the accuracy check, the run did not start. Details are in the log.")
                 return
             if code or run.get("status") not in ("complete", "stopped"):
-                self.put(job, status="failed", note=self._error(job) or f"Прогон остановился с ошибкой (код {code}).")
+                self.put(job, status="failed", note=self._error(job) or f"The run stopped with an error (code {code}).")
                 return
             if run["status"] == "stopped":
                 errors = (run.get("result") or {}).get("errors")
                 self.put(job, status="failed" if errors else "paused",
-                         note=f"Ошибок в прогоне: {errors}. Подробности в журнале." if errors else "Место сохранено.")
+                         note=f"Errors in the run: {errors}. Details are in the log." if errors else "The place is saved.")
                 return
             polish = (run.get("result") or {}).get("polish") or {}
-            self.put(job, polish=polish, note=f"Доводка не удалась, показан результат перебора: {polish['error']}" if polish.get("error") else "")
+            self.put(job, polish=polish, note=f"Polishing failed, the scan's result is shown: {polish['error']}" if polish.get("error") else "")
         self.report(job)
 
     def _finished(self, job: str) -> bool:
@@ -407,7 +407,7 @@ class Queue:
         t0 = time.time()
         code = self._process(job, [python(), "-B", str(REPO / "tools" / f"{tool}_html_enrich.py"), str(s["shown"])], env)
         if code or not (folder / "enriched.json").exists():
-            self.put(job, status="failed", note="Прогон посчитан, отчёт не собрался: " + (self._error(job) or f"код {code}"))
+            self.put(job, status="failed", note="The run is done, but its report was not built: " + (self._error(job) or f"code {code}"))
             return
         spent = time.time() - t0
         state = self.put(job, status="done", finished=time.time(), seconds=self.state(job)["seconds"] + spent)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCanvasState } from "cursor/canvas";
 import { Wc3Name } from "./shared/sims-ui";
 import { Catalog, DEFAULTS, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
 
@@ -24,12 +25,12 @@ function NumberField({ label, hint, value, min, max, step = 1, onChange }: {
     <label className={"field" + (bad ? " bad" : "")}>
       <span className="field-l">{label}</span>
       <span className="stepper">
-        <button type="button" aria-label={`${label}: меньше`} onClick={() => put(value - step)} disabled={value <= min}>−</button>
+        <button type="button" aria-label={`${label}: less`} onClick={() => put(value - step)} disabled={value <= min}>−</button>
         <input inputMode="numeric" value={text} onChange={(e) => { setText(e.target.value); const v = Number(e.target.value); if (e.target.value.trim() && Number.isInteger(v) && v >= min && v <= max) onChange(v); }}
           onBlur={() => setText(String(value))} />
-        <button type="button" aria-label={`${label}: больше`} onClick={() => put(value + step)} disabled={value >= max}>+</button>
+        <button type="button" aria-label={`${label}: more`} onClick={() => put(value + step)} disabled={value >= max}>+</button>
       </span>
-      <span className="field-h">{bad ? `От ${min} до ${max}` : hint}</span>
+      <span className="field-h">{bad ? `From ${min} to ${max}` : hint}</span>
     </label>
   );
 }
@@ -44,102 +45,165 @@ function Switch({ label, hint, on, onChange }: { label: string; hint?: ReactNode
 }
 
 const SRC: Record<string, string> = { shop: "Shop", drop: "Drop", legendary: "Legendary" };
-type Row = { code: string; name: string; tip: string; type: "item" | "talent" | "glyph"; source?: string; kind?: string; own: string };
+const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
+const split = (pick: string) => pick.split("/") as [string, string];
+type Lists = "add" | "force" | "ban";
 
-// Items, talents and glyphs with their place in the run: added, always worn, left out.
-function Picker({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void; preview: Preview | null }) {
+// Items with their place in the run: added, always worn, left out.
+function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void; preview: Preview | null }) {
   const [text, setText] = useState("");
-  const [type, setType] = useState<Row["type"]>("item");
   const [src, setSrc] = useState("all");
   const [out, setOut] = useState(false);
-  const heroes = [...new Set(draft.picks.map((p) => p.split("/")[0]))];
-  const rows = useMemo<Row[]>(() => {
-    if (type === "glyph") return Object.entries(cat.glyphs).map(([code, g]) => ({ code, name: g.name, tip: g.tip, type, own: "" }));
-    if (type === "talent")
-      return heroes.flatMap((h) => Object.entries(cat.talents[h]).map(([code, t]) => ({ code, name: t.name, tip: t.tip, type, own: heroes.length > 1 ? cat.heroes.find((x) => x.id === h)!.name : "" })));
+  const [sort, setSort] = useCanvasState<string>("form-item-sort", "gain");
+  const picks = draft.picks.join();
+  const rows = useMemo(() => {
     // only what every chosen class can wear
-    const sets = heroes.map((h) => new Set(cat.heroItems[h]));
+    const sets = [...new Set(draft.picks.map((p) => split(p)[0]))].map((h) => new Set(cat.heroItems[h]));
     const codes = sets.length ? [...sets[0]].filter((c) => sets.every((s) => s.has(c))) : Object.keys(cat.items);
-    return codes.map((code) => { const i = cat.items[code]; return { code, name: i.name, tip: i.tip, type, source: i.source, kind: i.kind, own: "" }; }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [cat, type, heroes.join()]);
-  const pool = new Set(preview ? [...preview.items, ...preview.talents, ...preview.glyphs] : []);
+    // gain of the item alone, the average of the chosen specializations
+    const at = draft.picks.map((p) => { const [h, s] = split(p); return { h, i: cat.heroes.find((x) => x.id === h)!.specs.findIndex((x) => x.id === s) }; });
+    return codes.map((code) => {
+      const known = at.map(({ h, i }) => cat.gains[h][code]?.[i]).filter((v) => v !== undefined);
+      return { code, ...cat.items[code], gain: known.length ? known.reduce((x, y) => x + y, 0) / known.length : null };
+    });
+  }, [cat, picks]);
+  const byGain = sort === "gain" && draft.picks.length > 0;
+  const pool = new Set(preview?.items ?? []);
   const needle = text.trim().toLowerCase();
   const found = rows.filter((r) => (!needle || r.name.toLowerCase().includes(needle) || r.code.toLowerCase() === needle || r.tip.toLowerCase().includes(needle))
-    && (type !== "item" || src === "all" || r.source === src) && (!out || !pool.has(r.code)));
-  found.sort((a, b) => Number(b.name.toLowerCase().includes(needle)) - Number(a.name.toLowerCase().includes(needle)));
-  const lists = { add: draft.add, force: draft.force, ban: draft.ban };
-  const toggle = (key: keyof typeof lists, code: string) => {
+    && (src === "all" || r.source === src) && (!out || !pool.has(r.code)))
+    .sort((a, b) => (byGain ? (b.gain ?? -1e9) - (a.gain ?? -1e9) : 0) || a.name.localeCompare(b.name));
+  const toggle = (key: Lists, code: string) => {
     const next = { add: draft.add.filter((c) => c !== code), force: draft.force.filter((c) => c !== code), ban: draft.ban.filter((c) => c !== code) };
-    if (!lists[key].includes(code)) next[key] = [...next[key], code];
+    if (!draft[key].includes(code)) next[key] = [...next[key], code];
     set(next);
   };
-  const info = (code: string) => {
-    if (cat.items[code]) return cat.items[code];
-    for (const h of Object.values(cat.talents)) if (h[code]) return h[code];
-    return cat.glyphs[code] ?? { name: code, tip: "" };
-  };
-  const chips = (key: keyof typeof lists, title: string, empty: string) => (
+  const info = (code: string) => cat.items[code] ?? { name: code, tip: "" };
+  const chips = (key: Lists, title: string, empty: string) => (
     <div className="zone">
       <div className="zone-t">{title}</div>
-      {lists[key].length ? (
+      {draft[key].length ? (
         <div className="chips">
-          {lists[key].map((c) => (
+          {draft[key].map((c) => (
             <span className={"chip pick-" + key} key={c}>
               <Wc3Name name={info(c).name} tip={info(c).tip} />
-              <button type="button" aria-label={`Убрать ${info(c).name}`} onClick={() => toggle(key, c)}>×</button>
+              <button type="button" aria-label={`Remove ${info(c).name}`} onClick={() => toggle(key, c)}>×</button>
             </span>
           ))}
         </div>
       ) : <div className="muted small">{empty}</div>}
     </div>
   );
-  const shown = found.slice(0, 60);
   return (
     <section className="card">
       <div className="card-head">
-        <h2 className="card-title">Свои предметы, таланты и глифы</h2>
-        <div className="card-aside muted small">Сверх топ-{draft.top}: этот список действует только на новый прогон</div>
+        <h2 className="card-title">Items</h2>
+        <div className="card-aside muted small">Your changes to the top {draft.top}, for this run only</div>
       </div>
       <div className="zones">
-        {chips("add", "Добавить в перебор", "Предметы войдут в перебор, даже если они вне топа.")}
-        {chips("force", "Всегда надеты", "Предметы будут в каждой сборке, до пяти.")}
-        {chips("ban", "Не использовать", "Предметы, таланты и глифы, которых не должно быть.")}
+        {chips("add", "Added to the scan", "These items are scanned even if they are outside the top.")}
+        {chips("force", "Always worn", "These items are in every build, up to five.")}
+        {chips("ban", "Banned", "These items are never used.")}
       </div>
       <div className="picker-bar">
-        <input type="search" value={text} placeholder="Название или текст описания" aria-label="Поиск" onChange={(e) => setText(e.target.value)} />
-        <div className="seg">
-          {([["item", "Предметы"], ["talent", "Таланты"], ["glyph", "Глифы"]] as Array<[Row["type"], string]>).map(([id, t]) => (
-            <button type="button" key={id} aria-pressed={type === id} className={"seg-btn" + (type === id ? " on" : "")} onClick={() => setType(id)}>{t}</button>
-          ))}
-        </div>
-        {type === "item" ? (
-          <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Откуда предмет">
-            <option value="all">Все источники</option><option value="shop">Shop</option><option value="drop">Drop</option><option value="legendary">Legendary</option>
+        <input type="search" value={text} placeholder="Name or tooltip text" aria-label="Search items" onChange={(e) => setText(e.target.value)} />
+        <label className="inline">Sort{" "}
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="gain">By damage gain</option><option value="name">Alphabetically</option>
           </select>
-        ) : null}
-        {preview ? <label className="inline"><input type="checkbox" checked={out} onChange={(e) => setOut(e.target.checked)} /> только вне перебора</label> : null}
+        </label>
+        <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Item source">
+          <option value="all">All sources</option><option value="shop">Shop</option><option value="drop">Drop</option><option value="legendary">Legendary</option>
+        </select>
+        {preview ? <label className="inline"><input type="checkbox" checked={out} onChange={(e) => setOut(e.target.checked)} /> only outside the scan</label> : null}
       </div>
-      {type === "talent" && !heroes.length ? <div className="empty">Сначала выбери класс.</div> : (
-        <div className="picker" role="list">
-          {shown.map((r) => (
-            <div className="picker-row" role="listitem" key={r.code + r.own}>
-              <span className="picker-name"><Wc3Name name={r.name} tip={r.tip} />{r.own ? <span className="lv"> {r.own}</span> : null}</span>
-              <span>{r.source ? <span className={"src src-" + r.source}>{SRC[r.source]}</span> : null}</span>
-              <span className="muted small">{pool.has(r.code) ? "в переборе" : ""}</span>
-              <span className="picker-act">
-                {r.type === "item" ? <>
-                  <button type="button" className={lists.add.includes(r.code) ? "on add" : ""} aria-pressed={lists.add.includes(r.code)} onClick={() => toggle("add", r.code)}>Добавить</button>
-                  <button type="button" className={lists.force.includes(r.code) ? "on force" : ""} aria-pressed={lists.force.includes(r.code)} disabled={r.kind === "stack"}
-                    title={r.kind === "stack" ? "Эту вещь можно надеть несколько раз, закрепить её нельзя" : undefined} onClick={() => toggle("force", r.code)}>Закрепить</button>
-                </> : null}
-                <button type="button" className={lists.ban.includes(r.code) ? "on ban" : ""} aria-pressed={lists.ban.includes(r.code)} onClick={() => toggle("ban", r.code)}>Запретить</button>
-              </span>
-            </div>
-          ))}
-          {!shown.length ? <div className="empty">Ничего не найдено.</div> : null}
-          {found.length > shown.length ? <div className="muted small picker-more">Показаны {shown.length} из {found.length}. Уточни поиск.</div> : null}
-        </div>
-      )}
+      <div className="picker" role="list">
+        {found.map((r) => (
+          <div className="picker-row" role="listitem" key={r.code}>
+            <span className="picker-name"><Wc3Name name={r.name} tip={r.tip} /></span>
+            <span className="num mono">{r.gain === null ? "" : pct(r.gain)}</span>
+            <span><span className={"src src-" + r.source}>{SRC[r.source]}</span></span>
+            <span className="muted small">{pool.has(r.code) ? "in the scan" : ""}</span>
+            <span className="picker-act">
+              <button type="button" className={draft.add.includes(r.code) ? "on add" : ""} aria-pressed={draft.add.includes(r.code)} onClick={() => toggle("add", r.code)}>Add</button>
+              <button type="button" className={draft.force.includes(r.code) ? "on force" : ""} aria-pressed={draft.force.includes(r.code)} disabled={r.kind === "stack"}
+                title={r.kind === "stack" ? "This item can be worn several times, so it cannot be always worn" : undefined} onClick={() => toggle("force", r.code)}>Always worn</button>
+              <button type="button" className={draft.ban.includes(r.code) ? "on ban" : ""} aria-pressed={draft.ban.includes(r.code)} onClick={() => toggle("ban", r.code)}>Ban</button>
+            </span>
+          </div>
+        ))}
+        {!found.length ? <div className="empty">Nothing found.</div> : null}
+      </div>
+      <div className="muted small picker-note">
+        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items against 5 targets{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
+      </div>
+    </section>
+  );
+}
+
+// One group of checkboxes: the talents of a class, or the glyphs.
+function Group({ cat, title, color, codes, picks, draft, set }: {
+  cat: Catalog; title: string; color?: string; codes: Record<string, { name: string; tip: string }>; picks: string[]; draft: Draft; set: (d: Partial<Draft>) => void;
+}) {
+  const pay = (p: string, code: string) => { const [h, s] = split(p); return cat.pays[h][s][code]; };
+  const nameOf = (h: string, c: string) => cat.items[c]?.name ?? cat.talents[h]?.[c]?.name ?? cat.glyphs[c]?.name ?? c;
+  const rows = Object.entries(codes).map(([code, x]) => {
+    const own = picks.filter((p) => pay(p, code)); // Beastfury is not for every specialization
+    const usual = own.filter((p) => pay(p, code)[0] > 0).length;
+    const used = draft.off.includes(code) ? 0 : draft.on.includes(code) ? own.length : usual;
+    const best = own.map((p) => ({ p, gain: pay(p, code)[0], by: pay(p, code)[1], few: pay(p, code)[2] })).sort((a, b) => Number(!a.by) * a.gain - Number(!b.by) * b.gain || a.gain - b.gain).pop();
+    return { code, ...x, own, usual, used, best };
+  }).filter((r) => r.own.length).sort((a, b) => Number(!b.best!.by) * b.best!.gain - Number(!a.best!.by) * a.best!.gain || b.best!.gain - a.best!.gain || a.name.localeCompare(b.name));
+  const all = rows.map((r) => r.code);
+  const change = (part: typeof rows, on: boolean) => {
+    const gone = new Set(part.map((r) => r.code));
+    set({
+      on: [...draft.on.filter((c) => !gone.has(c)), ...(on ? part.filter((r) => r.usual < r.own.length).map((r) => r.code) : [])],
+      off: [...draft.off.filter((c) => !gone.has(c)), ...(on ? [] : part.filter((r) => r.usual > 0).map((r) => r.code))],
+    });
+  };
+  const count = rows.filter((r) => r.used).length;
+  const same = !all.some((c) => draft.on.includes(c) || draft.off.includes(c));
+  return (
+    <div className="choice">
+      <div className="choice-head">
+        <h3 className="h3" style={{ color }}>{title}</h3>
+        <span className={"small " + (count < 3 ? "bad" : "muted")}>{count} of {rows.length}{count < 3 ? ", at least 3 are needed" : ""}</span>
+        <button type="button" className="linkbtn" onClick={() => change(rows, true)} disabled={count === rows.length && rows.every((r) => r.used === r.own.length)}>All</button>
+        <button type="button" className="linkbtn" onClick={() => change(rows, false)} disabled={!count}>None</button>
+        <button type="button" className="linkbtn" onClick={() => set({ on: draft.on.filter((c) => !all.includes(c)), off: draft.off.filter((c) => !all.includes(c)) })} disabled={same}>Default</button>
+      </div>
+      <div className="checks">
+        {rows.map((r) => {
+          const b = r.best!, many = r.own.length > 1;
+          return (
+            <label className="check" key={r.code}>
+              <input type="checkbox" checked={r.used === r.own.length} ref={(el) => { if (el) el.indeterminate = r.used > 0 && r.used < r.own.length; }} onChange={() => change([r], r.used < r.own.length)} />
+              <span className="check-name"><Wc3Name name={r.name} tip={r.tip} /></span>
+              <span className="muted small check-gain">{b.gain <= 0 ? "no damage" : `${many ? "up to " : ""}${b.gain < 0.05 ? "+<0.1%" : pct(b.gain)}${b.by ? ` with ${nameOf(split(b.p)[0], b.by)}` : ""}${b.few ? ", 1 target" : ""}`}</span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Talents and glyphs of the run. Those that add any damage are on by default.
+function Choice({ cat, draft, set }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void }) {
+  const heroes = cat.heroes.filter((h) => draft.picks.some((p) => split(p)[0] === h.id));
+  const groups = heroes.map((h) => <Group key={h.id} cat={cat} title={heroes.length > 1 ? h.name : "Talents"} color={heroes.length > 1 ? h.color : undefined} codes={cat.talents[h.id]} picks={draft.picks.filter((p) => split(p)[0] === h.id)} draft={draft} set={set} />);
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2 className="card-title">Talents and glyphs</h2>
+        <div className="card-aside muted small">Only the checked ones are simmed</div>
+      </div>
+      {!heroes.length ? <div className="empty">Choose a specialization first.</div> : <>
+        <div className="muted small picker-note">Checked by default: everything that adds damage on its own or together with one item, talent or glyph.{draft.picks.length > 1 ? " A dash means that it is on for some of the chosen specializations." : ""}</div>
+        {heroes.length > 2 ? <details className="fold"><summary><b>Talents of {heroes.length} classes</b></summary>{groups}</details> : groups}
+        <Group cat={cat} title="Glyphs" codes={cat.glyphs} picks={draft.picks} draft={draft} set={set} />
+      </>}
     </section>
   );
 }
@@ -159,7 +223,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     set({ picks: all ? picks.filter((p) => !keys.includes(p)) : [...new Set([...picks, ...keys])] });
   };
   // the size of the first chosen run, and whether its settings are accepted
-  const key = JSON.stringify([picks[0], draft.top, draft.pool, draft.add, draft.force, draft.ban, draft.targets]);
+  const key = JSON.stringify([picks[0], draft.top, draft.pool, draft.add, draft.force, draft.ban, draft.on, draft.off, draft.polish, draft.targets]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setError("");
@@ -209,19 +273,19 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
 
   return (
     <div className="form" ref={box}>
-      <h1 className="h1">Новый прогон</h1>
+      <h1 className="h1">New run</h1>
       <section className="card">
         <div className="card-head">
-          <h2 className="card-title">Кого прогнать</h2>
+          <h2 className="card-title">Who to sim</h2>
           <div className="card-aside">
-            <button type="button" className="linkbtn" onClick={() => set({ picks: picks.length === all.length ? [] : all })}>{picks.length === all.length ? "Снять все" : `Все ${all.length}`}</button>
-            {picks.length && picks.length < all.length ? <> · <button type="button" className="linkbtn" onClick={() => set({ picks: [] })}>Очистить</button></> : null}
+            <button type="button" className="linkbtn" onClick={() => set({ picks: picks.length === all.length ? [] : all })}>{picks.length === all.length ? "Clear all" : `All ${all.length}`}</button>
+            {picks.length && picks.length < all.length ? <> · <button type="button" className="linkbtn" onClick={() => set({ picks: [] })}>Clear</button></> : null}
           </div>
         </div>
         <div className="classes">
           {cat.heroes.map((h) => (
             <div className="class-row" key={h.id} style={{ ["--cls" as any]: h.color }}>
-              <button type="button" className="class-name" title="Все специализации класса" onClick={() => toggle(h.specs.map((s) => `${h.id}/${s.id}`))}>{h.name}</button>
+              <button type="button" className="class-name" title="All specializations of the class" onClick={() => toggle(h.specs.map((s) => `${h.id}/${s.id}`))}>{h.name}</button>
               <div className="class-specs">
                 {h.specs.map((s) => {
                   const k = `${h.id}/${s.id}`, on = picks.includes(k);
@@ -234,48 +298,50 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
       </section>
 
       <section className="card">
-        <div className="card-head"><h2 className="card-title">Бой</h2></div>
+        <div className="card-head"><h2 className="card-title">Fight</h2></div>
         <div className="fields">
-          <NumberField label="Целей" value={draft.targets} min={1} max={8} onChange={(targets) => set({ targets })} hint="От 1 до 8" />
+          <NumberField label="Targets" value={draft.targets} min={1} max={8} onChange={(targets) => set({ targets })} hint="From 1 to 8" />
           <div className="field">
-            <span className="field-l">Кто цели</span>
+            <span className="field-l">Target type</span>
             <span className="seg">
-              <button type="button" aria-pressed={!draft.boss} className={"seg-btn" + (draft.boss ? "" : " on")} onClick={() => set({ boss: false })}>Обычные мобы</button>
-              <button type="button" aria-pressed={draft.boss} className={"seg-btn" + (draft.boss ? " on" : "")} onClick={() => set({ boss: true })}>Боссы</button>
+              <button type="button" aria-pressed={!draft.boss} className={"seg-btn" + (draft.boss ? "" : " on")} onClick={() => set({ boss: false })}>Ordinary mobs</button>
+              <button type="button" aria-pressed={draft.boss} className={"seg-btn" + (draft.boss ? " on" : "")} onClick={() => set({ boss: true })}>Bosses</button>
             </span>
-            <span className="field-h">{draft.boss ? "Предметы дают свои бонусы против боссов" : "Бонусы предметов против боссов не считаются"}</span>
+            <span className="field-h">{draft.boss ? "Items give their bonuses against bosses" : "Item bonuses against bosses are not counted"}</span>
           </div>
-          <Switch label="Герой в движении" on={draft.moving} onChange={(moving) => set({ moving })} hint="Работают бонусы предметов за движение" />
+          <Switch label="Moving hero" on={draft.moving} onChange={(moving) => set({ moving })} hint="Item bonuses for moving are active" />
         </div>
-        <div className="muted small">Бой длится 30 секунд, герой 15 уровня с 30 очками ESC. Эти числа заложены в расчёт и не меняются.</div>
+        <div className="muted small">The fight lasts 30 seconds; the hero is level 15 with 30 ESC points. These numbers are built into the sim and cannot be changed.</div>
       </section>
 
       <section className="card">
-        <div className="card-head"><h2 className="card-title">Перебор</h2></div>
+        <div className="card-head"><h2 className="card-title">Scan</h2></div>
         <div className="fields">
-          <NumberField label="Предметов в переборе" value={draft.top} min={10} max={250} step={10} onChange={(top) => set({ top })} hint="Лучшие по урону в одном слоте" />
+          <NumberField label="Items in the scan" value={draft.top} min={10} max={250} step={10} onChange={(top) => set({ top })} hint="The best by damage in a single slot" />
           <div className="field">
-            <span className="field-l">Откуда предметы</span>
+            <span className="field-l">Item pool</span>
             <span className="seg">
               {Object.entries(POOL_NAME).map(([id, t]) => <button type="button" key={id} aria-pressed={draft.pool === id} className={"seg-btn" + (draft.pool === id ? " on" : "")} onClick={() => set({ pool: id })}>{t}</button>)}
             </span>
-            <span className="field-h">Легендарка входит в любой вариант</span>
+            <span className="field-h">The legendary is in every pool</span>
           </div>
-          <Switch label="Доводка" on={draft.polish} onChange={(polish) => set({ polish })} hint="После перебора лучшие сборки пробуют замены по всем предметам и талантам класса" />
+          <Switch label="Polishing" on={draft.polish} onChange={(polish) => set({ polish })} hint="After the scan, the best builds try swaps over all items of the class and the checked talents and glyphs" />
         </div>
       </section>
 
-      <Picker cat={cat} draft={draft} set={set} preview={preview} />
+      <Items cat={cat} draft={draft} set={set} preview={preview} />
+
+      <Choice cat={cat} draft={draft} set={set} />
 
       <details className="card fold">
-        <summary className="card-head"><h2 className="card-title">Дополнительно</h2></summary>
+        <summary className="card-head"><h2 className="card-title">More settings</h2></summary>
         <div className="fields">
-          <NumberField label="Мест в отчёте" value={draft.shown} min={1} max={20} onChange={(shown) => set({ shown })} hint="Сколько сборок показать в каждом списке" />
-          <NumberField label="Процессов" value={draft.workers} min={1} max={8} onChange={(workers) => set({ workers })} hint="Сколько процессов загружают видеокарту" />
-          <NumberField label="Лимит времени, минут" value={draft.budget} min={0} max={10080} step={30} onChange={(budget) => set({ budget })} hint="Потом прогон встанет на паузу. 0 — без лимита" />
+          <NumberField label="Places in the report" value={draft.shown} min={1} max={20} onChange={(shown) => set({ shown })} hint="How many builds to show in each list" />
+          <NumberField label="Processes" value={draft.workers} min={1} max={8} onChange={(workers) => set({ workers })} hint="How many processes load the graphics card" />
+          <NumberField label="Time limit, minutes" value={draft.budget} min={0} max={10080} step={30} onChange={(budget) => set({ budget })} hint="Then the run pauses. 0 means no limit" />
           <label className="field wide">
-            <span className="field-l">Подпись</span>
-            <input value={draft.title} maxLength={80} placeholder="Например, без легендарок" onChange={(e) => set({ title: e.target.value })} />
+            <span className="field-l">Label</span>
+            <input value={draft.title} maxLength={80} placeholder="For example, no legendaries" onChange={(e) => set({ title: e.target.value })} />
           </label>
         </div>
       </details>
@@ -284,16 +350,16 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
 
       <div className="launch">
         <div className="launch-text">
-          {error ? <span className="bad" role="alert">{error}</span> : !picks.length ? "Выбери специализацию." : (
+          {error ? <span className="bad" role="alert">{error}</span> : !picks.length ? "Choose a specialization." : (
             <>
-              <b>{picks.length === 1 ? name(picks[0]) : plural(picks.length, "прогон", "прогона", "прогонов")}</b>
+              <b>{picks.length === 1 ? name(picks[0]) : plural(picks.length, "run")}</b>
               {plan?.seconds != null && !plan.missing ? <b> · ≈ {about(plan.seconds)}</b> : null}
-              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(picks[0])}: ` : ""}{plural(preview.items.length, "предмет", "предмета", "предметов")}, {plural(preview.total, "шестёрка", "шестёрки", "шестёрок")}</span> : counting ? <span className="muted"> · считаю размер…</span> : null}
+              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(picks[0])}: ` : ""}{plural(preview.items.length, "item")}, {plural(preview.total, "item set")}</span> : counting ? <span className="muted"> · counting the size…</span> : null}
             </>
           )}
         </div>
-        <button type="button" className="btn" onClick={() => setDraft(emptyDraft())}>Сбросить</button>
-        <button type="button" className="btn primary" disabled={!picks.length || sending || !!error} onClick={start}>{sending ? "Ставлю…" : picks.length > 1 ? "Поставить в очередь" : "Запустить"}</button>
+        <button type="button" className="btn" onClick={() => setDraft(emptyDraft())}>Reset</button>
+        <button type="button" className="btn primary" disabled={!picks.length || sending || !!error} onClick={start}>{sending ? "Starting…" : picks.length > 1 ? "Add to queue" : "Start"}</button>
       </div>
     </div>
   );

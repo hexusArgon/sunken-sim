@@ -1,9 +1,11 @@
 """One-slot screen on the exact OpenCL kernels (no Python fight model).
 
     python3.11 tools/one_slot_gpu.py berserker
+    python3.11 tools/one_slot_gpu.py all
 
 Each talent, each item of the class pools, each glyph alone on the bare hero, 5 targets,
-for every spec -> extract/<hero>-one-slot.json (same layout as the old extract/one_slot_<hero>.py).
+for every spec -> extract/<hero>-one-slot.json; Priest, Paladin and Mage -> their blocks of extract/one-slot-classes.json.
+The top-N pools of the runs (farm/top.py) and the Google Sheet (tools/sheet_tables.py) are built from these files.
 """
 
 from __future__ import annotations
@@ -59,19 +61,52 @@ HEROES = {
                          # Blood Feast gains only with its partners (farm.top.TALENT_INCLUDE / ITEM_INCLUDE)
                          combos=[("I0CU", code) for code in ("I05V", "I024", "arsc", "I079", "fgun", "I05N", "I06J",
                                                              "I015")]),
+    "shaman": dict(class_name="Shaman", module="farm.hybrid.shaman_cl", engine="ShamanCL",
+                   specs=(("Restoration", "restoration"), ("Enhancement", "enhancement"), ("Elemental", "elemental")),
+                   all_talents=True, bind=("I00D",)),
+    # block: the class's part of one-slot-classes.json, without the items its guide leaves out
+    "priest": dict(class_name="Priest", module="farm.hybrid.priest_cl", engine="PriestCL", all_talents=True, block="Priest",
+                   specs=(("Shadow", "shadow"), ("Discipline", "discipline"), ("Holy", "holy"))),
+    "paladin": dict(class_name="Paladin", module="farm.hybrid.paladin_cl", engine="PaladinCL", all_talents=True, block="Paladin",
+                    specs=(("Retribution", "retribution"), ("Protection", "protection"), ("Holy", "holy"))),
+    "mage": dict(class_name="Mage", module="farm.hybrid.mage_cl", engine="MageCL", all_talents=True, block="Mage",
+                 specs=(("Frost", "frost"), ("Arcane", "arcane"), ("Fire", "fire"))),
 }
 TARGETS = 5
 
 
 def main() -> None:
+    for hero in HEROES if sys.argv[1] == "all" else sys.argv[1:]:
+        measure(hero)
+
+
+def write_block(cfg: dict, titles, bare, pool, talents, glyphs, value) -> None:
+    """The layout of one-slot-classes.json."""
+    from sunken_sim.library import load_items
+
+    tips = {i.rawcode: i.tip for i in load_items()}
+    dps = lambda case: [value[t][case] for t in titles]  # noqa: E731
+    order = lambda row: (-row["dps"][0], row["name"])  # noqa: E731
+    out = Path("extract") / "one-slot-classes.json"
+    data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    data[cfg["block"]] = {
+        "specs": titles, "bare": [bare[t] for t in titles],
+        "items": sorted(({"name": label, "tip": tips.get(c, ""), "code": c, "source": src, "dps": dps(((c,), (), ()))}
+                         for c, (label, src) in pool.items()), key=order),
+        "talents": sorted(({"name": n, "tip": tips.get(c, ""), "dps": dps(((), (c,), ()))} for c, n in talents), key=order),
+        "glyphs": sorted(({"name": n, "tip": tips.get(c, ""), "dps": dps(((), (), (c,)))} for c, n in glyphs), key=order)}
+    out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    print("wrote", out, cfg["block"], "items", len(pool), "talents", len(talents), "glyphs", len(glyphs), "bare", bare)
+
+
+def measure(hero: str) -> None:
     from farm import runner as R
     from farm.hybrid import class_cl as C
     from sunken_sim.esc import ESC_ATTRS
-    from sunken_sim.search import GLYPHS, LEGENDARIES, pools_for
+    from sunken_sim.search import GLYPHS, LEGENDARIES, ignored_item_names, pools_for
     from sunken_sim.library import load_items
     from sunken_sim.shadow import ORB_MODE
 
-    hero = sys.argv[1]
     cfg = HEROES[hero]
     mod = importlib.import_module(cfg["module"])
     space, items = C.full_space(hero, cfg["class_name"], mod.TALENT_NAMES)
@@ -79,8 +114,9 @@ def main() -> None:
     shop, drop, legs = pools_for(load_items(), cfg["class_name"])
     shop_ids = {i.rawcode for i in shop}
     pool = {}
+    banned = ignored_item_names(cfg["class_name"]) if cfg.get("block") else set()
     for item in shop + drop + legs:
-        if item.rawcode in pool:
+        if item.rawcode in pool or item.name in banned:
             continue
         label = f"{item.name} ({ORB_MODE[item.rawcode]})" if item.rawcode in ORB_MODE else item.name
         src = "Legendary" if item.rawcode in LEGENDARIES else "Shop" if item.rawcode in shop_ids else "Drop"
@@ -112,6 +148,9 @@ def main() -> None:
     if not all(v > 0 for v in bare.values()):
         raise SystemExit(f"bare DPS is not positive: {bare}")
 
+    if cfg.get("block"):
+        write_block(cfg, titles, bare, pool, talents, glyphs, value)
+        return
     talent_rows = [["Талант", "Код"] + [f"{t} DPS" for t in titles], ["Без таланта", ""] + [bare[t] for t in titles]]
     talent_rows += [[n, c] + [value[t][((), (c,), ())] for t in titles] for c, n in talents]
     item_rows = [["Предмет", "Код", "Источник"] + [f"{t} DPS" for t in titles] + [f"Привязка {t}" for t in titles],

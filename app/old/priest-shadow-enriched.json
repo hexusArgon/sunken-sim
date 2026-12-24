@@ -114,7 +114,7 @@
       317.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       190.6
      ],
      [
@@ -122,18 +122,18 @@
       153.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       78.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -214,19 +214,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "214"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.5"
      ],
      [
@@ -238,23 +238,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "30.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -266,39 +266,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2323"
      ],
      [
-      "Реген маны",
-      "18.08/с"
+      "Mana regen",
+      "18.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.84 с"
+      "Attack interval",
+      "1.84 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -306,7 +306,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -416,7 +416,7 @@
       364.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       237.1
      ],
      [
@@ -428,22 +428,22 @@
       142.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       79.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Shadow Word: Pain"
+      "pre",
+      "Diamond Ring → bind Shadow Word: Pain"
      ],
      [
       "0.00",
@@ -536,19 +536,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "138.2"
      ],
      [
@@ -560,23 +560,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "60.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -588,39 +588,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1552"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.50 с"
+      "Attack interval",
+      "1.50 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.71 с"
+      "Shadow Word: Pain tick",
+      "0.71 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -628,7 +628,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Shadow Word: Pain"
      ]
     ],
@@ -738,7 +738,7 @@
       264.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       203.5
      ],
      [
@@ -746,17 +746,17 @@
       134.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       119.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -830,19 +830,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "222"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.5"
      ],
      [
@@ -854,23 +854,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -882,39 +882,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2129"
      ],
      [
-      "Реген маны",
-      "18.72/с"
+      "Mana regen",
+      "18.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1028,7 +1028,7 @@
       265.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       160.3
      ],
      [
@@ -1036,22 +1036,22 @@
       152.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       99.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -1136,19 +1136,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "189"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.8"
      ],
      [
@@ -1160,23 +1160,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1188,39 +1188,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1898"
      ],
      [
-      "Реген маны",
-      "16.08/с"
+      "Mana regen",
+      "16.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.79 с"
+      "Shadow Word: Pain tick",
+      "0.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1228,7 +1228,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -1338,7 +1338,7 @@
       366.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       185.4
      ],
      [
@@ -1346,13 +1346,13 @@
       166.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       86.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -1430,19 +1430,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "237"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "187.8"
      ],
      [
@@ -1454,23 +1454,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "29.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1482,39 +1482,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2484"
      ],
      [
-      "Реген маны",
-      "19.92/с"
+      "Mana regen",
+      "19.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.85 с"
+      "Attack interval",
+      "1.85 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.896"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1636,21 +1636,21 @@
       153.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       118.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       85.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -1732,19 +1732,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "194"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.5"
      ],
      [
@@ -1756,23 +1756,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -1784,39 +1784,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1933"
      ],
      [
-      "Реген маны",
-      "16.48/с"
+      "Mana regen",
+      "16.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1930,7 +1930,7 @@
       313.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       143.2
      ],
      [
@@ -1938,17 +1938,17 @@
       142.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       104.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -2026,19 +2026,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "233"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "184.8"
      ],
      [
@@ -2050,23 +2050,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2078,39 +2078,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2206"
      ],
      [
-      "Реген маны",
-      "19.60/с"
+      "Mana regen",
+      "19.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.73 с"
+      "Shadow Word: Pain tick",
+      "0.73 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2232,21 +2232,21 @@
       146.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       120.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       82.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -2328,19 +2328,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "179"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "144.2"
      ],
      [
@@ -2352,23 +2352,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "46.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2380,39 +2380,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1608"
      ],
      [
-      "Реген маны",
-      "15.28/с"
+      "Mana regen",
+      "15.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.49 с"
+      "Attack interval",
+      "1.49 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.68 с"
+      "Shadow Word: Pain tick",
+      "0.68 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2530,7 +2530,7 @@
       262.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       170.2
      ],
      [
@@ -2538,17 +2538,17 @@
       142.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       94.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -2626,19 +2626,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "154.0"
      ],
      [
@@ -2650,23 +2650,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2678,39 +2678,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1919"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.40 с"
+      "Attack interval",
+      "1.40 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2828,21 +2828,21 @@
       155.1
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       124.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.3
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -2924,19 +2924,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "195"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "156.2"
      ],
      [
@@ -2948,23 +2948,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -2976,39 +2976,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1940"
      ],
      [
-      "Реген маны",
-      "16.56/с"
+      "Mana regen",
+      "16.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3126,26 +3126,26 @@
       134.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       132.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       121.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -3226,19 +3226,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "210"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "38"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "167.5"
      ],
      [
@@ -3250,23 +3250,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.2%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3278,39 +3278,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2045"
      ],
      [
-      "Реген маны",
-      "17.76/с"
+      "Mana regen",
+      "17.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.71 с"
+      "Shadow Word: Pain tick",
+      "0.71 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3318,7 +3318,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -3432,21 +3432,21 @@
       153.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       132.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       86.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -3508,19 +3508,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "262"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "206.5"
      ],
      [
@@ -3532,23 +3532,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3560,39 +3560,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2409"
      ],
      [
-      "Реген маны",
-      "21.92/с"
+      "Mana regen",
+      "21.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3710,17 +3710,17 @@
       151.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       131.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       111.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -3794,19 +3794,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "258"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "203.5"
      ],
      [
@@ -3818,23 +3818,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "29.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -3846,39 +3846,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2631"
      ],
      [
-      "Реген маны",
-      "21.60/с"
+      "Mana regen",
+      "21.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.55 с"
+      "Attack interval",
+      "1.55 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.079"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3996,21 +3996,21 @@
       144.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       136.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       102.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -4088,19 +4088,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "218"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "173.5"
      ],
      [
@@ -4112,23 +4112,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4140,39 +4140,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2101"
      ],
      [
-      "Реген маны",
-      "18.40/с"
+      "Mana regen",
+      "18.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.24 с"
+      "Attack interval",
+      "1.24 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.69 с"
+      "Shadow Word: Pain tick",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4286,7 +4286,7 @@
       282.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       161.1
      ],
      [
@@ -4294,18 +4294,18 @@
       137.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       79.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -4386,19 +4386,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "214"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.5"
      ],
      [
@@ -4410,23 +4410,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "27.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4438,39 +4438,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2323"
      ],
      [
-      "Реген маны",
-      "18.08/с"
+      "Mana regen",
+      "18.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.88 с"
+      "Attack interval",
+      "1.88 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4478,7 +4478,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -4596,21 +4596,21 @@
       132.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       126.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       95.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -4688,19 +4688,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.5"
      ],
      [
@@ -4712,23 +4712,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "87.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -4740,39 +4740,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1737"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.28 с"
+      "Attack interval",
+      "1.28 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.74 с"
+      "Shadow Word: Pain tick",
+      "0.74 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4890,7 +4890,7 @@
       261.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       135.6
      ],
      [
@@ -4898,17 +4898,17 @@
       131.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       93.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -4986,19 +4986,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "163.0"
      ],
      [
@@ -5010,23 +5010,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5038,39 +5038,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1919"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.012"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5192,21 +5192,21 @@
       137.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       110.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       84.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -5288,19 +5288,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "192"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "154.0"
      ],
      [
@@ -5312,23 +5312,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5340,39 +5340,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1919"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5486,7 +5486,7 @@
       298.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       169.0
      ],
      [
@@ -5494,11 +5494,11 @@
       132.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       115.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.0
      ]
     ],
@@ -5578,19 +5578,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "231"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "183.2"
      ],
      [
@@ -5602,23 +5602,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "74.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5630,39 +5630,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2192"
      ],
      [
-      "Реген маны",
-      "19.44/с"
+      "Mana regen",
+      "19.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -5780,21 +5780,21 @@
       133.3
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       111.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       85.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -5876,19 +5876,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "194"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.5"
      ],
      [
@@ -5900,23 +5900,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -5928,39 +5928,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1933"
      ],
      [
-      "Реген маны",
-      "16.48/с"
+      "Mana regen",
+      "16.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6076,7 +6076,7 @@
       282.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       161.1
      ],
      [
@@ -6084,18 +6084,18 @@
       137.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       79.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -6176,19 +6176,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "214"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.5"
      ],
      [
@@ -6200,23 +6200,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "27.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6228,39 +6228,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2323"
      ],
      [
-      "Реген маны",
-      "18.08/с"
+      "Mana regen",
+      "18.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.88 с"
+      "Attack interval",
+      "1.88 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6268,7 +6268,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -6382,21 +6382,21 @@
       135.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       129.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       101.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -6474,19 +6474,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "165.2"
      ],
      [
@@ -6498,23 +6498,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "85.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6526,39 +6526,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2024"
      ],
      [
-      "Реген маны",
-      "17.52/с"
+      "Mana regen",
+      "17.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.69 с"
+      "Shadow Word: Pain tick",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6672,7 +6672,7 @@
       275.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       187.7
      ],
      [
@@ -6680,18 +6680,18 @@
       128.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       93.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -6760,19 +6760,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "257"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "202.8"
      ],
      [
@@ -6784,23 +6784,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "29.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -6812,39 +6812,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2624"
      ],
      [
-      "Реген маны",
-      "21.52/с"
+      "Mana regen",
+      "21.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.85 с"
+      "Attack interval",
+      "1.85 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.079"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6852,7 +6852,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -6966,21 +6966,21 @@
       137.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       126.3
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       77.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -7042,19 +7042,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "262"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "206.5"
      ],
      [
@@ -7066,23 +7066,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "53.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7094,39 +7094,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2409"
      ],
      [
-      "Реген маны",
-      "21.92/с"
+      "Mana regen",
+      "21.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.57 с"
+      "Attack interval",
+      "1.57 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.79 с"
+      "Shadow Word: Pain tick",
+      "0.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7240,7 +7240,7 @@
       295.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       192.3
      ],
      [
@@ -7248,17 +7248,17 @@
       131.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       70.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -7320,19 +7320,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "260"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "214.0"
      ],
      [
@@ -7344,23 +7344,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7372,39 +7372,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2395"
      ],
      [
-      "Реген маны",
-      "21.76/с"
+      "Mana regen",
+      "21.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.29 с"
+      "Attack interval",
+      "1.29 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7518,7 +7518,7 @@
       257.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       142.0
      ],
      [
@@ -7526,22 +7526,22 @@
       130.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       99.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -7606,19 +7606,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "216"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "181.0"
      ],
      [
@@ -7630,23 +7630,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7658,39 +7658,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2087"
      ],
      [
-      "Реген маны",
-      "18.24/с"
+      "Mana regen",
+      "18.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.84 с"
+      "Shadow Word: Pain tick",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7698,7 +7698,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -7808,7 +7808,7 @@
       242.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       153.0
      ],
      [
@@ -7816,11 +7816,11 @@
       130.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       109.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.5
      ]
     ],
@@ -7900,19 +7900,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "216"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "34"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "172.0"
      ],
      [
@@ -7924,23 +7924,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -7952,39 +7952,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2087"
      ],
      [
-      "Реген маны",
-      "18.24/с"
+      "Mana regen",
+      "18.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.69 с"
+      "Shadow Word: Pain tick",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -8094,7 +8094,7 @@
       262.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       153.1
      ],
      [
@@ -8102,17 +8102,17 @@
       137.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       94.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -8166,19 +8166,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "305"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "238.8"
      ],
      [
@@ -8190,23 +8190,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8218,39 +8218,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2710"
      ],
      [
-      "Реген маны",
-      "25.36/с"
+      "Mana regen",
+      "25.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.53 с"
+      "Attack interval",
+      "1.53 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.90 с"
+      "Shadow Word: Pain tick",
+      "0.90 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.360"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8364,7 +8364,7 @@
       259.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       169.5
      ],
      [
@@ -8372,17 +8372,17 @@
       144.1
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       99.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -8436,19 +8436,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "264"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "217.0"
      ],
      [
@@ -8460,23 +8460,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "10.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8488,39 +8488,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2423"
      ],
      [
-      "Реген маны",
-      "22.08/с"
+      "Mana regen",
+      "22.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.55 с"
+      "Attack interval",
+      "1.55 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.91 с"
+      "Shadow Word: Pain tick",
+      "0.91 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8634,7 +8634,7 @@
       298.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       145.3
      ],
      [
@@ -8642,17 +8642,17 @@
       136.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       80.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -8714,19 +8714,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "260"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "205.0"
      ],
      [
@@ -8738,23 +8738,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "12.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -8766,39 +8766,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2395"
      ],
      [
-      "Реген маны",
-      "21.76/с"
+      "Mana regen",
+      "21.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.39 с"
+      "Attack interval",
+      "1.39 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.89 с"
+      "Shadow Word: Pain tick",
+      "0.89 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8912,7 +8912,7 @@
       267.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       198.7
      ],
      [
@@ -8920,22 +8920,22 @@
       121.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       73.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Void Rift"
+      "pre",
+      "Diamond Ring → bind Void Rift"
      ],
      [
       "0.00",
@@ -8996,19 +8996,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "255"
      ],
      [
-      "Сила",
+      "Strength",
       "37"
      ],
      [
-      "Ловкость",
+      "Agility",
       "32"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "210.2"
      ],
      [
@@ -9020,23 +9020,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9048,39 +9048,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2360"
      ],
      [
-      "Реген маны",
-      "21.36/с"
+      "Mana regen",
+      "21.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.25 с"
+      "Attack interval",
+      "1.25 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9088,7 +9088,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Void Rift"
      ]
     ],
@@ -9206,21 +9206,21 @@
       127.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       120.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       70.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -9282,19 +9282,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "221"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "184.8"
      ],
      [
@@ -9306,23 +9306,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "53.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9334,39 +9334,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2122"
      ],
      [
-      "Реген маны",
-      "18.64/с"
+      "Mana regen",
+      "18.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.57 с"
+      "Attack interval",
+      "1.57 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.80 с"
+      "Shadow Word: Pain tick",
+      "0.80 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9480,7 +9480,7 @@
       228.1
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       211.9
      ],
      [
@@ -9488,21 +9488,21 @@
       114.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       110.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       86.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
@@ -9580,19 +9580,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "165.2"
      ],
      [
@@ -9604,23 +9604,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "45.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "85.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9632,39 +9632,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2024"
      ],
      [
-      "Реген маны",
-      "17.52/с"
+      "Mana regen",
+      "17.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.69 с"
+      "Shadow Word: Pain tick",
+      "0.69 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -9778,7 +9778,7 @@
       262.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       154.0
      ],
      [
@@ -9786,17 +9786,17 @@
       132.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       70.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -9858,19 +9858,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "250"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "197.5"
      ],
      [
@@ -9882,23 +9882,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "85.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -9910,39 +9910,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2325"
      ],
      [
-      "Реген маны",
-      "20.96/с"
+      "Mana regen",
+      "20.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10056,7 +10056,7 @@
       344.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       185.7
      ],
      [
@@ -10064,17 +10064,17 @@
       132.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       112.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -10136,19 +10136,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "301"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "253.8"
      ],
      [
@@ -10160,23 +10160,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "53.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10188,39 +10188,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2682"
      ],
      [
-      "Реген маны",
-      "25.04/с"
+      "Mana regen",
+      "25.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.31 с"
+      "Attack interval",
+      "1.31 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.79 с"
+      "Shadow Word: Pain tick",
+      "0.79 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.360"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10338,7 +10338,7 @@
       251.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       138.1
      ],
      [
@@ -10346,17 +10346,17 @@
       126.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       72.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -10418,19 +10418,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "219"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "183.2"
      ],
      [
@@ -10442,23 +10442,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "11.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10470,39 +10470,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2108"
      ],
      [
-      "Реген маны",
-      "18.48/с"
+      "Mana regen",
+      "18.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.39 с"
+      "Attack interval",
+      "1.39 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.90 с"
+      "Shadow Word: Pain tick",
+      "0.90 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10616,7 +10616,7 @@
       270.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       147.2
      ],
      [
@@ -10624,17 +10624,17 @@
       135.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       79.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -10696,19 +10696,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "224"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "40"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "187.0"
      ],
      [
@@ -10720,23 +10720,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -10748,39 +10748,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2143"
      ],
      [
-      "Реген маны",
-      "18.88/с"
+      "Mana regen",
+      "18.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.51 с"
+      "Attack interval",
+      "1.51 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10894,7 +10894,7 @@
       283.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       135.1
      ],
      [
@@ -10902,17 +10902,17 @@
       130.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       78.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -10974,19 +10974,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "265"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "40"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "208.8"
      ],
      [
@@ -10998,23 +10998,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11026,39 +11026,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2430"
      ],
      [
-      "Реген маны",
-      "22.16/с"
+      "Mana regen",
+      "22.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.51 с"
+      "Attack interval",
+      "1.51 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11172,7 +11172,7 @@
       248.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       167.5
      ],
      [
@@ -11180,17 +11180,17 @@
       137.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       71.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -11252,19 +11252,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "209"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "175.8"
      ],
      [
@@ -11276,23 +11276,23 @@
       "20"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "85.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11304,39 +11304,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2038"
      ],
      [
-      "Реген маны",
-      "17.68/с"
+      "Mana regen",
+      "17.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11446,7 +11446,7 @@
       598.6
      ],
      [
-      "Всплеск огня",
+      "Fire splash",
       265.9
      ],
      [
@@ -11454,7 +11454,7 @@
       251.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       169.0
      ],
      [
@@ -11462,17 +11462,17 @@
       109.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       59.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.3
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Fire"
      ],
      [
@@ -11534,19 +11534,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "260"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "214.0"
      ],
      [
@@ -11558,23 +11558,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "59.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11586,39 +11586,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2395"
      ],
      [
-      "Реген маны",
-      "21.76/с"
+      "Mana regen",
+      "21.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.340"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ],
      [
@@ -11734,7 +11734,7 @@
       223.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       163.5
      ],
      [
@@ -11742,7 +11742,7 @@
       120.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       44.3
      ]
     ],
@@ -11846,19 +11846,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "186"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "149.5"
      ],
      [
@@ -11870,23 +11870,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "10.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -11898,39 +11898,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2327"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.82 с"
+      "Attack interval",
+      "1.82 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.74 с"
+      "Shadow Word: Pain tick",
+      "0.74 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "1.50 с"
+      "Flat cooldown reduction",
+      "1.50 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12044,15 +12044,15 @@
       125.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       113.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       94.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.9
      ]
     ],
@@ -12132,19 +12132,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "198"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "158.5"
      ],
      [
@@ -12156,23 +12156,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12184,39 +12184,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2161"
      ],
      [
-      "Реген маны",
-      "16.80/с"
+      "Mana regen",
+      "16.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12330,15 +12330,15 @@
       123.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       106.8
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       96.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
@@ -12418,19 +12418,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -12442,23 +12442,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12470,39 +12470,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2070"
      ],
      [
-      "Реген маны",
-      "16.40/с"
+      "Mana regen",
+      "16.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.83 с"
+      "Shadow Word: Pain tick",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12616,15 +12616,15 @@
       124.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       91.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
@@ -12708,19 +12708,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "186"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "149.5"
      ],
      [
@@ -12732,23 +12732,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -12760,39 +12760,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2077"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.74 с"
+      "Shadow Word: Pain tick",
+      "0.74 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12906,15 +12906,15 @@
       114.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       111.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       82.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.0
      ]
     ],
@@ -12994,19 +12994,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "210"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "167.5"
      ],
      [
@@ -13018,23 +13018,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "23.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13046,39 +13046,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2045"
      ],
      [
-      "Реген маны",
-      "18.40/с"
+      "Mana regen",
+      "18.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.81 с"
+      "Shadow Word: Pain tick",
+      "0.81 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13188,7 +13188,7 @@
       225.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.0
      ],
      [
@@ -13196,11 +13196,11 @@
       110.3
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       94.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
@@ -13280,19 +13280,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "197"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "157.8"
      ],
      [
@@ -13304,23 +13304,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13332,39 +13332,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2154"
      ],
      [
-      "Реген маны",
-      "16.72/с"
+      "Mana regen",
+      "16.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13478,15 +13478,15 @@
       120.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       106.8
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       89.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
@@ -13566,19 +13566,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -13590,23 +13590,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13618,39 +13618,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2170"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13764,15 +13764,15 @@
       116.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       98.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       97.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.0
      ]
     ],
@@ -13852,19 +13852,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "160.0"
      ],
      [
@@ -13876,23 +13876,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -13904,39 +13904,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.83 с"
+      "Shadow Word: Pain tick",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14046,7 +14046,7 @@
       219.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       116.9
      ],
      [
@@ -14054,11 +14054,11 @@
       111.1
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       96.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.1
      ]
     ],
@@ -14138,19 +14138,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "177"
      ],
      [
-      "Сила",
+      "Strength",
       "29"
      ],
      [
-      "Ловкость",
+      "Agility",
       "30"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "154.8"
      ],
      [
@@ -14162,23 +14162,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14190,39 +14190,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2079"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14340,15 +14340,15 @@
       100.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       96.1
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       86.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.8
      ]
     ],
@@ -14428,19 +14428,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "184"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.0"
      ],
      [
@@ -14452,23 +14452,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14480,39 +14480,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2063"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14626,15 +14626,15 @@
       121.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       99.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       90.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.1
      ]
     ],
@@ -14714,19 +14714,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "172"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.0"
      ],
      [
@@ -14738,23 +14738,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "22.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "48.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -14766,39 +14766,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2079"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.35 с"
+      "Attack interval",
+      "1.35 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.82 с"
+      "Shadow Word: Pain tick",
+      "0.82 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14908,7 +14908,7 @@
       209.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       126.5
      ],
      [
@@ -14916,11 +14916,11 @@
       115.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       107.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.6
      ]
     ],
@@ -15000,19 +15000,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "187"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "150.2"
      ],
      [
@@ -15024,23 +15024,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "42.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15052,39 +15052,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2084"
      ],
      [
-      "Реген маны",
-      "15.92/с"
+      "Mana regen",
+      "15.92/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.41 с"
+      "Attack interval",
+      "1.41 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15198,15 +15198,15 @@
       125.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       91.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
@@ -15290,19 +15290,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -15314,23 +15314,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15342,39 +15342,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2070"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15488,15 +15488,15 @@
       114.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       111.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       79.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.0
      ]
     ],
@@ -15576,19 +15576,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "209"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "166.8"
      ],
      [
@@ -15600,23 +15600,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15628,39 +15628,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2038"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15774,15 +15774,15 @@
       124.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       100.7
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       90.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.1
      ]
     ],
@@ -15866,19 +15866,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "183"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "147.2"
      ],
      [
@@ -15890,23 +15890,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "29.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "38.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -15918,39 +15918,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2156"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16060,7 +16060,7 @@
       206.9
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       135.2
      ],
      [
@@ -16068,11 +16068,11 @@
       110.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       101.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
@@ -16152,19 +16152,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -16176,23 +16176,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "40.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16204,39 +16204,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2170"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.43 с"
+      "Attack interval",
+      "1.43 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.86 с"
+      "Shadow Word: Pain tick",
+      "0.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16346,7 +16346,7 @@
       177.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       116.9
      ],
      [
@@ -16354,11 +16354,11 @@
       109.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       93.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.2
      ]
     ],
@@ -16434,19 +16434,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "195"
      ],
      [
-      "Сила",
+      "Strength",
       "49"
      ],
      [
-      "Ловкость",
+      "Agility",
       "50"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "156.2"
      ],
      [
@@ -16458,23 +16458,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "50.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16486,39 +16486,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2240"
      ],
      [
-      "Реген маны",
-      "16.56/с"
+      "Mana regen",
+      "16.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.86 с"
+      "Shadow Word: Pain tick",
+      "0.86 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16628,7 +16628,7 @@
       232.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       118.0
      ],
      [
@@ -16636,11 +16636,11 @@
       105.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       79.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       8.3
      ]
     ],
@@ -16720,19 +16720,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "202"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "55"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "173.5"
      ],
      [
@@ -16744,23 +16744,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "15.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "58.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -16772,39 +16772,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2054"
      ],
      [
-      "Реген маны",
-      "17.76/с"
+      "Mana regen",
+      "17.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.87 с"
+      "Shadow Word: Pain tick",
+      "0.87 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16918,15 +16918,15 @@
       116.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       98.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       90.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.0
      ]
     ],
@@ -17006,19 +17006,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "24"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "160.0"
      ],
      [
@@ -17030,23 +17030,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17058,39 +17058,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.83 с"
+      "Shadow Word: Pain tick",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17204,15 +17204,15 @@
       116.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       98.0
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       90.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.0
      ]
     ],
@@ -17292,19 +17292,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "200"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "160.0"
      ],
      [
@@ -17316,23 +17316,23 @@
       "10"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17344,39 +17344,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1975"
      ],
      [
-      "Реген маны",
-      "17.60/с"
+      "Mana regen",
+      "17.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.37 с"
+      "Attack interval",
+      "1.37 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.83 с"
+      "Shadow Word: Pain tick",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17492,17 +17492,17 @@
       138.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       124.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       84.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -17584,19 +17584,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "203"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "162.2"
      ],
      [
@@ -17608,23 +17608,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "27.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17636,39 +17636,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2596"
      ],
      [
-      "Реген маны",
-      "18.00/с"
+      "Mana regen",
+      "18.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.57 с"
+      "Attack interval",
+      "1.57 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.75 с"
+      "Shadow Word: Pain tick",
+      "0.75 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -17790,21 +17790,21 @@
       121.4
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       119.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       80.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -17882,19 +17882,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "182"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "146.5"
      ],
      [
@@ -17906,23 +17906,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -17934,39 +17934,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2199"
      ],
      [
-      "Реген маны",
-      "16.32/с"
+      "Mana regen",
+      "16.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.84 с"
+      "Shadow Word: Pain tick",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -18080,7 +18080,7 @@
       225.3
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       132.5
      ],
      [
@@ -18088,17 +18088,17 @@
       126.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       92.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -18176,19 +18176,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "167"
      ],
      [
-      "Сила",
+      "Strength",
       "45"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "135.2"
      ],
      [
@@ -18200,23 +18200,23 @@
       "50"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -18228,39 +18228,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2094"
      ],
      [
-      "Реген маны",
-      "15.12/с"
+      "Mana regen",
+      "15.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.45 с"
+      "Attack interval",
+      "1.45 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.76 с"
+      "Shadow Word: Pain tick",
+      "0.76 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -18374,7 +18374,7 @@
       294.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       155.5
      ],
      [
@@ -18382,17 +18382,17 @@
       129.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       116.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -18454,19 +18454,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "246"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "212.5"
      ],
      [
@@ -18478,23 +18478,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -18506,39 +18506,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2647"
      ],
      [
-      "Реген маны",
-      "21.44/с"
+      "Mana regen",
+      "21.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.29 с"
+      "Attack interval",
+      "1.29 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.84 с"
+      "Shadow Word: Pain tick",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.240"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -18656,21 +18656,21 @@
       130.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       117.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       107.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       7.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -18732,19 +18732,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "165.2"
      ],
      [
@@ -18756,23 +18756,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "18.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -18784,39 +18784,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2374"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.85 с"
+      "Shadow Word: Pain tick",
+      "0.85 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -18930,7 +18930,7 @@
       228.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       125.1
      ],
      [
@@ -18938,11 +18938,11 @@
       118.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       80.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       5.7
      ]
     ],
@@ -19026,19 +19026,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "191"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "40"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "153.2"
      ],
      [
@@ -19050,23 +19050,23 @@
       "50"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "46.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -19078,39 +19078,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2262"
      ],
      [
-      "Реген маны",
-      "17.04/с"
+      "Mana regen",
+      "17.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.64 с"
+      "Attack interval",
+      "1.64 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.83 с"
+      "Shadow Word: Pain tick",
+      "0.83 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -19220,7 +19220,7 @@
       239.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       163.7
      ],
      [
@@ -19228,17 +19228,17 @@
       125.2
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       108.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -19300,19 +19300,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "205"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "172.8"
      ],
      [
@@ -19324,23 +19324,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "19.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -19352,39 +19352,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2360"
      ],
      [
-      "Реген маны",
-      "18.16/с"
+      "Mana regen",
+      "18.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.84 с"
+      "Shadow Word: Pain tick",
+      "0.84 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.220"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -19502,17 +19502,17 @@
       134.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       105.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       72.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -19586,19 +19586,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "207"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "25"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "165.2"
      ],
      [
@@ -19610,23 +19610,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "25.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -19638,39 +19638,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2624"
      ],
      [
-      "Реген маны",
-      "18.32/с"
+      "Mana regen",
+      "18.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.92 с"
+      "Attack interval",
+      "1.92 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.80 с"
+      "Shadow Word: Pain tick",
+      "0.80 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -19784,7 +19784,7 @@
       220.6
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       122.8
      ],
      [
@@ -19792,17 +19792,17 @@
       121.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       87.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -19880,19 +19880,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "164"
      ],
      [
-      "Сила",
+      "Strength",
       "30"
      ],
      [
-      "Ловкость",
+      "Agility",
       "31"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "133.0"
      ],
      [
@@ -19904,23 +19904,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "55.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -19932,39 +19932,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2073"
      ],
      [
-      "Реген маны",
-      "14.88/с"
+      "Mana regen",
+      "14.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.54 с"
+      "Attack interval",
+      "1.54 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.78 с"
+      "Shadow Word: Pain tick",
+      "0.78 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -20078,7 +20078,7 @@
       220.5
      ],
      [
-      "Shadow Word: Pain (удар при обновлении)",
+      "Shadow Word: Pain (refresh hit)",
       122.9
      ],
      [
@@ -20086,17 +20086,17 @@
       121.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       93.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       6.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -20174,19 +20174,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "157"
      ],
      [
-      "Сила",
+      "Strength",
       "35"
      ],
      [
-      "Ловкость",
+      "Agility",
       "36"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.8"
      ],
      [
@@ -20198,23 +20198,23 @@
       "41"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "25.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "57.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "0%"
      ],
      [
@@ -20226,39 +20226,39 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "2089"
      ],
      [
-      "Реген маны",
-      "14.32/с"
+      "Mana regen",
+      "14.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.52 с"
+      "Attack interval",
+      "1.52 s"
      ],
      [
-      "Тик Shadow Word: Pain",
-      "0.80 с"
+      "Shadow Word: Pain tick",
+      "0.80 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [

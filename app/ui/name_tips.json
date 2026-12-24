@@ -12,7 +12,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -28,7 +28,7 @@
 "Venomous Axes",
 "Type: |cff999999N/A|r\nEach attack applies |cff9482c9Venomous Axes|r for |cffffcc004|r seconds, which causes the target to take damage |cffcd7004(+15% of Damage)|r each second. |cff9482c9Venomous Axes|r have |cff33937fchance|r equal to your Critical Strike chance to deal |cffffcc0050%|r more damage |cffcd7004(+100% of Critical Damage)|r. While in |cfff6b687Fury Specialization|r, each tick has |cff33937f33%|r chance to |cfff6a002Taunt|r the target for |cffffcc001|r second.\n\nAdditionally, each tick has |cff33937f2%|r chance to affect the target with |cff9482c9Surge of Toxins|r for |cffffcc005|r seconds. Attacking a unit affected by |cff9482c9Surge of Toxins|r consumes the debuff, dealing |cffffcc0015|r damage per Hero Level |cffcd7004(+250% of Agility)|r.\n\nPeriodic Damage: |cffffcc0010/20/30/40|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
@@ -58,7 +58,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -66,7 +66,7 @@
 "Unholy Fury",
 "Type: |cff0099ffMagical|r\nUnleashes coils of death that deal damage |cffcd7004(+5% of maximum Health)|r to nearby enemies and apply |cff9482c9Outbreak|r for |cffffcc008|r seconds which deals damage |cffcd7004(+0,8% of maximum Health)|r every |cffffcc001,25|r seconds and reduces Attack Damage. Enemies hit will get |cfff6a002Taunted|r for |cffffcc006|r seconds.\n\nInstant Damage: |cffffcc0050|r\nOutbreak Damage: |cffffcc005|r\nAttack Damage Reduction: |cffffcc0012%|r\n\nHealth Cost: |cffc41e3b15% of Current Health|r\n|cfff58cbaCooldown:|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
@@ -112,7 +112,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -124,7 +124,7 @@
 "Throw Glaive",
 "Critical Strikes from |cffff3535Basic Attacks|r have |cff33937f50%|r chance and |cffe74d3eEye Beam|r’s |cff4fe41dChaos|r damage has |cff33937f20%|r chance to hurl a glaive at a random nearby enemy, dealing |cffffcc0015|r |cff4fe41dChaos|r attack damage |cffcd7004(+40% of Damage)|r that bounces once for |cffffcc0050%|r of the damage."
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
@@ -142,11 +142,11 @@
 "Burnout",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Dealing damage from any source has |cff33937f1%|r chance to hurl |cffe74d3eBurnout|r at the target that deals |cffffcc0040%|r damage as |cffc9368aAttrition|r damage.\n\n|cffffcc00Active:|r Hurls a pair of flame orbs at a targeted location, each dealing |cffffcc0025|r damage |cffcd7004(+120% of Strength)|r. While in |cfff6b687Obsidian Specialization|r enemies hit will also get |cfff6a002Taunted|r for |cffffcc003|r seconds.\n\n|cffc79c6eDragon Form|r: Cooldown is reduced by |cffffcc002|r seconds.\n\n|cfff58cbaCooldown:|r"
 ],
-"Burnout (крит, Blazing Strikes)": [
+"Burnout (crit, Blazing Strikes)": [
 "Burnout",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Dealing damage from any source has |cff33937f1%|r chance to hurl |cffe74d3eBurnout|r at the target that deals |cffffcc0040%|r damage as |cffc9368aAttrition|r damage.\n\n|cffffcc00Active:|r Hurls a pair of flame orbs at a targeted location, each dealing |cffffcc0025|r damage |cffcd7004(+120% of Strength)|r. While in |cfff6b687Obsidian Specialization|r enemies hit will also get |cfff6a002Taunted|r for |cffffcc003|r seconds.\n\n|cffc79c6eDragon Form|r: Cooldown is reduced by |cffffcc002|r seconds.\n\n|cfff58cbaCooldown:|r"
 ],
-"Burnout (пассив)": [
+"Burnout (passive)": [
 "Burnout",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Dealing damage from any source has |cff33937f1%|r chance to hurl |cffe74d3eBurnout|r at the target that deals |cffffcc0040%|r damage as |cffc9368aAttrition|r damage.\n\n|cffffcc00Active:|r Hurls a pair of flame orbs at a targeted location, each dealing |cffffcc0025|r damage |cffcd7004(+120% of Strength)|r. While in |cfff6b687Obsidian Specialization|r enemies hit will also get |cfff6a002Taunted|r for |cffffcc003|r seconds.\n\n|cffc79c6eDragon Form|r: Cooldown is reduced by |cffffcc002|r seconds.\n\n|cfff58cbaCooldown:|r"
 ],
@@ -154,7 +154,7 @@
 "Cleansing Fire",
 "Type: |cff00cc33Healing|r\n|cffffcc00Passive:|r\n|cffffcc00•|r Dealing damage from any source has |cff33937f2,5%|r chance to restore |cffffcc0010%|r of the active effect's healing to the most wounded allied Hero. This cannot trigger on-heal effects.\n|cffffcc00•|r Restoring health with a |cff00cc33Healing|r Type effect has |cff33937f10%|r chance to cause |cff9482c9Cleansing Fire|r's total damage as |cffc9368aAttrition|r damage to a random nearby enemy.\n\n|cffffcc00Active:|r Engulf a targeted area of |cffffcc00250|r range with flames of life, restoring |cffffcc0080|r health |cffcd7004(+10% of maximum Health)|r to allies and applies |cff9482c9Cleansing Fire|r on enemies for |cffffcc004|r seconds which causes |cffffcc007|r damage |cffcd7004(+1% of maximum Health)|r each second. Units within |cffffcc00100|r range of the center or targets with |cff9482c9Lifebinder|r will recieve |cffffcc0050%|r more healing from this effect and will have all of their debuffs removed.\n\n|cffc79c6eDragon Form|r: The area of effect is increased by |cffffcc00100|r and units receive bonus healing and debuff removal regardless of distance from the center.\n\n|cfff58cbaCooldown:|r"
 ],
-"Cleansing Fire (от лечения)": [
+"Cleansing Fire (from healing)": [
 "Cleansing Fire",
 "Type: |cff00cc33Healing|r\n|cffffcc00Passive:|r\n|cffffcc00•|r Dealing damage from any source has |cff33937f2,5%|r chance to restore |cffffcc0010%|r of the active effect's healing to the most wounded allied Hero. This cannot trigger on-heal effects.\n|cffffcc00•|r Restoring health with a |cff00cc33Healing|r Type effect has |cff33937f10%|r chance to cause |cff9482c9Cleansing Fire|r's total damage as |cffc9368aAttrition|r damage to a random nearby enemy.\n\n|cffffcc00Active:|r Engulf a targeted area of |cffffcc00250|r range with flames of life, restoring |cffffcc0080|r health |cffcd7004(+10% of maximum Health)|r to allies and applies |cff9482c9Cleansing Fire|r on enemies for |cffffcc004|r seconds which causes |cffffcc007|r damage |cffcd7004(+1% of maximum Health)|r each second. Units within |cffffcc00100|r range of the center or targets with |cff9482c9Lifebinder|r will recieve |cffffcc0050%|r more healing from this effect and will have all of their debuffs removed.\n\n|cffc79c6eDragon Form|r: The area of effect is increased by |cffffcc00100|r and units receive bonus healing and debuff removal regardless of distance from the center.\n\n|cfff58cbaCooldown:|r"
 ],
@@ -182,21 +182,21 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
 },
 "druid": {
-"Diamond Ring → привязка Mass Entanglement": [
+"Diamond Ring → bind Mass Entanglement": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Starfire": [
+"Diamond Ring → bind Starfire": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
@@ -224,7 +224,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -236,7 +236,7 @@
 "Wisp Guardian",
 "Type: |cff0099ffMagical|r, |cff00cc33Healing|r\nSends forth a Wisp to surround a targeted unit for |cffffcc008|r seconds. The targeted unit is affected differently based on its allegiance to the Druid:\n\n|cffffcc00Ally:|r The target gains |cffffcc0015%|r Movement Speed, its spellcasts refund |cffffcc0010%|r of their mana costs and it restores |cffffcc0030|r health |cffcd7004(+50% of Intelligence)|r whenever the Druid casts a spell.\n\n|cffffcc00Enemy:|r The target's Armor is reduced by |cffffcc003|r and takes |cffffcc0030|r damage |cffcd7004(+10% of maximum Mana)|r whenever the Druid casts a spell."
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
@@ -262,7 +262,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -284,7 +284,7 @@
 "Serpent Sting",
 "Type: |cffff8000Physical|r\nShoots an arrow coated in serpent venom that deals damage |cffcd7004(+85% of Damage) (+40% of Agility)|r and applies |cff9482c9Serpent Sting|r for |cffffcc0010|r seconds, which deals damage |cffcd7004(+10% of Damage)|r each second and causes attacks of the Hunter and her summons against affected enemies to ignore armor. The periodic damage is registered as |cffd56262Pet|r damage while in |cfff6b687Beast Mastery Specialization|r.\n\nInstant Damage: |cffffcc0085|r\nPeriodic Damage: |cffffcc005|r\nIgnored Armor: |cffffcc004|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Serpent Sting (тики)": [
+"Serpent Sting (ticks)": [
 "Serpent Sting",
 "Type: |cffff8000Physical|r\nShoots an arrow coated in serpent venom that deals damage |cffcd7004(+85% of Damage) (+40% of Agility)|r and applies |cff9482c9Serpent Sting|r for |cffffcc0010|r seconds, which deals damage |cffcd7004(+10% of Damage)|r each second and causes attacks of the Hunter and her summons against affected enemies to ignore armor. The periodic damage is registered as |cffd56262Pet|r damage while in |cfff6b687Beast Mastery Specialization|r.\n\nInstant Damage: |cffffcc0085|r\nPeriodic Damage: |cffffcc005|r\nIgnored Armor: |cffffcc004|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -300,11 +300,11 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
@@ -318,27 +318,27 @@
 "Blizzard",
 "Type: |cff0099ffMagical|r\nCauses ice shards to pelt a targeted area for |cffffcc005|r seconds, dealing |cffffcc005|r damage |cffcd7004(+50% of Intelligence)|r each second and |cff9482c9Chilling|r enemies hit for |cffffcc003|r seconds and causes their next attack to deal |cffffcc0010|r less damage |cffcd7004(+1% of maximum Mana)|r. Wave interval and number of waves scale with Haste. Only one |cffe74d3eBlizzard|r can be up at a time."
 ],
-"Diamond Ring → привязка Arcane Blast": [
+"Diamond Ring → bind Arcane Blast": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Blizzard": [
+"Diamond Ring → bind Blizzard": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Evocation": [
+"Diamond Ring → bind Evocation": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Hydra": [
+"Diamond Ring → bind Hydra": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Living Bomb": [
+"Diamond Ring → bind Living Bomb": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Ring of Frost": [
+"Diamond Ring → bind Ring of Frost": [
 "Diamond Ring",
 "|cff81f3ceShop Item|r\n+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
@@ -378,7 +378,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -390,19 +390,19 @@
 "Thunder",
 "|cfff1ae6bOffensive Glyph|r\nYour spellcasts have |cff33937f18%|r chance to call down lightnings that deal |cffffcc0035|r |cffcd7004(+200% of Primary Attribute)|r to enemy units within |cffffcc00600|r range."
 ],
-"Взрыв Living Bomb": [
+"Living Bomb explosion": [
 "Living Bomb",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Targeting a unit already affected by |cff9482c9Living Bomb|r will cause a |cffe74d3eFire Bomb|r at the target that deals instant damage |cffcd7004(+100% of Intelligence)|r to all nearby enemies.\n\n|cffffcc00Active:|r Applies |cff9482c9Living Bomb|r on a targeted enemy unit for |cffffcc008|r seconds, causing it to take damage |cffcd7004(+12% of Intelligence)|r once every |cffffcc000,75|r seconds. Each tick has chance to burst with fire, also dealing the damage to enemies within |cffffcc00200|r range.\n\nPeriodic Damage: |cffffcc0010/15/20/25|r\nBurst Chance: |cff33937f15%/20%/25%/30%|r\nFire Bomb Damage: |cffffcc0040/80/120/160|r\n\nMana: |cff51a8ff30/60/90/120|r\n|cfff58cbaCooldown: 8.0|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ],
-"Клив Hydra": [
+"Hydra cleave": [
 "Hydra",
 "Type: |cffd56262Summoning|r\n|cffffcc00Passive:|r The Attack Speed stat now affects |cffabd473Hydras|r at |cffffcc0075%|r effectiveness instead of the Mage’s attack cooldown.\n\n|cffffcc00Active:|r Spawns three immobile flame |cffabd473Hydras|r at a targeted point for |cffffcc0010|r seconds. Each |cffabd473Hydra|r has |cffffcc005|r |cff3333ffMagic|r Attack Damage |cffcd7004(+40% of Intelligence)|r which cleaves for |cffffcc0020%|r of damage dealt within |cffffcc00200|r range, and |cffffcc00150|r Health |cffcd7004(+30% of maximum Health) (+15% of maximum Mana)|r."
 ],
-"Удар тьмы": [
+"Dark strike": [
 "Sinister Deathblade",
 "+20% Attack Speed\n+10 Damage\n+5% Haste\n|cff5ddf26Equip: Your attacks have |r|cff33937f6%|r|cff5ddf26 chance to stab the target with darkness, dealing Attrition damage equal to 150% of your Attack Damage. This effect is registered as a Chaos type basic attack. As such it gains all benefits of basic attacks.|r\n|cff5ddf26Equip: You take 20% more |r|cff83d5fcSpell|r|cff5ddf26 damage.|r"
 ]
@@ -420,7 +420,7 @@
 "Fortifying Brew",
 "Type: |cff999999N/A|r\n|cffffcc00Celestial Attack (Niuzao)|r: While in |cfff6b687Brewmaster Specialization|r, each attack grants |cffffcc0050%|r of this ability’s passive evasion, until the Monk evades.\n\n|cffffcc00Passive:|r Grants chance |cffcd7004(+10% of Agility)|r to evade incoming attacks.\n\n|cffffcc00Active:|r Grants you |cff9482c9Fortifying Brew|r for |cffffcc004|r seconds, which increases the effectiveness of this ability's passive effect by |cffffcc0050%|r multiplicatively. Enemies within |cffffcc00400|r range will also get |cfff6a002Taunted|r for |cffffcc004|r seconds. In addition, the Monk’s next |cffff3535Basic Attack|r will trigger an additional attack that causes damage |cffcd7004(+50% of Damage)|r.\n\nEvasion Chance: |cffffcc006%|r\nExtra Attack Damage: |cffffcc0025|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Fortifying Brew (удар)": [
+"Fortifying Brew (hit)": [
 "Fortifying Brew",
 "Type: |cff999999N/A|r\n|cffffcc00Celestial Attack (Niuzao)|r: While in |cfff6b687Brewmaster Specialization|r, each attack grants |cffffcc0050%|r of this ability’s passive evasion, until the Monk evades.\n\n|cffffcc00Passive:|r Grants chance |cffcd7004(+10% of Agility)|r to evade incoming attacks.\n\n|cffffcc00Active:|r Grants you |cff9482c9Fortifying Brew|r for |cffffcc004|r seconds, which increases the effectiveness of this ability's passive effect by |cffffcc0050%|r multiplicatively. Enemies within |cffffcc00400|r range will also get |cfff6a002Taunted|r for |cffffcc004|r seconds. In addition, the Monk’s next |cffff3535Basic Attack|r will trigger an additional attack that causes damage |cffcd7004(+50% of Damage)|r.\n\nEvasion Chance: |cffffcc006%|r\nExtra Attack Damage: |cffffcc0025|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -428,7 +428,7 @@
 "Power Strike",
 "Type: |cff0099ffMagical|r\n|cffffcc00Celestial Attack (Xuen)|r: While in |cfff6b687Windwalker Specialization|r, each attack causes damage equal to |cffffcc0015%|r of the active effect's damage.\n\n|cffffcc00Active|r: Causes the next attack to slam the target, dealing damage |cffcd7004(+100% of Strength)|r and |cff9482c9Stuns|r the target for |cffffcc001|r second. Each point of Agility increases the damage dealt by |cffffcc000,5%|r. The target will also get |cfff6a002Taunted|r for |cffffcc003|r seconds.\n\nDamage: |cffffcc0060|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Power Strike (WW-повтор)": [
+"Power Strike (WW repeat)": [
 "Power Strike",
 "Type: |cff0099ffMagical|r\n|cffffcc00Celestial Attack (Xuen)|r: While in |cfff6b687Windwalker Specialization|r, each attack causes damage equal to |cffffcc0015%|r of the active effect's damage.\n\n|cffffcc00Active|r: Causes the next attack to slam the target, dealing damage |cffcd7004(+100% of Strength)|r and |cff9482c9Stuns|r the target for |cffffcc001|r second. Each point of Agility increases the damage dealt by |cffffcc000,5%|r. The target will also get |cfff6a002Taunted|r for |cffffcc003|r seconds.\n\nDamage: |cffffcc0060|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -440,7 +440,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -452,13 +452,13 @@
 "Celestial Wrath",
 "Type: |cff0099ffMagical|r\nInvokes the wrath of a different Celestial based on current |cfff6b687Specialization|r:\n\n|cfff6b687Windwalker|r: Invokes |cffffcc00Wrath of Xuen|r, causing the next attack to deal |cffffcc0020|r damage |cffcd7004(+100% of Strength)|r to all enemies within |cffffcc00250|r range. The damage dealt is increased by additional amount equal to |cffffcc0050%|r of the damage dealt by the attack.\n\n|cfff6b687Brewmaster|r: Invokes |cffffcc00Wrath of Niuzao|r, clearing |cffffcc0040%|r of all |cffeee0aaStaggered|r damage and grants |cffffcc0010|r bonus Armor. Getting attacked reduces the bonus by |cffffcc001|r, but the reduction cannot occur more than once every |cffffcc000,5|r seconds.\n\n|cfff6b687Mistweaver|r: Invokes |cffffcc00Wrath of Yu’lon|r, causing Yu’lon to emerge at the targeted location, healing allies within |cffffcc00250|r range for |cffffcc0030|r |cffcd7004(+150% of Strength) (+200% of Intelligence)|r.\n\n|cfff58cbaCooldown:|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
 },
 "necromancer": {
-"Bloody Scythe (взрыв)": [
+"Bloody Scythe (explosion)": [
 "Bloody Scythe",
 "|cffe74d3eGrim Scythe|r's active effect has |cff33937f60%|r chance to trigger |cffe74d3eCorpse Explosion|r's passive effect at a random damaged enemy."
 ],
@@ -466,7 +466,7 @@
 "Corpse Explosion",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Dealing damage from any source has |cff33937f1,5%|r chance to cause the body of the target to explode in blood and gore, dealing |cffc9368aAttrition|r damage |cffcd7004(+35% of Intelligence) (+1% of maximum Health)|r to enemies in |cffffcc00350|r range.\n\n|cffffcc00Active:|r Consumes |cffffcc008%|r of the Necromancer's current health to trigger the passive effect |cffffcc003|r times within |cffffcc001,2|r seconds on a targeted enemy.\n\nPassive Damage: |cffffcc0020|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Corpse Explosion (пассив)": [
+"Corpse Explosion (passive)": [
 "Corpse Explosion",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Dealing damage from any source has |cff33937f1,5%|r chance to cause the body of the target to explode in blood and gore, dealing |cffc9368aAttrition|r damage |cffcd7004(+35% of Intelligence) (+1% of maximum Health)|r to enemies in |cffffcc00350|r range.\n\n|cffffcc00Active:|r Consumes |cffffcc008%|r of the Necromancer's current health to trigger the passive effect |cffffcc003|r times within |cffffcc001,2|r seconds on a targeted enemy.\n\nPassive Damage: |cffffcc0020|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -474,7 +474,7 @@
 "Lord of the Dead",
 "|cffe74d3eTombstone|r now also summons a specialist |cffabd473Skeletal Minion|r with |cffffcc0025%|r more Health that gains an ability depending on current |cfff6b687Specialization|r:\n\n- |cfff6b687Bone|r: |cffabd473Skeletal Assassin|r with |cffffcc0050%|r Critical Strike and |cffffcc0015%|r lower attack cooldown.\n\n- |cfff6b687Blood|r: |cffabd473Skeletal Mage|r whose attacks reduce the remaining cooldown of Corpse Explosion by |cffffcc000,5|r seconds.\n\n- |cfff6b687Essence|r: |cffabd473Skeletal Executor|r whose attacks trigger the Necromancer's |cff3333ffMagic|r attack on the target for |cffffcc0075%|r of the damage taken."
 ],
-"Executor (эхо)": [
+"Executor (echo)": [
 "Lord of the Dead",
 "|cffe74d3eTombstone|r now also summons a specialist |cffabd473Skeletal Minion|r with |cffffcc0025%|r more Health that gains an ability depending on current |cfff6b687Specialization|r:\n\n- |cfff6b687Bone|r: |cffabd473Skeletal Assassin|r with |cffffcc0050%|r Critical Strike and |cffffcc0015%|r lower attack cooldown.\n\n- |cfff6b687Blood|r: |cffabd473Skeletal Mage|r whose attacks reduce the remaining cooldown of Corpse Explosion by |cffffcc000,5|r seconds.\n\n- |cfff6b687Essence|r: |cffabd473Skeletal Executor|r whose attacks trigger the Necromancer's |cff3333ffMagic|r attack on the target for |cffffcc0075%|r of the damage taken."
 ],
@@ -482,7 +482,7 @@
 "Grim Scythe",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Each attack of the Necromancer causes damage |cffcd7004(+55% of Intelligence)|r.\n\n|cffffcc00Active:|r Conjures a spectral scythe that deals damage |cffcd7004(+150% of Intelligence) (+4% of maximum Health)|r to all enemies in |cffffcc00430|r range. In addition, all |cffabd473Skeletal Minions|r in range will be affected by the |cff8080c0Spectral Scythe|r buff for |cffffcc004|r seconds, which increases the damage they deal with attacks by amount equal to |cffffcc0015%|r of |cffe74d3eGrim Scythe|r's Passive damage.\n\nPassive Damage: |cffffcc0020|r\nActive Damage: |cffffcc0040|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Grim Scythe (пассив)": [
+"Grim Scythe (passive)": [
 "Grim Scythe",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Each attack of the Necromancer causes damage |cffcd7004(+55% of Intelligence)|r.\n\n|cffffcc00Active:|r Conjures a spectral scythe that deals damage |cffcd7004(+150% of Intelligence) (+4% of maximum Health)|r to all enemies in |cffffcc00430|r range. In addition, all |cffabd473Skeletal Minions|r in range will be affected by the |cff8080c0Spectral Scythe|r buff for |cffffcc004|r seconds, which increases the damage they deal with attacks by amount equal to |cffffcc0015%|r of |cffe74d3eGrim Scythe|r's Passive damage.\n\nPassive Damage: |cffffcc0020|r\nActive Damage: |cffffcc0040|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -494,7 +494,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -506,7 +506,7 @@
 "Tombstone",
 "Type: |cffd56262Summoning|r\nSummons a |cffabd473Tombstone|r at a targeted location that spawns |cffffcc002|r |cffabd473Skeleton Warriors|r and affects enemies within |cffffcc00300|r range with |cff9482c9Crypt Aura|r that reduces their attack damage and causes them to take damage |cffcd7004(+1% of maximum Health) (+1% of maximum Mana)|r every |cffffcc001,5|r seconds. The damage is dealt by the |cffabd473Tombstone|r while in |cfff6b687Bone Specialization|r. Each additional |cffabd473Tombstone|r increases the tick rate by |cffffcc0050%|r. Lasts for |cffffcc0010|r seconds.\n\nAttack Damage Reduction: |cffffcc006|r\nPeriodic Damage: |cffffcc008|r\n\n|cfff58cbaCooldown:|r"
 ],
-"Tombstone (аура)": [
+"Tombstone (aura)": [
 "Tombstone",
 "Type: |cffd56262Summoning|r\nSummons a |cffabd473Tombstone|r at a targeted location that spawns |cffffcc002|r |cffabd473Skeleton Warriors|r and affects enemies within |cffffcc00300|r range with |cff9482c9Crypt Aura|r that reduces their attack damage and causes them to take damage |cffcd7004(+1% of maximum Health) (+1% of maximum Mana)|r every |cffffcc001,5|r seconds. The damage is dealt by the |cffabd473Tombstone|r while in |cfff6b687Bone Specialization|r. Each additional |cffabd473Tombstone|r increases the tick rate by |cffffcc0050%|r. Lasts for |cffffcc0010|r seconds.\n\nAttack Damage Reduction: |cffffcc006|r\nPeriodic Damage: |cffffcc008|r\n\n|cfff58cbaCooldown:|r"
 ],
@@ -514,11 +514,11 @@
 "Transfusion",
 "Type: |cff00cc33Healing|r\n|cffffcc00Passive:|r Taking a |cfffff569Blood Globe|r grants you and allies within |cffffcc00500|r range |cff9482c9Taste of Blood|r which reduces damage taken by |cffffcc0010%|r for |cffffcc006|r seconds.\n\n|cffffcc00Active:|r Consumes |cffffcc0020%|r of the Necromancer's current health to restore |cffffcc00140|r health |cffcd7004(+120% of Intelligence) (+14% of maximum Health) (+10% of target missing Health)|r to a targeted ally and to spawn a |cfffff569Blood Globe|r at the Necromancer. Units affected by |cff9482c9Taste of Blood|r will also be healed for |cffffcc0040%|r of the healing. Consumes no health when targeting self.\n\n|cfff58cbaCooldown:|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ],
-"Скелеты (Raise Dead/Tombstone)": [
+"Skeletons (Raise Dead/Tombstone)": [
 "Tombstone",
 "Type: |cffd56262Summoning|r\nSummons a |cffabd473Tombstone|r at a targeted location that spawns |cffffcc002|r |cffabd473Skeleton Warriors|r and affects enemies within |cffffcc00300|r range with |cff9482c9Crypt Aura|r that reduces their attack damage and causes them to take damage |cffcd7004(+1% of maximum Health) (+1% of maximum Mana)|r every |cffffcc001,5|r seconds. The damage is dealt by the |cffabd473Tombstone|r while in |cfff6b687Bone Specialization|r. Each additional |cffabd473Tombstone|r increases the tick rate by |cffffcc0050%|r. Lasts for |cffffcc0010|r seconds.\n\nAttack Damage Reduction: |cffffcc006|r\nPeriodic Damage: |cffffcc008|r\n\n|cfff58cbaCooldown:|r"
 ]
@@ -544,37 +544,37 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]
 },
 "priest": {
-"Diamond Ring → привязка Divine Image": [
+"Diamond Ring → bind Divine Image": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Mind Spike": [
+"Diamond Ring → bind Mind Spike": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Radiance": [
+"Diamond Ring → bind Radiance": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Renew": [
+"Diamond Ring → bind Renew": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Shadow Word: Pain": [
+"Diamond Ring → bind Shadow Word: Pain": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Void Rift": [
+"Diamond Ring → bind Void Rift": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
@@ -614,7 +614,7 @@
 "Shadow Word: Pain",
 "Type: |cff0099ffMagical|r\nApplies |cff9482c9Shadow Word: Pain|r on a targeted enemy for |cffffcc0010|r seconds, causing it to take |cffffcc0015|r damage |cffcd7004(+30% of Intelligence)|r each second. Haste causes this ability to tick faster. Applying |cff9482c9Shadow Word: Pain|r on an already affected target causes |cffffcc0075|r damage |cffcd7004(+150% of Intelligence)|r."
 ],
-"Shadow Word: Pain (удар при обновлении)": [
+"Shadow Word: Pain (refresh hit)": [
 "Shadow Word: Pain",
 "Type: |cff0099ffMagical|r\nApplies |cff9482c9Shadow Word: Pain|r on a targeted enemy for |cffffcc0010|r seconds, causing it to take |cffffcc0015|r damage |cffcd7004(+30% of Intelligence)|r each second. Haste causes this ability to tick faster. Applying |cff9482c9Shadow Word: Pain|r on an already affected target causes |cffffcc0075|r damage |cffcd7004(+150% of Intelligence)|r."
 ],
@@ -626,7 +626,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|c005ddf26Equip: Your attacks have |cff33937f10%|c005ddf26 chance to strike an additional time.|r\n|c005ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|c005ddf26Equip: Your attacks have |cff33937f10%|c005ddf26 chance to strike an additional time.|r\n|c005ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -638,11 +638,11 @@
 "Void Rift",
 "Type: |cff0099ffMagical|r\nOpens a void rift at a targeted location. After a |cffffcc002|r seconds delay, the rift closes dealing |cffffcc0085|r damage |cffcd7004(+15% of maximum Mana)|r to enemies caught within and pulls them towards the center. Each point of Intelligence increases the damage dealt by |cffffcc000,7%|r."
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "|cff81f3ceShop Item|r\n+15% Attack Speed\n+10% Haste\n+6 All Stats\n|c005ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\n|c00a7a7a4Fire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|c00a7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|c005ddf26Shadow: Attacks ignore 6 of the target's Armor.|r"
 ],
-"Удар тьмы": [
+"Dark strike": [
 "Sinister Deathblade",
 "+20% Attack Speed\n+10 Damage\n+5% Haste\n|cff5ddf26Equip: Your attacks have |r|cff33937f6%|r|cff5ddf26 chance to stab the target with darkness, dealing Attrition damage equal to 150% of your Attack Damage. This effect is registered as a Chaos type basic attack. As such it gains all benefits of basic attacks.|r\n|cff5ddf26Equip: You take 20% more |r|cff83d5fcSpell|r|cff5ddf26 damage.|r"
 ]
@@ -652,15 +652,15 @@
 "Chain Lightning",
 "Type: |cff0099ffMagical|r\n|cffffcc00Passive:|r Attacks have |cff33937f8%|r chance |cffcd7004(+15% of Agility)|r to release a |cffe74d3eLesser Chain Lightning|r that deals |cffffcc0050%|r of the active effect damage and jumps on half the targets.\n\n|cffffcc00Active:|r Causes the next attack within |cffffcc004|r seconds to unleash lightning that jumps between |cffffcc006|r enemy units, dealing damage |cffcd7004(+160% of Intelligence)|r to each.\n\nDamage: |cffffcc0070/140/210/280|r\n\nMana: |cff51a8ff20/40/60/80|r\n|cfff58cbaCooldown: 7.0|r"
 ],
-"Diamond Ring → привязка Chain Lightning": [
+"Diamond Ring → bind Chain Lightning": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Feral Spirit": [
+"Diamond Ring → bind Feral Spirit": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
-"Diamond Ring → привязка Lightning Shield": [
+"Diamond Ring → bind Lightning Shield": [
 "Diamond Ring",
 "+8% Haste\n+8 Mastery\n+7 All Stats\n|cff5ddf26Use: Binds the last spell you've cast to this item. (Cooldown: 30 seconds)|r\n|cff5ddf26Equip: Your bound spell has its base cooldown reduced by 30%.|r"
 ],
@@ -692,7 +692,7 @@
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
-"Sulfuras (удар)": [
+"Sulfuras (hit)": [
 "Sulfuras, Hand of Ragnaros",
 "|cff87ceebBinds to Player|r\n+20 to Primary Attribute\n+28% Attack Speed\n+10 Mastery\n|cff5ddf26Equip: Your attacks have |r|cff33937f10%|r|cff5ddf26 chance to strike an additional time.|r\n|cff5ddf26Equip: Whenever you cast a spell, you ignite your weapon, causing your next attack to splash for amount equal to 100% of your Primary Attribute. This is a Magical Type effect.|r"
 ],
@@ -704,7 +704,7 @@
 "Totemic Call",
 "Type: |cffd56262Summoning|r\nSpawns a totem of a type based on current |cfff6b687Specialization|r and lasts for |cffffcc0012|r seconds.\n\n- |cfff6b687Restoration|r: Summons |cffabd473Stoneskin Totem|r that grants nearby units |cff9482c9Stoneskin Aura|r which reduces all damage taken by |cffffcc004|r |cffcd7004(+6% of Intelligence) (+8% of Strength)|r. |cff9482c9Stoneskin Aura|r can stack. Damage reduction is halved for summons.\n\n- |cfff6b687Elemental|r: Summons |cffabd473Liquid Magma Totem|r that fires bolts of magma at random nearby enemies every |cffffcc001,5|r seconds, each dealing |cffffcc0020|r |cff0099ffMagical|r damage |cffcd7004(+50% of Intelligence) (+100% of Mastery)|r and has |cff33937f50%|r chance to reduce the remaining cooldown of |cffe74d3eLava Burst|r or |cffe74d3eLightning Shield|r, whichever is lower, by |cffffcc000,5|r seconds.\n\n- |cfff6b687Enhancement|r: Summons |cffabd473Stomfury Totem|r which casts a |cffffcc0040%|r weaker |cffe74d3eLesser Chain Lightning|r whenever the Shaman triggers it or casts |cffe74d3eChain Lightning|r."
 ],
-"Всплеск огня": [
+"Fire splash": [
 "Elemental Orb",
 "+15% Attack Speed\n+10% Haste\n+6 All Stats\n|cff5ddf26Use: Switches between 1 of 3 Orb Powers. (Cooldown: 5 seconds)\nFire: Attacks splash for 20 damage and additional 35% of Primary Attribute.|r\n|cffa7a7a4Frost: Attacks Chill the target, reducing its movement speed by 50% and its attack speed by 25% for 4 seconds.|r\n|cffa7a7a4Shadow: Attacks ignore 6 of the target's Armor.|r"
 ]

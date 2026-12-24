@@ -19,21 +19,21 @@ _MEMORY: dict[tuple, tuple[Space, dict]] = {}
 def own_parts(preset: str | None) -> dict[str, tuple[str, ...]]:
     """The run's own changes of the top-N pool: "add:A+B;force:C;ban:D+E" (any of them, in any order).
 
-    add: more items in the pool; force: items every build wears (added when missing); ban: items, talents and glyphs that
-    are left out. Empty for no preset."""
+    add: more items, talents and glyphs in the pool; force: items every build wears (added when missing); ban: items,
+    talents and glyphs that are left out, of the polishing stage too. Empty for no preset."""
     parts: dict[str, tuple[str, ...]] = {}
     if not preset:
         return parts
     for piece in preset.split(";"):
         kind, _, codes = piece.strip().partition(":")
         if kind not in ("add", "force", "ban"):
-            raise RuntimeError(f"нет набора {preset}")
+            raise RuntimeError(f"unknown preset {preset}")
         found = tuple(dict.fromkeys(code for code in codes.split("+") if code))
         if found:
             parts[kind] = tuple(dict.fromkeys(parts.get(kind, ()) + found))
     both = set(parts.get("ban", ())) & (set(parts.get("add", ())) | set(parts.get("force", ())))
     if both:
-        raise RuntimeError("и добавлено, и запрещено: " + ", ".join(sorted(both)))
+        raise RuntimeError("both added and banned: " + ", ".join(sorted(both)))
     return parts
 
 
@@ -49,21 +49,21 @@ def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | 
         return cached
     own = own_parts(preset)
     if own and not top:
-        raise RuntimeError("для add:, force: и ban: нужен top")
+        raise RuntimeError("add:, force: and ban: need top")
     if own.get("force"):
         # top-N pool with these items always worn (farm.forced_pair), e.g. "force:I0BR+I04F"
         from farm.forced_pair import ForcedPieces
 
         forced = own["force"]
         base, items = load(hero, spec, pool, None, top)
-        extra = tuple(code for code in own.get("add", ()) + forced if code not in items)
+        extra = tuple(code for code in own.get("add", ()) + forced if code not in items)  # talents too
         if extra or own.get("ban"):
             base, items = load(hero, spec, pool, own_preset(extra, (), own.get("ban", ())), top)
         space = ForcedPieces(base.pieces, base.talents, base.glyphs, forced=forced,
                              picks_without=base.picks_without, picks_with=base.picks_with,
                              glyph_picks=base.glyph_picks, talent_names=base.talent_names,
                              glyph_names=base.glyph_names)
-        print(f"пространство {hero} {spec} {pool} {preset}: {grouped(space.total)} чанков", flush=True)
+        print(f"space {hero} {spec} {pool} {preset}: {grouped(space.total)} chunks", flush=True)
         _MEMORY[key] = (space, items)
         return space, items
     space, items = _from_disk(hero, spec, pool, preset, top)
@@ -87,7 +87,7 @@ def _from_disk(hero: str, spec: str, pool: str, preset: str | None = None, top: 
             with path.open("rb") as handle:
                 space, stored = pickle.load(handle)
             if isinstance(space, Space) and space.total >= 0:
-                print(f"пространство {hero} {spec} {pool}: {grouped(space.total)} чанков", flush=True)
+                print(f"space {hero} {spec} {pool}: {grouped(space.total)} chunks", flush=True)
                 return space, stored
         except Exception:
             pass
@@ -105,7 +105,7 @@ def _from_disk(hero: str, spec: str, pool: str, preset: str | None = None, top: 
     with tmp.open("wb") as handle:
         pickle.dump((space, items), handle, protocol=pickle.HIGHEST_PROTOCOL)
     os.replace(tmp, path)
-    print(f"пространство {hero} {spec} {pool}: {grouped(space.total)} чанков", flush=True)
+    print(f"space {hero} {spec} {pool}: {grouped(space.total)} chunks", flush=True)
     return space, items
 
 
@@ -113,7 +113,7 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
     from sunken_sim.library import load_items
 
     if not top:
-        raise RuntimeError(f"для {hero} укажи top (10…250)")
+        raise RuntimeError(f"{hero} needs top (10…250)")
     # "add:CODE+CODE": the top-N pool plus these items, "ban:CODE": without these; for one run only
     own = own_parts(preset)
     return _top_parts(hero, spec, pool, int(top), {item.rawcode: item for item in load_items()}, own.get("add", ()), own.get("ban", ()))
@@ -125,19 +125,23 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
     from sunken_sim.search import GLYPHS, _item_kind
 
     if MIND_AMPLIFIER not in by_code:
-        raise RuntimeError("в карте нет Mind Amplifier X-8000")
+        raise RuntimeError("the map has no Mind Amplifier X-8000")
     codes = top_items(hero, spec, top, pool, known=set(by_code) - set(ban))
     codes = [code for code in codes if code not in ban]
-    missing = [code for code in extra if code not in by_code]
-    if missing:
-        raise RuntimeError("нет предметов: " + ", ".join(missing))
-    codes += [code for code in extra if code not in codes]
-    talents = [code for code in top_talents(hero, spec) if code not in ban]
-    if not talents:
-        raise RuntimeError(f"у {hero} {spec} нет талантов выше голого героя")
-    from farm.top import _talent_names
+    from farm.top import GLYPH_INCLUDE, _talent_names
 
     talent_names = _talent_names(hero)
+    glyph_names = dict(GLYPHS)
+    glyph_names.update(GLYPH_INCLUDE.get((hero, spec), {}))
+    more_talents = [code for code in extra if code in talent_names]
+    more = [code for code in extra if code not in talent_names and code not in glyph_names]  # every glyph is in the pool already
+    missing = [code for code in more if code not in by_code]
+    if missing:
+        raise RuntimeError("no such items: " + ", ".join(missing))
+    codes += [code for code in more if code not in codes]
+    talents = sorted(set(more_talents) | {code for code in top_talents(hero, spec) if code not in ban})
+    if not talents:
+        raise RuntimeError(f"{hero} {spec} has no talents to try")
     pieces = []
     items = {}
     for code in sorted(set(codes)):
@@ -145,15 +149,11 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
         pieces.append(Piece(code, _item_kind(item), amp=code in TALENT_SLOT_ITEMS, name=item.name))
         items[code] = item
     if len(pieces) < 6:
-        raise RuntimeError(f"в топ-{top} меньше шести предметов")
+        raise RuntimeError(f"fewer than six items in the top {top}")
     picks_with = 4 if any(piece.amp for piece in pieces) else 3
-    from farm.top import GLYPH_INCLUDE
-
-    glyph_names = dict(GLYPHS)
-    glyph_names.update(GLYPH_INCLUDE.get((hero, spec), {}))
     glyph_names = {code: name for code, name in glyph_names.items() if code not in ban}
     if len(glyph_names) < 3:
-        raise RuntimeError("запрещены почти все глифы: нужно хотя бы три")
+        raise RuntimeError("at least three glyphs are needed")
     return pieces, talents, sorted(glyph_names), talent_names, glyph_names, items, picks_with
 
 

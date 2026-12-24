@@ -14,6 +14,7 @@ from app import jobs as J
 from app import settings as S
 from app.results import Results
 from app.server import serve
+from farm.catalog import own_parts
 from farm.protocol import SPECS
 
 GOOD = {"hero": "warrior", "spec": "fury", "top": 10}
@@ -25,7 +26,7 @@ a=dict(zip(sys.argv[1::2],sys.argv[2::2])); d=a["--data"]; mode=a.get("--mode","
 if mode=="preflight": json.dump({"status":"preflight-failed"},open(d+"/runtime.json","w")); sys.exit(2)
 if mode=="crash": print("ValueError: boom"); sys.exit(1)
 if mode=="slow":
-    json.dump({"status":"running","N":10,"done":4,"status_text":"x\nпосчитано 4 · осталось 6\nлучший DPS 12.5\nпрошло 0:01 · осталось 1:02:03\nбои"},open(d+"/runtime.json","w"))
+    json.dump({"status":"running","N":10,"done":4,"status_text":"x\ncounted 4 · left 6\nbest DPS 12.5\nelapsed 0:01 · left 1:02:03\nfights"},open(d+"/runtime.json","w"))
     while not os.path.exists(d+"/request-stop"): time.sleep(.02)
     json.dump({"status":"stopped","N":10,"done":4,"result":{"errors":0}},open(d+"/runtime.json","w")); sys.exit(0)
 os.makedirs(d+"/results",exist_ok=True); p=d+"/results/r.json"; open(p,"w").write("{}")
@@ -43,26 +44,66 @@ class SettingsTest(unittest.TestCase):
     def test_defaults_and_limits(self):
         s = S.check(GOOD)
         self.assertEqual((s["targets"], s["boss"], s["polish"], s["pool"]), (5, False, True, "mixed"))
-        self.bad("класс", hero="nobody")
-        self.bad("класс", spec="fire")
+        self.bad("choose a class", hero="nobody")
+        self.bad("choose a class", spec="fire")
         for top in (9, 251, "150", 10.5, True, None):
-            self.bad("Предметов", top=top)
-        self.bad("Целей", targets=9)
-        self.bad("пула", pool="all")
+            self.bad("Items in the scan", top=top)
+        self.bad("Targets", targets=9)
+        self.bad("item pool", pool="all")
         self.bad("boss", boss="yes")
 
     def test_items(self):
         s = S.check({**GOOD, "add": ["I00N", "I052"], "force": ["I052"], "ban": ["I05V", "I0OO"]})
         self.assertEqual((s["add"], s["force"]), (["I00N"], ["I052"]))
-        self.assertEqual(S.preset(s), "add:I00N;force:I052;ban:I05V+I0OO")
-        self.bad("недоступен", add=["ZZZZ"])
-        self.bad("и добавлено, и запрещено", add=["I00N"], ban=["I00N"])
+        parts = own_parts(S.preset(s))
+        self.assertEqual((parts["add"], parts["force"], parts["ban"][:2]), (("I00N",), ("I052",), ("I05V", "I0OO")))
+        self.bad("cannot wear", add=["ZZZZ"])
+        self.bad("both added and banned", add=["I00N"], ban=["I00N"])
         legs = [c for c, i in S.data()["items"].items() if i["kind"] == "leg" and c in S.data()["heroItems"]["warrior"]]
-        self.bad("две легендарки", force=legs[:2])
+        self.bad("two legendaries", force=legs[:2])
         stack = next(c for c, i in S.data()["items"].items() if i["kind"] == "stack" and c in S.data()["heroItems"]["warrior"])
-        self.bad("закрепить её нельзя", force=[stack])
-        self.bad("глифы", ban=list(S.data()["glyphs"])[2:])
+        self.bad("cannot be always worn", force=[stack])
         self.assertEqual(S.scenario(S.check({**GOOD, "boss": True, "moving": True})), "boss,moving")
+
+    def test_talents_and_glyphs(self):
+        d = S.data()
+        lock = {"hero": "warlock", "spec": "affliction", "top": 10}
+        pays = d["pays"]["warlock"]["affliction"]
+        never = [c for c in d["talents"]["warlock"] if not pays[c][0]]
+        partner = [c for c in d["talents"]["warlock"] if pays[c][0] and pays[c][1]]
+        self.assertTrue(never and partner)
+        s = S.check(lock)
+        talents, glyphs = S.chosen(s)
+        self.assertEqual(set(talents), set(d["talents"]["warlock"]) - set(never))
+        self.assertEqual((s["on"], s["off"]), ([], []))
+        # by default the scan keeps to the talents that pay alone, the polishing stage tries every chosen one
+        self.assertEqual(own_parts(S.preset(s)), {"ban": tuple(c for c in pays if not pays[c][0])})
+        self.assertEqual(set(own_parts(S.preset(S.check({**lock, "polish": False})))["add"]), set(partner))
+        # switched by hand: on for the scan too, off for both; another class's talents are passed over
+        alone = next(c for c in talents if not pays[c][1])
+        s = S.check({**lock, "on": [never[0], "I0K2"], "off": [alone, glyphs[0], "I02F"]})
+        self.assertEqual((s["on"], s["off"]), ([never[0]], [alone, glyphs[0]]))
+        parts = own_parts(S.preset(s))
+        self.assertEqual(parts["add"], (never[0],))
+        self.assertTrue({alone, glyphs[0]} <= set(parts["ban"]))
+        self.assertNotIn(never[0], parts["ban"])
+        # the settings of the first version
+        self.assertEqual(S.check({**lock, "ban": [alone, "I05V"]})["off"], [alone])
+        self.bad("three glyphs", **lock, off=glyphs[2:])
+        self.bad("three talents", **lock, off=talents[2:])
+        S.check({**lock, "off": talents[3:]})
+
+    def test_default_choice(self):
+        d = S.data()
+        for hero in SPECS:
+            for i, spec in enumerate(SPECS[hero]):
+                pays = d["pays"][hero][spec]
+                self.assertLessEqual(set(d["talents"][hero]), set(pays))
+                self.assertLessEqual(set(pays) - set(d["talents"][hero]), set(d["glyphs"]))
+                s = S.check({"hero": hero, "spec": spec})
+                talents, glyphs = S.chosen(s)
+                self.assertGreaterEqual(min(len(talents), len(glyphs)), 5)
+                self.assertGreater(len([1 for g in d["gains"][hero].values() if len(g) == len(SPECS[hero])]), 250)
 
     def test_catalog_covers_every_class(self):
         d = S.data()
@@ -152,7 +193,7 @@ class QueueTest(unittest.TestCase):
         self.q.start()
         self.mode = "preflight"
         job = self.q.add([GOOD])[0]
-        self.assertIn("Видеокарта", self.wait(job, "failed")["note"])
+        self.assertIn("accuracy check", self.wait(job, "failed")["note"])
         self.mode = "crash"
         self.q.resume(job)
         end = time.time() + 10
@@ -162,7 +203,7 @@ class QueueTest(unittest.TestCase):
         self.mode, self.report_code = "ok", 1
         self.q.resume(job)
         end = time.time() + 10
-        while "отчёт не собрался" not in self.q.state(job)["note"] and time.time() < end:
+        while "report was not built" not in self.q.state(job)["note"] and time.time() < end:
             time.sleep(0.02)
         self.report_code, self.mode = 0, "crash"  # the finished scan is not repeated, only the report
         self.wait(job, "failed")
@@ -238,12 +279,14 @@ class PresetTest(unittest.TestCase):
             base, _ = load("warrior", "fury", "mixed", None, 10)
             codes = {p.code for p in base.pieces}
             gone, talent, glyph = "I0BR", base.talents[0], base.glyphs[0]
+            late = next(c for c in S.data()["talents"]["warrior"] if c not in base.talents)
             self.assertIn(gone, codes)
-            space, items = load("warrior", "fury", "mixed", f"add:I00N;force:I052;ban:{gone}+{talent}+{glyph}", 10)
+            space, items = load("warrior", "fury", "mixed", f"add:I00N+{late};force:I052;ban:{gone}+{talent}+{glyph}", 10)
             have = {p.code for p in space.pieces}
             self.assertTrue({"I00N", "I052"} <= have)
             self.assertNotIn(gone, have)
             self.assertNotIn(talent, space.talents)
+            self.assertEqual(set(space.talents), (set(base.talents) | {late}) - {talent})
             self.assertNotIn(glyph, space.glyphs)
             self.assertEqual(space.forced, ("I052",))
             self.assertTrue(all("I052" in space.decode(c)[0] for c in range(0, space.total, 501)))

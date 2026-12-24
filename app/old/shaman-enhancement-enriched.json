@@ -123,7 +123,7 @@
       400.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       211.3
      ],
      [
@@ -135,18 +135,18 @@
       106.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -227,19 +227,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.8"
      ],
      [
@@ -251,23 +251,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -279,35 +279,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1470"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.36 с"
+      "Attack interval",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -315,7 +315,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -432,7 +432,7 @@
       422.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       222.0
      ],
      [
@@ -444,18 +444,18 @@
       119.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.3
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -540,19 +540,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "184"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "67"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.0"
      ],
      [
@@ -564,23 +564,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -592,35 +592,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1463"
      ],
      [
-      "Реген маны",
-      "15.68/с"
+      "Mana regen",
+      "15.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -628,7 +628,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -745,7 +745,7 @@
       437.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       245.2
      ],
      [
@@ -757,18 +757,18 @@
       108.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -849,19 +849,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "154"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "67"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "128.5"
      ],
      [
@@ -873,23 +873,23 @@
       "60"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "39.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "7%"
      ],
      [
@@ -901,35 +901,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1253"
      ],
      [
-      "Реген маны",
-      "13.28/с"
+      "Mana regen",
+      "13.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "91%"
      ],
      [
-      "Интервал атаки",
-      "1.06 с"
+      "Attack interval",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -937,7 +937,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -1054,7 +1054,7 @@
       363.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       239.0
      ],
      [
@@ -1066,13 +1066,13 @@
       114.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -1146,19 +1146,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "190"
      ],
      [
-      "Сила",
+      "Strength",
       "32"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.5"
      ],
      [
@@ -1170,23 +1170,23 @@
       "26"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -1198,35 +1198,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1505"
      ],
      [
-      "Реген маны",
-      "16.16/с"
+      "Mana regen",
+      "16.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1347,7 +1347,7 @@
       397.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       212.5
      ],
      [
@@ -1359,18 +1359,18 @@
       99.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -1451,19 +1451,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "167"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "138.2"
      ],
      [
@@ -1475,23 +1475,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "41.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -1503,35 +1503,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1344"
      ],
      [
-      "Реген маны",
-      "14.32/с"
+      "Mana regen",
+      "14.32/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.36 с"
+      "Attack interval",
+      "1.36 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1539,7 +1539,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -1656,7 +1656,7 @@
       393.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       247.8
      ],
      [
@@ -1668,18 +1668,18 @@
       95.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -1752,19 +1752,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "209"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "67"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "169.8"
      ],
      [
@@ -1776,23 +1776,23 @@
       "41"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -1804,35 +1804,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1638"
      ],
      [
-      "Реген маны",
-      "17.68/с"
+      "Mana regen",
+      "17.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.06 с"
+      "Attack interval",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -1840,7 +1840,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -1957,7 +1957,7 @@
       383.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       223.6
      ],
      [
@@ -1969,13 +1969,13 @@
       110.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -2049,19 +2049,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "175"
      ],
      [
-      "Сила",
+      "Strength",
       "47"
      ],
      [
-      "Ловкость",
+      "Agility",
       "60"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "144.2"
      ],
      [
@@ -2073,23 +2073,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "47.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -2101,35 +2101,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1400"
      ],
      [
-      "Реген маны",
-      "14.96/с"
+      "Mana regen",
+      "14.96/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2250,7 +2250,7 @@
       391.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       209.4
      ],
      [
@@ -2262,18 +2262,18 @@
       94.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -2354,19 +2354,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "184"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.0"
      ],
      [
@@ -2378,23 +2378,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "35%"
      ],
      [
@@ -2406,35 +2406,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1463"
      ],
      [
-      "Реген маны",
-      "15.68/с"
+      "Mana regen",
+      "15.68/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.13 с"
+      "Attack interval",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2442,7 +2442,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -2559,7 +2559,7 @@
       388.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       223.6
      ],
      [
@@ -2571,18 +2571,18 @@
       121.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -2667,19 +2667,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -2691,23 +2691,23 @@
       "27"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "42.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -2719,35 +2719,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1442"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.13 с"
+      "Attack interval",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -2755,7 +2755,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -2872,7 +2872,7 @@
       411.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       215.9
      ],
      [
@@ -2884,18 +2884,18 @@
       115.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -2980,19 +2980,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "67"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "137.5"
      ],
      [
@@ -3004,23 +3004,23 @@
       "43"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "53.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -3032,35 +3032,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1337"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "93%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3068,7 +3068,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -3185,7 +3185,7 @@
       410.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       193.9
      ],
      [
@@ -3197,18 +3197,18 @@
       102.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -3289,19 +3289,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "170"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "67"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "140.5"
      ],
      [
@@ -3313,23 +3313,23 @@
       "53"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -3341,35 +3341,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1365"
      ],
      [
-      "Реген маны",
-      "14.56/с"
+      "Mana regen",
+      "14.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.31 с"
+      "Attack interval",
+      "1.31 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3377,7 +3377,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -3494,7 +3494,7 @@
       379.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       261.6
      ],
      [
@@ -3506,13 +3506,13 @@
       118.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -3586,19 +3586,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "178"
      ],
      [
-      "Сила",
+      "Strength",
       "32"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "146.5"
      ],
      [
@@ -3610,23 +3610,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "95.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -3638,35 +3638,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1421"
      ],
      [
-      "Реген маны",
-      "15.20/с"
+      "Mana regen",
+      "15.20/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.14 с"
+      "Attack interval",
+      "1.14 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3787,7 +3787,7 @@
       391.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       235.7
      ],
      [
@@ -3799,18 +3799,18 @@
       100.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -3891,19 +3891,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "179"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "147.2"
      ],
      [
@@ -3915,23 +3915,23 @@
       "36"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "79.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -3943,35 +3943,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1428"
      ],
      [
-      "Реген маны",
-      "15.28/с"
+      "Mana regen",
+      "15.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.03 с"
+      "Attack interval",
+      "1.03 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -3979,7 +3979,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -4096,7 +4096,7 @@
       373.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       303.7
      ],
      [
@@ -4108,13 +4108,13 @@
       93.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       19.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -4180,19 +4180,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "202"
      ],
      [
-      "Сила",
+      "Strength",
       "47"
      ],
      [
-      "Ловкость",
+      "Agility",
       "60"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "164.5"
      ],
      [
@@ -4204,23 +4204,23 @@
       "34"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "89.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -4232,35 +4232,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1589"
      ],
      [
-      "Реген маны",
-      "17.12/с"
+      "Mana regen",
+      "17.12/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "0.98 с"
+      "Attack interval",
+      "0.98 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4381,7 +4381,7 @@
       355.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       260.8
      ],
      [
@@ -4393,13 +4393,13 @@
       109.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -4465,19 +4465,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "215"
      ],
      [
-      "Сила",
+      "Strength",
       "32"
      ],
      [
-      "Ловкость",
+      "Agility",
       "45"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "174.2"
      ],
      [
@@ -4489,23 +4489,23 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.0%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -4517,35 +4517,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1680"
      ],
      [
-      "Реген маны",
-      "18.16/с"
+      "Mana regen",
+      "18.16/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4666,7 +4666,7 @@
       402.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       234.7
      ],
      [
@@ -4678,18 +4678,18 @@
       98.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -4770,19 +4770,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "194"
      ],
      [
-      "Сила",
+      "Strength",
       "64"
      ],
      [
-      "Ловкость",
+      "Agility",
       "77"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "158.5"
      ],
      [
@@ -4794,23 +4794,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -4822,35 +4822,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1533"
      ],
      [
-      "Реген маны",
-      "16.48/с"
+      "Mana regen",
+      "16.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.06 с"
+      "Attack interval",
+      "1.06 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -4858,7 +4858,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -4971,7 +4971,7 @@
       451.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       201.1
      ],
      [
@@ -4985,12 +4985,12 @@
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -5079,19 +5079,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "185"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.8"
      ],
      [
@@ -5103,23 +5103,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "35.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -5131,35 +5131,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1720"
      ],
      [
-      "Реген маны",
-      "15.76/с"
+      "Mana regen",
+      "15.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.63 с"
+      "Attack interval",
+      "1.63 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.800"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5167,7 +5167,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -5284,7 +5284,7 @@
       403.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       219.0
      ],
      [
@@ -5296,18 +5296,18 @@
       103.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.3
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -5380,19 +5380,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "180"
      ],
      [
-      "Сила",
+      "Strength",
       "64"
      ],
      [
-      "Ловкость",
+      "Agility",
       "77"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.0"
      ],
      [
@@ -5404,23 +5404,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "75.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -5432,35 +5432,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1435"
      ],
      [
-      "Реген маны",
-      "15.36/с"
+      "Mana regen",
+      "15.36/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.26 с"
+      "Attack interval",
+      "1.26 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5468,7 +5468,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -5585,7 +5585,7 @@
       377.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       256.7
      ],
      [
@@ -5597,18 +5597,18 @@
       100.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       16.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -5681,19 +5681,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "224"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "181.0"
      ],
      [
@@ -5705,23 +5705,23 @@
       "26"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "28.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -5733,35 +5733,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1743"
      ],
      [
-      "Реген маны",
-      "18.88/с"
+      "Mana regen",
+      "18.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.13 с"
+      "Attack interval",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.030"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -5769,7 +5769,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -5886,7 +5886,7 @@
       382.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       238.1
      ],
      [
@@ -5898,18 +5898,18 @@
       101.4
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.6
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -5990,19 +5990,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "52"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -6014,23 +6014,23 @@
       "28"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "26.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.8%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -6042,35 +6042,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1442"
      ],
      [
-      "Реген маны",
-      "16.08/с"
+      "Mana regen",
+      "16.08/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.08 с"
+      "Attack interval",
+      "1.08 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6078,7 +6078,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -6197,7 +6197,7 @@
       351.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       216.4
      ],
      [
@@ -6209,18 +6209,18 @@
       102.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -6293,19 +6293,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "210"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.5"
      ],
      [
@@ -6317,23 +6317,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -6345,35 +6345,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1645"
      ],
      [
-      "Реген маны",
-      "17.76/с"
+      "Mana regen",
+      "17.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6381,7 +6381,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -6498,7 +6498,7 @@
       378.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       190.8
      ],
      [
@@ -6510,18 +6510,18 @@
       109.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -6606,19 +6606,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "170"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "140.5"
      ],
      [
@@ -6630,23 +6630,23 @@
       "51"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "47.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -6658,35 +6658,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1365"
      ],
      [
-      "Реген маны",
-      "14.56/с"
+      "Mana regen",
+      "14.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "94%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6694,7 +6694,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -6807,7 +6807,7 @@
       449.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       174.1
      ],
      [
@@ -6821,12 +6821,12 @@
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -6911,19 +6911,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "173"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.8"
      ],
      [
@@ -6935,23 +6935,23 @@
       "68"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "39.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "35%"
      ],
      [
@@ -6963,35 +6963,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1636"
      ],
      [
-      "Реген маны",
-      "14.80/с"
+      "Mana regen",
+      "14.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.59 с"
+      "Attack interval",
+      "1.59 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -6999,7 +6999,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -7116,7 +7116,7 @@
       363.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       214.8
      ],
      [
@@ -7128,18 +7128,18 @@
       97.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -7212,19 +7212,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "172"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "151.0"
      ],
      [
@@ -7236,23 +7236,23 @@
       "51"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -7264,35 +7264,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1379"
      ],
      [
-      "Реген маны",
-      "14.72/с"
+      "Mana regen",
+      "14.72/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.31 с"
+      "Attack interval",
+      "1.31 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7300,7 +7300,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -7417,7 +7417,7 @@
       353.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       231.6
      ],
      [
@@ -7429,18 +7429,18 @@
       101.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.8
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -7513,19 +7513,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "198"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.5"
      ],
      [
@@ -7537,23 +7537,23 @@
       "36"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "38.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -7565,35 +7565,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1561"
      ],
      [
-      "Реген маны",
-      "16.80/с"
+      "Mana regen",
+      "16.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.15 с"
+      "Attack interval",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7601,7 +7601,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -7714,7 +7714,7 @@
       444.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       196.5
      ],
      [
@@ -7728,12 +7728,12 @@
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -7826,19 +7826,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "158"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "131.5"
      ],
      [
@@ -7850,23 +7850,23 @@
       "49"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "50.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "75.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -7878,35 +7878,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1531"
      ],
      [
-      "Реген маны",
-      "13.60/с"
+      "Mana regen",
+      "13.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "89%"
      ],
      [
-      "Интервал атаки",
-      "1.27 с"
+      "Attack interval",
+      "1.27 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -7914,7 +7914,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -8031,7 +8031,7 @@
       340.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       216.4
      ],
      [
@@ -8043,18 +8043,18 @@
       96.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -8127,19 +8127,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "169"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -8151,23 +8151,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -8179,35 +8179,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1358"
      ],
      [
-      "Реген маны",
-      "14.48/с"
+      "Mana regen",
+      "14.48/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8215,7 +8215,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -8328,7 +8328,7 @@
       442.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       189.2
      ],
      [
@@ -8342,12 +8342,12 @@
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -8432,19 +8432,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "168"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.0"
      ],
      [
@@ -8456,23 +8456,23 @@
       "53"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "39.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -8484,35 +8484,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1601"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.59 с"
+      "Attack interval",
+      "1.59 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.870"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8520,7 +8520,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -8633,7 +8633,7 @@
       409.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       207.4
      ],
      [
@@ -8647,12 +8647,12 @@
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -8733,19 +8733,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "210"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "170.5"
      ],
      [
@@ -8757,23 +8757,23 @@
       "36"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "33.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -8785,35 +8785,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1895"
      ],
      [
-      "Реген маны",
-      "17.76/с"
+      "Mana regen",
+      "17.76/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.66 с"
+      "Attack interval",
+      "1.66 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.974"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -8821,7 +8821,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -8938,7 +8938,7 @@
       336.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       229.3
      ],
      [
@@ -8950,18 +8950,18 @@
       88.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.1
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -9034,19 +9034,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "204"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "166.0"
      ],
      [
@@ -9058,23 +9058,23 @@
       "36"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "33.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "77.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -9086,35 +9086,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1603"
      ],
      [
-      "Реген маны",
-      "17.28/с"
+      "Mana regen",
+      "17.28/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.04 с"
+      "Attack interval",
+      "1.04 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9122,7 +9122,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -9239,7 +9239,7 @@
       328.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       222.1
      ],
      [
@@ -9251,13 +9251,13 @@
       105.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
@@ -9323,19 +9323,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "218"
      ],
      [
-      "Сила",
+      "Strength",
       "47"
      ],
      [
-      "Ловкость",
+      "Agility",
       "54"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "176.5"
      ],
      [
@@ -9347,23 +9347,23 @@
       "44"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "66.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -9375,35 +9375,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1701"
      ],
      [
-      "Реген маны",
-      "18.40/с"
+      "Mana regen",
+      "18.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9524,7 +9524,7 @@
       329.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       212.2
      ],
      [
@@ -9536,18 +9536,18 @@
       91.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -9620,19 +9620,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "198"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "161.5"
      ],
      [
@@ -9644,23 +9644,23 @@
       "35"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "32.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "81.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "26%"
      ],
      [
@@ -9672,35 +9672,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1561"
      ],
      [
-      "Реген маны",
-      "16.80/с"
+      "Mana regen",
+      "16.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.22 с"
+      "Attack interval",
+      "1.22 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -9708,7 +9708,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -9825,7 +9825,7 @@
       336.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       175.2
      ],
      [
@@ -9837,18 +9837,18 @@
       82.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.0
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -9929,19 +9929,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "170"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "140.5"
      ],
      [
@@ -9953,23 +9953,23 @@
       "51"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "61.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "35%"
      ],
      [
@@ -9981,35 +9981,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1365"
      ],
      [
-      "Реген маны",
-      "14.56/с"
+      "Mana regen",
+      "14.56/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.38 с"
+      "Attack interval",
+      "1.38 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10017,7 +10017,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -10134,7 +10134,7 @@
       350.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       236.0
      ],
      [
@@ -10146,18 +10146,18 @@
       101.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       11.9
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -10230,19 +10230,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "157"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.8"
      ],
      [
@@ -10254,23 +10254,23 @@
       "38"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "36.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -10282,35 +10282,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1274"
      ],
      [
-      "Реген маны",
-      "13.52/с"
+      "Mana regen",
+      "13.52/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "96%"
      ],
      [
-      "Интервал атаки",
-      "1.15 с"
+      "Attack interval",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10318,7 +10318,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -10435,7 +10435,7 @@
       354.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       238.4
      ],
      [
@@ -10447,18 +10447,18 @@
       86.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.2
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -10531,19 +10531,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "166"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "146.5"
      ],
      [
@@ -10555,23 +10555,23 @@
       "50"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -10583,35 +10583,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1337"
      ],
      [
-      "Реген маны",
-      "14.24/с"
+      "Mana regen",
+      "14.24/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10619,7 +10619,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -10736,7 +10736,7 @@
       361.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       204.4
      ],
      [
@@ -10748,18 +10748,18 @@
       100.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       10.5
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -10840,19 +10840,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "153"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "127.8"
      ],
      [
@@ -10864,23 +10864,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "37.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "93.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -10892,35 +10892,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1246"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "95%"
      ],
      [
-      "Интервал атаки",
-      "1.15 с"
+      "Attack interval",
+      "1.15 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -10928,7 +10928,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -11045,7 +11045,7 @@
       334.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       203.6
      ],
      [
@@ -11057,18 +11057,18 @@
       97.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -11141,19 +11141,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "213"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "172.8"
      ],
      [
@@ -11165,23 +11165,23 @@
       "53"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -11193,35 +11193,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1666"
      ],
      [
-      "Реген маны",
-      "18.00/с"
+      "Mana regen",
+      "18.00/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.120"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11229,7 +11229,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -11346,7 +11346,7 @@
       367.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       175.7
      ],
      [
@@ -11358,18 +11358,18 @@
       83.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.3
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -11446,19 +11446,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "173"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.8"
      ],
      [
@@ -11470,23 +11470,23 @@
       "65"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "31.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "35%"
      ],
      [
@@ -11498,35 +11498,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1386"
      ],
      [
-      "Реген маны",
-      "14.80/с"
+      "Mana regen",
+      "14.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.30 с"
+      "Attack interval",
+      "1.30 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11534,7 +11534,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -11651,7 +11651,7 @@
       349.8
      ],
      [
-      "Автоатака",
+      "Auto attack",
       186.2
      ],
      [
@@ -11663,18 +11663,18 @@
       94.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       9.7
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -11755,19 +11755,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "165"
      ],
      [
-      "Сила",
+      "Strength",
       "39"
      ],
      [
-      "Ловкость",
+      "Agility",
       "46"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "136.8"
      ],
      [
@@ -11779,23 +11779,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "35.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "67.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -11807,35 +11807,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1330"
      ],
      [
-      "Реген маны",
-      "15.60/с"
+      "Mana regen",
+      "15.60/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.33 с"
+      "Attack interval",
+      "1.33 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.000"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -11843,7 +11843,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -11960,7 +11960,7 @@
       353.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       211.5
      ],
      [
@@ -11972,18 +11972,18 @@
       81.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.4
      ]
     ],
     "actions": [
      [
-      "до боя",
+      "pre",
       "Elemental Orb → Shadow"
      ],
      [
-      "до боя",
-      "Diamond Ring → привязка Chain Lightning"
+      "pre",
+      "Diamond Ring → bind Chain Lightning"
      ],
      [
       "0.00",
@@ -12056,19 +12056,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "54"
      ],
      [
-      "Ловкость",
+      "Agility",
       "61"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "150.2"
      ],
      [
@@ -12080,23 +12080,23 @@
       "57"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "30.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "69.4%"
      ],
      [
-      "Удача",
+      "Luck",
       "35%"
      ],
      [
@@ -12108,35 +12108,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1372"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.09 с"
+      "Attack interval",
+      "1.09 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×1.100"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "6"
      ],
      [
@@ -12144,7 +12144,7 @@
       "Shadow"
      ],
      [
-      "Diamond Ring привязан к",
+      "Diamond Ring bound to",
       "Chain Lightning"
      ]
     ],
@@ -12263,7 +12263,7 @@
       373.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       244.7
      ],
      [
@@ -12275,7 +12275,7 @@
       74.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       16.5
      ]
     ],
@@ -12343,19 +12343,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "186"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "69"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "152.5"
      ],
      [
@@ -12367,23 +12367,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "92.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -12395,35 +12395,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1477"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "0.96 с"
+      "Attack interval",
+      "0.96 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12540,7 +12540,7 @@
       301.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       243.9
      ],
      [
@@ -12552,7 +12552,7 @@
       73.1
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       16.6
      ]
     ],
@@ -12620,19 +12620,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -12644,23 +12644,23 @@
       "14"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "94.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "31%"
      ],
      [
@@ -12672,35 +12672,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1522"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "0.95 с"
+      "Attack interval",
+      "0.95 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -12817,7 +12817,7 @@
       320.7
      ],
      [
-      "Автоатака",
+      "Auto attack",
       260.0
      ],
      [
@@ -12829,7 +12829,7 @@
       82.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.6
      ]
     ],
@@ -12897,19 +12897,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "193"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "157.8"
      ],
      [
@@ -12921,23 +12921,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "83.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -12949,35 +12949,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1526"
      ],
      [
-      "Реген маны",
-      "17.04/с"
+      "Mana regen",
+      "17.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13094,7 +13094,7 @@
       350.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       247.6
      ],
      [
@@ -13106,7 +13106,7 @@
       76.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.5
      ]
     ],
@@ -13174,19 +13174,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "173"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.8"
      ],
      [
@@ -13198,23 +13198,23 @@
       "17"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "92.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -13226,35 +13226,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1386"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "0.96 с"
+      "Attack interval",
+      "0.96 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13371,7 +13371,7 @@
       320.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       219.3
      ],
      [
@@ -13383,7 +13383,7 @@
       67.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.5
      ]
     ],
@@ -13451,19 +13451,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "161"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "133.8"
      ],
      [
@@ -13475,23 +13475,23 @@
       "16"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "17.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "95.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "36%"
      ],
      [
@@ -13503,35 +13503,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1382"
      ],
      [
-      "Реген маны",
-      "13.84/с"
+      "Mana regen",
+      "13.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "0.95 с"
+      "Attack interval",
+      "0.95 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13648,7 +13648,7 @@
       309.1
      ],
      [
-      "Автоатака",
+      "Auto attack",
       250.0
      ],
      [
@@ -13660,7 +13660,7 @@
       83.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.3
      ]
     ],
@@ -13728,19 +13728,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -13752,23 +13752,23 @@
       "15"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "77.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -13780,35 +13780,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1642"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.04 с"
+      "Attack interval",
+      "1.04 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -13925,7 +13925,7 @@
       277.2
      ],
      [
-      "Автоатака",
+      "Auto attack",
       241.1
      ],
      [
@@ -13937,7 +13937,7 @@
       74.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.2
      ]
     ],
@@ -14005,19 +14005,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "168"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "39"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.0"
      ],
      [
@@ -14029,23 +14029,23 @@
       "17"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "90.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "31%"
      ],
      [
@@ -14057,35 +14057,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1431"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "0.97 с"
+      "Attack interval",
+      "0.97 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14202,7 +14202,7 @@
       335.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       231.5
      ],
      [
@@ -14214,7 +14214,7 @@
       76.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.8
      ]
     ],
@@ -14282,19 +14282,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "161"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "133.8"
      ],
      [
@@ -14306,23 +14306,23 @@
       "18"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -14334,35 +14334,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1502"
      ],
      [
-      "Реген маны",
-      "13.84/с"
+      "Mana regen",
+      "13.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14479,7 +14479,7 @@
       334.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       226.4
      ],
      [
@@ -14491,7 +14491,7 @@
       83.8
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.2
      ]
     ],
@@ -14563,19 +14563,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "174"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "143.5"
      ],
      [
@@ -14587,23 +14587,23 @@
       "17"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "27.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "84.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -14615,35 +14615,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1393"
      ],
      [
-      "Реген маны",
-      "14.88/с"
+      "Mana regen",
+      "14.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.00 с"
+      "Attack interval",
+      "1.00 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -14760,7 +14760,7 @@
       307.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       249.1
      ],
      [
@@ -14772,7 +14772,7 @@
       84.7
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.7
      ]
     ],
@@ -14840,19 +14840,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "181"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "148.8"
      ],
      [
@@ -14864,23 +14864,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "75.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "14%"
      ],
      [
@@ -14892,35 +14892,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1442"
      ],
      [
-      "Реген маны",
-      "15.44/с"
+      "Mana regen",
+      "15.44/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.05 с"
+      "Attack interval",
+      "1.05 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15037,7 +15037,7 @@
       340.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       236.3
      ],
      [
@@ -15049,7 +15049,7 @@
       77.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.6
      ]
     ],
@@ -15117,19 +15117,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "161"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "133.8"
      ],
      [
@@ -15141,23 +15141,23 @@
       "37"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "19%"
      ],
      [
@@ -15169,35 +15169,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1302"
      ],
      [
-      "Реген маны",
-      "13.84/с"
+      "Mana regen",
+      "13.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15314,7 +15314,7 @@
       309.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       236.9
      ],
      [
@@ -15326,7 +15326,7 @@
       77.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.4
      ]
     ],
@@ -15394,19 +15394,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "196"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "160.0"
      ],
      [
@@ -15418,23 +15418,23 @@
       "30"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "77.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -15446,35 +15446,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1547"
      ],
      [
-      "Реген маны",
-      "16.64/с"
+      "Mana regen",
+      "16.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.04 с"
+      "Attack interval",
+      "1.04 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15591,7 +15591,7 @@
       337.6
      ],
      [
-      "Автоатака",
+      "Auto attack",
       221.1
      ],
      [
@@ -15603,7 +15603,7 @@
       71.6
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.9
      ]
     ],
@@ -15671,19 +15671,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "176"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "145.0"
      ],
      [
@@ -15695,23 +15695,23 @@
       "33"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -15723,35 +15723,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1407"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -15868,7 +15868,7 @@
       301.4
      ],
      [
-      "Автоатака",
+      "Auto attack",
       236.6
      ],
      [
@@ -15880,7 +15880,7 @@
       83.9
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.2
      ]
     ],
@@ -15948,19 +15948,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "171"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "39"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "141.2"
      ],
      [
@@ -15972,23 +15972,23 @@
       "48"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "63.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "18%"
      ],
      [
@@ -16000,35 +16000,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1372"
      ],
      [
-      "Реген маны",
-      "14.64/с"
+      "Mana regen",
+      "14.64/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.13 с"
+      "Attack interval",
+      "1.13 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16145,7 +16145,7 @@
       323.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       217.7
      ],
      [
@@ -16157,7 +16157,7 @@
       98.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.7
      ]
     ],
@@ -16229,19 +16229,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "173"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "142.8"
      ],
      [
@@ -16253,23 +16253,23 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "13.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "82.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "30%"
      ],
      [
@@ -16281,35 +16281,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1386"
      ],
      [
-      "Реген маны",
-      "14.80/с"
+      "Mana regen",
+      "14.80/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "97%"
      ],
      [
-      "Интервал атаки",
-      "1.01 с"
+      "Attack interval",
+      "1.01 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16426,7 +16426,7 @@
       284.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       227.6
      ],
      [
@@ -16438,7 +16438,7 @@
       97.3
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.2
      ]
     ],
@@ -16514,19 +16514,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "174"
      ],
      [
-      "Сила",
+      "Strength",
       "31"
      ],
      [
-      "Ловкость",
+      "Agility",
       "44"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "155.5"
      ],
      [
@@ -16538,23 +16538,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "34.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "65.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -16566,35 +16566,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1458"
      ],
      [
-      "Реген маны",
-      "14.88/с"
+      "Mana regen",
+      "14.88/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.12 с"
+      "Attack interval",
+      "1.12 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16711,7 +16711,7 @@
       315.0
      ],
      [
-      "Автоатака",
+      "Auto attack",
       248.0
      ],
      [
@@ -16723,7 +16723,7 @@
       77.5
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       15.9
      ]
     ],
@@ -16791,19 +16791,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "186"
      ],
      [
-      "Сила",
+      "Strength",
       "56"
      ],
      [
-      "Ловкость",
+      "Agility",
       "69"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "164.5"
      ],
      [
@@ -16815,23 +16815,23 @@
       "25"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "21.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "75.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -16843,35 +16843,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1542"
      ],
      [
-      "Реген маны",
-      "15.84/с"
+      "Mana regen",
+      "15.84/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "100%"
      ],
      [
-      "Интервал атаки",
-      "1.05 с"
+      "Attack interval",
+      "1.05 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -16988,7 +16988,7 @@
       296.5
      ],
      [
-      "Автоатака",
+      "Auto attack",
       223.7
      ],
      [
@@ -17000,7 +17000,7 @@
       107.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       14.4
      ]
     ],
@@ -17072,19 +17072,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "193"
      ],
      [
-      "Сила",
+      "Strength",
       "51"
      ],
      [
-      "Ловкость",
+      "Agility",
       "64"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "157.8"
      ],
      [
@@ -17096,23 +17096,23 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "14.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "73.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -17124,35 +17124,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1526"
      ],
      [
-      "Реген маны",
-      "16.40/с"
+      "Mana regen",
+      "16.40/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "98%"
      ],
      [
-      "Интервал атаки",
-      "1.07 с"
+      "Attack interval",
+      "1.07 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17269,7 +17269,7 @@
       281.9
      ],
      [
-      "Автоатака",
+      "Auto attack",
       244.3
      ],
      [
@@ -17281,7 +17281,7 @@
       84.2
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       13.0
      ]
     ],
@@ -17349,19 +17349,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "168"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "39"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.0"
      ],
      [
@@ -17373,23 +17373,23 @@
       "17"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "25%"
      ],
      [
@@ -17401,35 +17401,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1551"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.08 с"
+      "Attack interval",
+      "1.08 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],
@@ -17546,7 +17546,7 @@
       288.3
      ],
      [
-      "Автоатака",
+      "Auto attack",
       243.6
      ],
      [
@@ -17558,7 +17558,7 @@
       84.0
      ],
      [
-      "Sulfuras (удар)",
+      "Sulfuras (hit)",
       12.5
      ]
     ],
@@ -17626,19 +17626,19 @@
     ],
     "stats": [
      [
-      "Интеллект",
+      "Intelligence",
       "168"
      ],
      [
-      "Сила",
+      "Strength",
       "26"
      ],
      [
-      "Ловкость",
+      "Agility",
       "39"
      ],
      [
-      "Сила атаки",
+      "Attack Damage",
       "139.0"
      ],
      [
@@ -17650,23 +17650,23 @@
       "29"
      ],
      [
-      "Шанс крита",
+      "Crit chance",
       "0%"
      ],
      [
-      "Рейтинг крита",
+      "Crit rating",
       "0.00"
      ],
      [
-      "Спешка",
+      "Haste",
       "16.0%"
      ],
      [
-      "Скорость атаки",
+      "Attack Speed",
       "71.6%"
      ],
      [
-      "Удача",
+      "Luck",
       "20%"
      ],
      [
@@ -17678,35 +17678,35 @@
       "0.0%"
      ],
      [
-      "Здоровье от ESC",
+      "Health from ESC",
       "+0"
      ],
      [
-      "Мана макс.",
+      "Max mana",
       "1351"
      ],
      [
-      "Реген маны",
-      "15.04/с"
+      "Mana regen",
+      "15.04/s"
      ],
      [
-      "Мана в конце",
+      "Mana at the end",
       "99%"
      ],
      [
-      "Интервал атаки",
-      "1.08 с"
+      "Attack interval",
+      "1.08 s"
      ],
      [
-      "Множитель КД (предметы)",
+      "Cooldown multiplier (items)",
       "×0.920"
      ],
      [
-      "Плоское снижение КД",
-      "0.00 с"
+      "Flat cooldown reduction",
+      "0.00 s"
      ],
      [
-      "Пробитие брони",
+      "Armor penetration",
       "0"
      ]
     ],

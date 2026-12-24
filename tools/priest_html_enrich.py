@@ -38,6 +38,7 @@ TOP = int(os.environ.get("PRIEST_TOP", "80"))
 os.environ.setdefault("FARM_DATA", str(ROOT.parent / "sunken-sim-runs" / f"priest-{SPEC}-opencl-top{TOP}-gpu"))
 
 from farm.catalog import for_result, load  # noqa: E402
+from report_names import english  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 from sunken_sim.esc import ESC_ATTRS  # noqa: E402
@@ -107,36 +108,36 @@ def report_of(items, talents, glyphs, points):
 def stats_rows(report, points) -> list[list[str]]:
     s = report.stats
     rows = [
-        ["Интеллект", f"{s['int']:.0f}"],
-        ["Сила", f"{s['str']:.0f}"],
-        ["Ловкость", f"{s['agi']:.0f}"],
-        ["Сила атаки", f"{s['ad']:.1f}"],
+        ["Intelligence", f"{s['int']:.0f}"],
+        ["Strength", f"{s['str']:.0f}"],
+        ["Agility", f"{s['agi']:.0f}"],
+        ["Attack Damage", f"{s['ad']:.1f}"],
         ["Potency", f"{s['potency']:.1f}"],
         ["Mastery", f"{s['mastery']:.0f}"],
-        ["Шанс крита", f"{s['crit']:.0f}%"],
-        ["Рейтинг крита", f"{s['rating']:.2f}"],
-        ["Спешка", f"{s['haste'] * 100:.1f}%"],
-        ["Скорость атаки", f"{s['attack_speed'] * 100:.1f}%"],
-        ["Удача", f"{s['luck'] * 100:.0f}%"],
+        ["Crit chance", f"{s['crit']:.0f}%"],
+        ["Crit rating", f"{s['rating']:.2f}"],
+        ["Haste", f"{s['haste'] * 100:.1f}%"],
+        ["Attack Speed", f"{s['attack_speed'] * 100:.1f}%"],
+        ["Luck", f"{s['luck'] * 100:.0f}%"],
         ["Healing Power", f"{s['healing_power']:.0f}"],
         ["Pet Damage", f"{s['pet_damage'] * 100:.1f}%"],
-        ["Здоровье от ESC", f"+{30 * int(points.get('health', 0))}"],
-        ["Мана макс.", f"{s['mana_max']:.0f}"],
-        ["Реген маны", f"{s['mana_regen']:.2f}/с"],
-        ["Мана в конце", f"{report.mana_left:.0f}%"],
-        ["Интервал атаки", f"{s['swing']:.2f} с"],
+        ["Health from ESC", f"+{30 * int(points.get('health', 0))}"],
+        ["Max mana", f"{s['mana_max']:.0f}"],
+        ["Mana regen", f"{s['mana_regen']:.2f}/s"],
+        ["Mana at the end", f"{report.mana_left:.0f}%"],
+        ["Attack interval", f"{s['swing']:.2f} s"],
     ]
     if SPEC != "holy":  # Holy has no Shadow Word: Pain
-        rows.append(["Тик Shadow Word: Pain", f"{s['swp_period']:.2f} с"])
+        rows.append(["Shadow Word: Pain tick", f"{s['swp_period']:.2f} s"])
     rows += [
-        ["Множитель КД (предметы)", f"×{s['cd_temp']:.3f}"],
-        ["Плоское снижение КД", f"{s['flat_cdr']:.2f} с"],
-        ["Пробитие брони", f"{s['armor_pen']:.0f}"],
+        ["Cooldown multiplier (items)", f"×{s['cd_temp']:.3f}"],
+        ["Flat cooldown reduction", f"{s['flat_cdr']:.2f} s"],
+        ["Armor penetration", f"{s['armor_pen']:.0f}"],
     ]
     if report.orb_mode:
         rows.append(["Elemental Orb", report.orb_mode])
     if report.bound_spell:
-        rows.append(["Diamond Ring привязан к", report.bound_spell])
+        rows.append(["Diamond Ring bound to", report.bound_spell])
     return rows
 
 
@@ -149,9 +150,9 @@ def enrich(entry: dict) -> dict:
     sources = sorted(((name, round(total / FIGHT, 1)) for name, total in report.sources.items()), key=lambda r: -r[1])
     actions = []
     if report.orb_mode:
-        actions.append(["до боя", f"Elemental Orb → {report.orb_mode}"])
+        actions.append(["pre", f"Elemental Orb → {report.orb_mode}"])
     if report.bound_spell:
-        actions.append(["до боя", f"Diamond Ring → привязка {report.bound_spell}"])
+        actions.append(["pre", f"Diamond Ring → bind {report.bound_spell}"])
     actions += [[f"{t:.2f}", name] for t, name in report.actions]
 
     picks = SPACE.picks_with if any(it.rawcode in TALENT_SLOT_ITEMS for it in items) else SPACE.picks_without
@@ -222,7 +223,7 @@ def main() -> None:
             print(f"{SPEC} {mode} {i + 1}: farm {row['farm_dps']} resim {row['dps']} mana {row['manaLeft']}% "
                   f"bind {row['bound_spell']} ({time.time() - t0:.1f}s)", flush=True)
         out["runs"][mode] = rows
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(english(out, "priest"), ensure_ascii=False, indent=1), encoding="utf-8")
     print("wrote", OUT)
 
 

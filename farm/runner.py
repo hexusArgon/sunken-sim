@@ -504,7 +504,7 @@ def _save_checkpoint(
                     saved = None
             atomic_write(path, json.dumps(_merge_checkpoint(payload, saved), ensure_ascii=False))
     except OSError as exc:
-        print(f"чекпоинт не записался: {exc}", flush=True)
+        print(f"checkpoint not written: {exc}", flush=True)
 
 
 def _write_result(job: dict, boards: Boards, done: int, stopped: bool, errors: int) -> str:
@@ -645,12 +645,12 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
         try:
             tick(text)
         except Exception as exc:
-            print(f"статус не обновился: {exc}", flush=True)
+            print(f"status not updated: {exc}", flush=True)
         if not final:
             _save_checkpoint(job, done_up_to, ahead, boards, errors, item_bar_snapshot(slots, lock))
         print(
-            f"{job['worker']} посчитано {grouped(done)} осталось {grouped(total - done)} "
-            f"лучший {boards.best() if boards.best() is not None else '-'}",
+            f"{job['worker']} counted {grouped(done)} left {grouped(total - done)} "
+            f"best {boards.best() if boards.best() is not None else '-'}",
             flush=True,
         )
         last_tick = time.monotonic()
@@ -722,7 +722,7 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
                     else:
                         errors += 1
                         if errors <= 5:
-                            print(f"чанк {start_i}: {exc}", flush=True)
+                            print(f"chunk {start_i}: {exc}", flush=True)
                             traceback.print_exc()
                         done_up_to = note_span(done_up_to, ahead, start_i, stop_i)
                     continue
@@ -737,7 +737,7 @@ def run_job(job: dict, box: dict, tick, eval_fn=None) -> dict:
                     timing["first_s"] = round(time.monotonic() - started, 2)
                 errors += int(payload.get("errors") or 0)
                 if payload.get("error") and errors <= 5:
-                    print(f"чанк {payload['error']}", flush=True)
+                    print(f"chunk {payload['error']}", flush=True)
                 for row in payload.get("hits") or []:
                     boards.add(row)
                 reached = int(payload.get("done") or start_i)

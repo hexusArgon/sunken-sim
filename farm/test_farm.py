@@ -148,8 +148,8 @@ class ProtocolTest(unittest.TestCase):
             left=3000,
             best=12.34,
         )
-        self.assertIn("посчитано 1 200 · осталось 3 000", text)
-        self.assertIn("лучший DPS 12.3", text)
+        self.assertIn("counted 1 200 · left 3 000", text)
+        self.assertIn("best DPS 12.3", text)
         paced = status_text(
             worker="kivor",
             hero="paladin",
@@ -168,10 +168,10 @@ class ProtocolTest(unittest.TestCase):
             rate_min=12,
             cpu=63,
         )
-        self.assertIn("посчитано 4 · осталось 7", paced)
-        self.assertIn("прошло 2:05 · осталось 3:20", paced)
-        self.assertIn("бои/с 40 · макс 80 · мин 12", paced)
-        self.assertIn("ЦП 63%", paced)
+        self.assertIn("counted 4 · left 7", paced)
+        self.assertIn("elapsed 2:05 · left 3:20", paced)
+        self.assertIn("fights/s 40 · max 80 · min 12", paced)
+        self.assertIn("CPU 63%", paced)
         final = status_text(
             worker="kivor",
             hero="priest",
@@ -186,8 +186,8 @@ class ProtocolTest(unittest.TestCase):
             final=True,
             stopped=True,
         )
-        self.assertNotIn("посчитано", final)
-        self.assertIn("остановлен", final)
+        self.assertNotIn("counted", final)
+        self.assertIn("stopped", final)
 
 class CheckpointTest(unittest.TestCase):
     def test_later_watermark_is_kept(self) -> None:

@@ -115,7 +115,7 @@ class Space:
         while slots > 0:
             guard += 1
             if guard > 100000:
-                raise RuntimeError("сбой нумерации предметов")
+                raise RuntimeError("item numbering failed")
             piece = self.pieces[item]
             skip = self._cell(table, item + 1, slots, leg, orb, amp)
             if rank < skip:
@@ -140,21 +140,21 @@ class Space:
                         break
                     rank -= branch
                 if not taken:
-                    raise RuntimeError("сбой нумерации стака")
+                    raise RuntimeError("stack numbering failed")
                 continue
             if piece.kind == "leg":
                 if leg != 0:
-                    raise RuntimeError("сбой нумерации легендарки")
+                    raise RuntimeError("legendary numbering failed")
                 leg = 1
             elif piece.kind == "orb":
                 if orb != 0:
-                    raise RuntimeError("сбой нумерации сферы")
+                    raise RuntimeError("orb numbering failed")
                 orb = 1
             chosen.append(piece.code)
             item += 1
             slots -= 1
         if rank != 0:
-            raise RuntimeError("сбой нумерации хвоста")
+            raise RuntimeError("tail numbering failed")
         return tuple(chosen)
 
     def _unrank_comb(self, rank: int, options: list[str], picks: int) -> tuple[str, ...]:

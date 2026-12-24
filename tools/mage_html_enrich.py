@@ -39,6 +39,7 @@ RUN_DIR = ROOT.parent / "sunken-sim-runs" / ("fire-opencl-top80-gpu" if (SPEC, T
 os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
 from farm.catalog import for_result, load  # noqa: E402
+from report_names import english  # noqa: E402
 from farm.hybrid.mage_cl import FIGHT, LEVEL  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
@@ -125,17 +126,17 @@ def build_of(items, talents, glyphs, points) -> Build:
 def stats_rows(report, points) -> list[list[str]]:
     s = report.stats
     spec = [
-        ("Интеллект", "int", "{:.0f}", 1),
-        ("Сила", "str", "{:.0f}", 1),
-        ("Ловкость", "agi", "{:.0f}", 1),
-        ("Сила атаки", "ad", "{:.1f}", 1),
+        ("Intelligence", "int", "{:.0f}", 1),
+        ("Strength", "str", "{:.0f}", 1),
+        ("Agility", "agi", "{:.0f}", 1),
+        ("Attack Damage", "ad", "{:.1f}", 1),
         ("Potency", "potency", "{:.1f}", 1),
         ("Mastery", "mastery", "{:.0f}", 1),
-        ("Шанс крита", "crit", "{:.0f}%", 1),
-        ("Рейтинг крита", "rating", "{:.2f}", 1),
-        ("Скорость (Haste)", "haste", "{:.1f}%", 100),
-        ("Скорость атаки", "attack_speed", "{:.1f}%", 100),
-        ("Удача", "luck", "{:.0f}%", 100),
+        ("Crit chance", "crit", "{:.0f}%", 1),
+        ("Crit rating", "rating", "{:.2f}", 1),
+        ("Haste", "haste", "{:.1f}%", 100),
+        ("Attack Speed", "attack_speed", "{:.1f}%", 100),
+        ("Luck", "luck", "{:.0f}%", 100),
         ("Healing Power", "healing_power", "{:.0f}", 1),
         ("Pet Damage", "pet_damage", "{:.1f}%", 100),
     ]
@@ -143,28 +144,28 @@ def stats_rows(report, points) -> list[list[str]]:
     for label, key, fmt, mul in spec:
         if key in s:
             rows.append([label, fmt.format(s[key] * mul)])
-    rows.append(["Здоровье от ESC", f"+{30 * int(points.get('health', 0))}"])
+    rows.append(["Health from ESC", f"+{30 * int(points.get('health', 0))}"])
     for label, key, fmt in [
-        ("Мана макс.", "mana_max", "{:.0f}"),
-        ("Реген маны", "mana_regen", "{:.2f}/с"),
+        ("Max mana", "mana_max", "{:.0f}"),
+        ("Mana regen", "mana_regen", "{:.2f}/s"),
     ]:
         if key in s:
             rows.append([label, fmt.format(s[key])])
-    rows.append(["Мана в конце", f"{report.mana_left:.0f}%"])
+    rows.append(["Mana at the end", f"{report.mana_left:.0f}%"])
     for label, key, fmt in [
-        ("Интервал атаки", "swing", "{:.2f} с"),
-        ("Интервал атаки Hydra", "hydra_swing", "{:.2f} с"),
-        ("Тик Living Bomb", "bomb_period", "{:.2f} с"),
-        ("Множитель КД (предметы)", "cd_temp", "×{:.3f}"),
-        ("Плоское снижение КД", "flat_cdr", "{:.2f} с"),
-        ("Пробитие брони", "armor_pen", "{:.0f}"),
+        ("Attack interval", "swing", "{:.2f} s"),
+        ("Hydra attack interval", "hydra_swing", "{:.2f} s"),
+        ("Living Bomb tick", "bomb_period", "{:.2f} s"),
+        ("Cooldown multiplier (items)", "cd_temp", "×{:.3f}"),
+        ("Flat cooldown reduction", "flat_cdr", "{:.2f} s"),
+        ("Armor penetration", "armor_pen", "{:.0f}"),
     ]:
         if key in s and s[key]:
             rows.append([label, fmt.format(s[key])])
     if report.orb_mode:
         rows.append(["Elemental Orb", report.orb_mode])
     if report.bound_spell:
-        rows.append(["Diamond Ring привязан к", report.bound_spell])
+        rows.append(["Diamond Ring bound to", report.bound_spell])
     return rows
 
 
@@ -177,9 +178,9 @@ def enrich(entry: dict) -> dict:
     sources = sorted(((name, round(total / FIGHT, 1)) for name, total in report.sources.items() if total > 0), key=lambda r: -r[1])
     actions = []
     if report.orb_mode:
-        actions.append(["до боя", f"Elemental Orb → {report.orb_mode}"])
+        actions.append(["pre", f"Elemental Orb → {report.orb_mode}"])
     if report.bound_spell:
-        actions.append(["до боя", f"Diamond Ring → привязка {report.bound_spell}"])
+        actions.append(["pre", f"Diamond Ring → bind {report.bound_spell}"])
     actions += [[f"{t:.2f}", name] for t, name in report.actions]
 
     picks = SPACE.picks_with if any(it.rawcode in TALENT_SLOT_ITEMS for it in items) else SPACE.picks_without
@@ -248,7 +249,7 @@ def main() -> None:
             rows.append(row)
             print(f"{SPEC} {mode} {i + 1}: farm {row['farm_dps']} resim {row['dps']} mana {row['manaLeft']}% bind {row['bound_spell']} ({time.time() - t0:.1f}s)", flush=True)
         out["runs"][mode] = rows
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(english(out, "mage"), ensure_ascii=False, indent=1), encoding="utf-8")
     print("wrote", OUT)
 
 

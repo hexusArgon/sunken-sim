@@ -49,7 +49,7 @@ def main() -> int:
     ap.add_argument("--preset", default="",
                     help="catalog preset, e.g. force:I0BR+I04F = the top-N pool with these items always worn; "
                          "add:CODE+CODE = the top-N pool plus these items (one run only)")
-    ap.add_argument("--add", default="", help="items added to the top-N pool, CODE+CODE")
+    ap.add_argument("--add", default="", help="items and talents added to the top-N pool, CODE+CODE")
     ap.add_argument("--force", default="", help="items every build wears, CODE+CODE (at most 5)")
     ap.add_argument("--ban", default="", help="items, talents and glyphs left out, CODE+CODE")
     ap.add_argument("--pool", default="mixed", choices=("mixed", "shop", "drop"), help="where the items come from")
@@ -134,7 +134,7 @@ def main() -> int:
             else:
                 text = str(value)
                 state["status_text"] = text
-                m = re.search(r"посчитано\s+([0-9   ]+)", text)
+                m = re.search(r"counted\s+([0-9   ]+)", text)
                 if m:
                     state["done"] = int("".join(c for c in m.group(1) if c.isdigit()))
                 print(text.splitlines()[0] if text else text, flush=True)

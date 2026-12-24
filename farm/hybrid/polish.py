@@ -151,7 +151,7 @@ class Climber:
     def step_talents(self, build, value):
         items, t, g, p = build
         n = self.picks(items)
-        while len(t) < n:  # greedy fill
+        while len(t) < n:  # greedy fill (n is never above the number of talents)
             cand = [(items, tuple(sorted(t + (x,))), g, p) for x in self.T if x not in t]
             d = self.values(cand)
             build = cand[int(d.argmax())]
@@ -318,11 +318,11 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 build = of_row(row)
                 value = float(c.values([build])[0])
                 if abs(value - row["dps"]) > 1e-6 * abs(row["dps"]):
-                    raise RuntimeError(f"{name}: строка {row['dps']} пересчиталась как {value}")
+                    raise RuntimeError(f"{name}: row {row['dps']} came out as {value}")
                 build, value = c.climb(build, pool, ok)
                 found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
                 best = max(best or (0.0, None), (value, build), key=lambda x: x[0])
-                say(f"доводка {name}: старт {n}, {row['dps']:.0f} -> {value:.0f}, лучший {best[0]:.0f}, боёв {c.fights:,}")
+                say(f"polishing {name}: start {n}, {row['dps']:.0f} -> {value:.0f}, best {best[0]:.0f}, fights {c.fights:,}")
             while True:  # a neighbour that ends above the best build becomes the new start
                 before = best[0]
                 for build, value in c.around(best[1], pool, ok, NEIGHBOURS):
@@ -336,7 +336,7 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 build, value = c.climb(best[1], pool, ok)
                 found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
                 best = max(best, (value, build), key=lambda x: x[0])
-                say(f"доводка {name}: соседи лучшей, {before:.0f} -> {best[0]:.0f}, боёв {c.fights:,}")
+                say(f"polishing {name}: neighbours of the best, {before:.0f} -> {best[0]:.0f}, fights {c.fights:,}")
     except Stopped:
         stopped = True
     c.stop = lambda: False  # the bare DPS of the finished builds still needs fights
