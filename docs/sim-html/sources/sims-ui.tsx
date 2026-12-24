@@ -27,9 +27,16 @@ export type PageConfig = {
   itemTips: Record<string, string>;
   nameTips: Record<string, [string, string]>;
   actionLabel?: string;
+  // the app (app/ui): its own address line, texts about the run and controls next to the pools
+  onSpec?: (spec: string) => void; // the app opens another run: the tab is chosen by start.spec
+  onView?: (spec: string, pool: string, place: number) => void;
+  start?: { spec?: string; pool?: string; place?: number };
+  eyebrow?: string;
+  meta?: ReactNode;
+  tools?: ReactNode;
 };
 
-const POOLS: Array<[string, string, string]> = [
+export const POOLS: Array<[string, string, string]> = [
   ["mixed", "Shop + drop", "Общий топ: Shop, Random drop и связки"],
   ["shop", "Только Shop Item", "Все шесть предметов из магазина"],
   ["drop", "Только Random drop", "Все шесть предметов из дропа"],
@@ -74,7 +81,7 @@ function wc3Rich(tip: string) {
 }
 
 type TipPos = { x: number; y: number } | null;
-function Wc3Name({ name, title, tip }: { name: ReactNode; title?: string; tip?: string | null }) {
+export function Wc3Name({ name, title, tip }: { name: ReactNode; title?: string; tip?: string | null }) {
   const [pos, setPos] = useState<TipPos>(null);
   if (!tip) return <>{name}</>;
   const move = (e: { clientX: number; clientY: number }) => setPos({ x: e.clientX, y: e.clientY });
@@ -262,12 +269,12 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
     initial.pool = undefined;
     initial.place = undefined;
   }, []);
-  const mode = pools.some(([id]) => id === rawMode) ? rawMode : "mixed";
+  const mode = pools.some(([id]) => id === rawMode) ? rawMode : pools[0][0];
   const list = data.runs[mode];
   const place = Math.min(Math.max(1, Math.floor(Number(rawPlace)) || 1), list.length);
   const run = list[place - 1];
   const best = list[0];
-  useEffect(() => writeHash(`${spec.id}/${mode}/${place}`), [spec.id, mode, place]);
+  useEffect(() => (cfg.onView ? cfg.onView(spec.id, mode, place) : writeHash(`${spec.id}/${mode}/${place}`)), [spec.id, mode, place]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -300,13 +307,13 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
       <header className="hero">
         <div className="hero-row">
           <div>
-            <div className="eyebrow">Sunken City v2.5.2c · уровень {data.level} · {data.targets} целей · 30 секунд · ожидаемый урон</div>
+            <div className="eyebrow">{cfg.eyebrow ?? `Sunken City v2.5.2c · уровень ${data.level} · ${data.targets} целей · 30 секунд · ожидаемый урон`}</div>
             <h1 className="hero-title">{spec.title}</h1>
           </div>
           {specTabs}
         </div>
         <div className="hero-meta">
-          Полный перебор Top-{top || "?"} + Mind Amplifier на GPU (OpenCL, бит в бит с CPU): {fmtInt(data.done)} шестёрок · ESC {pointsTotal(run.points)} очков
+          {cfg.meta ?? <>Полный перебор Top-{top || "?"} + Mind Amplifier на GPU (OpenCL, бит в бит с CPU): {fmtInt(data.done)} шестёрок · ESC {pointsTotal(run.points)} очков</>}
         </div>
       </header>
 
@@ -317,6 +324,7 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
               className={"seg-btn" + (mode === id ? " on" : "")} onClick={() => { setMode(id); setPlace(1); }}>{label}</button>
           ))}
         </div>
+        {cfg.tools}
         <div className="muted small">{poolHint} · ← → — соседнее место</div>
       </div>
 
@@ -348,7 +356,7 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
             <div className="kpi"><div className="kpi-v mono">{pointsTotal(run.points)}</div><div className="kpi-l">Очков ESC</div></div>
           </div>
 
-          <Section title="Сборка" aside={<span className="muted small mono">чанк {run.chunk}</span>}>
+          <Section title="Сборка" aside={<span className="muted small mono">{run.chunk < 0 ? "найдена доводкой" : `чанк ${run.chunk}`}</span>}>
             <div className="items">
               {groupItems(run.items).map(([it, n], i) => (
                 <div className="item" key={i}>
@@ -405,15 +413,15 @@ function SpecView({ cfg, spec, specTabs, initial }: { cfg: PageConfig; spec: Spe
 }
 
 export function ClassPage({ cfg }: { cfg: PageConfig }) {
-  const hash = useMemo(() => readHash(cfg.specs), []);
+  const hash = useMemo(() => cfg.start ?? readHash(cfg.specs), []);
   const [rawSpec, setSpec] = useCanvasState<string>(`${cfg.hero}-spec`, cfg.specs[0].id);
   useEffect(() => { if (hash.spec) setSpec(hash.spec); }, []);
-  const spec = cfg.specs.find((s) => s.id === rawSpec) ?? cfg.specs[0];
+  const spec = cfg.specs.find((s) => s.id === (cfg.onSpec ? cfg.start?.spec : rawSpec)) ?? cfg.specs[0];
   const specTabs = (
     <div className="seg spec" role="tablist" aria-label="Специализация">
       {cfg.specs.map((s) => (
         <button key={s.id} type="button" role="tab" aria-selected={s.id === spec.id}
-          className={"seg-btn" + (s.id === spec.id ? " on" : "")} onClick={() => setSpec(s.id)}>{s.pill}</button>
+          className={"seg-btn" + (s.id === spec.id ? " on" : "")} onClick={() => (cfg.onSpec ? cfg.onSpec(s.id) : setSpec(s.id))}>{s.pill}</button>
       ))}
     </div>
   );

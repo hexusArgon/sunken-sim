@@ -4,23 +4,7 @@ import unittest
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 
-from farm.protocol import (
-    chunk_range,
-    command_body,
-    format_control,
-    format_job,
-    format_stop,
-    parse_control,
-    parse_int,
-    parse_job,
-    parse_progress,
-    mention,
-    parse_stop,
-    resolve_hero_spec,
-    resolve_top,
-    spec_suggestions,
-    status_text,
-)
+from farm.protocol import status_text
 from farm.paths import atomic_write
 from farm.runner import (
     Board,
@@ -139,45 +123,6 @@ class SpaceTest(unittest.TestCase):
 
 
 class ProtocolTest(unittest.TestCase):
-    def test_integers_and_ranges(self) -> None:
-        self.assertEqual(parse_int("23_000_000"), 23000000)
-        self.assertEqual(parse_int("1 000"), 1000)
-        with self.assertRaises(ValueError):
-            parse_int("23 миллиона")
-        self.assertEqual(resolve_hero_spec(None, None), ("priest", "shadow"))
-        self.assertEqual(resolve_hero_spec("mage", "frost"), ("mage", "frost"))
-        self.assertEqual(resolve_hero_spec("death_knight", "frost"), ("death_knight", "frost"))
-        self.assertEqual(resolve_hero_spec(None, "death_knight/frost"), ("death_knight", "frost"))
-        self.assertEqual(resolve_hero_spec(None, "headhunter"), ("berserker", "headhunter"))
-        self.assertEqual(resolve_hero_spec("hunter", "Beast Mastery"), ("hunter", "beast_mastery"))
-        with self.assertRaises(ValueError):
-            resolve_hero_spec(None, "frost")
-        with self.assertRaises(ValueError):
-            resolve_hero_spec(None, "holy")
-        with self.assertRaises(ValueError):
-            resolve_hero_spec("priest", "frost")
-        self.assertEqual(resolve_top(None), None)
-        self.assertEqual(resolve_top(80), 80)
-        with self.assertRaises(ValueError):
-            resolve_top(85)
-        rows = spec_suggestions("warrior", "")
-        self.assertEqual([value for _name, value in rows], ["protection", "arms", "fury"])
-        self.assertTrue(all("/" in value for _name, value in spec_suggestions(None, "guard")))
-        self.assertLessEqual(len(spec_suggestions(None, "")), 25)
-
-    def test_chunk_range_defaults_to_all(self) -> None:
-        self.assertEqual(chunk_range(1000), (0, 999))
-        self.assertEqual(chunk_range(1000, None, None, 10), (0, 99))
-        self.assertEqual(chunk_range(1000, "5", "9"), (5, 9))
-        with self.assertRaises(ValueError):
-            chunk_range(1000, "5", None)
-        with self.assertRaises(ValueError):
-            chunk_range(1000, None, "9")
-        with self.assertRaises(ValueError):
-            chunk_range(1000, "0", "1000")
-        with self.assertRaises(ValueError):
-            chunk_range(0)
-
     def test_specs_match_modules(self) -> None:
         import importlib
 
@@ -190,7 +135,7 @@ class ProtocolTest(unittest.TestCase):
             module = importlib.import_module(f"farm.hybrid.{hero}_cl" if hero in GPU_ONLY else f"sunken_sim.{hero}")
             self.assertEqual(tuple(module.SPECS), specs, hero)
 
-    def test_status_line_is_readable_and_parseable(self) -> None:
+    def test_status_line_is_readable(self) -> None:
         text = status_text(
             worker="kivor",
             hero="priest",
@@ -203,7 +148,7 @@ class ProtocolTest(unittest.TestCase):
             left=3000,
             best=12.34,
         )
-        self.assertEqual(parse_progress(text), (1200, 3000))
+        self.assertIn("посчитано 1 200 · осталось 3 000", text)
         self.assertIn("лучший DPS 12.3", text)
         paced = status_text(
             worker="kivor",
@@ -223,7 +168,7 @@ class ProtocolTest(unittest.TestCase):
             rate_min=12,
             cpu=63,
         )
-        self.assertEqual(parse_progress(paced), (4, 7))
+        self.assertIn("посчитано 4 · осталось 7", paced)
         self.assertIn("прошло 2:05 · осталось 3:20", paced)
         self.assertIn("бои/с 40 · макс 80 · мин 12", paced)
         self.assertIn("ЦП 63%", paced)
@@ -241,60 +186,8 @@ class ProtocolTest(unittest.TestCase):
             final=True,
             stopped=True,
         )
-        self.assertIsNone(parse_progress(final))
+        self.assertNotIn("посчитано", final)
         self.assertIn("остановлен", final)
-        self.assertTrue(mention("готово").startswith("<@229350465668775936> "))
-        self.assertLessEqual(len(mention("x" * 3000)), 2000)
-
-    def test_job_roundtrip(self) -> None:
-        job = {
-            "id": "ab12",
-            "worker": "kivor",
-            "start": 23_000_000,
-            "end": 10**15,
-            "hero": "priest",
-            "spec": "shadow",
-            "pool": "mixed",
-            "targets": 5,
-            "channel": "1",
-            "status": "2",
-        }
-        self.assertEqual(parse_job(format_job(job))["end"], 10**15)
-        self.assertEqual(parse_stop(format_stop("ab12")), "ab12")
-        control = parse_control(format_control("kivor", [{"channel": "1", "message": "2", "worker": "kivor"}]))
-        self.assertEqual(control["leader"], "kivor")
-        self.assertEqual(len(control["watch"]), 1)
-
-    def test_command_fits_discord_limits(self) -> None:
-        body = command_body("kivor")
-        self.assertEqual(body["name"], "kivor")
-        from farm.identity import _WORD
-
-        self.assertTrue(_WORD.fullmatch("eseid-main"))
-        self.assertTrue(_WORD.fullmatch("kivor"))
-        self.assertIsNone(_WORD.fullmatch("Eseid"))
-        self.assertLessEqual(len(body["options"]), 25)
-        names = [option["name"] for option in body["options"]]
-        self.assertNotIn("preset", names)
-        top = next(option for option in body["options"] if option["name"] == "top")
-        self.assertEqual([choice["value"] for choice in top["choices"]], list(range(10, 251, 10)))
-        for option in body["options"]:
-            self.assertLessEqual(len(option.get("choices") or []), 25)
-        job = {"id": "a", "worker": "w", "start": 0, "end": 1, "hero": "monk", "spec": "windwalker",
-               "pool": "mixed", "targets": 5, "channel": "1", "status": "2", "top": 80}
-        self.assertEqual(parse_job(format_job(job))["top"], 80)
-
-        def walk(node: dict) -> None:
-            if "description" in node:
-                self.assertGreaterEqual(len(node["description"]), 1)
-                self.assertLessEqual(len(node["description"]), 100)
-            for option in node.get("options") or []:
-                walk(option)
-            for choice in node.get("choices") or []:
-                self.assertLessEqual(len(choice["name"]), 100)
-
-        walk(body)
-
 
 class CheckpointTest(unittest.TestCase):
     def test_later_watermark_is_kept(self) -> None:

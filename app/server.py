@@ -1,0 +1,139 @@
+"""The app's local server: pages from app/static, the queue and the results as JSON. Listens on this computer only."""
+from __future__ import annotations
+
+import json
+import mimetypes
+import re
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from app import settings as S
+from app.jobs import Queue
+from app.results import Results
+
+NAME = "sunken-sims"
+FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.png": "icon.png", "/favicon.ico": "icon.ico",
+         "/api/data": "data.json"}
+_PREVIEW = threading.Lock()
+
+
+def preview(raw: dict) -> dict:
+    """What the run will go through: its items, talents, glyphs and the number of item sets."""
+    from farm.catalog import load
+
+    s = S.check(raw)
+    with _PREVIEW:  # the catalog's cache is not made for two threads
+        space, items = load(s["hero"], s["spec"], s["pool"], S.preset(s) or None, s["top"])
+    return {"total": space.total, "items": sorted(p.code for p in space.pieces), "talents": list(space.talents),
+            "glyphs": list(space.glyphs)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = NAME
+    protocol_version = "HTTP/1.1"
+    queue: Queue
+    results: Results
+    quit = staticmethod(lambda: None)
+    seen = 0.0
+
+    def log_message(self, *_args) -> None:
+        pass
+
+    # ---- replies
+    def _send(self, code: int, body: bytes, kind: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, value, code: int = 200) -> None:
+        self._send(code, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def _allowed(self, change: bool) -> bool:
+        """Another web page must not read or start anything: its requests carry another host, or lack the app's header."""
+        port = self.server.server_address[1]
+        if self.headers.get("Host", "") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            self._json({"error": "чужой адрес"}, 403)
+            return False
+        if change and self.headers.get("X-Sunken-Sims") != "1":
+            self._json({"error": "запрос не из приложения"}, 403)
+            return False
+        return True
+
+    def _answer(self, work) -> None:
+        try:
+            self._json(work())
+        except S.Bad as exc:
+            self._json({"error": str(exc)}, 400)
+        except KeyError as exc:
+            self._json({"error": f"нет такого прогона: {exc.args[0] if exc.args else ''}"}, 404)
+        except (BrokenPipeError, ConnectionError):
+            pass
+        except Exception as exc:
+            self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+
+    # ---- requests
+    def do_GET(self) -> None:
+        if not self._allowed(False):
+            return
+        url = urlparse(self.path)
+        type(self).seen = time.time()
+        if url.path in FILES:
+            path = S.STATIC / FILES[url.path]
+            if not path.exists():
+                self._send(404, b"", "text/plain")
+                return
+            kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            if kind.startswith("text/") or kind.endswith(("javascript", "json")):
+                kind += "; charset=utf-8"
+            self._send(200, path.read_bytes(), kind)
+        elif url.path == "/api/hello":
+            self._json({"app": NAME})
+        elif url.path == "/api/queue":
+            self._answer(self.queue.views)
+        elif url.path == "/api/runs":
+            self._answer(self.results.summaries)
+        elif m := re.fullmatch(r"/api/runs/([^/]+)", url.path):
+            self._answer(lambda: self.results.full(m[1]))
+        elif m := re.fullmatch(r"/api/queue/([^/]+)/log", url.path):
+            self._answer(lambda: {"log": self.queue.log(m[1])})
+        else:
+            self._json({"error": "нет такой страницы", "query": parse_qs(url.query)}, 404)
+
+    def do_POST(self) -> None:
+        if not self._allowed(True):
+            self.close_connection = True  # the body was not read
+            return
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(size) or b"null") if size <= 1 << 20 else None
+        except ValueError:
+            self._json({"error": "не JSON"}, 400)
+            return
+        path = urlparse(self.path).path
+        done = {"ok": True}
+        if path == "/api/queue":
+            self._answer(lambda: {"ids": self.queue.add(body if isinstance(body, list) else [])})
+        elif path == "/api/preview":
+            self._answer(lambda: preview(body))
+        elif path == "/api/quit":
+            self._json(done)
+            threading.Thread(target=self.quit, daemon=True).start()
+        elif m := re.fullmatch(r"/api/queue/([^/]+)/(pause|resume|first|remove)", path):
+            self._answer(lambda: getattr(self.queue, m[2])(m[1]) or done)
+        elif m := re.fullmatch(r"/api/runs/([^/]+)/remove", path):
+            self._answer(lambda: self.results.remove(m[1]) or done)
+        else:
+            self._json({"error": "нет такой команды"}, 404)
+
+
+def serve(queue: Queue, port: int, results: Results | None = None) -> ThreadingHTTPServer:
+    handler = type("AppHandler", (Handler,), {"queue": queue, "results": results or Results(queue)})
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server.daemon_threads = True
+    return server

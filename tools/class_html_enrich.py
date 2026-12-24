@@ -40,7 +40,7 @@ TOP = int(os.environ.get("TOP", "150"))
 RUN_DIR = ROOT.parent / "sunken-sim-runs" / f"{HERO}-{SPEC}-opencl-top{TOP}-gpu"
 os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
-from farm.catalog import load  # noqa: E402
+from farm.catalog import for_result, load  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
 from sunken_sim.shadow import FIGHT, LEVEL, TALENT_SLOT_ITEMS, Build  # noqa: E402
@@ -59,11 +59,14 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["FARM"]) if os.environ.get("FARM") else _default_farm()
-OUT = ROOT / "docs" / "sim-html" / "sources" / f"{HERO}-{SPEC}-enriched.json"
-TARGETS = 5
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"{HERO}-{SPEC}-enriched.json"
+TARGETS = int(os.environ.get("TARGETS", "5"))
+POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
+PRESET = os.environ.get("PRESET") or None
 GROUPS = {"mixed": "top", "shop": "top_shop", "drop": "top_random"}
 
-SPACE, _ = load(hero=HERO, spec=SPEC, pool="mixed", top=TOP)
+# the run's pool plus the items and talents its rows took from outside it (the polishing stage)
+SPACE, ITEMS = for_result(HERO, *load(hero=HERO, spec=SPEC, pool=POOL, preset=PRESET, top=TOP), json.loads(FARM.read_text(encoding="utf-8")))
 FARM_TALENTS = list(SPACE.talents)
 FARM_GLYPHS = list(SPACE.glyphs)
 TALENT_NAME = dict(SPACE.talent_names)
@@ -84,8 +87,7 @@ def _engine():
                 from farm.hybrid.mage_cl import make_engine
                 from farm.runner import source_map
 
-                space, items = load(hero=HERO, spec=SPEC, pool="mixed", top=TOP)
-                _CL = make_engine(HERO, space, items, source_map(items), TARGETS, SPEC)
+                _CL = make_engine(HERO, SPACE, ITEMS, source_map(ITEMS), TARGETS, SPEC)
                 print("talent/glyph scans on", _CL.name, flush=True)
             except Exception as exc:
                 print(f"OpenCL unavailable ({type(exc).__name__}: {exc}); Python scans", flush=True)
@@ -186,8 +188,10 @@ def stats_rows(report, points) -> list[list[str]]:
             ["Мана в конце", f"{report.mana_left:.0f}%"],
             ["Интервал атаки (без баффов)", f"{swing:.2f} с"],
         ]
-    elif HERO in ("death_knight", "demon_hunter", "dragon_sentinel", "monk", "necromancer"):
-        primary = {"demon_hunter": "agi", "necromancer": "int"}.get(HERO, "str")
+    elif HERO in ("death_knight", "demon_hunter", "dragon_sentinel", "monk", "necromancer", "rogue", "siren", "tidewarrior",
+                  "tinker", "warlock", "warrior", "windmaster", "witch_doctor"):
+        primary = {"demon_hunter": "agi", "rogue": "agi", "siren": "agi", "windmaster": "agi",
+                   "necromancer": "int", "warlock": "int", "witch_doctor": "int"}.get(HERO, "str")
         swing = MOD.SWING * (1.20 if s["galactic"] else 1.0) / (1.0 + max(-0.8, min(4.0, s["attack_speed"])))
         attrs = [["Сила", f"{s['str']:.0f}"], ["Ловкость", f"{s['agi']:.0f}"], ["Интеллект", f"{s['int']:.0f}"]]
         if primary == "agi":
@@ -206,7 +210,7 @@ def stats_rows(report, points) -> list[list[str]]:
             ["Магический бонус", f"+{s['magic_add'] * 100:.0f}%"],
             ["Физический бонус", f"+{s['phys_add'] * 100:.0f}%"],
         ]
-        if HERO == "necromancer":
+        if "summon_crit" in s and "pet_damage" in s:
             rows += [
                 ["Урон питомцев", f"+{s['pet_damage'] * 100:.1f}%"],
                 ["Крит питомцев", f"{s['summon_crit']:.0f}%"],
@@ -343,6 +347,13 @@ def enrich(entry: dict) -> dict:
     }
 
 
+def _rel(path) -> str:
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:  # another drive
+        return str(path)
+
+
 def main() -> None:
     farm = json.loads(FARM.read_text(encoding="utf-8"))
     out = {
@@ -351,7 +362,7 @@ def main() -> None:
         "hero": HERO,
         "spec": SPEC,
         "top": TOP,
-        "farm_file": os.path.relpath(FARM, ROOT).replace("\\", "/"),
+        "farm_file": _rel(FARM).replace("\\", "/"),
         "done": farm["done"],
         "end": farm.get("end"),
         "errors": farm["errors"],

@@ -2586,4 +2586,23 @@ def run_job(job: dict, box: dict, tick) -> dict:
     meta["pool_workers"] = job["pool_workers"]
     meta["span_rows"] = job["span_rows"]
     tick({"hybrid": meta})
-    return R.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=eval_span)
+    done = R.run_job(dict(job, hybrid=dict(meta)), box, tick, eval_fn=eval_span)
+    if job.get("polish", True) and not done["left"] and not done["errors"] and done["path"]:
+        done = dict(done, polish=polish_result(done["path"], job, box, tick))
+    return done
+
+
+def polish_result(path: str, job: dict, box: dict, tick) -> dict:
+    """The last stage (farm.hybrid.polish). A failure leaves the scan's result as it is and is reported."""
+    from farm.catalog import PRESETS, load
+    from farm.hybrid.polish import polish_file
+
+    preset = job.get("preset") or ""
+    if preset in PRESETS:
+        return {"skipped": f"набор {preset} задаёт свой пул"}
+    try:
+        space, items = load(job["hero"], job["spec"], job["pool"], preset or None, job.get("top") or None)
+        return polish_file(path, job, space, items, box, tick)
+    except Exception as exc:
+        print(f"доводка не удалась, остаётся результат перебора: {type(exc).__name__}: {exc}", flush=True)
+        return {"error": f"{type(exc).__name__}: {exc}"}

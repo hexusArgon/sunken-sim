@@ -848,7 +848,7 @@ climb over items, talents, glyphs and points) were read against the triggers. Fi
 - **Healing**: Queen's Scepter, Living Wand, Robes of the Lifebinder, Blood Mage Orb (a Blood Globe per Q, taken at once; the
   Necromancer's globes with their own effects), Witchwood Staff.
 
-Seen and left as on the map: Thorim's Hand for the Intelligence heroes multiplies where the tooltip adds: 10000+ DPS in a full
+Seen and left as on the map (user decision 2026-12-24): Thorim's Hand for the Intelligence heroes multiplies where the tooltip adds: 10000+ DPS in a full
 build. Sanguine Gaze drops the damage above 6000; the kernel keeps it (under 1%).
 
 ## Not modelled (2026-12-24)

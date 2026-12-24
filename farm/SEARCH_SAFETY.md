@@ -22,7 +22,7 @@ Compatibility:
   the user's restored gate. Other unknown policies are rejected too.
 - The old `FARM_UNSAFE_BARE_GATE` switch is obsolete and ignored: neither0 nor1
   (nor any other value) enables all-admission. There is no all production mode.
-- Fresh Fire bot/CLI/local jobs use one hybrid backend. Legacy auto/cpu/staged
+- Fresh Fire CLI/local jobs use one hybrid backend. Legacy auto/cpu/staged
   backend requests normalize to hybrid with explicit metadata; staged switches
   no longer select a CPU route. CPU oracle/planner/exact scoring and explicitly
   labeled emergency CPU fallbacks remain. Other class routes and worker/thread
@@ -45,9 +45,9 @@ means all numbered sextuples were examined. `admission_is_lossless`,
 `item_admission_complete`, and `global_optimum_proven` are false for this heuristic;
 a complete sweep does not mean every sextuple received expensive refinement.
 
-Bounded tests (no Discord client/network):
+Bounded tests:
 ```
-.venv-dml\Scripts\python.exe -B -m unittest farm.test_admission farm.test_farm farm.test_discord_runner
+.venv-dml\Scripts\python.exe -B -m unittest farm.test_admission farm.test_farm
 ```
 No full farm, process restart, historical-result replacement or ETA is part of
 this restoration.

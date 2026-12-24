@@ -37,7 +37,7 @@ SPEC = os.environ.get("PRIEST_SPEC", "shadow")
 TOP = int(os.environ.get("PRIEST_TOP", "80"))
 os.environ.setdefault("FARM_DATA", str(ROOT.parent / "sunken-sim-runs" / f"priest-{SPEC}-opencl-top{TOP}-gpu"))
 
-from farm.catalog import load  # noqa: E402
+from farm.catalog import for_result, load  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 from sunken_sim.esc import ESC_ATTRS  # noqa: E402
@@ -53,11 +53,14 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["PRIEST_FARM"]) if os.environ.get("PRIEST_FARM") else _default_farm()
-OUT = ROOT / "docs" / "sim-html" / "sources" / f"priest-{SPEC}-enriched.json"
-TARGETS = 5
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"priest-{SPEC}-enriched.json"
+TARGETS = int(os.environ.get("TARGETS", "5"))
+POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
+PRESET = os.environ.get("PRESET") or None
 GROUPS = {"mixed": "top", "shop": "top_shop", "drop": "top_random"}
 
-SPACE, _ = load(hero="priest", spec=SPEC, pool="mixed", top=TOP)
+# the run's pool plus the items and talents its rows took from outside it (the polishing stage)
+SPACE, ITEMS = for_result("priest", *load(hero="priest", spec=SPEC, pool=POOL, preset=PRESET, top=TOP), json.loads(FARM.read_text(encoding="utf-8")))
 FARM_TALENTS = list(SPACE.talents)
 FARM_GLYPHS = list(SPACE.glyphs)
 TALENT_NAME = dict(SPACE.talent_names)
@@ -76,8 +79,7 @@ def _engine():
         from farm.hybrid.priest_cl import PriestCL
         from farm.runner import source_map
 
-        space, items = load(hero="priest", spec=SPEC, pool="mixed", top=TOP)
-        _CL = PriestCL(space, items, source_map(items), TARGETS, spec=SPEC)
+        _CL = PriestCL(SPACE, ITEMS, source_map(ITEMS), TARGETS, spec=SPEC)
         print("fights on", _CL.name, flush=True)
     return _CL
 
@@ -186,13 +188,20 @@ def enrich(entry: dict) -> dict:
     }
 
 
+def _rel(path) -> str:
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:  # another drive
+        return str(path)
+
+
 def main() -> None:
     farm = json.loads(FARM.read_text(encoding="utf-8"))
     out = {
         "level": LEVEL,
         "targets": TARGETS,
         "spec": SPEC,
-        "farm_file": os.path.relpath(FARM, ROOT).replace("\\", "/"),
+        "farm_file": _rel(FARM).replace("\\", "/"),
         "done": farm["done"],
         "end": farm.get("end"),
         "errors": farm["errors"],

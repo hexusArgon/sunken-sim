@@ -1,4 +1,4 @@
-"""Run a full Fire Mage farm job locally with the OpenCL bare scan (no Discord).
+"""Run a full Fire Mage farm job locally with the OpenCL bare scan.
 
     .venv-dml\\Scripts\\python.exe tools\\run_fire_opencl.py --top 80
     .venv-dml\\Scripts\\python.exe tools\\run_fire_opencl.py --top 100 --workers 4

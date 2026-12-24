@@ -38,7 +38,7 @@ TOP = int(os.environ.get("MAGE_TOP", "80"))
 RUN_DIR = ROOT.parent / "sunken-sim-runs" / ("fire-opencl-top80-gpu" if (SPEC, TOP) == ("fire", 80) else f"mage-{SPEC}-opencl-top{TOP}-gpu")
 os.environ.setdefault("FARM_DATA", str(RUN_DIR))
 
-from farm.catalog import load  # noqa: E402
+from farm.catalog import for_result, load  # noqa: E402
 from farm.hybrid.mage_cl import FIGHT, LEVEL  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS, apply_points  # noqa: E402
 from sunken_sim.library import load_items  # noqa: E402
@@ -54,11 +54,14 @@ def _default_farm() -> Path:
 
 
 FARM = Path(os.environ["MAGE_FARM"]) if os.environ.get("MAGE_FARM") else _default_farm()
-OUT = ROOT / "docs" / "sim-html" / "sources" / f"mage-{SPEC}-enriched.json"
-TARGETS = 5
+OUT = Path(os.environ["OUT"]) if os.environ.get("OUT") else ROOT / "docs" / "sim-html" / "sources" / f"mage-{SPEC}-enriched.json"
+TARGETS = int(os.environ.get("TARGETS", "5"))
+POOL = os.environ.get("POOL", "mixed")  # the run's own settings (the app passes them)
+PRESET = os.environ.get("PRESET") or None
 GROUPS = {"mixed": "top", "shop": "top_shop", "drop": "top_random"}
 
-SPACE, _ = load(hero="mage", spec=SPEC, pool="mixed", top=TOP)
+# the run's pool plus the items and talents its rows took from outside it (the polishing stage)
+SPACE, ITEMS = for_result("mage", *load(hero="mage", spec=SPEC, pool=POOL, preset=PRESET, top=TOP), json.loads(FARM.read_text(encoding="utf-8")))
 FARM_TALENTS = list(SPACE.talents)
 FARM_GLYPHS = list(SPACE.glyphs)
 TALENT_NAME = dict(SPACE.talent_names)
@@ -80,8 +83,7 @@ def _engine():
             try:
                 from farm.hybrid.mage_cl import MageCL
                 from farm.runner import source_map
-                space, items = load(hero="mage", spec=SPEC, pool="mixed", top=TOP)
-                _CL = MageCL(space, items, source_map(items), TARGETS, spec=SPEC)
+                _CL = MageCL(SPACE, ITEMS, source_map(ITEMS), TARGETS, spec=SPEC)
                 print("talent/glyph scans on", _CL.name, flush=True)
             except Exception as exc:
                 raise SystemExit(f"mage: no Python model, the report needs an OpenCL float64 device ({type(exc).__name__}: {exc})")
@@ -214,13 +216,20 @@ def enrich(entry: dict) -> dict:
     }
 
 
+def _rel(path) -> str:
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:  # another drive
+        return str(path)
+
+
 def main() -> None:
     farm = json.loads(FARM.read_text(encoding="utf-8"))
     out = {
         "level": LEVEL,
         "targets": TARGETS,
         "spec": SPEC,
-        "farm_file": os.path.relpath(FARM, ROOT).replace("\\", "/"),
+        "farm_file": _rel(FARM).replace("\\", "/"),
         "done": farm["done"],
         "end": farm.get("end"),
         "errors": farm["errors"],

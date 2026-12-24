@@ -1,4 +1,4 @@
-"""Run a full farm job locally with every fight on OpenCL (no Discord).
+"""Run a full farm job locally with every fight on OpenCL from the command line (the app, docs/app.md, starts it too).
 
     .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero priest --spec shadow --top 80
     .venv-dml\\Scripts\\python.exe tools\\run_opencl.py --hero mage --spec frost --top 100 --workers 4
@@ -31,6 +31,10 @@ def main() -> int:
     ap.add_argument("--preset", default="",
                     help="catalog preset, e.g. force:I0BR+I04F = the top-N pool with these items always worn; "
                          "add:CODE+CODE = the top-N pool plus these items (one run only)")
+    ap.add_argument("--add", default="", help="items added to the top-N pool, CODE+CODE")
+    ap.add_argument("--force", default="", help="items every build wears, CODE+CODE (at most 5)")
+    ap.add_argument("--ban", default="", help="items, talents and glyphs left out, CODE+CODE")
+    ap.add_argument("--pool", default="mixed", choices=("mixed", "shop", "drop"), help="where the items come from")
     ap.add_argument("--workers", type=int, default=4, help="worker processes, each with its own OpenCL context")
     ap.add_argument("--span", type=int, default=16384,
                     help="chunks per span; admitted chunks bunch at the start, small spans share their refinement")
@@ -40,8 +44,18 @@ def main() -> int:
     ap.add_argument("--budget", type=float, default=0.0, help="pause with checkpoint after this many seconds")
     ap.add_argument("--scenario", default="", choices=("", "boss", "moving", "boss,moving"),
                     help="count what items give only against a boss / to a moving hero (default: neither, the dummies)")
+    ap.add_argument("--watch-stdin", action="store_true",
+                    help="pause with checkpoint when stdin closes (the app that started the run is gone)")
+    ap.add_argument("--no-polish", action="store_true",
+                    help="skip the last stage (local search over all items, talents, glyphs and points)")
     args = ap.parse_args()
+    from farm.catalog import own_preset
     from farm.hybrid.opencl_route import SPECS
+
+    own = own_preset(*([c for c in raw.split("+") if c] for raw in (args.add, args.force, args.ban)))
+    if own and args.preset:
+        ap.error("--preset and --add/--force/--ban do not go together")
+    args.preset = args.preset or own
 
     if (args.hero, args.spec) not in SPECS:
         ap.error(f"no OpenCL engine for {args.hero}/{args.spec}")
@@ -51,6 +65,8 @@ def main() -> int:
     # bare-top50 runs get their own folder: an old bare-top10 job.json in the same folder would be resumed as is
     name = args.name or f"{args.hero}-{args.spec}-opencl-top{args.top}" + ("-gate50" if gate == A.BARE50 else "") \
         + (f"-{args.scenario.replace(',', '-')}" if args.scenario else "")
+    if args.pool != "mixed":
+        name += "" if args.name else f"-{args.pool}"
     data = Path(args.data) if args.data else REPO.parent / "sunken-sim-runs" / name
     data.mkdir(parents=True, exist_ok=True)
     os.environ["FARM_DATA"] = str(data)
@@ -60,18 +76,18 @@ def main() -> int:
     from farm.catalog import load
     from farm.hybrid import runner as H
 
-    space, _items = load(args.hero, args.spec, "mixed", args.preset or None, args.top)
+    space, _items = load(args.hero, args.spec, args.pool, args.preset or None, args.top)
     job_path = data / "job.json"
     if job_path.exists():
         job = json.loads(job_path.read_text(encoding="utf-8"))
     else:
-        job = dict(id=data.name, worker="local-hybrid", hero=args.hero, spec=args.spec, pool="mixed", top=args.top,
+        job = dict(id=data.name, worker="local-hybrid", hero=args.hero, spec=args.spec, pool=args.pool, top=args.top,
                    targets=args.targets, start=0, end=space.total - 1, admission_policy=gate,
                    backend="opencl", preset=args.preset or None)
         if args.scenario:
             job["scenario"] = args.scenario
         job_path.write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
-    job.update(fire_cl_workers=args.workers, fire_cl_span=args.span)
+    job.update(fire_cl_workers=args.workers, fire_cl_span=args.span, polish=not args.no_polish)
     total = int(job["end"]) - int(job["start"]) + 1
     state = {"status": "starting", "pid": os.getpid(), "job": job, "N": total, "started_unix": time.time()}
     box = {"stop": False}
@@ -120,6 +136,14 @@ def main() -> int:
             time.sleep(1)
 
     threading.Thread(target=watch, daemon=True).start()
+    if args.watch_stdin:
+        def orphan():
+            while os.read(0, 4096):
+                pass
+            print("the app is closed: pausing with checkpoint", flush=True)
+            box["stop"] = True
+
+        threading.Thread(target=orphan, daemon=True).start()
     print(f"{args.hero} {args.spec} Top-{args.top}: {total:,} chunks -> {data}", flush=True)
     from farm import admission as A
     from farm.hybrid import mage_cl
@@ -149,7 +173,8 @@ def main() -> int:
         save()
         print("interrupted; the last checkpoint is kept", flush=True)
         return 1
-    state.update(result=result, status="complete" if result.get("left") == 0 and not result.get("errors") else "stopped",
+    state.update(result=result, status="complete" if result.get("left") == 0 and not result.get("errors")
+                 and not (result.get("polish") or {}).get("stopped") else "stopped",
                  finished_unix=time.time(), wall_hours=round((time.time() - t0) / 3600, 3))
     save()
     print(json.dumps(result, ensure_ascii=False), flush=True)

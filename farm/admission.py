@@ -145,8 +145,12 @@ def description(job):
                 'of each list is written and the other 30 are dropped. '
                 'Heuristic: item-only DPS is not an upper bound on finished DPS; synergistic builds may be lost. No global optimum guarantee. '
                 'Talent selection, then glyph selection, then greedy ESC are staged as before. '
+            'A finished run ends with a polishing stage (farm.hybrid.polish): the best builds are climbed over every item, talent and glyph '
+            'of the class; its rows carry "polished": true and never replace a better row. '
                 'top=overall; top_shop_random=mixed sources; top_shop=shop; top_random=drop; legendaries belong to any source category.')
     return ('Bare top-10: talents/glyphs/ESC are refined only when item-only DPS enters the current top-10 of a relevant category. '
             'Heuristic: item-only DPS is not an upper bound on finished DPS; synergistic builds may be lost. No global optimum guarantee. '
             'Talent selection, then glyph selection, then greedy ESC are staged as before. '
+            'A finished run ends with a polishing stage (farm.hybrid.polish): the best builds are climbed over every item, talent and glyph '
+            'of the class; its rows carry "polished": true and never replace a better row. '
             'top=overall; top_shop_random=mixed sources; top_shop=shop; top_random=drop; legendaries belong to any source category.')

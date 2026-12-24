@@ -634,6 +634,24 @@ def fixture_value(case: dict) -> str | None:
     return case["dps"]
 
 
+def _fixture_engine(engine, codes: set, targets: int):
+    """An engine of the same class, spec and device that holds these items, without a scenario."""
+    from farm.catalog import with_pieces
+    from farm.hybrid.mage_cl import make_engine
+    from farm.runner import source_map
+
+    old = os.environ.pop("FARM_SCENARIO", None)
+    try:
+        space, items = with_pieces(engine.space, engine.items, codes)
+        if getattr(space, "forced_indices", None):  # every item was there already: an ordinary space of the same pieces
+            space = type(space).__mro__[1](sorted(space.pieces, key=lambda p: p.code), space.talents, space.glyphs,
+                                          talent_names=space.talent_names, glyph_names=space.glyph_names)
+        return make_engine(engine.hero, space, items, source_map(items), targets, engine.spec, engine.device)
+    finally:
+        if old is not None:
+            os.environ["FARM_SCENARIO"] = old
+
+
 def fixture_check(engine: ExactCL, rows: int, full: int, seed: int):
     """Self-check of a class without a Python model: replay frozen fights (farm/hybrid/fixtures/<hero>.json) whose
     items are all in the engine's pool: Python == GPU values, and the current-model values of changed fights."""
@@ -647,6 +665,15 @@ def fixture_check(engine: ExactCL, rows: int, full: int, seed: int):
     have = {p.code for p in engine.space.pieces}
     cases = [c for c in data["cases"] if c["spec"] == engine.spec and c["targets"] == engine.targets
              and fixture_value(c) is not None and set(c["items"]) <= have]
+    checked = engine
+    if not cases or scenario_opts():
+        # the fights are frozen for 1 and 5 standing dummies and their own items: a run with other targets, a boss or a
+        # small pool checks the same kernel and device on those
+        targets = engine.targets if engine.targets in (1, 5) else 5
+        cases = [c for c in data["cases"] if c["spec"] == engine.spec and c["targets"] == targets and fixture_value(c) is not None]
+        random.Random(seed).shuffle(cases)
+        cases = cases[:min(rows + full, 64)]
+        checked = _fixture_engine(engine, {code for c in cases for code in c["items"]}, targets)
     random.Random(seed).shuffle(cases)
     if len(cases) < rows + full:  # split what there is between the two checks
         rows = len(cases) // 2
@@ -655,10 +682,10 @@ def fixture_check(engine: ExactCL, rows: int, full: int, seed: int):
     for chosen in (cases[:rows], cases[rows:rows + full]):
         bad = []
         if chosen:
-            dps, _g, status = engine.pick([engine.picks_of(c["items"]) for c in chosen],
-                                          [engine.talent_mask(c["talents"]) for c in chosen],
-                                          [engine.glyph_mask(c["glyphs"]) for c in chosen],
-                                          [[c["points"][a] for a in ESC_ATTRS] for c in chosen])
+            dps, _g, status = checked.pick([checked.picks_of(c["items"]) for c in chosen],
+                                           [checked.talent_mask(c["talents"]) for c in chosen],
+                                           [checked.glyph_mask(c["glyphs"]) for c in chosen],
+                                           [[c["points"][a] for a in ESC_ATTRS] for c in chosen])
             for c, d, st in zip(chosen, dps, status):
                 if st or float(d).hex() != fixture_value(c):
                     bad.append({"items": c["items"], "kernel": float(d), "fixture": float.fromhex(fixture_value(c)),

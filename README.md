@@ -1,34 +1,31 @@
-# Sunken City sim
+# Sunken City sims
 
-Симулятор боя Sunken City. Карта лежит в `maps/`. Скрипты читают её из репозитория, не из папки на одном компьютере.
+Точный расчёт урона героев карты Sunken City v2.5.2c: 21 класс, 59 специализаций. Бои считает видеокарта (OpenCL, float64). Карта лежит в `maps/`.
 
-## Запуск сима
+## Приложение
 
-Нужен Python 3.11.
+Ярлык «Sunken City sims» на рабочем столе. Первый раз его ставит `setup_app.cmd`: двойной клик в папке репозитория.
 
-```
-python extract/run_hp.py
-```
+- Главная: лучшие сборки последних прогонов, урон по источникам.
+- Новый прогон: специализации, число и вид целей, сколько предметов, свои предметы сверх топа, запреты.
+- Прогоны: очередь, пауза, продолжение, журнал.
 
-Поиск жреца Shadow на 5 целях. Результат пишется в `extract/target-sims.json`.
+Подробности — `docs/app.md`.
 
-Паладин: `python extract/one_slot_paladin.py`. Специализации Retribution, Protection и Holy. В Discord это `hero: paladin`.
+## Командная строка
 
-Шаман: `python extract/one_slot_shaman.py`. Специализации Restoration, Enhancement и Elemental. Результат пишется в `extract/shaman-one-slot.json`.
-
-## Несколько компьютеров
-
-Каждая машина клонирует репозиторий и запускает своего воркера. Ключ Discord бота в `.env`, образец в `.env.example`.
+Python 3.11 и `pip install -r requirements.txt`.
 
 ```
-python -m pip install -r requirements.txt
-python run_farm.py
+python tools/run_opencl.py --hero priest --spec shadow --top 150
 ```
 
-Или `npm start`, или `docker compose up -d --build`.
+Все параметры и проверка видеокарты — `docs/fire-opencl.md`. Модель боя — `docs/defense-model.md` и `docs/<класс>.md`, правила поиска — `docs/guide.md` и `farm/SEARCH_SAFETY.md`.
 
-Команда в Discord называется именем этого компьютера. Без `start` и `end` она пишет размер пространства. С ними считает чанки включительно и присылает JSON с топ-10 по DPS.
+## Проверки
 
-## Данные
+```
+python -m pytest -q farm app
+```
 
-Снимки листа лежат в `_snapshots/` как текст и CSV. Файл `.env` не коммитится.
+Снимки листа лежат в `_snapshots/` как текст и CSV.

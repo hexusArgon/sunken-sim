@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pickle
+import re
 
 from farm.paths import data_dir
 from farm.protocol import grouped
@@ -37,20 +38,49 @@ PRESETS = {
 }
 
 
+def own_parts(preset: str | None) -> dict[str, tuple[str, ...]]:
+    """The run's own changes of the top-N pool: "add:A+B;force:C;ban:D+E" (any of them, in any order).
+
+    add: more items in the pool; force: items every build wears (added when missing); ban: items, talents and glyphs that
+    are left out. Empty for no preset and for the named presets of PRESETS."""
+    parts: dict[str, tuple[str, ...]] = {}
+    if not preset or preset in PRESETS:
+        return parts
+    for piece in preset.split(";"):
+        kind, _, codes = piece.strip().partition(":")
+        if kind not in ("add", "force", "ban"):
+            raise RuntimeError(f"нет набора {preset}")
+        found = tuple(dict.fromkeys(code for code in codes.split("+") if code))
+        if found:
+            parts[kind] = tuple(dict.fromkeys(parts.get(kind, ()) + found))
+    both = set(parts.get("ban", ())) & (set(parts.get("add", ())) | set(parts.get("force", ())))
+    if both:
+        raise RuntimeError("и добавлено, и запрещено: " + ", ".join(sorted(both)))
+    return parts
+
+
+def own_preset(add=(), force=(), ban=()) -> str:
+    return ";".join(f"{kind}:{'+'.join(codes)}" for kind, codes in (("add", add), ("force", force), ("ban", ban)) if codes)
+
+
 def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | None = None) -> tuple[Space, dict]:
     top = int(top) if top else None
     key = (hero, spec, pool, preset or "", top or 0)
     cached = _MEMORY.get(key)
     if cached is not None:
         return cached
-    if preset and preset.startswith("force:"):
+    own = own_parts(preset)
+    if own and not top:
+        raise RuntimeError("для add:, force: и ban: нужен top")
+    if own.get("force"):
         # top-N pool with these items always worn (farm.forced_pair), e.g. "force:I0BR+I04F"
         from farm.forced_pair import ForcedPieces
 
-        if not top:
-            raise RuntimeError("для force: нужен top")
+        forced = own["force"]
         base, items = load(hero, spec, pool, None, top)
-        forced = tuple(code for code in preset[len("force:"):].split("+") if code)
+        extra = tuple(code for code in own.get("add", ()) + forced if code not in items)
+        if extra or own.get("ban"):
+            base, items = load(hero, spec, pool, own_preset(extra, (), own.get("ban", ())), top)
         space = ForcedPieces(base.pieces, base.talents, base.glyphs, forced=forced,
                              picks_without=base.picks_without, picks_with=base.picks_with,
                              glyph_picks=base.glyph_picks, talent_names=base.talent_names,
@@ -70,7 +100,9 @@ def _from_disk(hero: str, spec: str, pool: str, preset: str | None = None, top: 
     picks_with = min(picks_with, len(talents))
     digest = _digest(pieces, talents, glyphs, picks_with, items)
     label = preset or (f"{pool}-top{top}" if top else pool)
-    label = label.replace(":", "-").replace("+", "-")  # Windows file names
+    label = re.sub(r"[:+;]", "-", label)  # Windows file names
+    if len(label) > 60:
+        label = label[:48] + "-" + hashlib.sha256(label.encode()).hexdigest()[:10]
     path = data_dir() / "cache" / f"{hero}-{spec}-{label}-{digest}.pkl"
     if path.exists():
         try:
@@ -108,11 +140,9 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
     catalog = load_items()
     by_code = {item.rawcode: item for item in catalog}
     if top:
-        # "add:CODE+CODE": the top-N pool plus these items, for one run only
-        extra = ()
-        if preset and preset.startswith("add:"):
-            extra = tuple(code for code in preset[len("add:"):].split("+") if code)
-        return _top_parts(hero, spec, pool, int(top), by_code, extra)
+        # "add:CODE+CODE": the top-N pool plus these items, "ban:CODE": without these; for one run only
+        own = own_parts(preset)
+        return _top_parts(hero, spec, pool, int(top), by_code, own.get("add", ()), own.get("ban", ()))
     if preset:
         return _preset_parts(hero, spec, preset, by_code)
     if hero not in ("priest", "mage", "paladin", "shaman"):
@@ -172,19 +202,20 @@ def _parts(hero: str, spec: str, pool: str, preset: str | None = None, top: int 
     return pieces, talents, glyphs, talent_names, dict(GLYPHS), items, picks_with
 
 
-def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: tuple = ()):
+def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: tuple = (), ban: tuple = ()):
     from farm.top import MIND_AMPLIFIER, top_items, top_talents
     from sunken_sim.shadow import TALENT_SLOT_ITEMS
     from sunken_sim.search import GLYPHS, _item_kind
 
     if MIND_AMPLIFIER not in by_code:
         raise RuntimeError("в карте нет Mind Amplifier X-8000")
-    codes = top_items(hero, spec, top, pool, known=set(by_code))
+    codes = top_items(hero, spec, top, pool, known=set(by_code) - set(ban))
+    codes = [code for code in codes if code not in ban]
     missing = [code for code in extra if code not in by_code]
     if missing:
         raise RuntimeError("нет предметов: " + ", ".join(missing))
     codes += [code for code in extra if code not in codes]
-    talents = top_talents(hero, spec)
+    talents = [code for code in top_talents(hero, spec) if code not in ban]
     if not talents:
         raise RuntimeError(f"у {hero} {spec} нет талантов выше голого героя")
     from farm.top import _talent_names
@@ -203,6 +234,9 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
 
     glyph_names = dict(GLYPHS)
     glyph_names.update(GLYPH_INCLUDE.get((hero, spec), {}))
+    glyph_names = {code: name for code, name in glyph_names.items() if code not in ban}
+    if len(glyph_names) < 3:
+        raise RuntimeError("запрещены почти все глифы: нужно хотя бы три")
     return pieces, talents, sorted(glyph_names), talent_names, glyph_names, items, picks_with
 
 
@@ -288,3 +322,38 @@ def _digest(pieces, talents, glyphs, picks_with, items) -> str:
         digest.update(f"{piece.code}|{piece.kind}|{int(piece.amp)}|{item.tip}\0".encode())
     digest.update(("|".join(talents) + "\0" + "|".join(glyphs)).encode())
     return digest.hexdigest()[:16]
+
+
+def with_pieces(space, items: dict, codes, talents=(), talent_names: dict | None = None):
+    """The space with more items and talents: runs with a polishing stage (farm.hybrid.polish) or added items hold builds
+    from outside the top-N pool. Chunk numbers of the old space do not fit the new one."""
+    from sunken_sim.library import load_items
+    from sunken_sim.search import _item_kind
+    from sunken_sim.shadow import TALENT_SLOT_ITEMS
+
+    have = {piece.code for piece in space.pieces}
+    more = sorted(set(codes) - have)
+    new_talents = sorted(set(talents) - set(space.talents))
+    if not more and not new_talents:
+        return space, items
+    by_code = {item.rawcode: item for item in load_items()}
+    items = dict(items, **{code: by_code[code] for code in more})
+    pieces = list(space.pieces) + [Piece(code, _item_kind(by_code[code]), amp=code in TALENT_SLOT_ITEMS,
+                                         name=by_code[code].name) for code in more]
+    pieces.sort(key=lambda piece: piece.code)
+    names = dict(talent_names or {}, **space.talent_names)
+    picks_with = 4 if any(piece.amp for piece in pieces) else space.picks_with
+    return Space(pieces, sorted(set(space.talents) | set(new_talents)), space.glyphs, picks_without=space.picks_without,
+                 picks_with=picks_with, talent_names=names, glyph_names=space.glyph_names), items
+
+
+def for_result(hero: str, space, items: dict, data: dict):
+    """The space of a result file: the run's pool plus everything its rows wear."""
+    import importlib
+
+    names = importlib.import_module(f"farm.hybrid.{hero}_cl").TALENT_NAMES
+    rows = [row for key in ("top", "top_shop_random", "top_shop", "top_random") for row in data.get(key) or []]
+    code_of = {name: code for code, name in names.items()}
+    code_of.update({name: code for code, name in space.talent_names.items()})
+    return with_pieces(space, items, {i["code"] for row in rows for i in row["items"]},
+                       {code_of.get(t, t) for row in rows for t in row["talents"]}, dict(names))

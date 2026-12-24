@@ -170,10 +170,9 @@ class AdmissionTest(unittest.TestCase):
 
     def test_removed_all_rejected_before_catalog_or_device_in_production_entries(self):
         from farm.hybrid import runner as H
-        from farm.discord_runner import run_job as discord_job
         j=dict(hero='mage',spec='fire',admission_policy='all')
         with mock.patch('farm.catalog.load',side_effect=AssertionError('no catalog')),mock.patch('farm.hybrid.mage_cl.preflight',side_effect=AssertionError('no device')):
-            for entry in (R.run_job,H.run_job,discord_job):
+            for entry in (R.run_job,H.run_job):
                 with self.assertRaisesRegex(ValueError,'removed'):entry(j,{},lambda _:None)
 
     def test_other_policy_resume_never_imports_spans_or_thresholds(self):

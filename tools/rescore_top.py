@@ -58,6 +58,10 @@ def main() -> int:
             chunk = int(row["chunk"])
             if chunk in done:
                 continue
+            if row.get("polished"):  # found by the polishing stage outside the run's space: kept as scored
+                done[chunk] = dict(row)
+                done[chunk].pop("place", None)
+                continue
             codes = space.decode(chunk)[0]
             if [i["code"] for i in row["items"]] != list(codes):
                 raise SystemExit(f"chunk {chunk} does not decode to the stored items; wrong space")
