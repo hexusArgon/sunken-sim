@@ -14,6 +14,8 @@ function loadDraft(): Draft {
     const d: Draft = now ? { ...emptyDraft(), ...JSON.parse(now) } : oldDraft(JSON.parse(localStorage.getItem("draft-2") || "{}"));
     // the default was 150 items until the polishing stage learned to look outside the scan
     if (!localStorage.getItem("top-100")) { if (d.top === 150) d.top = 100; localStorage.setItem("top-100", "1"); }
+    // measured 2026-12-26: one process with the processor's help is the best setting: the choice of talents 2-7 times faster, the scan 1.1-1.4
+    if (!localStorage.getItem("one-and-cpu")) { d.workers = 1; d.cpu = true; localStorage.setItem("one-and-cpu", "1"); }
     return d;
   } catch { return emptyDraft(); }
 }
