@@ -285,6 +285,7 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
     from farm.admission import final_keep, policy
     from farm.catalog import own_parts, with_pieces
     from farm.hybrid.class_cl import full_space
+    from farm.hybrid.cpu import helper
     from farm.hybrid.mage_cl import make_engine
     from farm.protocol import HERO_NAME
     from farm.runner import build_group, source_map
@@ -297,6 +298,7 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
     full, items = with_pieces(full, all_items, [p.code for p in space.pieces])
     sources = source_map(items)
     engine = make_engine(hero, full, items, sources, targets, spec, device)
+    engine.cpu = helper(engine, "priest_bare" if hero == "priest" else "cls_bare", scan=False)
     own = own_parts(job.get("preset"))
     ban = set(own.get("ban", ())) | set(own.get("drop", ()))
     c = Climber(engine, [t for t in talents_of(hero, module) if t not in ban], space.glyphs, stop=lambda: bool((box or {}).get("stop")),

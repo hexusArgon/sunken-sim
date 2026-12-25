@@ -1299,6 +1299,9 @@ def berserker_tables(space, items, sources) -> dict:
     return t
 
 
+KINDS5 = (*C.KINDS, np.uint64, np.uint64)  # and the power a fight missed
+
+
 class BerserkerCL(C.ExactCL):
     hero = "berserker"
     PYTHON = False  # sunken_sim.berserker fight model removed 2026-11-21: fixtures + report mode
@@ -1341,6 +1344,9 @@ class BerserkerCL(C.ExactCL):
         v = self.pow_v if len(self.pow_v) else np.zeros(1, dtype=np.float64)
         self._pow_host = [np.ascontiguousarray(a) for a in (b, e, v)]
         self._pow_bufs = [self.cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a) for a in self._pow_host]
+
+    def _host(self) -> list:
+        return [*self.host_tabs, *self._pow_host, np.int32(len(self.pow_b))]
 
     def _pow_args(self):
         return [*self._pow_bufs, np.int32(len(self.pow_b))]
@@ -1420,8 +1426,8 @@ class BerserkerCL(C.ExactCL):
 
     @C.with_room
     def bare(self, start: int, n: int):
-        dps, group, status, mb, me = C.shared(self, start, n, [*self.host_tabs, *self._pow_host, np.int32(len(self.pow_b))],
-                                              (np.float64, np.uint8, np.uint8, np.uint64, np.uint64), self._bare_card)
+        dps, group, status, mb, me = C.shared(self, "cls_bare", n, [np.int64(start), np.int32(n), np.int32(self.targets), *self._host()],
+                                              KINDS5, lambda m: self._bare_card(start, m))
         self.counts["bare_rows"] += n
 
         def rerun(idx):
@@ -1443,7 +1449,9 @@ class BerserkerCL(C.ExactCL):
         gmasks = np.asarray(gmasks, dtype=np.uint32)
         points = np.asarray(points, dtype=np.int32).reshape(n, C.NP)
         self.k_rows_any = self.k_rows
-        dps, group, status, mb, me = self._launch_rows(chunks, tmasks, gmasks, points)
+        rows = [np.ascontiguousarray(a) for a in (chunks, tmasks, gmasks, points)]
+        dps, group, status, mb, me = C.shared(self, "cls_rows", n, [np.int32(n), np.int32(self.targets), *rows, rows[3], *self._host()],
+                                              KINDS5, lambda m: self._launch_rows(*[a[:m] for a in rows]))
         self.counts["rows"] += n
 
         def rerun(idx):
@@ -1492,7 +1500,9 @@ class BerserkerCL(C.ExactCL):
         tmasks = np.asarray(tmasks, dtype=np.uint32)
         gmasks = np.asarray(gmasks, dtype=np.uint32)
         points = np.asarray(points, dtype=np.int32).reshape(n, C.NP)
-        dps, group, status, mb, me = self._pick_launch(self._k_pick, picks, tmasks, gmasks, points)
+        rows = [np.ascontiguousarray(a) for a in (picks, tmasks, gmasks, points)]
+        dps, group, status, mb, me = C.shared(self, "cls_pick", n, [np.int32(n), np.int32(self.targets), *rows, *self._host()],
+                                              KINDS5, lambda m: self._pick_launch(self._k_pick, *[a[:m] for a in rows]))
         # A fight stops at its first missing x ** y: keep adding values while every round fills some.
         for _ in range(1000):
             idx = np.nonzero(status == POW_MISS)[0]

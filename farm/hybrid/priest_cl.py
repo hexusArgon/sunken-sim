@@ -1963,6 +1963,9 @@ class PriestCL:
         self._exp_host = [np.ascontiguousarray(keys), np.ascontiguousarray(vals)]
         self.ek, self.ev = (cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a) for a in self._exp_host)
 
+    def _host(self) -> list:
+        return [*self.host_tabs, *self._exp_host, np.int32(len(self.exp_keys))]
+
     def _exp_args(self):
         return [self.ek, self.ev, np.int32(len(self.exp_keys))]
 
@@ -2029,6 +2032,13 @@ class PriestCL:
         del args
         return out
 
+    def _share(self, name: str, mode: int, rows: list, card):
+        """A launch of explicit fights; card(*rows) is the graphics card's."""
+        rows, n = [np.ascontiguousarray(a) for a in rows], len(rows[0])
+        out = C.shared(self, name, n, [np.int32(n), np.int32(self.targets), np.int32(mode), *rows, *self._host()], (*C.KINDS, np.uint64),
+                       lambda m: card(*[a[:m] for a in rows]))
+        return out
+
     def _settle(self, dps, group, status, miss, rerun) -> None:
         """Fill the exp table for rows that missed and run them again until none miss."""
         for _ in range(MAX_EXP_ROUNDS):
@@ -2054,8 +2064,8 @@ class PriestCL:
     @C.with_room
     def bare(self, start: int, n: int):
         """(dps float64[n], group uint8[n], status uint8[n]) for item-only chunks [start, start+n)."""
-        dps, group, status, miss = C.shared(self, start, n, [*self.host_tabs, *self._exp_host, np.int32(len(self.exp_keys))],
-                                            (np.float64, np.uint8, np.uint8, np.uint64), self._bare_card)
+        dps, group, status, miss = C.shared(self, "priest_bare", n, [np.int64(start), np.int32(n), np.int32(self.targets), *self._host()],
+                                            (*C.KINDS, np.uint64), lambda m: self._bare_card(start, m))
         self.counts["bare_rows"] += n
         zeros = np.zeros((1, NP), dtype=np.int32)
 
@@ -2079,11 +2089,13 @@ class PriestCL:
         gmasks = np.asarray(gmasks, dtype=np.uint32)
         points = np.asarray(points, dtype=np.int32).reshape(n, NP)
         tlpoints = points if tlpoints is None else np.asarray(tlpoints, dtype=np.int32).reshape(n, NP)
-        dps, group, status, miss = self._launch_rows(self.k_rows, mode, chunks, tmasks, gmasks, points, tlpoints)
+        dps, group, status, miss = self._share(
+            "priest_rows", mode, [chunks, tmasks, gmasks, points, tlpoints], lambda *part: self._launch_rows(self.k_rows, mode, *part))
         self.counts["rows"] += n
 
         def rerun(idx):
-            return self._launch_rows(self.k_rows, mode, chunks[idx], tmasks[idx], gmasks[idx], points[idx], tlpoints[idx])
+            return self._share("priest_rows", mode, [chunks[idx], tmasks[idx], gmasks[idx], points[idx], tlpoints[idx]],
+                               lambda *part: self._launch_rows(self.k_rows, mode, *part))
 
         self._settle(dps, group, status, miss, rerun)
         return dps, group, status
@@ -2147,10 +2159,11 @@ class PriestCL:
         tmasks = np.asarray(tmasks, dtype=np.uint32)
         gmasks = np.asarray(gmasks, dtype=np.uint32)
         points = np.asarray(points, dtype=np.int32).reshape(n, NP)
-        dps, group, status, miss = self._launch_pick(mode, picks, tmasks, gmasks, points)
+        dps, group, status, miss = self._share("priest_pick", mode, [picks, tmasks, gmasks, points], lambda *part: self._launch_pick(mode, *part))
 
         def rerun(idx):
-            return self._launch_pick(mode, picks[idx], tmasks[idx], gmasks[idx], points[idx])
+            return self._share("priest_pick", mode, [picks[idx], tmasks[idx], gmasks[idx], points[idx]],
+                               lambda *part: self._launch_pick(mode, *part))
 
         self._settle(dps, group, status, miss, rerun)
         return dps, group, status

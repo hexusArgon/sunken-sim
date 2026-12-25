@@ -25,6 +25,7 @@ from sunken_sim.esc import hero_level
 NF = 15
 NP = 11
 MULTI = 4
+KINDS = (np.float64, np.uint8, np.uint8)  # what every kernel writes for a fight: dps, group, status
 
 
 _HEALTH_LINE = re.compile(r"^\+\s*(\d+)\s+Health\s*$", re.I | re.M)
@@ -370,17 +371,18 @@ def report_with_room(report):
     return run
 
 
-def shared(engine, start: int, n: int, tables: list, kinds: tuple, card):
-    """card(start, n), with the processor counting a part of it when the engine has a helper. Its failure only ends the help."""
-    if engine.cpu is not None and n >= 4096:
+def shared(engine, name: str, n: int, args: list, kinds: tuple, card):
+    """card(n), with the processor counting the end of the launch when the engine has a helper: args are the kernel's
+    arguments on the host, card(m) counts the first m rows. The processor's failure only ends its help."""
+    if engine.cpu is not None and (n >= 4096 or not name.endswith("_bare")):
         from farm.hybrid.cpu import together
 
         try:
-            return together(engine.cpu, start, n, engine.targets, tables, kinds, card)
+            return together(engine.cpu, name, n, args, kinds, card)
         except Exception as exc:
             print(f"the processor stops helping, the card counts alone: {type(exc).__name__}: {exc}", flush=True)
             engine.cpu = None
-    return card(start, n)
+    return card(n)
 
 
 class ExactCL:
@@ -467,7 +469,8 @@ class ExactCL:
     @with_room
     def bare(self, start: int, n: int):
         self.counts["bare_rows"] += n
-        return shared(self, start, n, self.host_tabs, (np.float64, np.uint8, np.uint8), self._bare_card)
+        return shared(self, "cls_bare", n, [np.int64(start), np.int32(n), np.int32(self.targets), *self.host_tabs], KINDS,
+                      lambda m: self._bare_card(start, m))
 
     def _bare_card(self, start: int, n: int):
         self._ensure(n)
@@ -505,19 +508,21 @@ class ExactCL:
         points = np.ascontiguousarray(np.asarray(points, dtype=np.int32).reshape(n, NP))
         tlpoints = points if tlpoints is None else np.ascontiguousarray(np.asarray(tlpoints, dtype=np.int32).reshape(n, NP))
 
-        def buf(a):
-            return cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(a))
+        rows = [np.ascontiguousarray(a) for a in (np.asarray(chunks, dtype=np.int64), np.asarray(tmasks, dtype=np.uint32),
+                                                  np.asarray(gmasks, dtype=np.uint32), points, tlpoints)]
 
-        # The buffers must outlive the launch: a kernel argument does not keep its buffer alive.
-        args = [buf(np.asarray(chunks, dtype=np.int64)), buf(np.asarray(tmasks, dtype=np.uint32)),
-                buf(np.asarray(gmasks, dtype=np.uint32)), buf(points), buf(tlpoints)]
-        self.k_rows.set_args(np.int32(n), np.int32(self.targets), *args, *self.tab_args,
-                             self.out_dps, self.out_group, self.out_status)
-        self._launch(self.k_rows, n)
-        out = self._read(n)
-        del args
+        def card(m: int):
+            # The buffers must outlive the launch: a kernel argument does not keep its buffer alive.
+            args = [cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a[:m]) for a in rows]
+            self.k_rows.set_args(np.int32(m), np.int32(self.targets), *args, *self.tab_args,
+                                 self.out_dps, self.out_group, self.out_status)
+            self._launch(self.k_rows, m)
+            out = self._read(m)
+            del args
+            return out
+
         self.counts["rows"] += n
-        return out
+        return shared(self, "cls_rows", n, [np.int32(n), np.int32(self.targets), *rows, *self.host_tabs], KINDS, card)
 
     # -- explicit pieces and the report (kernels cls_pick / cls_report) ---
     # A class with these kernels sets SOURCE_NAMES (Ledger ids), ACTION_NAMES, STAT_KEYS, NSRC and MAXA.
@@ -558,8 +563,11 @@ class ExactCL:
         out = []
         for lo in range(0, n, 1 << 16):
             hi = min(n, lo + (1 << 16))
-            out.append(self._pick_launch(self._k_pick, np.asarray(picks[lo:hi]), np.asarray(tmasks[lo:hi]),
-                                         np.asarray(gmasks[lo:hi]), np.asarray(points[lo:hi])))
+            rows = [np.ascontiguousarray(a) for a in (
+                np.asarray(picks[lo:hi], dtype=np.int32).reshape(hi - lo, 6), np.asarray(tmasks[lo:hi], dtype=np.uint32),
+                np.asarray(gmasks[lo:hi], dtype=np.uint32), np.asarray(points[lo:hi], dtype=np.int32).reshape(hi - lo, NP))]
+            out.append(shared(self, "cls_pick", hi - lo, [np.int32(hi - lo), np.int32(self.targets), *rows, *self.host_tabs], KINDS,
+                              lambda m, rows=rows: self._pick_launch(self._k_pick, *[a[:m] for a in rows])))
         return tuple(np.concatenate([o[k] for o in out]) for k in range(3))
 
     @report_with_room

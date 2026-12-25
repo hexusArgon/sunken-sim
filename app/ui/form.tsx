@@ -5,11 +5,12 @@ import { Catalog, DEFAULTS, Gains, itemColor, points, POOL_NAME, Plan, Preview, 
 
 import { TimeCard } from "./time";
 
-// What every class has of its own: items, talents, glyphs, ESC. The rest of the form is common to the chosen runs.
+// What every class has of its own: items, talents, glyphs, ESC. A specialization follows its class until it gets a list too.
+// The rest of the form is common to the chosen runs.
 const OWN = ["add", "force", "ban", "on", "off", "esc", "esc_points"] as const;
 type Own = Pick<Settings, (typeof OWN)[number]>;
 type Common = Omit<Settings, "hero" | "spec" | keyof Own>;
-export type Draft = Common & { picks: string[]; own: Record<string, Own> }; // picks: "hero/spec"
+export type Draft = Common & { picks: string[]; own: Record<string, Own> }; // picks: "hero/spec"; own: by "hero" or "hero/spec"
 type View = Common & Own & { picks: string[] }; // the form as one class sees it
 const halves = (s: Common & Own): [Common, Own] => {
   const own = Object.fromEntries(OWN.map((k) => [k, s[k]])) as Own;
@@ -17,6 +18,7 @@ const halves = (s: Common & Own): [Common, Own] => {
 };
 const [COMMON, BLANK] = halves(DEFAULTS);
 const ownOf = (d: Draft, hero: string): Own => ({ ...BLANK, ...d.own[hero] });
+const listOf = (d: Draft, pick: string): Own => (d.own[pick] ? { ...BLANK, ...d.own[pick] } : ownOf(d, pick.split("/")[0]));
 const changed = (own: Own) => OWN.some((k) => JSON.stringify(own[k]) !== JSON.stringify(BLANK[k]));
 export const emptyDraft = (): Draft => ({ ...COMMON, picks: [], own: {} });
 // A draft saved before every class had its own lists: they go to each of its classes.
@@ -269,16 +271,24 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
   const [sending, setSending] = useState(false);
   const set = (d: Partial<Draft>) => setDraft({ ...draft, ...d });
   const { picks, own: _own, ...common } = draft;
-  const jobs = picks.map((p) => { const [hero, spec] = split(p); return { hero, spec, ...common, ...ownOf(draft, hero) }; });
+  const jobs = picks.map((p) => { const [hero, spec] = split(p); return { hero, spec, ...common, ...listOf(draft, p) }; });
   // the class whose items, talents, glyphs and ESC are open
   const [open, setOpen] = useState("");
   const classes = cat.heroes.filter((h) => picks.some((p) => split(p)[0] === h.id));
   const cls = classes.find((h) => h.id === open) ?? classes[0];
   const mine = cls ? cls.specs.map((s) => `${cls.id}/${s.id}`).filter((p) => picks.includes(p)) : [];
-  const view: View | null = cls ? { ...common, ...ownOf(draft, cls.id), picks: mine } : null;
-  const setOwn = (d: Partial<Own>) => set({ own: { ...draft.own, [cls!.id]: { ...ownOf(draft, cls!.id), ...d } } });
+  // the open list: the class's ("") or one specialization's
+  const [spec, setSpec] = useState("");
+  const pick = mine.includes(spec) ? spec : mine.length === 1 && draft.own[mine[0]] ? mine[0] : "";
+  const follow = mine.filter((p) => !draft.own[p]), split2 = mine.length > 1 || Boolean(pick); // who uses the class's list
+  const list = pick ? listOf(draft, pick) : cls ? ownOf(draft, cls.id) : BLANK;
+  const view: View | null = cls ? { ...common, ...list, picks: pick ? [pick] : follow.length ? follow : mine } : null;
+  const setOwn = (d: Partial<Own>) => set({ own: { ...draft.own, [pick || cls!.id]: { ...list, ...d } } });
+  const without = (gone: (key: string) => boolean) => set({ own: Object.fromEntries(Object.entries(draft.own).filter(([k]) => !gone(k))) });
+  const touched = (hero: string) => Object.entries(draft.own).some(([k, own]) => k === hero ? changed(own) : split(k)[0] === hero && picks.includes(k));
+  const specName = (p: string) => cls!.specs.find((s) => `${cls!.id}/${s.id}` === p)!.name;
   const copy = () => {
-    const from = ownOf(draft, cls!.id), glyph = (c: string) => Boolean(cat.glyphs[c]);
+    const from = list, glyph = (c: string) => Boolean(cat.glyphs[c]);
     set({ own: { ...draft.own, ...Object.fromEntries(classes.filter((h) => h.id !== cls!.id).map((h) => {
       const to = ownOf(draft, h.id), wears = (c: string) => cat.heroItems[h.id].includes(c);
       return [h.id, { ...from, add: from.add.filter(wears), force: from.force.filter(wears), ban: from.ban.filter(wears),
@@ -291,8 +301,9 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     set({ picks: all ? picks.filter((p) => !keys.includes(p)) : [...new Set([...picks, ...keys])] });
   };
   // the size of the open class's first run, and whether its settings are accepted
-  const first = jobs[picks.indexOf(mine[0])];
-  const key = JSON.stringify([mine[0], view && { ...view, title: "", picks: [] }]);
+  const lead = view?.picks[0] ?? "";
+  const first = jobs[picks.indexOf(lead)];
+  const key = JSON.stringify([lead, view && { ...view, title: "", picks: [] }]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setError("");
@@ -314,7 +325,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     return () => { on = false; window.clearInterval(timer); };
   }, []);
   // the first spec's size is known first: the others are close to it
-  const planKey = JSON.stringify([picks, { ...common, title: "" }, classes.map((h) => ownOf(draft, h.id)), preview?.total, speed?.known, speed?.runs, speed?.measuring]);
+  const planKey = JSON.stringify([picks, { ...common, title: "" }, picks.map((p) => listOf(draft, p)), preview?.total, speed?.known, speed?.runs, speed?.measuring]);
   useEffect(() => {
     if (!jobs.length) { setPlan(null); setElse(""); return; }
     if (!preview) return;
@@ -342,7 +353,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
 
   const wrong = error || other;
   const talents = Math.max(1, Math.min(3, Math.floor(draft.level / 2))), glyphs = draft.level < 3 ? 1 : draft.level < 6 ? 2 : 3;
-  const label = cls && classes.length > 1 ? <><span style={{ color: cls.color }}>{cls.name}</span> · </> : null;
+  const label = cls && (classes.length > 1 || split2) ? <><span style={{ color: cls.color }}>{pick ? `${specName(pick)} ` : ""}{cls.name}</span> · </> : null;
 
   return (
     <div className="form" ref={box}>
@@ -406,9 +417,9 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
 
       <section className="card own">
         <div className="card-head">
-          <h2 className="card-title">Items, talents, glyphs and ESC of each class</h2>
+          <h2 className="card-title">Own items, talents, glyphs and ESC</h2>
           {cls ? <div className="card-aside">
-            <button type="button" className="linkbtn" disabled={!changed(ownOf(draft, cls.id))} onClick={() => set({ own: Object.fromEntries(Object.entries(draft.own).filter(([h]) => h !== cls.id)) })}>Reset {cls.name}</button>
+            <button type="button" className="linkbtn" disabled={!touched(cls.id)} onClick={() => without((k) => split(k)[0] === cls.id)}>Reset {cls.name}</button>
             {classes.length > 1 ? <> · <button type="button" className="linkbtn" title="Items the other class cannot wear are skipped; its talents stay as they are" onClick={copy}>Copy to the other classes</button></> : null}
           </div> : null}
         </div>
@@ -416,15 +427,27 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
           <div className="class-tabs" role="tablist">
             {classes.map((h) => (
               <button type="button" role="tab" key={h.id} aria-selected={h.id === cls.id} className={"class-tab" + (h.id === cls.id ? " on" : "")} style={{ ["--cls" as any]: h.color }} onClick={() => setOpen(h.id)}>
-                {h.name}{changed(ownOf(draft, h.id)) ? <span className="muted small"> changed</span> : null}
+                {h.name}{touched(h.id) ? <span className="muted small"> changed</span> : null}
               </button>
             ))}
           </div>
-          <div className="muted small">Everything below belongs to {cls.name} only.{classes.length > 1 ? " Choose another class above to set it up separately." : ""}</div>
+          {split2 ? <div className="class-tabs spec-tabs" role="tablist" style={{ ["--cls" as any]: cls.color }}>
+            {mine.length > 1 ? <button type="button" role="tab" aria-selected={!pick} className={"class-tab" + (pick ? "" : " on")} onClick={() => setSpec("")}>All specializations</button> : null}
+            {mine.map((p) => (
+              <button type="button" role="tab" key={p} aria-selected={p === pick} className={"class-tab" + (p === pick ? " on" : "")} onClick={() => setSpec(p)}>
+                {specName(p)}{draft.own[p] ? <span className="muted small"> own list</span> : null}
+              </button>
+            ))}
+          </div> : null}
+          <div className="muted small">
+            {pick && draft.own[pick] ? <>Everything below is only for {specName(pick)} {cls.name}. <button type="button" className="linkbtn" onClick={() => without((k) => k === pick)}>Use the list of the class</button></>
+              : pick ? <>{specName(pick)} uses the list of the class. Change anything below and it gets its own.</>
+              : <>Everything below is only for {cls.name}{follow.length < mine.length ? follow.length ? `: ${follow.map(specName).join(", ")}` : ". Every chosen specialization has its own list, so this one is not used" : ""}.{mine.length > 1 ? " Choose a specialization above to give it its own list." : ""}</>}
+          </div>
         </>}
       </section>
       {view && cls ? <>
-        <Items key={"i" + cls.id} cat={cat} draft={view} set={setOwn} preview={preview} title={label} />
+        <Items key={"i" + (pick || cls.id)} cat={cat} draft={view} set={setOwn} preview={preview} title={label} />
         <Choice cat={cat} draft={view} set={setOwn} title={label} />
         <Esc cat={cat} draft={view} set={setOwn} title={label} />
       </> : null}
@@ -433,7 +456,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
         <summary className="card-head"><h2 className="card-title">More settings</h2></summary>
         <div className="fields">
           <NumberField label="Places in the report" value={draft.shown} min={1} max={20} onChange={(shown) => set({ shown })} hint="How many builds to show in each list" />
-          <NumberField label="Processes" value={draft.workers} min={1} max={8} onChange={(workers) => set({ workers })} hint="How many processes load the graphics card" />
+          <NumberField label="Processes" value={draft.workers} min={1} max={8} onChange={(workers) => set({ workers })} hint="1 is the fastest: several only make the graphics card switch between them" />
           <NumberField label="Time limit, minutes" value={draft.budget} min={0} max={10080} step={30} onChange={(budget) => set({ budget })} hint="Then the run pauses. 0 means no limit" />
           <label className="field wide">
             <span className="field-l">Label</span>
@@ -441,6 +464,11 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
           </label>
         </div>
       </details>
+
+      {draft.workers > 1 ? <section className="card warn">
+        <b>{draft.workers} processes make a run much slower.</b> They wait for each other at the graphics card, and each one starts from an empty list of the best builds.{" "}
+        <button type="button" className="linkbtn" onClick={() => set({ workers: 1 })}>Use 1 process</button>
+      </section> : null}
 
       <TimeCard plan={plan} speed={speed} count={picks.length} busy={busy} name={name} measure={measure} stop={() => { post("/api/measure/stop").catch(() => {}); }} />
 
@@ -450,7 +478,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
             <>
               <b>{picks.length === 1 ? name(picks[0]) : plural(picks.length, "run")}</b>
               {plan?.seconds != null && !plan.missing ? <b> · ≈ {about(plan.seconds)}</b> : null}
-              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(mine[0])}: ` : ""}{plural(preview.items.length, "item")}, {plural(preview.total, "item set")}</span> : counting ? <span className="muted"> · counting the size…</span> : null}
+              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(lead)}: ` : ""}{plural(preview.items.length, "item")}, {plural(preview.total, "item set")}</span> : counting ? <span className="muted"> · counting the size…</span> : null}
             </>
           )}
         </div>

@@ -107,7 +107,7 @@ def main() -> int:
         os.environ[key] = "1"
 
     if args.cpu:
-        os.environ["FARM_CPU"] = "1"
+        os.environ.update(FARM_CPU="1", FARM_WORKERS=str(args.workers))
 
     from farm.catalog import load
     from farm.hybrid import runner as H

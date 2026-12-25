@@ -74,6 +74,39 @@ class CpuTest(unittest.TestCase):
                 self.assertIsNotNone(e.cpu, hero)
                 self.assertGreater(e.cpu.sets, 0, hero)
 
+    def test_explicit_fights(self) -> None:
+        """The choice of talents, glyphs and points and the polishing stage: small launches go to the processor whole."""
+        from farm.hybrid import cpu
+
+        rng = np.random.default_rng(1)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, FARM_CPU="1", FARM_DATA=tmp):
+            for hero, spec in (("berserker", "headhunter"), ("priest", "holy"), ("warlock", "demonology")):
+                card, both = engine(hero, spec), engine(hero, spec)
+                both.cpu = cpu.helper(both, "priest_bare" if hero == "priest" else "cls_bare", scan=False)
+                for n in (600, 50, 200):
+                    masks, glyphs = (rng.integers(0, 1 << 6, n).astype(np.uint32) for _ in range(2))
+                    points = rng.integers(0, 6, (n, 11)).astype(np.int32)
+                    chunks, picks = rng.integers(0, card.space.total, n), rng.integers(-1, len(card.space.pieces), (n, 6)).astype(np.int32)
+                    self.assertTrue(same(card.rows(chunks, masks, glyphs, points), both.rows(chunks, masks, glyphs, points)), hero)
+                    self.assertTrue(same(card.pick(picks, masks, glyphs, points), both.pick(picks, masks, glyphs, points)), hero)
+                self.assertGreaterEqual(both.cpu.sets, 500, hero)
+
+    def test_processes_of_a_run_share_the_threads_and_the_library(self) -> None:
+        from farm.hybrid import cpu
+
+        e = engine("rogue", "combat")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, FARM_CPU="1", FARM_DATA=tmp, FARM_WORKERS="8"):
+            real, folder = os.replace, []
+
+            def taken(src, dst):  # Windows, when another process was first
+                real(src, dst)
+                folder.append(dst)
+                raise PermissionError(5, "Access is denied")
+
+            with mock.patch.object(cpu.os, "replace", side_effect=taken), mock.patch.object(cpu.os, "cpu_count", return_value=16):
+                box = cpu.helper(e)
+            self.assertEqual((box.threads, len(folder)), (2, 1))
+
     def test_a_failure_leaves_the_card(self) -> None:
         from farm.hybrid import cpu
 
@@ -81,8 +114,8 @@ class CpuTest(unittest.TestCase):
             e = engine("rogue", "combat")
             want = e.bare(0, 4096)
             e.cpu = cpu.helper(e)
-            with mock.patch.object(e.cpu, "run", side_effect=OSError("blocked")):
-                self.assertTrue(same(e.bare(0, 4096), want))
+            e.cpu.runs["cls_bare"] = mock.Mock(side_effect=OSError("blocked"))
+            self.assertTrue(same(e.bare(0, 4096), want))
             self.assertIsNone(e.cpu)
             with mock.patch.object(cpu, "library", side_effect=RuntimeError("no compiler")):
                 self.assertIsNone(cpu.helper(e))

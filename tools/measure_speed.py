@@ -99,7 +99,7 @@ def main() -> int:
     if args.data:
         os.environ["FARM_DATA"] = args.data
     if args.cpu:
-        os.environ["FARM_CPU"] = "1"
+        os.environ.update(FARM_CPU="1", FARM_WORKERS=str(args.workers))
     os.environ["FARM_TARGETS"] = str(args.targets)  # the item pool of that number of targets
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "1"
