@@ -38,15 +38,16 @@ def gains(query: dict) -> dict:
 
     level, targets = number("level", "15", "Hero level"), number("targets", "5", "Targets")
     out = {}
-    for hero in S.data()["heroItems"]:
-        t = table(hero, level, targets)
-        out[hero] = {r["code"]: [round((v / b - 1) * 100, 1) for v, b in zip(r["dps"], t["bare"])] for r in t["items"]}
+    for h in S.data()["heroes"]:
+        t = table(h["id"], level, targets)
+        at = [t["specs"].index(s["id"]) for s in h["specs"]]  # the app shows the specs in the map's order
+        out[h["id"]] = {r["code"]: [round((r["dps"][i] / t["bare"][i] - 1) * 100, 1) for i in at] for r in t["items"]}
     return out
 
 
 def forecast(queue: Queue, raw) -> dict:
     """Time and fights of every run of the form."""
-    jobs = [S.check(one) for one in raw] if isinstance(raw, list) else []
+    jobs = S.check_all(raw) if isinstance(raw, list) else []
     plans = [queue.forecast.predict(s, total_of(s)) for s in jobs]
     known = [p for p in plans if p]
     out = {"runs": [p and {k: p[k] for k in ("seconds", "low", "high", "source", "fights")} for p in plans], "missing": len(plans) - len(known)}

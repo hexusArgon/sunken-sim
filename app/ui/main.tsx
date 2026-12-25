@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ClassView } from "./class";
-import { Draft, Form, draftOf, emptyDraft } from "./form";
+import { Draft, Form, draftOf, emptyDraft, oldDraft } from "./form";
 import { Home } from "./home";
 import { Catalog, Job, Settings, Summary, about, get, post, title } from "./lib";
 import { QueueView, share, stopping } from "./queue";
@@ -9,7 +9,10 @@ import { QueueView, share, stopping } from "./queue";
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent).filter(Boolean);
 
 function loadDraft(): Draft {
-  try { return { ...emptyDraft(), ...JSON.parse(localStorage.getItem("draft-2") || "{}") }; } catch { return emptyDraft(); }
+  try {
+    const now = localStorage.getItem("draft-3");
+    return now ? { ...emptyDraft(), ...JSON.parse(now) } : oldDraft(JSON.parse(localStorage.getItem("draft-2") || "{}"));
+  } catch { return emptyDraft(); }
 }
 
 // The run that goes now, on every page.
@@ -34,7 +37,7 @@ function App() {
   const [lost, setLost] = useState(false);
   const [draft, putDraft] = useState<Draft>(loadDraft);
   const doneBefore = useRef("");
-  const setDraft = (d: Draft) => { putDraft(d); try { localStorage.setItem("draft-2", JSON.stringify(d)); } catch { /* the form still works */ } };
+  const setDraft = (d: Draft) => { putDraft(d); try { localStorage.setItem("draft-3", JSON.stringify(d)); } catch { /* the form still works */ } };
 
   const loadRuns = useCallback(() => get<Summary[]>("/api/runs").then(setRuns, () => setLost(true)), []);
   const refresh = useCallback(async () => {

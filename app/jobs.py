@@ -181,7 +181,7 @@ class Queue:
     def add(self, raw: list[dict]) -> list[str]:
         if not raw:
             raise S.Bad("choose at least one specialization")
-        ready = [S.check(one) for one in raw]  # all or none
+        ready = S.check_all(raw)  # all or none
         out = []
         with self.lock:
             for s in ready:
@@ -204,7 +204,7 @@ class Queue:
 
     def measure(self, raw: list[dict]) -> int:
         """Ask for the speed of these specs on this computer."""
-        ready = [S.check(one) for one in raw]
+        ready = S.check_all(raw)
         with self.lock:
             self.measure_note = ""
             waiting = {self.forecast.key(s) for s in self.to_measure}

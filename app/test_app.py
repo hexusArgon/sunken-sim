@@ -151,11 +151,31 @@ class SettingsTest(unittest.TestCase):
 
     def test_catalog_covers_every_class(self):
         d = S.data()
-        self.assertEqual({h["id"]: tuple(s["id"] for s in h["specs"]) for h in d["heroes"]}, dict(SPECS))
+        self.assertEqual({h["id"]: {s["id"] for s in h["specs"]} for h in d["heroes"]}, {h: set(s) for h, s in SPECS.items()})
+        names = [h["name"] for h in d["heroes"]]
+        self.assertEqual(names, sorted(names))
+        specs = {h["id"]: [s["id"] for s in h["specs"]] for h in d["heroes"]}
+        self.assertEqual(specs["priest"], ["discipline", "holy", "shadow"])  # the levels of A0MH in the map
+        self.assertEqual({h: tuple(s) for h, s in specs.items() if h != "priest"}, {h: s for h, s in SPECS.items() if h != "priest"})
         for hero in SPECS:
             self.assertTrue(set(d["heroItems"][hero]) <= set(d["items"]))
             self.assertGreater(len(d["heroItems"][hero]), 250)
             self.assertTrue(d["talents"][hero])
+
+    def test_a_fault_names_its_class(self):
+        good, bad = {"hero": "mage", "spec": "fire"}, {"hero": "warrior", "spec": "fury", "force": ["I0BR"], "ban": ["I0BR"]}
+        with self.assertRaisesRegex(S.Bad, "^Warrior Fury: both added and banned"):
+            S.check_all([good, bad])
+        self.assertEqual([s["hero"] for s in S.check_all([good, {**bad, "ban": []}])], ["mage", "warrior"])
+
+    def test_gains_follow_the_shown_specs(self):
+        from app.server import gains
+        from farm.top import table
+
+        t, shown = table("priest"), gains({})["priest"]
+        row = next(r for r in t["items"] if len(set(r["dps"])) == 3)
+        shadow = round((row["dps"][t["specs"].index("shadow")] / t["bare"][t["specs"].index("shadow")] - 1) * 100, 1)
+        self.assertEqual(shown[row["code"]][2], shadow)
 
 
 class QueueTest(unittest.TestCase):

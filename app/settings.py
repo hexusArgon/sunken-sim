@@ -105,6 +105,20 @@ def check(raw: dict) -> dict:
     return out
 
 
+def check_all(raw: list) -> list[dict]:
+    """The settings of several runs, all or none. A fault says which run it is in: every class has its own lists."""
+    out = []
+    for one in raw:
+        try:
+            out.append(check(one))
+        except Bad as exc:
+            hero, spec = (one.get("hero"), one.get("spec")) if isinstance(one, dict) else (None, None)
+            if len(raw) < 2 or hero not in SPECS or str(exc).startswith(HERO_NAME[hero]):
+                raise
+            raise Bad(f"{HERO_NAME[hero]} {str(spec).replace('_', ' ').title()}: {exc}") from None
+    return out
+
+
 def esc_points(s: dict) -> int:
     return 2 * s["level"] if s["esc_points"] is None else s["esc_points"]
 

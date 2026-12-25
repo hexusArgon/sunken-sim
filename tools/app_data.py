@@ -33,9 +33,10 @@ ESC = {"health": ("Health", "+30 Health"), "mana": ("Mana", "+20 Mana"), "healin
        "haste": ("Haste", "+1% Haste"), "attack_speed": ("Attack Speed", "+2% Attack Speed"), "damage": ("Damage", "+2 Attack Damage"),
        "crit": ("Critical Strike", "+1% Critical Strike"), "potency": ("Potency", "+0.5 Potency"), "mastery": ("Mastery", "+1 Mastery"),
        "luck": ("Luck", "+1% Luck"), "pet_damage": ("Pet Damage", "+1.5% Pet Damage")}
-ORDER = ("paladin", "priest", "shaman", "mage", "druid", "berserker", "hunter", "death_knight", "demon_hunter",
-         "dragon_sentinel", "feral_druid", "monk", "necromancer", "rogue", "siren", "tidewarrior", "tinker", "warlock",
-         "warrior", "windmaster", "witch_doctor")
+ORDER = tuple(sorted(HERO_NAME, key=HERO_NAME.get))  # by the alphabet
+# The map's order of the specs: the levels of the class's specialization ability ("Specialization: ..." is its tooltip). SPECS
+# has the same order except for the Priest (A0MH), where changing it would renumber the tables.
+MAP_SPECS = {**SPECS, "priest": ("discipline", "holy", "shadow")}
 
 
 def raw(value: str, strings: dict[int, str]) -> str:
@@ -199,14 +200,14 @@ def main() -> None:
     color = hero_colours(strings)
     data = {
         "heroes": [{"id": h, "name": HERO_NAME[h], "color": color[h],
-                    "specs": [{"id": s, "name": s.replace("_", " ").title()} for s in SPECS[h]]} for h in ORDER],
+                    "specs": [{"id": s, "name": s.replace("_", " ").title()} for s in MAP_SPECS[h]]} for h in ORDER],
         "items": items, "heroItems": hero_items, "talents": talents,
         "glyphs": {c: {"name": n, "tip": tip(c)} for c, n in sorted(glyphs.items(), key=lambda x: x[1])},
         "pays": pays(),
         "nameTips": {h: name_tips(h) for h in ORDER}, "abilityTips": tips,
         "palette": palette, "nameColors": name_colors, "esc": [{"id": a, "name": n, "tip": t} for a, (n, t) in ESC.items()],
     }
-    assert sorted(ORDER) == sorted(SPECS)
+    assert sorted(ORDER) == sorted(SPECS) and all(sorted(MAP_SPECS[h]) == sorted(SPECS[h]) for h in SPECS)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     assert tuple(ESC) == ESC_ATTRS
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

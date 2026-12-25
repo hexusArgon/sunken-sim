@@ -1,18 +1,34 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCanvasState } from "cursor/canvas";
 import { Wc3Name } from "./shared/sims-ui";
-import { Catalog, DEFAULTS, itemColor, points, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
+import { Catalog, DEFAULTS, Gains, itemColor, points, POOL_NAME, Plan, Preview, Settings, Speed, about, get, plural, post } from "./lib";
 
 import { TimeCard } from "./time";
 
-type Common = Omit<Settings, "hero" | "spec">;
-export type Draft = Common & { picks: string[] }; // picks: "hero/spec"
-export const emptyDraft = (): Draft => ({ ...DEFAULTS, picks: [] });
+// What every class has of its own: items, talents, glyphs, ESC. The rest of the form is common to the chosen runs.
+const OWN = ["add", "force", "ban", "on", "off", "esc", "esc_points"] as const;
+type Own = Pick<Settings, (typeof OWN)[number]>;
+type Common = Omit<Settings, "hero" | "spec" | keyof Own>;
+export type Draft = Common & { picks: string[]; own: Record<string, Own> }; // picks: "hero/spec"
+type View = Common & Own & { picks: string[] }; // the form as one class sees it
+const halves = (s: Common & Own): [Common, Own] => {
+  const own = Object.fromEntries(OWN.map((k) => [k, s[k]])) as Own;
+  return [Object.fromEntries(Object.entries(s).filter(([k]) => !(k in own))) as Common, own];
+};
+const [COMMON, BLANK] = halves(DEFAULTS);
+const ownOf = (d: Draft, hero: string): Own => ({ ...BLANK, ...d.own[hero] });
+const changed = (own: Own) => OWN.some((k) => JSON.stringify(own[k]) !== JSON.stringify(BLANK[k]));
+export const emptyDraft = (): Draft => ({ ...COMMON, picks: [], own: {} });
+// A draft saved before every class had its own lists: they go to each of its classes.
+export const oldDraft = (d: Partial<Common & Own> & { picks?: string[] }): Draft => {
+  const { picks = [], ...rest } = d, [common, own] = halves({ ...DEFAULTS, ...rest });
+  return { ...common, picks, own: changed(own) ? Object.fromEntries(picks.map((p) => [p.split("/")[0], own])) : {} };
+};
 export const draftOf = (s: Settings, cat: Catalog): Draft => {
   const { hero, spec, ...rest } = s;
   // what was switched off half-way is left out from the start
   const items = rest.gone.filter((c) => cat.items[c]), small = rest.gone.filter((c) => !cat.items[c]);
-  return { ...DEFAULTS, ...rest, gone: [], ban: [...rest.ban, ...items], add: rest.add.filter((c) => !items.includes(c)), off: [...rest.off, ...small], on: rest.on.filter((c) => !small.includes(c)), picks: [`${hero}/${spec}`] };
+  return oldDraft({ ...rest, gone: [], ban: [...rest.ban, ...items], add: rest.add.filter((c) => !items.includes(c)), off: [...rest.off, ...small], on: rest.on.filter((c) => !small.includes(c)), picks: [`${hero}/${spec}`] });
 };
 
 function NumberField({ label, hint, value, min, max, step = 1, onChange }: {
@@ -51,8 +67,8 @@ const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 
 const split = (pick: string) => pick.split("/") as [string, string];
 type Lists = "add" | "force" | "ban";
 
-// Items with their place in the run: added, always worn, left out.
-function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void; preview: Preview | null }) {
+// Items of one class with their place in the run: added, always worn, left out.
+function Items({ cat, draft, set, preview, title }: { cat: Catalog; draft: View; set: (d: Partial<Own>) => void; preview: Preview | null; title: ReactNode }) {
   const [text, setText] = useState("");
   const [src, setSrc] = useState("all");
   const [out, setOut] = useState(false);
@@ -66,9 +82,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
     return () => { live = false; };
   }, [draft.level, draft.targets]);
   const rows = useMemo(() => {
-    // only what every chosen class can wear
-    const sets = [...new Set(draft.picks.map((p) => split(p)[0]))].map((h) => new Set(cat.heroItems[h]));
-    const codes = sets.length ? [...sets[0]].filter((c) => sets.every((s) => s.has(c))) : Object.keys(cat.items);
+    const codes = cat.heroItems[split(draft.picks[0])[0]];
     // gain of the item alone, the average of the chosen specializations
     const at = draft.picks.map((p) => { const [h, s] = split(p); return { h, i: cat.heroes.find((x) => x.id === h)!.specs.findIndex((x) => x.id === s) }; });
     return codes.map((code) => {
@@ -76,7 +90,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
       return { code, ...cat.items[code], gain: known.length ? known.reduce((x, y) => x + y, 0) / known.length : null };
     });
   }, [cat, picks, gains]);
-  const byGain = sort === "gain" && draft.picks.length > 0;
+  const byGain = sort === "gain";
   const pool = new Set(preview?.items ?? []);
   const needle = text.trim().toLowerCase();
   const found = rows.filter((r) => (!needle || r.name.toLowerCase().includes(needle) || r.code.toLowerCase() === needle || r.tip.toLowerCase().includes(needle))
@@ -106,8 +120,8 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
   return (
     <section className="card">
       <div className="card-head">
-        <h2 className="card-title">Items</h2>
-        <div className="card-aside muted small">Your changes to the top {draft.top}, for this run only</div>
+        <h2 className="card-title">{title}Items</h2>
+        <div className="card-aside muted small">Your changes to the top {draft.top}</div>
       </div>
       <div className="zones">
         {chips("add", "Added to the scan", "These items are scanned even if they are outside the top.")}
@@ -144,7 +158,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
         {!found.length ? <div className="empty">Nothing found.</div> : null}
       </div>
       <div className="muted small picker-note">
-        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items at level {draft.level} against {plural(draft.targets, "target")}{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
+        The percentage is the damage gain of the item alone on a hero with no other items at level {draft.level} against {plural(draft.targets, "target")}{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.
       </div>
     </section>
   );
@@ -152,7 +166,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
 
 // One group of checkboxes: the talents of a class, or the glyphs.
 function Group({ cat, title, color, codes, picks, draft, set }: {
-  cat: Catalog; title: string; color?: string; codes: Record<string, { name: string; tip: string }>; picks: string[]; draft: Draft; set: (d: Partial<Draft>) => void;
+  cat: Catalog; title: string; color?: string; codes: Record<string, { name: string; tip: string }>; picks: string[]; draft: View; set: (d: Partial<Own>) => void;
 }) {
   const pay = (p: string, code: string) => { const [h, s] = split(p); return cat.pays[h][s][code]; };
   const nameOf = (h: string, c: string) => cat.items[c]?.name ?? cat.talents[h]?.[c]?.name ?? cat.glyphs[c]?.name ?? c;
@@ -199,21 +213,22 @@ function Group({ cat, title, color, codes, picks, draft, set }: {
   );
 }
 
-// Level and ESC points. The number of points follows the level until it is typed in.
-function HeroCard({ cat, draft, set }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void }) {
+// ESC points of one class: how many, and the stats the run may put them into. The number follows the level until it is typed in.
+function Esc({ cat, draft, set, title }: { cat: Catalog; draft: View; set: (d: Partial<Own>) => void; title: ReactNode }) {
   const all = cat.esc.map((e) => e.id), open = draft.esc.length ? draft.esc : all, own = draft.esc_points !== null, level = draft.level;
   const flip = (id: string) => { const next = open.includes(id) ? open.filter((x) => x !== id) : all.filter((x) => x === id || open.includes(x)); set({ esc: next.length === all.length ? [] : next }); };
-  const talents = Math.max(1, Math.min(3, Math.floor(level / 2))), glyphs = level < 3 ? 1 : level < 6 ? 2 : 3;
   return (
     <section className="card">
-      <div className="card-head"><h2 className="card-title">Hero</h2></div>
+      <div className="card-head">
+        <h2 className="card-title">{title}ESC points</h2>
+        <div className="card-aside muted small">Points go only into the checked stats</div>
+      </div>
       <div className="fields">
-        <NumberField label="Level" value={level} min={1} max={15} onChange={(v) => set({ level: v })} hint={`${talents} talent${talents > 1 ? "s" : ""} and ${glyphs} glyph${glyphs > 1 ? "s" : ""}, as in the map`} />
-        <NumberField label="ESC points" value={points(draft)} min={0} max={220} onChange={(v) => set({ esc_points: v === 2 * level ? null : v })}
+        <NumberField label="Points to spend" value={points(draft)} min={0} max={220} onChange={(v) => set({ esc_points: v === 2 * level ? null : v })}
           hint={own ? <button type="button" className="linkbtn small" onClick={() => set({ esc_points: null })}>Back to 2 × level = {2 * level}</button> : "2 × level"} />
       </div>
       <div className="choice-head">
-        <h3 className="h3">ESC stats to sim</h3>
+        <h3 className="h3">Stats to sim</h3>
         <span className={"small " + (points(draft) > 20 * open.length ? "bad" : "muted")}>{open.length} of {all.length}, up to 20 points in each</span>
         <button type="button" className="linkbtn" disabled={open.length === all.length} onClick={() => set({ esc: [] })}>All</button>
       </div>
@@ -225,26 +240,21 @@ function HeroCard({ cat, draft, set }: { cat: Catalog; draft: Draft; set: (d: Pa
           </label>
         ))}
       </div>
-      {level < 15 ? <div className="muted small picker-note">Abilities stay at rank 1 at every level, and every ability counts as learned, even where a low-level hero would not have the points for it.</div> : null}
     </section>
   );
 }
 
-// Talents and glyphs of the run. Those that add any damage are on by default.
-function Choice({ cat, draft, set }: { cat: Catalog; draft: Draft; set: (d: Partial<Draft>) => void }) {
-  const heroes = cat.heroes.filter((h) => draft.picks.some((p) => split(p)[0] === h.id));
-  const groups = heroes.map((h) => <Group key={h.id} cat={cat} title={heroes.length > 1 ? h.name : "Talents"} color={heroes.length > 1 ? h.color : undefined} codes={cat.talents[h.id]} picks={draft.picks.filter((p) => split(p)[0] === h.id)} draft={draft} set={set} />);
+// Talents and glyphs of one class. Those that add any damage are on by default.
+function Choice({ cat, draft, set, title }: { cat: Catalog; draft: View; set: (d: Partial<Own>) => void; title: ReactNode }) {
   return (
     <section className="card">
       <div className="card-head">
-        <h2 className="card-title">Talents and glyphs</h2>
+        <h2 className="card-title">{title}Talents and glyphs</h2>
         <div className="card-aside muted small">Only the checked ones are simmed</div>
       </div>
-      {!heroes.length ? <div className="empty">Choose a specialization first.</div> : <>
-        <div className="muted small picker-note">Checked by default: everything that adds damage on its own or together with one item, talent or glyph.{draft.picks.length > 1 ? " A dash means that it is on for some of the chosen specializations." : ""}</div>
-        {heroes.length > 2 ? <details className="fold"><summary><b>Talents of {heroes.length} classes</b></summary>{groups}</details> : groups}
-        <Group cat={cat} title="Glyphs" codes={cat.glyphs} picks={draft.picks} draft={draft} set={set} />
-      </>}
+      <div className="muted small picker-note">Checked by default: everything that adds damage on its own or together with one item, talent or glyph.{draft.picks.length > 1 ? " A dash means that it is on for some of the chosen specializations." : ""}</div>
+      <Group cat={cat} title="Talents" codes={cat.talents[split(draft.picks[0])[0]]} picks={draft.picks} draft={draft} set={set} />
+      <Group cat={cat} title="Glyphs" codes={cat.glyphs} picks={draft.picks} draft={draft} set={set} />
     </section>
   );
 }
@@ -255,24 +265,42 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
   const [preview, setPreview] = useState<Preview | null>(null);
   const [counting, setCounting] = useState(false);
   const [error, setError] = useState("");
+  const [other, setElse] = useState(""); // what is wrong with a class that is not open
   const [sending, setSending] = useState(false);
   const set = (d: Partial<Draft>) => setDraft({ ...draft, ...d });
-  const { picks, ...common } = draft;
-  const jobs = picks.map((p) => { const [hero, spec] = p.split("/"); return { hero, spec, ...common }; });
+  const { picks, own: _own, ...common } = draft;
+  const jobs = picks.map((p) => { const [hero, spec] = split(p); return { hero, spec, ...common, ...ownOf(draft, hero) }; });
+  // the class whose items, talents, glyphs and ESC are open
+  const [open, setOpen] = useState("");
+  const classes = cat.heroes.filter((h) => picks.some((p) => split(p)[0] === h.id));
+  const cls = classes.find((h) => h.id === open) ?? classes[0];
+  const mine = cls ? cls.specs.map((s) => `${cls.id}/${s.id}`).filter((p) => picks.includes(p)) : [];
+  const view: View | null = cls ? { ...common, ...ownOf(draft, cls.id), picks: mine } : null;
+  const setOwn = (d: Partial<Own>) => set({ own: { ...draft.own, [cls!.id]: { ...ownOf(draft, cls!.id), ...d } } });
+  const copy = () => {
+    const from = ownOf(draft, cls!.id), glyph = (c: string) => Boolean(cat.glyphs[c]);
+    set({ own: { ...draft.own, ...Object.fromEntries(classes.filter((h) => h.id !== cls!.id).map((h) => {
+      const to = ownOf(draft, h.id), wears = (c: string) => cat.heroItems[h.id].includes(c);
+      return [h.id, { ...from, add: from.add.filter(wears), force: from.force.filter(wears), ban: from.ban.filter(wears),
+        on: [...to.on.filter((c) => !glyph(c)), ...from.on.filter(glyph)], off: [...to.off.filter((c) => !glyph(c)), ...from.off.filter(glyph)] }];
+    })) } });
+  };
   const toggle = (keys: string[]) => {
     const all = keys.every((k) => picks.includes(k));
+    if (!all) setOpen(split(keys[0])[0]);
     set({ picks: all ? picks.filter((p) => !keys.includes(p)) : [...new Set([...picks, ...keys])] });
   };
-  // the size of the first chosen run, and whether its settings are accepted
-  const key = JSON.stringify([picks[0], draft.top, draft.pool, draft.add, draft.force, draft.ban, draft.on, draft.off, draft.polish, draft.targets, draft.level, draft.esc_points, draft.esc]);
+  // the size of the open class's first run, and whether its settings are accepted
+  const first = jobs[picks.indexOf(mine[0])];
+  const key = JSON.stringify([mine[0], view && { ...view, title: "", picks: [] }]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setError("");
-    if (!jobs.length) { setPreview(null); return; }
+    if (!first) { setPreview(null); return; }
     const stop = new AbortController();
     const timer = window.setTimeout(() => {
       setCounting(true);
-      post<Preview>("/api/preview", jobs[0], stop.signal).then((p) => { setPreview(p); setCounting(false); },
+      post<Preview>("/api/preview", first, stop.signal).then((p) => { setPreview(p); setCounting(false); },
         (e) => { if (stop.signal.aborted) return; setPreview(null); setCounting(false); setError((e as Error).message); });
     }, 350);
     return () => { window.clearTimeout(timer); stop.abort(); };
@@ -286,12 +314,12 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     return () => { on = false; window.clearInterval(timer); };
   }, []);
   // the first spec's size is known first: the others are close to it
-  const planKey = JSON.stringify([picks, { ...common, title: "" }, preview?.total, speed?.known, speed?.runs, speed?.measuring]);
+  const planKey = JSON.stringify([picks, { ...common, title: "" }, classes.map((h) => ownOf(draft, h.id)), preview?.total, speed?.known, speed?.runs, speed?.measuring]);
   useEffect(() => {
-    if (!jobs.length) { setPlan(null); return; }
+    if (!jobs.length) { setPlan(null); setElse(""); return; }
     if (!preview) return;
     const stop = new AbortController();
-    post<Plan>("/api/forecast", jobs, stop.signal).then(setPlan, () => { if (!stop.signal.aborted) setPlan(null); });
+    post<Plan>("/api/forecast", jobs, stop.signal).then((p) => { setPlan(p); setElse(""); }, (e) => { if (!stop.signal.aborted) { setPlan(null); setElse((e as Error).message); } });
     return () => stop.abort();
   }, [planKey]);
   const measure = () => { post("/api/measure", jobs).catch((e) => setError((e as Error).message)); };
@@ -311,6 +339,10 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
   };
   const all = cat.heroes.flatMap((h) => h.specs.map((s) => `${h.id}/${s.id}`));
   const name = (p: string) => { const [h, s] = p.split("/"); const hero = cat.heroes.find((x) => x.id === h)!; return `${hero.specs.find((x) => x.id === s)!.name} ${hero.name}`; };
+
+  const wrong = error || other;
+  const talents = Math.max(1, Math.min(3, Math.floor(draft.level / 2))), glyphs = draft.level < 3 ? 1 : draft.level < 6 ? 2 : 3;
+  const label = cls && classes.length > 1 ? <><span style={{ color: cls.color }}>{cls.name}</span> · </> : null;
 
   return (
     <div className="form" ref={box}>
@@ -350,12 +382,11 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
             </span>
             <span className="field-h">{draft.boss ? "Items give their bonuses against bosses" : "Item bonuses against bosses are not counted"}</span>
           </div>
+          <NumberField label="Hero level" value={draft.level} min={1} max={15} onChange={(level) => set({ level })} hint={`${talents} talent${talents > 1 ? "s" : ""} and ${glyphs} glyph${glyphs > 1 ? "s" : ""}, as in the map`} />
           <Switch label="Moving hero" on={draft.moving} onChange={(moving) => set({ moving })} hint="Item bonuses for moving are active" />
         </div>
-        <div className="muted small">The fight lasts 30 seconds.</div>
+        <div className="muted small">The fight lasts 30 seconds.{draft.level < 15 ? " Abilities stay at rank 1 at every level, and every ability counts as learned, even where a low-level hero would not have the points for it." : ""}</div>
       </section>
-
-      <HeroCard cat={cat} draft={draft} set={set} />
 
       <section className="card">
         <div className="card-head"><h2 className="card-title">Scan</h2></div>
@@ -373,9 +404,30 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
         </div>
       </section>
 
-      <Items cat={cat} draft={draft} set={set} preview={preview} />
-
-      <Choice cat={cat} draft={draft} set={set} />
+      <section className="card own">
+        <div className="card-head">
+          <h2 className="card-title">Items, talents, glyphs and ESC of each class</h2>
+          {cls ? <div className="card-aside">
+            <button type="button" className="linkbtn" disabled={!changed(ownOf(draft, cls.id))} onClick={() => set({ own: Object.fromEntries(Object.entries(draft.own).filter(([h]) => h !== cls.id)) })}>Reset {cls.name}</button>
+            {classes.length > 1 ? <> · <button type="button" className="linkbtn" title="Items the other class cannot wear are skipped; its talents stay as they are" onClick={copy}>Copy to the other classes</button></> : null}
+          </div> : null}
+        </div>
+        {!cls ? <div className="empty">Choose a specialization first.</div> : <>
+          <div className="class-tabs" role="tablist">
+            {classes.map((h) => (
+              <button type="button" role="tab" key={h.id} aria-selected={h.id === cls.id} className={"class-tab" + (h.id === cls.id ? " on" : "")} style={{ ["--cls" as any]: h.color }} onClick={() => setOpen(h.id)}>
+                {h.name}{changed(ownOf(draft, h.id)) ? <span className="muted small"> changed</span> : null}
+              </button>
+            ))}
+          </div>
+          <div className="muted small">Everything below belongs to {cls.name} only.{classes.length > 1 ? " Choose another class above to set it up separately." : ""}</div>
+        </>}
+      </section>
+      {view && cls ? <>
+        <Items key={"i" + cls.id} cat={cat} draft={view} set={setOwn} preview={preview} title={label} />
+        <Choice cat={cat} draft={view} set={setOwn} title={label} />
+        <Esc cat={cat} draft={view} set={setOwn} title={label} />
+      </> : null}
 
       <details className="card fold">
         <summary className="card-head"><h2 className="card-title">More settings</h2></summary>
@@ -394,16 +446,16 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
 
       <div className="launch">
         <div className="launch-text">
-          {error ? <span className="bad" role="alert">{error}</span> : !picks.length ? "Choose a specialization." : (
+          {wrong ? <span className="bad" role="alert">{wrong}</span> : !picks.length ? "Choose a specialization." : (
             <>
               <b>{picks.length === 1 ? name(picks[0]) : plural(picks.length, "run")}</b>
               {plan?.seconds != null && !plan.missing ? <b> · ≈ {about(plan.seconds)}</b> : null}
-              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(picks[0])}: ` : ""}{plural(preview.items.length, "item")}, {plural(preview.total, "item set")}</span> : counting ? <span className="muted"> · counting the size…</span> : null}
+              {preview ? <span className="muted"> · {picks.length > 1 ? `${name(mine[0])}: ` : ""}{plural(preview.items.length, "item")}, {plural(preview.total, "item set")}</span> : counting ? <span className="muted"> · counting the size…</span> : null}
             </>
           )}
         </div>
         <button type="button" className="btn" onClick={() => setDraft(emptyDraft())}>Reset</button>
-        <button type="button" className="btn primary" disabled={!picks.length || sending || !!error} onClick={start}>{sending ? "Starting…" : picks.length > 1 ? "Add to queue" : "Start"}</button>
+        <button type="button" className="btn primary" disabled={!picks.length || sending || !!wrong} onClick={start}>{sending ? "Starting…" : picks.length > 1 ? "Add to queue" : "Start"}</button>
       </div>
     </div>
   );
