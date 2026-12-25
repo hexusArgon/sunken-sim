@@ -4,7 +4,7 @@
 
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь шаман карты Sunken City v2.5.2a. Формулы ниже сняты с триггеров.
 
-Ядро `farm/hybrid/shaman_cl.py` считает ожидаемый урон за 30 секунд на ранге 1 (Python-модель удалена 2026-12-08, эталоны — `farm/hybrid/fixtures/shaman.json`). Однослотовый прогон: `python extract/one_slot_shaman.py`.
+Ядро `farm/hybrid/shaman_cl.py` считает ожидаемый урон за 30 секунд на ранге 1 (Python-модель удалена 2026-12-08, эталоны — `farm/hybrid/fixtures/shaman.json`). Однослотовый прогон: `python tools/one_slot_gpu.py shaman`.
 
 ## Лист
 

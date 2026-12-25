@@ -42,7 +42,9 @@ KERNEL = r"""
 #define INC_OFF 0
 #endif
 #define BS 8
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 /* spec: 0 retribution, 1 protection, 2 holy */
 #ifndef SPEC
 #define SPEC 0

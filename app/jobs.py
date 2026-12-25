@@ -375,6 +375,8 @@ class Queue:
             cmd += ["--budget", str(s["budget"] * 60)]
         if not s["polish"]:
             cmd += ["--no-polish"]
+        if s["cpu"]:
+            cmd += ["--cpu"]
         return cmd
 
     def _process(self, job: str, cmd: list[str], env: dict) -> int:
@@ -397,7 +399,7 @@ class Queue:
     def _measure(self, s: dict) -> None:
         cmd = [python(), "-B", str(REPO / "tools" / "measure_speed.py"), "--hero", s["hero"], "--spec", s["spec"], "--top", str(s["top"]),
                "--targets", str(s["targets"]), "--pool", s["pool"], "--workers", str(s["workers"]), "--data", str(self.root / "cache"),
-               "--scenario", S.scenario(s), "--watch-stdin"]
+               "--scenario", S.scenario(s), "--watch-stdin", *(["--cpu"] if s["cpu"] else [])]
         env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
         log = self.root / "speed.log"
         with log.open("wb") as f:
@@ -470,7 +472,7 @@ class Queue:
         result, upper = self.result(job), s["hero"].upper()
         env = {"HERO": s["hero"], "SPEC": s["spec"], "TOP": str(s["top"]), "FARM": str(result), "OUT": str(folder / "enriched.json"),
                "TARGETS": str(s["targets"]), "POOL": s["pool"], "PRESET": S.preset(s), "FARM_DATA": str(folder),
-               "FARM_SCENARIO": S.scenario(s), "FARM_LEVEL": str(s["level"]), "FARM_ESC_POINTS": str(S.esc_points(s)), "FARM_ESC": ",".join(s["esc"]), f"{upper}_SPEC": s["spec"], f"{upper}_TOP": str(s["top"]), f"{upper}_FARM": str(result)}
+               "FARM_SCENARIO": S.scenario(s), "FARM_TARGETS": str(s["targets"]), "FARM_LEVEL": str(s["level"]), "FARM_ESC_POINTS": str(S.esc_points(s)), "FARM_ESC": ",".join(s["esc"]), f"{upper}_SPEC": s["spec"], f"{upper}_TOP": str(s["top"]), f"{upper}_FARM": str(result)}
         t0 = time.time()
         code = self._process(job, [python(), "-B", str(REPO / "tools" / f"{tool}_html_enrich.py"), str(s["shown"])], env)
         if code or not (folder / "enriched.json").exists():

@@ -1,10 +1,11 @@
-"""The tabs of the Google Sheet "Sunken City 1 слот, 5 целей" from extract/*one-slot*.json (tools/one_slot_gpu.py all).
+"""The tabs of the Google Sheet "Sunken City 1 слот" from extract/one-slot (tools/one_slot_gpu.py all), level 15.
 
     python tools/sheet_tables.py out.json          every tab: items, talents, glyphs as rows of cells
     python tools/sheet_tables.py out.json out.xlsx  and one wide sheet with all blocks side by side, to copy from
 
 A tab holds three tables: items at column A, talents to the right of them (first row), glyphs below the talents after one
-empty row. Items start with the bare hero; talents and glyphs end with it. All are sorted by the first spec's DPS.
+empty row. Every spec has ten DPS columns, 1 to 10 targets. Items start with the bare hero; talents and glyphs end with it.
+All are sorted by the first spec's DPS against five targets.
 """
 from __future__ import annotations
 
@@ -16,10 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-EXTRACT = ROOT / "extract"
 SHEET = "1Cnn9KJfwdI9pKEZMR_6T-xKCO674TsqYP5Bb4bsCj6w"
 BARE = {"items": "Без предмета", "talents": "Без таланта", "glyphs": "Без глифа"}
 CODED_GLYPHS = ("Druid", "Feral Druid", "Shaman")  # their glyph tables have a code column
+FIRST = 4  # the column the rows are sorted by: the first spec, five targets
 
 
 def plain(text: str) -> str:
@@ -27,44 +28,45 @@ def plain(text: str) -> str:
     return re.sub(r"\|n", "\n", cleaned, flags=re.I).replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
+def targets_word(n: int) -> str:
+    return f"{n} {'цель' if n == 1 else 'цели' if n < 5 else 'целей'}"
+
+
 def tabs() -> dict:
     from farm.protocol import HERO_NAME
+    from farm.top import _screen, table
     from sunken_sim.library import load_items
 
     tips = {i.rawcode: plain(i.tip) for i in load_items()}
     names_of = {i.rawcode: i.name for i in load_items()}  # some talents carry a working name in the kernels
-    classes = json.loads((EXTRACT / "one-slot-classes.json").read_text(encoding="utf-8"))
     out = {}
     for hero, tab in sorted(HERO_NAME.items(), key=lambda x: x[1]):
-        if tab in classes:
-            d = classes[tab]
-            specs, bare = d["specs"], d["bare"]
-            items = [(r["name"], r["code"], r["source"], r["dps"]) for r in d["items"]]
-            small = {k: [(r["name"], "", plain(r["tip"]), r["dps"]) for r in d[k]] for k in ("talents", "glyphs")}
-        else:
-            name = "feral-druid" if hero == "feral_druid" else hero
-            d = json.loads((EXTRACT / f"{name}-one-slot.json").read_text(encoding="utf-8"))
-            specs = [h[:-4] for h in d["items"][0] if h.endswith(" DPS")]
-            n = len(specs)
-            bare = d["items"][1][3:3 + n]
-            items = []
-            for r in d["items"][2:]:
-                bound = [b for b in r[3 + n:3 + 2 * n] if b]  # the button a Diamond Ring was bound to
-                label = r[0] if not bound else f"{r[0]} ({bound[0] if len(set(bound)) == 1 else ' / '.join(bound)})"
-                items.append((label, r[1], r[2], r[3:3 + n]))
-            small = {k: [(names_of.get(r[1], r[0]) if k == "talents" else r[0], r[1], tips.get(r[1], ""), r[2:2 + n]) for r in d[k][2:]] for k in ("talents", "glyphs")}
-        head = [f"{s} DPS" for s in specs]
-        items.sort(key=lambda r: (-r[3][0], r[0]))
-        block = {"specs": specs, "talent_col": 5 + len(specs) if tab in ("Druid", "Tidewarrior") else 8, "items":
+        meta, _dps = _screen(hero)
+        by_targets = [table(hero, 15, n) for n in range(1, 11)]
+        spec_count = len(meta["specs"])
+
+        def cells(pick) -> list[float]:
+            """Ten numbers of the first spec, ten of the second, ..."""
+            return [pick(t)[s] for s in range(spec_count) for t in by_targets]
+
+        head = [f"{s}, {targets_word(n)}" for s in meta["titles"] for n in range(1, 11)]
+        bare = cells(lambda t: t["bare"])
+        rows = {k: [(r["code"], r["name"], r["source"], cells(lambda t, k=k, i=i: t[k][i]["dps"])) for i, r in enumerate(by_targets[0][k])]
+                for k in ("items", "talents", "glyphs")}
+        items = []
+        for code, name, source, dps in rows["items"]:
+            bound = [b for b in meta["bound"].get(code, ()) if b]  # the button a Diamond Ring was bound to
+            items.append((name if not bound else f"{name} ({bound[0] if len(set(bound)) == 1 else ' / '.join(bound)})", code, source, dps))
+        items.sort(key=lambda r: (-r[3][FIRST], r[0]))
+        block = {"specs": meta["titles"], "talent_col": (5 if tab in ("Druid", "Tidewarrior") else 8 - spec_count) + len(head), "items":
                  [["Предмет", "Описание", "Код", "Источник", *head], [BARE["items"], "", "", "", *bare]]
                  + [[name, tips.get(code, ""), code, source, *dps] for name, code, source, dps in items]}
         for key, title in (("talents", "Талант"), ("glyphs", "Глиф")):
-            coded = key == "glyphs" and tab in CODED_GLYPHS
-            rows = sorted(small[key], key=lambda r: (-r[3][0], r[0]))
-            names = [r[0] for r in rows]
+            small = sorted(((names_of.get(c, n) if key == "talents" else n, c, dps) for c, n, _s, dps in rows[key]), key=lambda r: (-r[2][FIRST], r[0]))
+            names, coded = [r[0] for r in small], key == "glyphs" and tab in CODED_GLYPHS
             block[key] = [[title, "Описание", *(["Код"] if coded else []), *head]] + [
-                [f"{name} ({code})" if code and names.count(name) > 1 else name, tip, *([code] if coded else []), *dps]
-                for name, code, tip, dps in rows] + [[BARE[key], "", *([""] if coded else []), *bare]]
+                [f"{name} ({code})" if names.count(name) > 1 else name, tips.get(code, ""), *([code] if coded else []), *dps]
+                for name, code, dps in small] + [[BARE[key], "", *([""] if coded else []), *bare]]
         block["glyph_row"] = len(block["talents"]) + 1
         out[tab] = block
     return out

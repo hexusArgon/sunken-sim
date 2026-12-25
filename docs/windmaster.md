@@ -1,7 +1,7 @@
 # Windmaster (O00Y)
 
 ## Лист
-Код: ядро `farm/hybrid/windmaster_cl.py`, эталоны `farm/hybrid/fixtures/windmaster.json`, один слот: `python3.11 tools/one_slot_gpu.py windmaster` → `extract/windmaster-one-slot.json` (18 талантов, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Upheaval, Storm, Combat (уровень A0CC = 1 / 2 / 3). Классовые предметы I0RH–I0RK. Аномалии: `docs/windmaster-anomalies.md`.
+Код: ядро `farm/hybrid/windmaster_cl.py`, эталоны `farm/hybrid/fixtures/windmaster.json`, один слот: `python3.11 tools/one_slot_gpu.py windmaster` → `extract/one-slot/windmaster.json` (18 талантов, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Upheaval, Storm, Combat (уровень A0CC = 1 / 2 / 3). Классовые предметы I0RH–I0RK. Аномалии: `docs/windmaster-anomalies.md`.
 
 Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/windmaster.py` удалена после побитовой сверки с ядром (2280 случайных сборок и 2400 эталонов, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Windmaster: Part B»).
 

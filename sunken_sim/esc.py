@@ -22,6 +22,14 @@ def hero_level() -> int:
     return value
 
 
+def pool_targets() -> int:
+    """Targets of the run: its top-N items, talents and gains come from the one-slot table of that number (farm/top.py)."""
+    value = int(os.environ.get("FARM_TARGETS") or 5)
+    if not 1 <= value <= 10:
+        raise ValueError(f"FARM_TARGETS {value}: 1..10")
+    return value
+
+
 def esc_total() -> int:
     """Points to spend: 2 per hero level unless the run says otherwise."""
     raw = os.environ.get("FARM_ESC_POINTS")

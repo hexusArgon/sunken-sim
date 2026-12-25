@@ -30,7 +30,7 @@ import numpy as np
 
 from farm.hybrid import class_cl as C, incoming_cl as INC, together
 from sunken_sim.esc import hero_level
-from farm.hybrid.class_cl import level_items, level_opts, scenario_opts
+from farm.hybrid.class_cl import MOST_TARGETS, level_items, level_opts, scenario_opts, target_opts
 
 KERNEL = r"""
 #pragma OPENCL EXTENSION cl_khr_fp64 : enable
@@ -56,7 +56,9 @@ KERNEL = r"""
 #define FIGHT 30.0
 #define CAST_POINT 0.15
 #define CAST_BACKSWING 0.30
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define SWK 8  /* shadow.SWP_SLOTS */
 #define MAXQ 64
 #define MAXW 80
@@ -1907,6 +1909,7 @@ class PriestCL:
 
     hero = "priest"
     KERNEL = KERNEL
+    cpu = None  # farm.hybrid.cpu.Helper
 
     def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "shadow") -> None:
         from farm.hybrid.mage_cl import _import_cl, pick_device
@@ -1921,7 +1924,10 @@ class PriestCL:
         self.device = device or pick_device(cl)
         self.ctx = cl.Context([self.device])
         self.queue = cl.CommandQueue(self.ctx)
-        opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[spec]}"] + level_opts("priest") + scenario_opts()
+        self.targets = int(targets)
+        if not 1 <= self.targets <= MOST_TARGETS:
+            raise ValueError(f"kernel supports 1..{MOST_TARGETS} targets")
+        opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[spec]}"] + level_opts("priest") + scenario_opts() + target_opts(self.targets)
         # Same arithmetic either way; real calls only shorten compile times.
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
@@ -1930,18 +1936,12 @@ class PriestCL:
         self.k_bare = cl.Kernel(self.p_bare, "priest_bare")
         self.k_bare_rows = cl.Kernel(self.p_bare, "priest_rows")
         self.k_rows = cl.Kernel(self.p_full, "priest_rows")
-        self.targets = int(targets)
-        if not 1 <= self.targets <= 8:
-            raise ValueError("kernel supports 1..8 targets")
         self.t = self.tables(space, items, sources)
         mf = cl.mem_flags
-        self.tab_args = []
-        for key in TABLE_KEYS:
-            value = self.t[key]
-            if key in SCALARS:
-                self.tab_args.append(SCALARS[key](value))
-            else:
-                self.tab_args.append(cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=value))
+        self.host_tabs = [SCALARS[k](self.t[k]) if k in SCALARS else np.ascontiguousarray(self.t[k]) for k in TABLE_KEYS]
+        self.tab_args = [cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=v) if isinstance(v, np.ndarray) else v
+                         for v in self.host_tabs]
+        self.bare_source, self.bare_options = self.KERNEL, opts + ["-DTALENTS=0"]  # for the processor's share (farm.hybrid.cpu)
         self.exp_keys = np.zeros(0, dtype=np.uint64)
         self.exp_vals = np.zeros(0, dtype=np.float64)
         self._exp_upload()
@@ -1958,8 +1958,8 @@ class PriestCL:
         mf = cl.mem_flags
         keys = self.exp_keys if len(self.exp_keys) else np.zeros(1, dtype=np.uint64)
         vals = self.exp_vals if len(self.exp_vals) else np.zeros(1, dtype=np.float64)
-        self.ek = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(keys))
-        self.ev = cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(vals))
+        self._exp_host = [np.ascontiguousarray(keys), np.ascontiguousarray(vals)]
+        self.ek, self.ev = (cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a) for a in self._exp_host)
 
     def _exp_args(self):
         return [self.ek, self.ev, np.int32(len(self.exp_keys))]
@@ -2041,14 +2041,18 @@ class PriestCL:
             miss[idx] = m
             self.counts["exp_reruns"] += len(idx)
 
-    def bare(self, start: int, n: int):
-        """(dps float64[n], group uint8[n], status uint8[n]) for item-only chunks [start, start+n)."""
+    def _bare_card(self, start: int, n: int):
         cl = self.cl
         self._ensure(n)
         self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args, *self._exp_args(),
                              self.out_dps, self.out_group, self.out_status, self.out_miss)
         cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
-        dps, group, status, miss = self._read(n)
+        return self._read(n)
+
+    def bare(self, start: int, n: int):
+        """(dps float64[n], group uint8[n], status uint8[n]) for item-only chunks [start, start+n)."""
+        dps, group, status, miss = C.shared(self, start, n, [*self.host_tabs, *self._exp_host, np.int32(len(self.exp_keys))],
+                                            (np.float64, np.uint8, np.uint8, np.uint64), self._bare_card)
         self.counts["bare_rows"] += n
         zeros = np.zeros((1, NP), dtype=np.int32)
 
@@ -2155,7 +2159,7 @@ class PriestCL:
         cl = self.cl
         mf = cl.mem_flags
         if not hasattr(self, "k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts("priest") + scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts("priest") + scenario_opts() + target_opts(self.targets)
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self.k_report = cl.Kernel(self._p_report, "priest_report")
         pts = [int((points or {}).get(a, 0)) for a in ESC_ATTRS]

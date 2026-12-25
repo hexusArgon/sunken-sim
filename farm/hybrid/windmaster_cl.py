@@ -55,7 +55,10 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 14
-#define MAXT 8
+#define NOT_PLAYED 200
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define BS 8
 #define NSRC 36
 #ifndef LEVEL
@@ -188,6 +191,7 @@ typedef struct {
 @INC_ROW_FIELDS@  int nexec, targets, glass, spell_crit;
   uint tmask, gmask;
   ulong mask;
+  int only;  /* play this policy alone (class_cl.ExactCL.bare), -1 = all */
 } Row;
 
 typedef struct {
@@ -922,19 +926,22 @@ double fight(Row* r, int* status) {
 #endif
   St s;
   double best = 0.0;
+  int have = 0;
   for (int p = 0; p < NPOL; p++) {
+    if (r->only >= 0 && p != r->only) continue;
     fight_policy(r, &s, POLS[p] % 2, POLS[p] / 2);
     if (s.status) { *status = s.status; return 0.0; }
     double total = 0.0;
     for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
     double dps = total / FIGHT;
-    if (p == 0 || dps > best + 1e-9) {
-      best = dps;
+    if (!have || dps > best + 1e-9) {
+      best = dps; have = 1;
 #if REPORT
       *keep = s;
 #endif
     }
   }
+  if (!have) *status = NOT_PLAYED;
   return best;
 }
 
@@ -945,6 +952,7 @@ typedef struct {
   int npieces; __global const int* pkind; __global const int* pamp;
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   __global const double* pal; __global const double* base; __global const ulong* pimask; __global const double* pinc;
+  int only;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -986,6 +994,7 @@ int unrank(Tab* T, long index, int* chosen) {
 
 /* windmaster.stats_of(build) */
 void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group) {
+  r->only = T->only;
   int first[6];
   double strength = T->base[1], agility = T->base[2], intel = T->base[0];
   double potency = 0.5 * (double)pts[7];
@@ -1142,19 +1151,25 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base; T.pimask = pimask; T.pinc = pinc;
+  T.pal = pal; T.base = base; T.pimask = pimask; T.pinc = pinc; T.only = -1;
 
 #if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
-    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, const int only)
 {
   int gid = get_global_id(0);
   if (gid >= n) return;
   TAB_INIT
+  T.only = only;
+  if (only > 0 && out_status[gid]) return;
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = 0;
   int status = 0, group = 0;
   double d = row_value(&T, start + gid, 0u, 0u, pts, targets, &status, &group);
+  if (only >= 0) {  /* one policy a launch: the best of those played so far stays */
+    if (status == NOT_PLAYED) { if (only > 0) return; status = 0; d = -1.0; }
+    else if (only > 0 && !status && !(d > out_dps[gid] + 1e-9)) return;
+  }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 
@@ -1357,6 +1372,7 @@ def windmaster_tables(space, items, sources) -> dict:
 
 class WindmasterCL(C.ExactCL):
     hero = "windmaster"
+    POLICIES = {"upheaval": 3, "storm": 3, "combat": 1}
     PYTHON = False  # sunken_sim.windmaster removed 2026-12-23 (Part A): fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS

@@ -66,7 +66,9 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 3
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXQ 32
 #define NSRC 32
 #define CLS_SUMMONS 1  /* Primal Instinct: the hero is in Summons_Group (Dinokeeper, Swimsuit) */

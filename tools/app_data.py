@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from farm.protocol import HERO_NAME, SPECS  # noqa: E402
 from farm.runner import source_map  # noqa: E402
 from report_names import talent_names  # noqa: E402
-from farm.top import GLYPH_INCLUDE, SEALS, TALENT_EXCLUDE, table, top_talents  # noqa: E402
+from farm.top import GLYPH_INCLUDE, SEALS, TALENT_EXCLUDE, top_talents  # noqa: E402
 from sunken_sim import library as L  # noqa: E402
 from sunken_sim.esc import ESC_ATTRS  # noqa: E402
 from sunken_sim.search import GLYPHS, _item_kind, pools_for  # noqa: E402
@@ -118,12 +118,6 @@ def name_tips(hero: str) -> dict:
     return json.loads((ROOT / "app" / "ui" / "name_tips.json").read_text(encoding="utf-8")).get(hero, {})
 
 
-def gains(hero: str, codes) -> dict[str, list[float]]:
-    """DPS gain of each item alone on the bare hero, percent, one number per spec (tools/one_slot_gpu.py)."""
-    t = table(hero)
-    return {r["code"]: [round((v / b - 1) * 100, 2) for v, b in zip(r["dps"], t["bare"])] for r in t["items"] if r["code"] in codes}
-
-
 def readable(color: str) -> str:
     """The map's colour, mixed with white just enough to read as text on the app's dark cards (contrast 4.5)."""
     def light(rgb):
@@ -161,20 +155,15 @@ def hero_colours(strings) -> dict[str, str]:
     return {h: out[HERO_NAME[h]] for h in ORDER}
 
 
-def other_levels() -> dict:
-    """gains() at levels 1..14, for the item list of a run at another level."""
-    return {level: {h: {r["code"]: [round((v / b - 1) * 100, 1) for v, b in zip(r["dps"], table(h, level)["bare"])]
-                        for r in table(h, level)["items"]} for h in ORDER} for level in range(1, 15)}
-
-
 def pays() -> dict:
     """What every talent and glyph adds, alone or with one partner (tools/pair_gains.py): the app's default choice."""
     data = json.loads((ROOT / "extract" / "pair-gains.json").read_text(encoding="utf-8"))
     for hero, specs in SPECS.items():
         for spec in specs:
-            lost = [c for c in top_talents(hero, spec) if not data[hero][spec][c][0]]
-            if lost:
-                raise SystemExit(f"{hero} {spec}: talents of the scan pool never pay: {lost}")
+            for level, targets in ((lv, n) for lv in range(1, 16) for n in range(1, 11)):
+                lost = [c for c in top_talents(hero, spec, level, targets) if not data[hero][spec][c][0]]
+                if lost:
+                    raise SystemExit(f"{hero} {spec}, level {level}, {targets} targets: talents of the scan pool never pay: {lost}")
     return data
 
 
@@ -213,14 +202,13 @@ def main() -> None:
                     "specs": [{"id": s, "name": s.replace("_", " ").title()} for s in SPECS[h]]} for h in ORDER],
         "items": items, "heroItems": hero_items, "talents": talents,
         "glyphs": {c: {"name": n, "tip": tip(c)} for c, n in sorted(glyphs.items(), key=lambda x: x[1])},
-        "gains": {h: gains(h, set(hero_items[h])) for h in ORDER}, "pays": pays(),
+        "pays": pays(),
         "nameTips": {h: name_tips(h) for h in ORDER}, "abilityTips": tips,
         "palette": palette, "nameColors": name_colors, "esc": [{"id": a, "name": n, "tip": t} for a, (n, t) in ESC.items()],
     }
     assert sorted(ORDER) == sorted(SPECS)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     assert tuple(ESC) == ESC_ATTRS
-    (OUT.parent / "gains.json").write_text(json.dumps(other_levels(), separators=(",", ":")), encoding="utf-8")
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     blank = [v["name"] for v in items.values() if not v["tip"]]
     print(OUT, OUT.stat().st_size, "items", len(items), "abilities", len(data["abilityTips"]), "no tooltip:", blank[:10])

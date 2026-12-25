@@ -73,7 +73,9 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 17
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define WS 8
 #define MAXPET 24
 #define MAXPEND 16

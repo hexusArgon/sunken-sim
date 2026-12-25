@@ -42,9 +42,11 @@ def wait_stdin_closed() -> bool:
 
 
 def set_hero(job: dict) -> None:
-    """Level and ESC points of the run for this process and its workers (sunken_sim/esc.py)."""
+    """Level, ESC points and the item table of the run for this process and its workers (sunken_sim/esc.py). A run begun
+    before 25 December 2026 has no pool_targets: its items came from the table of five targets, and it goes on with them."""
     points = job.get("esc_points", -1)
-    for name, value in (("FARM_LEVEL", job.get("level", 15)), ("FARM_ESC_POINTS", "" if points < 0 else points), ("FARM_ESC", job.get("esc", ""))):
+    for name, value in (("FARM_LEVEL", job.get("level", 15)), ("FARM_ESC_POINTS", "" if points < 0 else points), ("FARM_ESC", job.get("esc", "")),
+                        ("FARM_TARGETS", job.get("pool_targets", 5))):
         os.environ[name] = str(value)
 
 
@@ -76,6 +78,7 @@ def main() -> int:
                     help="count what items give only against a boss / to a moving hero (default: neither, the dummies)")
     ap.add_argument("--watch-stdin", action="store_true",
                     help="pause with checkpoint when stdin closes (the app that started the run is gone)")
+    ap.add_argument("--cpu", action="store_true", help="the processor counts a part of the scan too (farm/hybrid/cpu.py)")
     ap.add_argument("--no-polish", action="store_true",
                     help="skip the last stage (local search over all items, talents, glyphs and points)")
     args = ap.parse_args()
@@ -103,12 +106,15 @@ def main() -> int:
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "1"
 
+    if args.cpu:
+        os.environ["FARM_CPU"] = "1"
+
     from farm.catalog import load
     from farm.hybrid import runner as H
 
     job_path = data / "job.json"
     job = json.loads(job_path.read_text(encoding="utf-8")) if job_path.exists() else None
-    set_hero(job or dict(level=args.level, esc_points=args.esc_points, esc=args.esc))
+    set_hero(job or dict(level=args.level, esc_points=args.esc_points, esc=args.esc, pool_targets=args.targets))
     if job and (job.get("preset") or "") != args.preset and args.drop:
         from farm.switch_off import convert
 
@@ -117,7 +123,7 @@ def main() -> int:
     if job is None:
         space, _items = load(args.hero, args.spec, args.pool, args.preset or None, args.top)
         job = dict(id=data.name, worker="local-hybrid", hero=args.hero, spec=args.spec, pool=args.pool, top=args.top,
-                   targets=args.targets, start=0, end=space.total - 1, admission_policy=gate,
+                   targets=args.targets, pool_targets=args.targets, start=0, end=space.total - 1, admission_policy=gate,
                    backend="opencl", preset=args.preset or None)
         if args.scenario:
             job["scenario"] = args.scenario

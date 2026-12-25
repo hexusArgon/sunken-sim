@@ -48,7 +48,7 @@ class SettingsTest(unittest.TestCase):
         self.bad("choose a class", spec="fire")
         for top in (9, 251, "150", 10.5, True, None):
             self.bad("Items in the scan", top=top)
-        self.bad("Targets", targets=9)
+        self.bad("Targets", targets=11)
         self.bad("item pool", pool="all")
         self.bad("boss", boss="yes")
 
@@ -113,6 +113,31 @@ class SettingsTest(unittest.TestCase):
         self.assertNotIn(gone, S.chosen(s)[0])
         self.bad("always worn", force=["I052"], gone=["I052"])
 
+    def test_gains_of_every_table(self):
+        from app.server import gains
+
+        five, one = gains({}), gains({"targets": ["1"]})
+        for hero in SPECS:
+            for table in (five, one):
+                self.assertGreater(len([1 for g in table[hero].values() if len(g) == len(SPECS[hero])]), 250)
+        self.assertNotEqual(five["mage"], one["mage"])
+        self.assertNotEqual(five["mage"], gains({"level": ["1"]})["mage"])
+        for wrong in ({"targets": ["11"]}, {"targets": ["0"]}, {"level": ["x"]}):
+            with self.assertRaises(S.Bad):
+                gains(wrong)
+
+    def test_pool_follows_targets(self):
+        """A run takes the best items for its own number of targets."""
+        from farm.catalog import load
+        from farm.top import table
+
+        for targets in (1, 2, 10):
+            space, _ = load("mage", "frost", "mixed", None, 30, targets=targets)
+            rows = sorted(table("mage", 15, targets)["items"], key=lambda r: -r["dps"][table("mage")["specs"].index("frost")])
+            self.assertGreater(len({r["code"] for r in rows[:30]} & {p.code for p in space.pieces}), 27)
+        one, ten = ({p.code for p in load("mage", "frost", "mixed", None, 30, targets=n)[0].pieces} for n in (1, 10))
+        self.assertNotEqual(one, ten)
+
     def test_default_choice(self):
         d = S.data()
         for hero in SPECS:
@@ -123,7 +148,6 @@ class SettingsTest(unittest.TestCase):
                 s = S.check({"hero": hero, "spec": spec})
                 talents, glyphs = S.chosen(s)
                 self.assertGreaterEqual(min(len(talents), len(glyphs)), 5)
-                self.assertGreater(len([1 for g in d["gains"][hero].values() if len(g) == len(SPECS[hero])]), 250)
 
     def test_catalog_covers_every_class(self):
         d = S.data()

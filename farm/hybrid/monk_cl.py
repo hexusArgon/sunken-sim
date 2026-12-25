@@ -66,7 +66,11 @@ KERNEL = r"""
 #define NP 11
 #define NPAL 10
 #define NSRC 33
-#define MAXT 8
+#define NOT_PLAYED 200
+#define ALL_POLICIES 0xFFFFFFu
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXQ 8
 #define RANK 1.0
 #define FAR 300.0
@@ -191,6 +195,7 @@ typedef struct {
   __global const double* negt;
   int pool_on;
 @INC_ROW_FIELDS@
+  int only;  /* play this policy alone (class_cl.ExactCL.bare), -1 = all */
 } Row;
 
 typedef struct {
@@ -200,7 +205,7 @@ typedef struct {
   double mana, mana_time, ps_buff_until, wrath_until, fof, bx_until, by_until, taken;
   double strength, agility, mastery_i;
   int stance, emp, jab, fb_attack, avatar, ps_avatar, armed, status, targets;
-  int hold, plain_mist, brew_first;
+  uint policy, same;  /* this policy's bit; the policies that have made the same choices so far */
   AP ap;
   double lm;
   double tk[4], tk2[4], tk4[4];  /* armour factor by kind; with Apocalypse's -2 / -4 */
@@ -760,24 +765,26 @@ double gcd(const Row* r, const St* s, double now) {
   return (TM(r, T_LEGACY) ? 1.0 : 1.5) / (1.0 + haste_at(r, s, now));
 }
 
-int allowed(const Row* r, const St* s, int key, double now) {
+/* the policies that may cast now, a bit each: hold * 4 + 2 * (no plain mist) + (no brew first) */
+uint allowed(const Row* r, const St* s, int key, double now) {
   double cast_time = CAST_POINT + CAST_BACKSWING;
-  if ((s->stance == X_XUEN || s->stance == X_CHIJI) && s->emp > 0) {
-    if (s->hold == 3) {
-      if (emp_max(r) - s->emp < 2) return 0;
-    } else if (s->hold == 4) {
-      if (key == K_FB || key == K_RM) return 0;
-    } else if (s->hold <= 2) {
-      double limit = (s->hold == 1) ? 1.4 : (s->hold == 2) ? 0.7 : FIGHT;
-      if (now - s->nxt[key] < limit) return 0;
-    }
+  if (key == K_PS && now < s->ps_buff_until) return 0u;
+  if ((key == K_FB || key == K_RM) && s->avatar == X_CHIJI) return 0u;
+  uint can = ALL_POLICIES;
+  if (s->avatar == X_XUEN && (key == K_RM || key == K_CW) && s->nxt[K_FB] <= now + gcd(r, s, now) + cast_time) {
+    if (key == K_RM) return 0u;
+    can &= 0xAAAAAAu;  /* brew first waits for the brew */
   }
-  if (key == K_RM && !s->plain_mist && !(s->avatar == X_XUEN || s->avatar == X_CHIJI)) return 0;
-  if (s->brew_first && key == K_CW && s->avatar == X_XUEN && s->nxt[K_FB] <= now + gcd(r, s, now) + cast_time) return 0;
-  if (key == K_PS && now < s->ps_buff_until) return 0;
-  if ((key == K_FB || key == K_RM) && s->avatar == X_CHIJI) return 0;
-  if (key == K_RM && s->avatar == X_XUEN && s->nxt[K_FB] <= now + gcd(r, s, now) + cast_time) return 0;
-  return 1;
+  if (key == K_RM && !(s->avatar == X_XUEN || s->avatar == X_CHIJI)) can &= 0x333333u;
+  if ((s->stance == X_XUEN || s->stance == X_CHIJI) && s->emp > 0) {
+    double late = now - s->nxt[key];
+    if (late < FIGHT) can &= ~0x00000Fu;
+    if (late < 1.4) can &= ~0x0000F0u;
+    if (late < 0.7) can &= ~0x000F00u;
+    if (emp_max(r) - s->emp < 2) can &= ~0x00F000u;
+    if (key == K_FB || key == K_RM) can &= ~0x0F0000u;
+  }
+  return can;
 }
 
 double max3(double a, double b, double c) {
@@ -918,9 +925,9 @@ void monk_second(const Row* r, St* s, double now) {
 
 /* monk._simulate(build, targets, spec, policy) -> dps */
 #if REPORT
-double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* status_out, St* keep) {
+double sim_policy(const Row* r, uint policy, uint* same, int* status_out, St* keep) {
 #else
-double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* status_out) {
+double sim_policy(const Row* r, uint policy, uint* same, int* status_out) {
 #endif
   St s;
 #if REPORT
@@ -928,7 +935,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
 #endif
   if (r->targets > MAXT) { *status_out = 3; return 0.0; }
   s.targets = r->targets; s.status = 0; s.armed = 0;
-  s.hold = hold; s.plain_mist = plain_mist; s.brew_first = brew_first;
+  s.policy = policy; s.same = ALL_POLICIES;
   s.nord = 8; s.seen = 0xFFu;
   for (int i = 0; i < 8; i++) { s.ord[i] = i; s.src[i] = 0.0; }
   s.strength = (double)(int)r->str;
@@ -994,7 +1001,12 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     int choice = -1;
     for (int key = 0; key < 4; key++) {
       double ready = max3(s.nxt[key], busy, clock);
-      if (ready < cast_at - 1e-9 && allowed(r, &s, key, ready)) { cast_at = ready; choice = key; }
+      if (ready < cast_at - 1e-9) {
+        uint can = allowed(r, &s, key, ready);
+        int mine = (can & s.policy) != 0u;
+        s.same &= mine ? can : ~can;
+        if (mine) { cast_at = ready; choice = key; }
+      }
     }
     double pending_at = FAR;
     for (int i = 0; i < s.qn; i++) if (s.q_w[i] < pending_at) pending_at = s.q_w[i];
@@ -1196,6 +1208,7 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
     next_attack = moment + attack_interval(r, &s, moment);
   }
   if (s.status) { *status_out = s.status; return 0.0; }
+  *same = s.same;
   inc_bv_flush(r, &s, s.strength, 1);
   double total = 0.0;
   for (int i = 0; i < s.nord; i++) total += s.src[s.ord[i]];
@@ -1208,13 +1221,13 @@ double sim_policy(const Row* r, int hold, int plain_mist, int brew_first, int* s
 
 /* monk.simulate: best of the 24 policies, (hold, plain_mist, brew_first) in monk.POLICIES order */
 #if REPORT
-double fight(const Row* r, int* status_out, St* keep_s) {
+double fight(const Row* r, int* status_out, uint* seen, St* keep_s) {
   St ts;
-#define SIM(h, p, b, st) sim_policy(r, h, p, b, st, &ts)
+#define SIM(policy, same, st) sim_policy(r, policy, same, st, &ts)
 #define KEEP() do { *keep_s = ts; } while (0)
 #else
-double fight(const Row* r, int* status_out) {
-#define SIM(h, p, b, st) sim_policy(r, h, p, b, st)
+double fight(const Row* r, int* status_out, uint* seen) {
+#define SIM(policy, same, st) sim_policy(r, policy, same, st)
 #define KEEP() do { } while (0)
 #endif
   double best = 0.0;
@@ -1225,11 +1238,18 @@ double fight(const Row* r, int* status_out) {
         /* brew_first only reads Avatar of Xuen: without the talent bf = 0 fights exactly as bf = 1 (a tie keeps the
          * first), so it is skipped */
         if (bf == 0 && !TM(r, T_AXUEN)) continue;
+        if (r->only >= 0 && r->only != (TALENTS ? hold * 4 + 2 * (1 - pm) + (1 - bf) : hold * 2 + (1 - pm))) continue;
         int st = 0;
-        double d = SIM(hold, pm, bf, &st);
+        /* a policy that made every choice of one already played is the same fight */
+        int at = hold * 4 + 2 * (1 - pm) + (1 - bf);
+        uint same = 0u;
+        if ((*seen >> at) & 1u) continue;
+        double d = SIM(1u << at, &same, &st);
+        *seen |= same;
         if (st) { *status_out = st; return 0.0; }
         if (!have || d > best + 1e-9) { best = d; have = 1; KEEP(); }
       }
+  if (!have) *status_out = NOT_PLAYED;
   return best;
 }
 #undef SIM
@@ -1243,6 +1263,7 @@ typedef struct {
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   __global const double* pal; __global const double* base; __global const double* negt;
   __global const ulong* pimask; __global const double* pinc;
+  int only;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -1284,6 +1305,7 @@ int unrank(Tab* T, long index, int* chosen) {
 
 /* monk.stats_of(build) */
 void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group) {
+  r->only = T->only;
   int first[6];
   double strength = T->base[1], agility = T->base[2], intel = T->base[0];
   double potency = 0.5 * (double)pts[7];
@@ -1423,12 +1445,12 @@ void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int*
 }
 
 #if !REPORT
-double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group) {
+double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int targets, int* status, int* group, uint* seen) {
   int chosen[6];
   if (unrank(T, index, chosen)) { *status = 1; *group = 0; return 0.0; }
   Row r;
   sheet(T, &r, chosen, tmask, gmask, pts, targets, group);
-  return fight(&r, status);
+  return fight(&r, status, seen);
 }
 #endif
 
@@ -1442,19 +1464,29 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc;
+  T.pal = pal; T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc; T.only = -1;
 
 #if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
-    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, const int only, __global const int* pick, __global uint* out_seen)
 {
   int gid = get_global_id(0);
   if (gid >= n) return;
   TAB_INIT
+  T.only = only;
+  if (only > 0) gid = pick[gid];  /* the sets whose earlier policies did not already play this one */
+  if (only > 0 && out_status[gid]) return;
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = 0;
   int status = 0, group = 0;
-  double d = row_value(&T, start + gid, 0u, 0u, pts, targets, &status, &group);
+  uint seen = 0u;
+  double d = row_value(&T, start + gid, 0u, 0u, pts, targets, &status, &group, &seen);
+  if (only == 0) out_seen[gid] = seen;
+  else if (only > 0) { seen |= out_seen[gid]; out_seen[gid] = seen; }
+  if (only >= 0) {  /* one policy a launch: the best of those played so far stays */
+    if (status == NOT_PLAYED) { if (only > 0) return; status = 0; d = -1.0; }
+    else if (only > 0 && !status && !(d > out_dps[gid] + 1e-9)) return;
+  }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 
@@ -1468,7 +1500,8 @@ __kernel void cls_rows(const int n, const int targets, __global const long* chun
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
   int status = 0, group = 0;
-  double d = row_value(&T, chunks[gid], tmasks[gid], gmasks[gid], pts, targets, &status, &group);
+  uint seen = 0u;
+  double d = row_value(&T, chunks[gid], tmasks[gid], gmasks[gid], pts, targets, &status, &group, &seen);
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 #endif
@@ -1494,12 +1527,13 @@ __kernel void cls_pick(const int n, const int targets, __global const int* picks
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
   int status = 0, group = 0, chosen[6];
+  uint seen = 0u;
   double d = 0.0;
   if (!picks_ok(&T, picks, gid, chosen)) status = 1;
   else {
     Row r;
     sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
-    d = fight(&r, &status);
+    d = fight(&r, &status, &seen);
   }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
@@ -1517,13 +1551,14 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = points[(long)gid * NP + j];
   int status = 0, group = 0, chosen[6];
+  uint seen = 0u;
   double d = 0.0;
   St ks; Row r;
   ks.nact = 0; ks.mana = 0.0; ks.nord = 0;
   if (!picks_ok(&T, picks, gid, chosen)) status = 1;
   else {
     sheet(&T, &r, chosen, tmasks[gid], gmasks[gid], pts, targets, &group);
-    d = fight(&r, &status, &ks);
+    d = fight(&r, &status, &seen, &ks);
   }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
   out_nord[gid] = ks.nord;
@@ -1648,6 +1683,8 @@ def monk_tables(space, items, sources) -> dict:
 
 class MonkCL(C.ExactCL):
     hero = "monk"
+    SEEN_STEP = 2
+    POLICIES = {"windwalker": 12, "brewmaster": 12, "mistweaver": 12}
     PYTHON = False  # sunken_sim.monk fight model removed 2026-12-04: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS

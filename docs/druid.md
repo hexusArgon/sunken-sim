@@ -4,7 +4,7 @@
 
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь друид карты Sunken City v2.5.2a. Формулы ниже сняты с триггеров.
 
-Этот файл и сим — только Druid (E009, интеллект), спеки Restoration и Balance. Feral Druid (O00R, ловкость) — отдельный класс, для него позже будет свой скрипт; здесь он не считается. Сим — точное float64 OpenCL-ядро `farm/hybrid/druid_cl.py` (Python-модель `sunken_sim/druid.py` удалена 2026-11-27; до удаления 1840 боёв и 12 доводок заморожены бит-в-бит в `farm/hybrid/fixtures/druid.json`, проверка — `python3.11 -m unittest farm.hybrid.test_fixtures`). Ожидаемый урон за 30 секунд, 5 целей, броня 15. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py druid` (пишет `extract/druid-one-slot.json`).
+Этот файл и сим — только Druid (E009, интеллект), спеки Restoration и Balance. Feral Druid (O00R, ловкость) — отдельный класс, для него позже будет свой скрипт; здесь он не считается. Сим — точное float64 OpenCL-ядро `farm/hybrid/druid_cl.py` (Python-модель `sunken_sim/druid.py` удалена 2026-11-27; до удаления 1840 боёв и 12 доводок заморожены бит-в-бит в `farm/hybrid/fixtures/druid.json`, проверка — `python3.11 -m unittest farm.hybrid.test_fixtures`). Ожидаемый урон за 30 секунд, 5 целей, броня 15. Однослотовый прогон: `python3.11 tools/one_slot_gpu.py druid` (пишет `extract/one-slot/druid.json`).
 
 ## Лист
 

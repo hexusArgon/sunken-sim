@@ -67,7 +67,7 @@ class Forecast:
     # ---- what is known
     @staticmethod
     def key(s: dict) -> str:
-        return f"{s['hero']}/{s['spec']}/{s['targets']}/{int(s['boss'])}{int(s['moving'])}/{s['workers']}"
+        return f"{s['hero']}/{s['spec']}/{s['targets']}/{int(s['boss'])}{int(s['moving'])}/{s['workers']}{'/cpu' if s.get('cpu') else ''}"
 
     def _code(self, hero: str) -> str:
         if hero not in self.codes:
@@ -228,7 +228,7 @@ _LOAD = threading.Lock()
 
 
 def _size_key(s: dict) -> tuple:
-    return (s["hero"], s["spec"], s["pool"], tuple(s["add"]), tuple(s["force"]), tuple(s["ban"]), s["top"], s["level"], tuple(c for c in s["gone"] if c in S.data()["items"]))
+    return (s["hero"], s["spec"], s["pool"], tuple(s["add"]), tuple(s["force"]), tuple(s["ban"]), s["top"], s["level"], s["targets"], tuple(c for c in s["gone"] if c in S.data()["items"]))
 
 
 def size(s: dict) -> dict:
@@ -236,7 +236,7 @@ def size(s: dict) -> dict:
     from farm.catalog import load, own_preset
 
     with _LOAD:  # the catalog's cache is not made for two threads
-        space, _items = load(s["hero"], s["spec"], s["pool"], own_preset(s["add"], s["force"], s["ban"], [c for c in s["gone"] if c in S.data()["items"]]) or None, s["top"], s["level"])
+        space, _items = load(s["hero"], s["spec"], s["pool"], own_preset(s["add"], s["force"], s["ban"], [c for c in s["gone"] if c in S.data()["items"]]) or None, s["top"], s["level"], s["targets"])
     _TOTALS[_size_key(s)] = space.total
     return {"total": space.total, "items": sorted(p.code for p in space.pieces)}
 
@@ -246,5 +246,5 @@ def total_of(s: dict) -> int:
     key = _size_key(s)
     if key in _TOTALS:
         return _TOTALS[key]
-    alike = [v for k, v in _TOTALS.items() if k[2] == s["pool"] and k[6] == s["top"] and [len(x) for x in (*k[3:6], k[8])] == [len(x) for x in (*key[3:6], key[8])]]
+    alike = [v for k, v in _TOTALS.items() if k[2] == s["pool"] and k[6] == s["top"] and [len(x) for x in (*k[3:6], k[9])] == [len(x) for x in (*key[3:6], key[9])]]
     return int(statistics.median(alike)) if alike else size(s)["total"]

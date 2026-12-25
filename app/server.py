@@ -17,7 +17,7 @@ from app.results import Results
 
 NAME = "sunken-sims"
 FILES = {"/": "index.html", "/app.js": "app.js", "/app.css": "app.css", "/icon.png": "icon.png", "/cinzel.woff2": "cinzel.woff2", "/favicon.ico": "icon.ico",
-         "/api/data": "data.json", "/api/gains": "gains.json"}
+         "/api/data": "data.json"}
 # not mimetypes: on Windows it reads the registry, where .js is often text/plain, and the browser then refuses the script
 KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".json": "application/json; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon"}
@@ -26,6 +26,22 @@ KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 def preview(raw: dict) -> dict:
     """What the run will go through: its items and the number of item sets."""
     return size(S.check(raw))
+
+
+def gains(query: dict) -> dict:
+    """What every item adds alone on the bare hero, percent, per spec, at the level and against the number of targets."""
+    from farm.top import table
+
+    def number(name: str, usual: str, title: str) -> int:
+        raw = query.get(name, [usual])[0]
+        return S.whole(int(raw) if raw.isdecimal() else None, name, title)
+
+    level, targets = number("level", "15", "Hero level"), number("targets", "5", "Targets")
+    out = {}
+    for hero in S.data()["heroItems"]:
+        t = table(hero, level, targets)
+        out[hero] = {r["code"]: [round((v / b - 1) * 100, 1) for v, b in zip(r["dps"], t["bare"])] for r in t["items"]}
+    return out
 
 
 def forecast(queue: Queue, raw) -> dict:
@@ -109,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
             self._answer(self.queue.views)
         elif url.path == "/api/speed":
             self._answer(self.queue.speed)
+        elif url.path == "/api/gains":
+            self._answer(lambda: gains(parse_qs(url.query)))
         elif url.path == "/api/runs":
             self._answer(self.results.summaries)
         elif m := re.fullmatch(r"/api/runs/([^/]+)", url.path):

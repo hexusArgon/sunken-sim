@@ -5,7 +5,7 @@
 For every spec each talent and glyph is measured on the bare hero; those that add nothing are measured again with every
 item, talent and glyph as a single partner. -> extract/pair-gains.json {hero: {spec: {code: [gain, partner]}}}: the gain in
 percent of the DPS without it, partner "" when it pays alone; a code that never pays has [0, ""]. All against five targets;
-what adds nothing there is tried once more against one, and its row then ends with the number 1.
+what adds nothing there is tried again against one and against ten, and its row then ends with that number.
 The app's default choice of talents and glyphs comes from here (tools/app_data.py).
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 OUT = ROOT / "extract" / "pair-gains.json"
-TARGETS = (5, 1)
+TARGETS = (5, 1, 10)
 LEAST = 1e-9  # relative: below it is float noise
 
 
@@ -71,7 +71,7 @@ def measure(hero: str) -> dict:
         out[spec] = row
         names = {**mod.TALENT_NAMES, **GLYPHS, "I0OH": "Beastfury", **{c: i.name for c, i in items.items()}}
         print(hero, spec, "with a partner:", {names[c]: f"{g}% {names[p]}" for c, (g, p, *_t) in row.items() if p},
-              "one target only:", [names[c] for c, r in row.items() if len(r) > 2], "never:", [names[c] for c, r in row.items() if not r[0]], flush=True)
+              "not at five targets:", [names[c] for c, r in row.items() if len(r) > 2], "never:", [names[c] for c, r in row.items() if not r[0]], flush=True)
     return out
 
 

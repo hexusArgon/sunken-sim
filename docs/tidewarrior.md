@@ -1,7 +1,7 @@
 # Tidewarrior (H01H)
 
 ## Лист
-Код: ядро `farm/hybrid/tidewarrior_cl.py`, эталоны `farm/hybrid/fixtures/tidewarrior.json`, один слот: `python3.11 tools/one_slot_gpu.py tidewarrior` → `extract/tidewarrior-one-slot.json` (15 талантов, 331 предмет, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Myrmidon, Guardian (уровень A0JA = 1/2). Классовых предметов в карте нет. Аномалии: `docs/tidewarrior-anomalies.md`.
+Код: ядро `farm/hybrid/tidewarrior_cl.py`, эталоны `farm/hybrid/fixtures/tidewarrior.json`, один слот: `python3.11 tools/one_slot_gpu.py tidewarrior` → `extract/one-slot/tidewarrior.json` (15 талантов, 331 предмет, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Myrmidon, Guardian (уровень A0JA = 1/2). Классовых предметов в карте нет. Аномалии: `docs/tidewarrior-anomalies.md`.
 
 Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/tidewarrior.py` удалена после побитовой сверки с ядром (2000 случайных сборок, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Tidewarrior: Part B»).
 

@@ -70,7 +70,10 @@ KERNEL = r"""
 #define NPAL 14
 #define NNEG 32  /* shadow.armor_taken(-k), k = 1..NNEG, filled by the host */
 #define NSRC 43
-#define MAXT 8
+#define NOT_PLAYED 200
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXQ 16
 #define MAXS 64
 #define MAXB 8
@@ -214,6 +217,7 @@ typedef struct {
   uint tmask, gmask;
   ulong mask;
 @INC_ROW_FIELDS@
+  int only;  /* play this policy alone (class_cl.ExactCL.bare), -1 = all */
 } Row;
 
 typedef struct {
@@ -1164,11 +1168,13 @@ double fight(const Row* r, int* status_out) {
   for (int tr = 1; tr >= 0; tr--)
     for (int rd = 1; rd >= 0; rd--) {
       if (SP_ESS && !rd) continue;
+      if (r->only >= 0 && r->only != (SP_ESS ? 1 - tr : 2 * (1 - tr) + (1 - rd))) continue;
       int st = 0;
       double d = SIM(tr, rd, &st);
       if (st) { *status_out = st; return 0.0; }
       if (!have || d > best + 1e-9) { best = d; have = 1; KEEP(); }
     }
+  if (!have) *status_out = NOT_PLAYED;
   return best;
 }
 #undef SIM
@@ -1182,6 +1188,7 @@ typedef struct {
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   __global const double* pal; __global const double* base; __global const double* negt;
   __global const ulong* pimask; __global const double* pinc;
+  int only;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -1223,6 +1230,7 @@ int unrank(Tab* T, long index, int* chosen) {
 
 /* the removed necromancer.stats_of(build) */
 void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group) {
+  r->only = T->only;
   int first[6];
   double strength = T->base[1], agility = T->base[2], intel = T->base[0];
   double potency = 0.5 * (double)pts[7];
@@ -1384,19 +1392,25 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc;
+  T.pal = pal; T.base = base; T.negt = negt; T.pimask = pimask; T.pinc = pinc; T.only = -1;
 
 #if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
-    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, const int only)
 {
   int gid = get_global_id(0);
   if (gid >= n) return;
   TAB_INIT
+  T.only = only;
+  if (only > 0 && out_status[gid]) return;
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = 0;
   int status = 0, group = 0;
   double d = row_value(&T, start + gid, 0u, 0u, pts, targets, &status, &group);
+  if (only >= 0) {  /* one policy a launch: the best of those played so far stays */
+    if (status == NOT_PLAYED) { if (only > 0) return; status = 0; d = -1.0; }
+    else if (only > 0 && !status && !(d > out_dps[gid] + 1e-9)) return;
+  }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 
@@ -1603,6 +1617,7 @@ def necromancer_tables(space, items, sources) -> dict:
 
 class NecromancerCL(C.ExactCL):
     hero = "necromancer"
+    POLICIES = {"bone": 4, "blood": 4, "essence": 2}
     PYTHON = False  # sunken_sim.necromancer fight model removed 2026-12-07: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS

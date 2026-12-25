@@ -12,7 +12,7 @@ from pathlib import Path
 from farm.paths import data_dir
 from farm.protocol import grouped
 from farm.space import Piece, Space
-from sunken_sim.esc import hero_level, slots_at
+from sunken_sim.esc import hero_level, pool_targets, slots_at
 
 CACHE_VERSION = 5
 
@@ -47,10 +47,11 @@ def own_preset(add=(), force=(), ban=(), drop=()) -> str:
     return ";".join(f"{kind}:{'+'.join(codes)}" for kind, codes in (("add", add), ("force", force), ("ban", ban), ("drop", drop)) if codes)
 
 
-def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | None = None, level: int | None = None) -> tuple[Space, dict]:
+def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | None = None, level: int | None = None,
+         targets: int | None = None) -> tuple[Space, dict]:
     top = int(top) if top else None
-    level = level or hero_level()
-    key = (hero, spec, pool, preset or "", top or 0, level)
+    level, targets = level or hero_level(), targets or pool_targets()
+    key = (hero, spec, pool, preset or "", top or 0, level, targets)
     cached = _MEMORY.get(key)
     if cached is not None:
         return cached
@@ -62,10 +63,10 @@ def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | 
         from farm.forced_pair import ForcedPieces
 
         forced = own["force"]
-        base, items = load(hero, spec, pool, None, top, level)
+        base, items = load(hero, spec, pool, None, top, level, targets)
         extra = tuple(code for code in own.get("add", ()) + forced if code not in items)  # talents too
         if extra or own.get("ban") or own.get("drop"):
-            base, items = load(hero, spec, pool, own_preset(extra, (), own.get("ban", ()), own.get("drop", ())), top, level)
+            base, items = load(hero, spec, pool, own_preset(extra, (), own.get("ban", ()), own.get("drop", ())), top, level, targets)
         space = ForcedPieces(base.pieces, base.talents, base.glyphs, forced=forced,
                              picks_without=base.picks_without, picks_with=base.picks_with,
                              glyph_picks=base.glyph_picks, talent_names=base.talent_names,
@@ -73,13 +74,13 @@ def load(hero: str, spec: str, pool: str, preset: str | None = None, top: int | 
         print(f"space {hero} {spec} {pool} {preset}: {grouped(space.total)} chunks", flush=True)
         _MEMORY[key] = (space, items)
         return space, items
-    space, items = _from_disk(hero, spec, pool, preset, top, level)
+    space, items = _from_disk(hero, spec, pool, preset, top, level, targets)
     _MEMORY[key] = (space, items)
     return space, items
 
 
-def _from_disk(hero: str, spec: str, pool: str, preset: str | None, top: int | None, level: int) -> tuple[Space, dict]:
-    pieces, talents, glyphs, talent_names, glyph_names, items, picks_with = _parts(hero, spec, pool, preset, top, level)
+def _from_disk(hero: str, spec: str, pool: str, preset: str | None, top: int | None, level: int, targets: int) -> tuple[Space, dict]:
+    pieces, talents, glyphs, talent_names, glyph_names, items, picks_with = _parts(hero, spec, pool, preset, top, level, targets)
     pieces = _scan_order(hero, pieces)
     slots, glyph_picks = slots_at(level)
     picks_without = min(slots, len(talents))
@@ -118,25 +119,25 @@ def _from_disk(hero: str, spec: str, pool: str, preset: str | None, top: int | N
     return space, items
 
 
-def _parts(hero: str, spec: str, pool: str, preset: str | None, top: int | None, level: int):
+def _parts(hero: str, spec: str, pool: str, preset: str | None, top: int | None, level: int, targets: int):
     from sunken_sim.library import load_items
 
     if not top:
         raise RuntimeError(f"{hero} needs top (10…250)")
     # "add:CODE+CODE": the top-N pool plus these items, "ban:CODE": without these; for one run only
     own = own_parts(preset)
-    return _top_parts(hero, spec, pool, int(top), {item.rawcode: item for item in load_items()}, own.get("add", ()), own.get("ban", ()), own.get("drop", ()), level)
+    return _top_parts(hero, spec, pool, int(top), {item.rawcode: item for item in load_items()}, own.get("add", ()), own.get("ban", ()), own.get("drop", ()), level, targets)
 
 
 def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: tuple = (), ban: tuple = (), drop: tuple = (),
-               level: int = 15):
+               level: int = 15, targets: int = 5):
     from farm.top import MIND_AMPLIFIER, top_items, top_talents
     from sunken_sim.shadow import TALENT_SLOT_ITEMS
     from sunken_sim.search import GLYPHS, _item_kind
 
     if MIND_AMPLIFIER not in by_code:
         raise RuntimeError("the map has no Mind Amplifier X-8000")
-    codes = top_items(hero, spec, top, pool, known=set(by_code) - set(ban), level=level)
+    codes = top_items(hero, spec, top, pool, known=set(by_code) - set(ban), level=level, targets=targets)
     codes = [code for code in codes if code not in ban]
     from farm.top import GLYPH_INCLUDE, _talent_names
 
@@ -152,7 +153,7 @@ def _top_parts(hero: str, spec: str, pool: str, top: int, by_code: dict, extra: 
     codes = [code for code in codes if code not in drop]
     ban = (*ban, *drop)
     more_talents = [code for code in more_talents if code not in drop]
-    talents = sorted(set(more_talents) | {code for code in top_talents(hero, spec, level) if code not in ban})
+    talents = sorted(set(more_talents) | {code for code in top_talents(hero, spec, level, targets) if code not in ban})
     if not talents:
         raise RuntimeError(f"{hero} {spec} has no talents to try")
     pieces = []

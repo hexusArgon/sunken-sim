@@ -4,7 +4,7 @@
 
 Общие правила боя, предметов и кулдаунов — в `docs/guide.md`. Здесь Berserker карты Sunken City v2.5.2a. Формулы сняты с триггеров `war3map.j` и объектов `w3a/w3u`.
 
-Сим `sunken_sim/berserker.py` считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python extract/one_slot_berserker.py` (пишет `extract/berserker-one-slot.json`), быстрая проверка: `python extract/one_slot_berserker.py --smoke`.
+Сим `sunken_sim/berserker.py` считает ожидаемый урон за 30 секунд на ранге 1, 6 уровень, 5 целей, броня 15, без очков навыков. Однослотовый прогон: `python tools/one_slot_gpu.py berserker` (пишет `extract/one-slot/berserker.json`), быстрая проверка: `python tools/one_slot_gpu.py berserker --smoke`.
 
 ## Лист
 

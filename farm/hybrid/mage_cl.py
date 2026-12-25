@@ -60,7 +60,9 @@ KERNEL = r"""
 #define FIGHT 30.0
 #define CAST_POINT 0.15
 #define CAST_BACKSWING 0.30
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXQ 64
 /* Lava Spawn adds a fractional hydra on almost every hit; item-only fights add three per cast. */
 #if TALENTS
@@ -2363,6 +2365,7 @@ def engine_module(engine):
 
 # ---------------------------------------------------------------- farm worker
 TARGET_LAUNCH_S = 0.6   # stay far below the Windows GPU watchdog (TDR, 2 s)
+LONGEST_S = 2.4         # all launches of one step together: a pause waits for them
 FIRST_LAUNCH = 4096
 MAX_LAUNCH = 1 << 20
 WORKER_CHECK_ROWS = 24
@@ -2392,6 +2395,9 @@ def _worker_engine():
             raise RuntimeError(f"worker self-check mismatch: {check['examples'][:2]}")
         if not full["ok"]:
             raise RuntimeError(f"fixture self-check mismatch: {full['examples'][:2]}")
+        from farm.hybrid.cpu import helper
+
+        engine.cpu = helper(engine, "priest_bare" if R._HERO == "priest" else "cls_bare")
         _ENGINE = engine
         print(f"{tag} worker pid={os.getpid()} device={engine.name} self-check "
               f"{check['rows']}+{full['rows']} fights exact", flush=True)
@@ -2528,8 +2534,10 @@ def eval_span(start: int, stop: int) -> dict:
         spent = time.perf_counter() - t0
         bare_s += spent
         if spent > 0 and n == _LAUNCH:
-            # Grow at most 4x per launch, shrink at once: one launch stays near TARGET_LAUNCH_S.
-            _LAUNCH = int(max(1024, min(MAX_LAUNCH, 4 * n, n * TARGET_LAUNCH_S / spent)))
+            # Grow at most 4x per launch, shrink at once: one launch stays near TARGET_LAUNCH_S (a class with several
+            # policies makes one for each).
+            aim = min(TARGET_LAUNCH_S * getattr(engine, "launches", 1), LONGEST_S)
+            _LAUNCH = int(max(1024, min(MAX_LAUNCH, 4 * n, n * aim / spent)))
         gpu_rows += n
         redo = np.nonzero((status != 0) | ~np.isfinite(dps))[0]
         for j in redo:  # exact oracle for the rare rows the kernel declines

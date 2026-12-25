@@ -60,7 +60,10 @@ KERNEL = r"""
 #ifndef LEVEL
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
-#define MAXT 8
+#define NOT_PLAYED 200
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXA 160
 #define BS 8
 /* largest queue seen on 6000 random fights per spec: Ruby 11, Obsidian 10, Emerald 4 (5 targets); overflow -> status 5 */
@@ -195,6 +198,7 @@ typedef struct {
   uint tmask, gmask;
   ulong mask;
 @INC_ROW_FIELDS@
+  int only;  /* play this policy alone (class_cl.ExactCL.bare), -1 = all */
 } Row;
 
 typedef struct {
@@ -1122,6 +1126,7 @@ double fight(const Row* r, int* status_out) {
      then (no Lifebinder, Dragon Form) */
   int life_ok = SP_EMER || TM(r, T_BHEART) || TM(r, T_ALEX);
   for (int i = life_ok ? 0 : 1; i < 2; i++) {
+    if (r->only >= 0 && i != r->only) continue;
     int st = 0, forms = 0;
 #if REPORT
     double d = sim_policy(r, i == 0, 1, &st, &forms, &tmp);
@@ -1136,6 +1141,7 @@ double fight(const Row* r, int* status_out) {
 #endif
     }
   }
+  if (!have) *status_out = NOT_PLAYED;
   return best;
 }
 
@@ -1146,6 +1152,7 @@ typedef struct {
   int npieces; __global const int* pkind; __global const int* pamp;
   __global const double* fold; __global const double* uniq; __global const ulong* pmask; __global const int* psrc;
   __global const double* pal; __global const double* base; __global const ulong* pimask; __global const double* pinc;
+  int only;
 } Tab;
 
 int unrank(Tab* T, long index, int* chosen) {
@@ -1187,6 +1194,7 @@ int unrank(Tab* T, long index, int* chosen) {
 
 /* dragon_sentinel.stats_of(build) */
 void sheet(Tab* T, Row* r, const int* chosen, uint tmask, uint gmask, const int* pts, int targets, int* group) {
+  r->only = T->only;
   int first[6];
   double strength = T->base[1], agility = T->base[2], intel = T->base[0];
   double potency = 0.5 * (double)pts[7];
@@ -1343,19 +1351,25 @@ double row_value(Tab* T, long index, uint tmask, uint gmask, const int* pts, int
 #define TAB_INIT \
   Tab T; T.dp0 = dp0; T.dp1 = dp1; T.count_without = count_without; T.total = total; \
   T.npieces = npieces; T.pkind = pkind; T.pamp = pamp; T.fold = fold; T.uniq = uniq; T.pmask = pmask; T.psrc = psrc; \
-  T.pal = pal; T.base = base; T.pimask = pimask; T.pinc = pinc;
+  T.pal = pal; T.base = base; T.pimask = pimask; T.pinc = pinc; T.only = -1;
 
 #if !REPORT
 __kernel void cls_bare(const long start, const int n, const int targets, TAB_ARGS,
-    __global double* out_dps, __global uchar* out_group, __global uchar* out_status)
+    __global double* out_dps, __global uchar* out_group, __global uchar* out_status, const int only)
 {
   int gid = get_global_id(0);
   if (gid >= n) return;
   TAB_INIT
+  T.only = only;
+  if (only > 0 && out_status[gid]) return;
   int pts[NP];
   for (int j = 0; j < NP; j++) pts[j] = 0;
   int status = 0, group = 0;
   double d = row_value(&T, start + gid, 0u, 0u, pts, targets, &status, &group);
+  if (only >= 0) {  /* one policy a launch: the best of those played so far stays */
+    if (status == NOT_PLAYED) { if (only > 0) return; status = 0; d = -1.0; }
+    else if (only > 0 && !status && !(d > out_dps[gid] + 1e-9)) return;
+  }
   out_dps[gid] = d; out_group[gid] = (uchar)group; out_status[gid] = (uchar)status;
 }
 
@@ -1557,6 +1571,7 @@ def dragon_sentinel_tables(space, items, sources) -> dict:
 
 class DragonSentinelCL(C.ExactCL):
     hero = "dragon_sentinel"
+    POLICIES = {"ruby": 2, "obsidian": 2, "emerald": 2}
     PYTHON = False  # sunken_sim.dragon_sentinel fight model removed 2026-11-27: fixtures + report mode
     KERNEL = KERNEL
     SPECS = SPECS

@@ -58,10 +58,13 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
   const [out, setOut] = useState(false);
   const [sort, setSort] = useCanvasState<string>("form-item-sort", "gain");
   const picks = draft.picks.join();
-  // gains at another level come from their own table
-  const [other, setOther] = useState<Record<string, Catalog["gains"]> | null>(null);
-  useEffect(() => { if (draft.level !== 15 && !other) get<Record<string, Catalog["gains"]>>("/api/gains").then(setOther, () => {}); }, [draft.level]);
-  const gains = draft.level === 15 ? cat.gains : other?.[draft.level] ?? cat.gains;
+  // every level and number of targets has its own table; the last one stays while the next is loading
+  const [gains, setGains] = useState<Gains>({});
+  useEffect(() => {
+    let live = true;
+    get<Gains>(`/api/gains?level=${draft.level}&targets=${draft.targets}`).then((g) => { if (live) setGains(g); }, () => {});
+    return () => { live = false; };
+  }, [draft.level, draft.targets]);
   const rows = useMemo(() => {
     // only what every chosen class can wear
     const sets = [...new Set(draft.picks.map((p) => split(p)[0]))].map((h) => new Set(cat.heroItems[h]));
@@ -69,7 +72,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
     // gain of the item alone, the average of the chosen specializations
     const at = draft.picks.map((p) => { const [h, s] = split(p); return { h, i: cat.heroes.find((x) => x.id === h)!.specs.findIndex((x) => x.id === s) }; });
     return codes.map((code) => {
-      const known = at.map(({ h, i }) => gains[h][code]?.[i]).filter((v) => v !== undefined);
+      const known = at.map(({ h, i }) => gains[h]?.[code]?.[i]).filter((v) => v !== undefined);
       return { code, ...cat.items[code], gain: known.length ? known.reduce((x, y) => x + y, 0) / known.length : null };
     });
   }, [cat, picks, gains]);
@@ -141,7 +144,7 @@ function Items({ cat, draft, set, preview }: { cat: Catalog; draft: Draft; set: 
         {!found.length ? <div className="empty">Nothing found.</div> : null}
       </div>
       <div className="muted small picker-note">
-        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items at level {draft.level} against 5 targets{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
+        {draft.picks.length ? <>The percentage is the damage gain of the item alone on a hero with no other items at level {draft.level} against {plural(draft.targets, "target")}{draft.picks.length > 1 ? ", averaged over the chosen specializations" : ""}.</> : "Choose a specialization to see and sort by damage gain."}
       </div>
     </section>
   );
@@ -187,7 +190,7 @@ function Group({ cat, title, color, codes, picks, draft, set }: {
             <label className="check" key={r.code}>
               <input type="checkbox" checked={r.used === r.own.length} ref={(el) => { if (el) el.indeterminate = r.used > 0 && r.used < r.own.length; }} onChange={() => change([r], r.used < r.own.length)} />
               <span className="check-name"><Wc3Name name={r.name} tip={r.tip} color={cat.glyphs[r.code] ? cat.palette.glyph : cat.palette.talent} /></span>
-              <span className="muted small check-gain">{b.gain <= 0 ? "no damage" : `${many ? "up to " : ""}${b.gain < 0.05 ? "+<0.1%" : pct(b.gain)}${b.by ? ` with ${nameOf(split(b.p)[0], b.by)}` : ""}${b.few ? ", 1 target" : ""}`}</span>
+              <span className="muted small check-gain">{b.gain <= 0 ? "no damage" : `${many ? "up to " : ""}${b.gain < 0.05 ? "+<0.1%" : pct(b.gain)}${b.by ? ` with ${nameOf(split(b.p)[0], b.by)}` : ""}${b.few ? `, ${plural(b.few, "target")}` : ""}`}</span>
             </label>
           );
         })}
@@ -338,7 +341,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
       <section className="card">
         <div className="card-head"><h2 className="card-title">Fight</h2></div>
         <div className="fields">
-          <NumberField label="Targets" value={draft.targets} min={1} max={8} onChange={(targets) => set({ targets })} hint="From 1 to 8" />
+          <NumberField label="Targets" value={draft.targets} min={1} max={10} onChange={(targets) => set({ targets })} hint="From 1 to 10. Each number has its own top items" />
           <div className="field">
             <span className="field-l">Target type</span>
             <span className="seg">
@@ -366,6 +369,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
             <span className="field-h">The legendary is in every pool</span>
           </div>
           <Switch label="Polishing" on={draft.polish} onChange={(polish) => set({ polish })} hint="After the scan, the best builds try swaps over all items of the class and the checked talents and glyphs" />
+          <Switch label="Use the processor too" on={draft.cpu} onChange={(cpu) => set({ cpu })} hint="It counts a part of the scan next to the graphics card and is fully loaded meanwhile. Same numbers, sooner" />
         </div>
       </section>
 

@@ -55,7 +55,9 @@ KERNEL = r"""
 #ifndef LEVEL
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXA 160
 #define BS 8
 #define MAXQ 64

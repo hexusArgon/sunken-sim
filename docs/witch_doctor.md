@@ -1,7 +1,7 @@
 # Witch Doctor (O00N)
 
 ## Лист
-Код: ядро `farm/hybrid/witch_doctor_cl.py`, эталоны `farm/hybrid/fixtures/witch_doctor.json`, один слот: `python3.11 tools/one_slot_gpu.py witch_doctor` → `extract/witch_doctor-one-slot.json` (16 талантов из 18, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Voodoo, Poison (уровень A0J8 = 1 / 2). Классовые предметы I0RO–I0RR. Аномалии: `docs/witch_doctor-anomalies.md`.
+Код: ядро `farm/hybrid/witch_doctor_cl.py`, эталоны `farm/hybrid/fixtures/witch_doctor.json`, один слот: `python3.11 tools/one_slot_gpu.py witch_doctor` → `extract/one-slot/witch_doctor.json` (16 талантов из 18, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Voodoo, Poison (уровень A0J8 = 1 / 2). Классовые предметы I0RO–I0RR. Аномалии: `docs/witch_doctor-anomalies.md`.
 
 Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/witch_doctor.py` удалена после побитовой сверки с ядром (1440 случайных сборок и 1600 эталонов, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Witch Doctor: Part B»).
 

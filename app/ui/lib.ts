@@ -1,6 +1,6 @@
 // Shapes of the server's answers (app/server.py) and small helpers.
 export type Settings = {
-  hero: string; spec: string; top: number; targets: number; boss: boolean; moving: boolean; pool: string; polish: boolean;
+  hero: string; spec: string; top: number; targets: number; boss: boolean; moving: boolean; pool: string; polish: boolean; cpu: boolean;
   workers: number; shown: number; budget: number; add: string[]; force: string[]; ban: string[];
   on: string[]; off: string[]; // talents and glyphs switched by hand against the default choice
   level: number; esc_points: number | null; esc: string[]; // esc_points null = two per level; esc [] = every stat
@@ -10,10 +10,10 @@ export type Settings = {
 export type Item = { name: string; source: string; kind: string; amp: boolean; tip: string };
 export type Named = { name: string; tip: string };
 export type Hero = { id: string; name: string; color: string; specs: Array<{ id: string; name: string }> };
+export type Gains = Record<string, Record<string, number[]>>; // class, item: alone on the bare hero, percent, by the class's spec order
 export type Catalog = {
   heroes: Hero[]; items: Record<string, Item>; heroItems: Record<string, string[]>; talents: Record<string, Record<string, Named>>;
   glyphs: Record<string, Named>;
-  gains: Record<string, Record<string, number[]>>; // item alone on the bare hero, percent, by the class's spec order
   pays: Record<string, Record<string, Record<string, [number, string, number?]>>>; // hero, spec, talent or glyph: gain in percent, its partner ("" = alone), targets when not 5
   palette: Record<string, string>; nameColors: Record<string, string>; // colours of the map
   esc: Array<{ id: string; name: string; tip: string }>;
@@ -54,7 +54,7 @@ export async function post<T = unknown>(path: string, value: unknown = null, sig
 }
 
 export const DEFAULTS: Omit<Settings, "hero" | "spec"> = {
-  top: 150, targets: 5, boss: false, moving: false, pool: "mixed", polish: true, workers: 1, shown: 20, budget: 0, add: [], force: [], ban: [], on: [], off: [], level: 15, esc_points: null, esc: [], gone: [], title: "",
+  top: 150, targets: 5, boss: false, moving: false, pool: "mixed", polish: true, cpu: false, workers: 1, shown: 20, budget: 0, add: [], force: [], ban: [], on: [], off: [], level: 15, esc_points: null, esc: [], gone: [], title: "",
 };
 export const POOL_NAME: Record<string, string> = { mixed: "Shop + drop", shop: "Shop only", drop: "Drops only" };
 export const num = (v: number) => Math.round(v).toLocaleString("en-US");

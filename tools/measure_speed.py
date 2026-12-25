@@ -93,10 +93,14 @@ def main() -> int:
     ap.add_argument("--scenario", default="")
     ap.add_argument("--data", default="", help="cache folder")
     ap.add_argument("--seconds", type=float, default=SCAN_S, help="length of each of the two samples")
+    ap.add_argument("--cpu", action="store_true", help="with the processor's share, as run_opencl.py --cpu")
     ap.add_argument("--watch-stdin", action="store_true")
     args = ap.parse_args()
     if args.data:
         os.environ["FARM_DATA"] = args.data
+    if args.cpu:
+        os.environ["FARM_CPU"] = "1"
+    os.environ["FARM_TARGETS"] = str(args.targets)  # the item pool of that number of targets
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "1"
     gone = {"stop": False}

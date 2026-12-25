@@ -63,6 +63,12 @@ if (Test-Path -LiteralPath (Join-Path $repo '.venv-dml\Lib\site-packages\torch')
     Write-Host '  removing old libraries, this can take a couple of minutes'
     cmd.exe /c "`"$pip`" -m pip uninstall -y $old >nul 2>nul"
 }
+if (-not (Test-Path -LiteralPath (Join-Path $repo '.venv-dml\Lib\site-packages\ziglang'))) {
+    # the compiler behind "Use the processor too" (farm/hybrid/cpu.py); without it the card counts alone
+    Write-Host '  getting the compiler for the processor, about 100 MB'
+    cmd.exe /c "`"$pip`" -m pip install --disable-pip-version-check ziglang >nul 2>nul"
+    if ($LASTEXITCODE) { Write-Host '  not installed: runs will use the graphics card only' }
+}
 foreach ($place in 'Desktop', 'Programs') {
     $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath($place)) 'Sunken City sims.lnk'))
     $link.TargetPath = $python

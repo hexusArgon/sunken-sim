@@ -1100,7 +1100,9 @@ __kernel void cls_report(const int n, const int targets, __global const int* pic
 # ---- Part B (2026-12-14): the incoming layer and the direct path (docs/shaman.md, docs/defense-model.md) ----
 # Every build runs the direct path (Lightning Shield answers the dummies' attacks); -DINC_OFF=1 is the Part-A kernel.
 KERNEL = _rep(KERNEL, "#define MAXA 160\n#define NNEG 32", """#define MAXA 160
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the shaman's own */
 #ifndef LEVEL
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */

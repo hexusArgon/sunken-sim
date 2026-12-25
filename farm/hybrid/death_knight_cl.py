@@ -55,7 +55,9 @@ KERNEL = r"""
 #define CLS_SUMMONS 1  /* ghouls, Bloodworms: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_SUMMON_SRC (1UL<<9 | 1UL<<10 | 1UL<<24 | 1UL<<25)  /* the summons' ledger ids (Dinokeeper's Rod) */
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define BS 8
 #define MAXS 48  /* worms (7 s) + ghouls (16 s) alive at once; more -> status 2 */
 #define MAXA 160

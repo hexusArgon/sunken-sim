@@ -12,8 +12,8 @@ from sunken_sim.esc import ESC_ATTRS, ESC_CAP, slots_at
 
 STATIC = Path(__file__).resolve().parent / "static"
 POOLS = ("mixed", "shop", "drop")
-LIMITS = {"top": (10, 250), "targets": (1, 8), "workers": (1, 8), "shown": (1, 20), "budget": (0, 10080), "level": (1, 15), "esc_points": (0, 220)}
-DEFAULTS = {"top": 150, "targets": 5, "workers": 1, "shown": 20, "budget": 0, "boss": False, "moving": False,
+LIMITS = {"top": (10, 250), "targets": (1, 10), "workers": (1, 8), "shown": (1, 20), "budget": (0, 10080), "level": (1, 15), "esc_points": (0, 220)}
+DEFAULTS = {"top": 150, "targets": 5, "workers": 1, "shown": 20, "budget": 0, "boss": False, "moving": False, "cpu": False,
             "pool": "mixed", "polish": True, "add": [], "force": [], "ban": [], "on": [], "off": [],
             "level": 15, "esc_points": None, "esc": [], "gone": [], "title": ""}  # esc_points None: two per level; esc []: every stat
 
@@ -27,7 +27,7 @@ def data() -> dict:
     return json.loads((STATIC / "data.json").read_text(encoding="utf-8"))
 
 
-def _whole(raw, name: str, title: str) -> int:
+def whole(raw, name: str, title: str) -> int:
     lo, hi = LIMITS[name]
     if isinstance(raw, bool) or not isinstance(raw, (int, float)) or raw != int(raw) or not lo <= raw <= hi:
         raise Bad(f"{title}: a whole number from {lo} to {hi} is needed")
@@ -50,18 +50,18 @@ def check(raw: dict) -> dict:
         raise Bad("choose a class and a specialization")
     who = f"{HERO_NAME[hero]} {spec.replace('_', ' ').title()}"
     out = {"hero": hero, "spec": spec,
-           "top": _whole(got["top"], "top", "Items in the scan"), "targets": _whole(got["targets"], "targets", "Targets"),
-           "workers": _whole(got["workers"], "workers", "Processes"), "shown": _whole(got["shown"], "shown", "Places in the report"),
-           "budget": _whole(got["budget"], "budget", "Time limit"), "title": str(got["title"] or "").strip()[:80]}
-    for key in ("boss", "moving", "polish"):
+           "top": whole(got["top"], "top", "Items in the scan"), "targets": whole(got["targets"], "targets", "Targets"),
+           "workers": whole(got["workers"], "workers", "Processes"), "shown": whole(got["shown"], "shown", "Places in the report"),
+           "budget": whole(got["budget"], "budget", "Time limit"), "title": str(got["title"] or "").strip()[:80]}
+    for key in ("boss", "moving", "polish", "cpu"):
         if not isinstance(got[key], bool):
             raise Bad(f"{key}: yes or no")
         out[key] = got[key]
     if got["pool"] not in POOLS:
         raise Bad("no such item pool")
     out["pool"] = got["pool"]
-    out["level"] = _whole(got["level"], "level", "Hero level")
-    out["esc_points"] = None if got["esc_points"] is None else _whole(got["esc_points"], "esc_points", "ESC points")
+    out["level"] = whole(got["level"], "level", "Hero level")
+    out["esc_points"] = None if got["esc_points"] is None else whole(got["esc_points"], "esc_points", "ESC points")
     esc = [a for a in ESC_ATTRS if a in _codes(got["esc"], "ESC stats")]
     out["esc"] = [] if len(esc) == len(ESC_ATTRS) else esc
     room = ESC_CAP * len(esc or ESC_ATTRS)
@@ -100,7 +100,7 @@ def check(raw: dict) -> dict:
     for have, need, what in ((talents, least[0], "talent"), (glyphs, least[1], "glyph")):
         if len(have) < need:
             raise Bad(f"{who}: a level {out['level']} hero holds {need} {what}{'s' if need > 1 else ''}, so at least {need} must stay on")
-    if not set(top_talents(hero, spec, out["level"])) & set(talents) and not set(out["on"]) & set(talents):
+    if not set(top_talents(hero, spec, out["level"], out["targets"])) & set(talents) and not set(out["on"]) & set(talents):
         raise Bad(f"{who}: none of the chosen talents adds damage on its own, so the scan has nothing to start with")
     return out
 
@@ -120,7 +120,7 @@ def chosen(s: dict) -> tuple[list[str], list[str]]:
 def preset(s: dict) -> str:
     """The scan tries the chosen talents that pay alone (and those switched on by hand), the polishing stage all chosen ones."""
     talents, glyphs = chosen({**s, "gone": []})  # the pool is the one the run began with; "drop" takes the rest out of it
-    scan = set(top_talents(s["hero"], s["spec"], s["level"])) & set(talents)
+    scan = set(top_talents(s["hero"], s["spec"], s["level"], s["targets"])) & set(talents)
     late = [c for c in talents if c not in scan]
     if s["polish"] and len(scan) >= 4:
         late = [c for c in late if c in s["on"]]

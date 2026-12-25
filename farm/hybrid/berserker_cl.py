@@ -57,7 +57,9 @@ KERNEL = r"""
 #define NU 48
 #define NP 11
 #define NPAL 13
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define MAXP 16
 #define VK 24
 #define NSRC 32
@@ -1337,7 +1339,8 @@ class BerserkerCL(C.ExactCL):
         b = self.pow_b if len(self.pow_b) else np.zeros(1, dtype=np.uint64)
         e = self.pow_e if len(self.pow_e) else np.zeros(1, dtype=np.uint64)
         v = self.pow_v if len(self.pow_v) else np.zeros(1, dtype=np.float64)
-        self._pow_bufs = [self.cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(a)) for a in (b, e, v)]
+        self._pow_host = [np.ascontiguousarray(a) for a in (b, e, v)]
+        self._pow_bufs = [self.cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a) for a in self._pow_host]
 
     def _pow_args(self):
         return [*self._pow_bufs, np.int32(len(self.pow_b))]
@@ -1408,12 +1411,16 @@ class BerserkerCL(C.ExactCL):
             dps[idx], group[idx], status[idx], mb[idx], me[idx] = d, g, s, b, e
             self.counts["pow_reruns"] += len(idx)
 
-    def bare(self, start: int, n: int):
+    def _bare_card(self, start: int, n: int):
         self._ensure(n)
         self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args, *self._pow_args(),
                              self.out_dps, self.out_group, self.out_status, self.out_mb, self.out_me)
         self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
-        dps, group, status, mb, me = self._read5(n)
+        return self._read5(n)
+
+    def bare(self, start: int, n: int):
+        dps, group, status, mb, me = C.shared(self, start, n, [*self.host_tabs, *self._pow_host, np.int32(len(self.pow_b))],
+                                              (np.float64, np.uint8, np.uint8, np.uint64, np.uint64), self._bare_card)
         self.counts["bare_rows"] += n
 
         def rerun(idx):
@@ -1508,7 +1515,7 @@ class BerserkerCL(C.ExactCL):
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + C.level_opts(self.hero) + C.scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + C.level_opts(self.hero) + C.scenario_opts() + C.target_opts(self.targets)
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags

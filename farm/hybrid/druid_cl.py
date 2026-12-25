@@ -80,7 +80,9 @@ KERNEL = r"""
 #define SPEC 0
 #endif
 #define SP_BAL (SPEC == 1)
-#define MAXT 8
+#ifndef MAXT
+#define MAXT 10  /* class_cl.target_opts: 8 unless the fight has more targets */
+#endif
 #define CLS_INT_HERO 1  /* Intelligence hero: the model heal is the druid's own (healer E009) */
 #ifndef LEVEL
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */

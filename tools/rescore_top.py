@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -35,6 +36,7 @@ def main() -> int:
     if not top:
         import re
         top = int(re.search(r"-top(\d+)-", src.name).group(1))
+    os.environ["FARM_TARGETS"] = str(data["targets"])
     from farm.catalog import load
     from farm.runner import source_map
     from farm.score import finish_sextuple

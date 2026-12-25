@@ -270,6 +270,14 @@ def scenario_opts() -> list[str]:
     return [known[x] for x in known if x in names]
 
 
+MOST_TARGETS = 10
+
+
+def target_opts(targets: int) -> list[str]:
+    """Room for the dummies in the fight's state: the usual 8, more only when the fight has more."""
+    return [f"-DMAXT={8 if int(targets) <= 8 else MOST_TARGETS}"]
+
+
 def launch_size(cl, device, kernel, n: int) -> tuple:
     """Global and local size of a launch of n fights (kernels return at once above n).
 
@@ -286,6 +294,19 @@ def launch_size(cl, device, kernel, n: int) -> tuple:
     return ((n + local - 1) // local * local,), (local,)
 
 
+def shared(engine, start: int, n: int, tables: list, kinds: tuple, card):
+    """card(start, n), with the processor counting a part of it when the engine has a helper. Its failure only ends the help."""
+    if engine.cpu is not None and n >= 4096:
+        from farm.hybrid.cpu import together
+
+        try:
+            return together(engine.cpu, start, n, engine.targets, tables, kinds, card)
+        except Exception as exc:
+            print(f"the processor stops helping, the card counts alone: {type(exc).__name__}: {exc}", flush=True)
+            engine.cpu = None
+    return card(start, n)
+
+
 class ExactCL:
     """One compiled kernel pair (item-only scan, full fights) plus catalog tables."""
 
@@ -295,6 +316,15 @@ class ExactCL:
     # False once the class's Python fight model is removed: self-checks replay farm/hybrid/fixtures/<hero>.json
     # and a row the kernel declines is an error (there is no Python oracle to score it).
     PYTHON = True
+    # Classes whose fight is played by several policies and the best one counts: how many the bare kernel plays, by spec.
+    # It then takes one more argument, the policy, and every policy is a launch of its own: the same work in shorter
+    # launches, so more fights fit under the watchdog and the card is full.
+    POLICIES: dict[str, int] = {}
+    # Kernels that notice when two policies make the same choices all fight long (out_seen): the bit of policy p is
+    # p * SEEN_STEP. Such a fight is played once: every launch after the first gets only the sets that still need it.
+    SEEN_STEP = 0
+    launches = 1  # launches behind the last bare()
+    cpu = None  # farm.hybrid.cpu.Helper: the scan's worker sets it when the run asks for the processor
 
     def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "") -> None:
         from farm.hybrid.mage_cl import _import_cl, pick_device
@@ -309,7 +339,10 @@ class ExactCL:
         self.device = device or pick_device(cl)
         self.ctx = cl.Context([self.device])
         self.queue = cl.CommandQueue(self.ctx)
-        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"] + level_opts(self.hero) + scenario_opts()
+        self.targets = int(targets)
+        if not 1 <= self.targets <= MOST_TARGETS:
+            raise ValueError(f"kernel supports 1..{MOST_TARGETS} targets")
+        opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[spec]}"] + level_opts(self.hero) + scenario_opts() + target_opts(self.targets)
         if os.environ.get("FARM_CL_NOINLINE", "").strip() == "1":
             opts.append("-DNOINLINE=1")
         source = self.KERNEL
@@ -319,18 +352,12 @@ class ExactCL:
         self.p_full = cl.Program(self.ctx, source).build(options=opts + ["-DTALENTS=1"])
         self.k_bare = cl.Kernel(self.p_bare, "cls_bare")
         self.k_rows = cl.Kernel(self.p_full, "cls_rows")
-        self.targets = int(targets)
-        if not 1 <= self.targets <= 8:
-            raise ValueError("kernel supports 1..8 targets")
         self.t = self.tables(space, items, sources)
         mf = cl.mem_flags
-        self.tab_args = []
-        for key in self.TABLE_KEYS:
-            value = self.t[key]
-            if key in self.SCALARS:
-                self.tab_args.append(self.SCALARS[key](value))
-            else:
-                self.tab_args.append(cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=np.ascontiguousarray(value)))
+        self.host_tabs = [self.SCALARS[k](self.t[k]) if k in self.SCALARS else np.ascontiguousarray(self.t[k]) for k in self.TABLE_KEYS]
+        self.tab_args = [cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=v) if isinstance(v, np.ndarray) else v
+                         for v in self.host_tabs]
+        self.bare_source, self.bare_options = source, opts + ["-DTALENTS=0"]  # for the processor's share (farm.hybrid.cpu)
         self._cap = 0
         self.name = f"{self.device.name.strip()} ({self.device.platform.name.strip()})"
         self.counts = {"bare_rows": 0, "rows": 0, "oracle_rows": 0, "refined": 0}
@@ -341,9 +368,10 @@ class ExactCL:
             return
         mf = self.cl.mem_flags
         self._cap = max(n, 1 << 16)
-        self.out_dps = self.cl.Buffer(self.ctx, mf.WRITE_ONLY, 8 * self._cap)
+        self.out_dps = self.cl.Buffer(self.ctx, mf.READ_WRITE, 8 * self._cap)
         self.out_group = self.cl.Buffer(self.ctx, mf.WRITE_ONLY, self._cap)
-        self.out_status = self.cl.Buffer(self.ctx, mf.WRITE_ONLY, self._cap)
+        self.out_status = self.cl.Buffer(self.ctx, mf.READ_WRITE, self._cap)
+        self.out_seen = self.cl.Buffer(self.ctx, mf.READ_WRITE, 4 * self._cap) if self.SEEN_STEP else None
 
     def _read(self, n):
         dps = np.empty(n, dtype=np.float64)
@@ -359,11 +387,32 @@ class ExactCL:
         self.cl.enqueue_nd_range_kernel(self.queue, kernel, *launch_size(self.cl, self.device, kernel, n))
 
     def bare(self, start: int, n: int):
-        self._ensure(n)
-        self.k_bare.set_args(np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args,
-                             self.out_dps, self.out_group, self.out_status)
-        self._launch(self.k_bare, n)
         self.counts["bare_rows"] += n
+        return shared(self, start, n, self.host_tabs, (np.float64, np.uint8, np.uint8), self._bare_card)
+
+    def _bare_card(self, start: int, n: int):
+        self._ensure(n)
+        args = (np.int64(start), np.int32(n), np.int32(self.targets), *self.tab_args, self.out_dps, self.out_group, self.out_status)
+        policies = self.POLICIES.get(self.spec)
+        if policies is None:
+            self.k_bare.set_args(*args)
+            self._launch(self.k_bare, n)
+        else:
+            self.launches = policies
+            played = np.zeros(n if self.SEEN_STEP else 0, dtype=np.uint32)
+            for one in range(policies):
+                more, sets = (), n
+                if self.SEEN_STEP:
+                    left = np.nonzero(~played >> np.uint32(one * self.SEEN_STEP) & 1)[0].astype(np.int32) if one else np.zeros(1, np.int32)
+                    if not len(left):
+                        continue
+                    sets = len(left) if one else n
+                    more = (self.cl.Buffer(self.ctx, self.cl.mem_flags.READ_ONLY | self.cl.mem_flags.COPY_HOST_PTR, hostbuf=left), self.out_seen)
+                self.k_bare.set_args(args[0], np.int32(sets), *args[2:], np.int32(one if policies > 1 else -1), *more)
+                self._launch(self.k_bare, sets)
+                self.queue.finish()  # the driver may send several launches as one: the watchdog would count them together
+                if self.SEEN_STEP and one + 1 < policies:
+                    self.cl.enqueue_copy(self.queue, played, self.out_seen)
         return self._read(n)
 
     def rows(self, chunks, tmasks, gmasks, points, tlpoints=None):
@@ -438,7 +487,7 @@ class ExactCL:
 
         cl = self.cl
         if not hasattr(self, "_k_report"):
-            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts(self.hero) + scenario_opts()
+            opts = ["-cl-std=CL1.2", f"-DSPEC={self.SPECS[self.spec]}", "-DTALENTS=1", "-DREPORT=1"] + level_opts(self.hero) + scenario_opts() + target_opts(self.targets)
             self._p_report = cl.Program(self.ctx, self.KERNEL).build(options=opts)
             self._k_report = cl.Kernel(self._p_report, "cls_report")
         mf = cl.mem_flags

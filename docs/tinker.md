@@ -1,7 +1,7 @@
 # Tinker (N03Y)
 
 ## Лист
-Код: ядро `farm/hybrid/tinker_cl.py`, эталоны `farm/hybrid/fixtures/tinker.json`, один слот: `python3.11 tools/one_slot_gpu.py tinker` → `extract/tinker-one-slot.json` (16 талантов из 18, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Engineering, Demolitions, Nanotech (уровень A0NB = 1 / 2 / 3). Классовые предметы I0S3–I0S6. Аномалии: `docs/tinker-anomalies.md`.
+Код: ядро `farm/hybrid/tinker_cl.py`, эталоны `farm/hybrid/fixtures/tinker.json`, один слот: `python3.11 tools/one_slot_gpu.py tinker` → `extract/one-slot/tinker.json` (16 талантов из 18, 335 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Engineering, Demolitions, Nanotech (уровень A0NB = 1 / 2 / 3). Классовые предметы I0S3–I0S6. Аномалии: `docs/tinker-anomalies.md`.
 
 Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/tinker.py` удалена после побитовой сверки с ядром (2340 случайных сборок и 2400 эталонов, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Tinker: Part B»).
 

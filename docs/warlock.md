@@ -1,7 +1,7 @@
 # Warlock (O00A)
 
 ## Лист
-Код: ядро `farm/hybrid/warlock_cl.py`, эталоны `farm/hybrid/fixtures/warlock.json`, один слот: `python3.11 tools/one_slot_gpu.py warlock` → `extract/warlock-one-slot.json` (18 талантов, 337 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Demonology, Destruction, Affliction (уровень A0LF = 1 / 2 / 3). Классовые предметы I0TS–I0TX. Аномалии: `docs/warlock-anomalies.md`.
+Код: ядро `farm/hybrid/warlock_cl.py`, эталоны `farm/hybrid/fixtures/warlock.json`, один слот: `python3.11 tools/one_slot_gpu.py warlock` → `extract/one-slot/warlock.json` (18 талантов, 337 предметов, 12 глифов). Бой 30 с, 5 целей, броня 15, герой 15 уровня, ранг способностей 1. Спеки: Demonology, Destruction, Affliction (уровень A0LF = 1 / 2 / 3). Классовые предметы I0TS–I0TX. Аномалии: `docs/warlock-anomalies.md`.
 
 Модель перестроена по триггерам карты 2.5.2c 2026-12-23; Python-модель `sunken_sim/warlock.py` удалена после побитовой сверки с ядром (2820 случайных сборок и 2400 эталонов, 0 расхождений). `-DINC_OFF=1` повторяет её; по умолчанию ядро считает и получаемый урон (`docs/defense-model.md`, раздел «Warlock: Part B»).
 
