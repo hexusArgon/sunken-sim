@@ -70,6 +70,7 @@ KERNEL = r"""
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
 #define CLS_INT_HERO 0  /* Strength hero: the model heal comes from an ally */
+#define CLS_AGI_HERO 0
 
 #define S_SULF (1UL<<0)
 #define S_ORB  (1UL<<1)

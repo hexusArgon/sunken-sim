@@ -851,6 +851,10 @@ climb over items, talents, glyphs and points) were read against the triggers. Fi
 Seen and left as on the map (user decision 2026-12-24): Thorim's Hand for the Intelligence heroes multiplies where the tooltip adds: 10000+ DPS in a full
 build. Sanguine Gaze drops the damage above 6000; the kernel keeps it (under 1%).
 
+The kind of a hero is a constant of the class (`CLS_INT_HERO`, `CLS_AGI_HERO`; fixed 2026-12-25). It was read off the stats
+(primary value == Intelligence value), so a Strength or Agility hero whose Intelligence happened to equal the primary got the Intelligence
+version of Thorim's Hand (a Paladin with Harness of Beyond came out at 13 900 DPS; the best right build has 6 626) and the mana of Class Mastery. One-slot tables are the same.
+
 ## Hero level (2026-12-25, all classes)
 
 - The level is a setting (`FARM_LEVEL`, default 15). Attributes: `level_stats(level)` of every kernel module; everything else through the

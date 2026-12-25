@@ -36,6 +36,7 @@ KERNEL = r"""
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
 #define CLS_INT_HERO 0   /* Strength hero: the model heal comes from an ally */
+#define CLS_AGI_HERO 0
 @INC_HEAD@
 /* INC_OFF 1 (tests only): no incoming hits and no hero health, as before 2026-12-08 */
 #ifndef INC_OFF

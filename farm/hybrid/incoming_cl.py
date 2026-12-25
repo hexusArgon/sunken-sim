@@ -15,7 +15,7 @@ and provides, before INC_C2:
     double cls_buffs(const Row* r, St* s, int i, double now);               buffs on dummy i (Ancient Voodoo Doll)
     double cls_heal_mod(const Row* r, St* s);                               class healing-received modifiers
     double cls_primary(const Row* r);                                       primary attribute
-    N_REFL, N_SUNS, N_SOD, N_EVADE, N_BLOOD source ids, MAXT, LEVEL, CLS_INT_HERO (1 = Intelligence hero),
+    N_REFL, N_SUNS, N_SOD, N_EVADE, N_BLOOD source ids, MAXT, LEVEL, CLS_INT_HERO, CLS_AGI_HERO (1 = hero of that attribute),
     recover(r, s, now), chance01(v), s->lm, s->mana, r->mana_max, r->intel, r->potency, r->targets.
 
 Host side: ``inc_tables(space, items)`` gives the per-piece ``pimask`` (ulong) and ``pinc`` (NINC doubles) that
@@ -824,7 +824,7 @@ void inc_stun_for(St* s, int j, double now, double p, double dur);
 /* Glyph of Class Mastery: DamageIncrease + 0.20 for 4 s after the Q (Agility heroes; everyone with Spark of the Titans) */
 double inc_cmast(const Row* r, const St* s) {
   if (!X5(r, X5_CMAST) || s->x_now >= s->cm_until) return 0.0;
-  return (X5(r, X5_I0VB) || cls_primary(r) == r->agi) ? 0.20 : 0.0;
+  return (X5(r, X5_I0VB) || CLS_AGI_HERO) ? 0.20 : 0.0;
 }
 /* an effect behind a 0.2 s timer: p = its chance in this event, returns the chance that it fires: the timer must have run
  * out, i.e. no proc in the last 0.2 s (each earlier one with its own probability; they exclude one another) */
@@ -1356,7 +1356,7 @@ void inc_cast(const Row* r, St* s, double now, int spell) {
     if ((f & 1) && X5(r, X5_CMAST) && (now >= s->cm_until || X5(r, X5_I0VB))) {
       s->cm_until = now + 4.0;
       /* Intelligence heroes: 8% of the max mana and 0.5% of it per second for the 4 s (given at once) */
-      if (X5(r, X5_I0VB) || cls_primary(r) == r->intel) back += 0.10 * r->mana_max;
+      if (X5(r, X5_I0VB) || CLS_INT_HERO) back += 0.10 * r->mana_max;
     }
     if (back > 0.0) { double v = s->mana + back; s->mana = (v < r->mana_max) ? v : r->mana_max; }
     if ((f & 1) && X5(r, X5_I0NI)) s->ni_c = 1.0;
@@ -1747,7 +1747,7 @@ void inc_x_attack(const Row* r, St* s, int t, double now, double n, double chanc
     if (now < s->iq_until) {
       double w = n * chance01((50.0 + 0.5 * r->crit) / 100.0), base = 10.0 + 0.20 * (r->agi + r->str + r->intel);
       /* PreDamage_Dummies n06E: + 0.40 x DCS for the Agility and Strength heroes, x (0.40 x DCS) for the Intelligence hero */
-      double raw = (cls_primary(r) == r->intel) ? base * (0.40 * dcs) : base + 0.40 * dcs;
+      double raw = CLS_INT_HERO ? base * (0.40 * dcs) : base + 0.40 * dcs;
       for (int k = 0; k < 4 && k < targets; k++) inc_one(r, s, N_XA, raw, (t + k) % targets, now, 1, w);
     } else if (now >= s->iq_ready) { s->iq_ready = now + 25.0; s->iq_until = now + 8.0; }
   }

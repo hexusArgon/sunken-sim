@@ -74,6 +74,7 @@ KERNEL = r"""
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
 #define CLS_INT_HERO 1
+#define CLS_AGI_HERO 0
 #define CLS_SUMMONS 1  /* the Naaru (100 HP) joins Summons_Group: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
 #define CLS_SUMMON_SRC (1UL<<4 | 1UL<<30 | 1UL<<31)  /* the summons' ledger ids (Dinokeeper's Rod) */
 /* INC_OFF 1 (tests only): the kernel before the incoming layer (score_events for every build), as before 2026-12-08 */

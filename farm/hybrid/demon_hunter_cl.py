@@ -52,6 +52,7 @@ KERNEL = r"""
 #define NPAL 13
 #define NSRC 33
 #define CLS_INT_HERO 0  /* Agility hero: the model heal comes from an ally */
+#define CLS_AGI_HERO 1
 #ifndef LEVEL
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif

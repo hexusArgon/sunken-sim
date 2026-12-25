@@ -79,6 +79,7 @@ KERNEL = r"""
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
 #define CLS_INT_HERO 1
+#define CLS_AGI_HERO 0
 #define CLS_SUMMONS 1  /* hydras: Dinokeeper's Warmace, Shugi's Swimsuit (direct path) */
 #define CLS_SUMMON_SRC (1UL<<14 | 1UL<<15 | 1UL<<35 | 1UL<<36)  /* the summons' ledger ids (Dinokeeper's Rod) */
 /* INC_OFF 1 (tests only): the kernel before the incoming layer (the compiled path for every build) */

@@ -43,6 +43,7 @@ KERNEL = r"""
 #define LEVEL 15.0  /* the build option of farm.hybrid.class_cl.level_opts */
 #endif
 #define CLS_INT_HERO 1   /* the model heal is the Necromancer's own (Intelligence hero) */
+#define CLS_AGI_HERO 0
 #define CLS_SUMMONS 1    /* skeletons: Dinokeeper's Warmace, Shugi's Swimsuit */
 #define CLS_SUMMON_SRC (1UL<<6 | 1UL<<7 | 1UL<<8 | 1UL<<9 | 1UL<<10 | 1UL<<11 | 1UL<<12 | 1UL<<13 | 1UL<<14 | 1UL<<34 | 1UL<<35)  /* the summons' ledger ids (Dinokeeper's Rod) */
 @INC_HEAD@

@@ -402,7 +402,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
       <section className="card">
         <div className="card-head"><h2 className="card-title">Scan</h2></div>
         <div className="fields">
-          <NumberField label="Items in the scan" value={draft.top} min={10} max={250} step={10} onChange={(top) => set({ top })} hint="The best by damage in a single slot" />
+          <NumberField label="Items in the scan" value={draft.top} min={10} max={250} step={10} onChange={(top) => set({ top })} hint={draft.polish ? "The best by damage in a single slot. Polishing tries the rest of the class's items" : "The best by damage in a single slot. Without polishing nothing else is tried, take more"} />
           <div className="field">
             <span className="field-l">Item pool</span>
             <span className="seg">
@@ -410,7 +410,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
             </span>
             <span className="field-h">The legendary is in every pool</span>
           </div>
-          <Switch label="Polishing" on={draft.polish} onChange={(polish) => set({ polish })} hint="After the scan, the best builds try swaps over all items of the class and the checked talents and glyphs" />
+          <Switch label="Polishing" on={draft.polish} onChange={(polish) => set({ polish })} hint="After the scan, the best builds and a build around every item of the class try swaps over all items and the checked talents and glyphs" />
           <Switch label="Use the processor too" on={draft.cpu} onChange={(cpu) => set({ cpu })} hint="It counts a part of the scan next to the graphics card and is fully loaded meanwhile. Same numbers, sooner" />
         </div>
       </section>

@@ -11,7 +11,10 @@ const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/").map
 function loadDraft(): Draft {
   try {
     const now = localStorage.getItem("draft-3");
-    return now ? { ...emptyDraft(), ...JSON.parse(now) } : oldDraft(JSON.parse(localStorage.getItem("draft-2") || "{}"));
+    const d: Draft = now ? { ...emptyDraft(), ...JSON.parse(now) } : oldDraft(JSON.parse(localStorage.getItem("draft-2") || "{}"));
+    // the default was 150 items until the polishing stage learned to look outside the scan
+    if (!localStorage.getItem("top-100")) { if (d.top === 150) d.top = 100; localStorage.setItem("top-100", "1"); }
+    return d;
   } catch { return emptyDraft(); }
 }
 

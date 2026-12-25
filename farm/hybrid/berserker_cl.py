@@ -89,6 +89,7 @@ KERNEL = r"""
 #define S_ICLV (1UL<<18)   /* Iron Cleaver I055: Physical Type damage ignores 3 armour */
 @INC_HEAD@
 #define CLS_INT_HERO 0
+#define CLS_AGI_HERO 1
 #define CLS_AXE(s) chance01(0.10 * (s)->lm)  /* Axe Mastery on self-damage */
 
 #define T_AXE (1u<<0)

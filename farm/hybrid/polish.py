@@ -3,9 +3,13 @@
 The scan admits item sextuples by their bare DPS out of the top-N items of the one-slot table, so builds whose items only
 pay together (Sanguine Gaze, Tiger's Visage, ...) and talents without a gain of their own never reach it. Here the best
 builds of every list are climbed over ALL items of the class, all its talents, the glyph pool and the 30 points: single
-swaps, pairs of items, talents (one and two at a time), every glyph triple, points (greedy, then moved one by one). The
-neighbours of the best build then go through the full refinement and fill the list. A list never gets worse: the scan's
-rows stay in the ranking.
+swaps, pairs of items, talents (one and two at a time), every glyph triple, points (greedy, then moved between the stats).
+
+The scan's builds are not the only starts (user decision 2026-12-25, together with the smaller top): around EVERY item of
+the class a build is put together one item at a time, all of them get talents, glyphs and points, and the best are climbed
+as well. So an item outside the top has its say, however weak it is alone. The neighbours of the best four builds then go
+through the full refinement and fill the list, and their talents and glyphs are changed one by one with the points dealt
+anew. A list never gets worse: the scan's rows stay in the ranking.
 
 Rows found here carry a negative ``chunk`` (they have no number in the run's space) and ``"polished": true``.
 """
@@ -15,6 +19,7 @@ from __future__ import annotations
 import importlib
 import itertools
 import json
+import threading
 import time
 
 import numpy as np
@@ -22,14 +27,17 @@ import numpy as np
 from farm.hybrid import together
 
 SEEDS = {"top": 8, "top_shop_random": 4, "top_shop": 4, "top_random": 4}
+STARTS = {"top": 64, "top_shop_random": 32, "top_shop": 32, "top_random": 32}  # climbs from the builds around every item
 ALLOWED = {"top": None, "top_shop_random": "shop_random", "top_shop": "shop", "top_random": "drop"}
 POOL_LISTS = {"mixed": tuple(ALLOWED), "shop": ("top", "top_shop"), "drop": ("top", "top_random")}
 POOL_SOURCES = {"mixed": {"shop", "drop", "legendary"}, "shop": {"shop", "legendary"}, "drop": {"drop", "legendary"}}
 PAIR_ITEMS = 32      # items of the pair swaps: the best single swaps
-NEIGHBOURS = 48      # sextuples around the best build that get the full refinement
+NEIGHBOURS = 48      # sextuples around a finisher that get the full refinement
+FINISHERS = 4        # the best climbs of a list, whose neighbours are tried as well
 LEADERS = 4          # builds whose talents, glyphs and points every listed sextuple tries in the end
 ROWS = 1024          # rows of one launch at first; grows while a launch stays under LAUNCH_S (Windows watchdog)
 LAUNCH_S = 0.4
+MOVES = (1, 2, 3, 5, 8, 12)  # points taken from one stat to another at once
 EPS = 1.0 + 1e-9
 
 
@@ -60,10 +68,11 @@ class Climber:
         return share(builds) if share else self.launch(builds)
 
     def side_by_side(self, jobs: list) -> list:
-        """The results of the callables; their fights share the launches. The first exception is raised."""
+        """The results of the callables; their fights share the launches, also with the searches around this one. The first
+        exception is raised."""
 
         def answer(requests: list) -> list:
-            d = self.launch([b for r in requests for b in r])
+            d = self.values([b for r in requests for b in r])
             at, out = 0, []
             for r in requests:
                 out.append(d[at:at + len(r)])
@@ -205,16 +214,17 @@ class Climber:
                 break
             q = list(cand[int(self.values(cand).argmax())][3])
         build, value = self.best([(items, t, g, tuple(q))], build, value)
-        while True:  # then one point from one stat to another
+        while True:  # then points from one stat to another, several at once too: many stats pay in steps
             p = build[3]
             cand = []
             for a in range(n):
                 for b in self.open:
-                    if a != b and p[a] > 0 and p[b] < self.cap:
-                        x = list(p)
-                        x[a] -= 1
-                        x[b] += 1
-                        cand.append((items, t, g, tuple(x)))
+                    for k in MOVES:
+                        if a != b and p[a] >= k and p[b] + k <= self.cap:
+                            x = list(p)
+                            x[a] -= k
+                            x[b] += k
+                            cand.append((items, t, g, tuple(x)))
             new, v = self.best(cand, build, value)
             if new is build:
                 return build, value
@@ -231,17 +241,118 @@ class Climber:
             if value <= old * EPS:
                 return build, value
 
-    def climb(self, build, pool, ok):
+    def climb(self, build, pool, ok, passed=None):
+        """``passed``: the builds other climbs of the same list went through (True: one ended there); whoever comes to one
+        of them stops there."""
         value = float(self.values([build])[0])
         while True:
             old = value
             build, value = self.step_items(build, value, pool, ok)
             build, value = self.refine(build, value)
-            if value > old * EPS:
-                continue
-            build, value = self.step_pairs(build, value, pool, ok)
             if value <= old * EPS:
-                return build, value
+                build, value = self.step_pairs(build, value, pool, ok)
+                if value <= old * EPS:
+                    if passed is not None:
+                        passed[build] = True
+                    return build, value
+            if passed is not None:
+                if build in passed:
+                    return build, value
+                passed[build] = False
+
+    def around_items(self, pool, ok, forced=()):
+        """One build around every item of the pool: five times the item that adds the most, by bare DPS."""
+        forced = tuple(sorted(forced))
+        grown = {i: forced if i in forced else forced + (i,) for i in pool}
+        grown = {i: b for i, b in grown.items() if len(b) <= 6 and self.legal(b)}
+        size = min((len(b) for b in grown.values()), default=6)
+        while size < 6:
+            own, cand = [], []
+            for i, b in grown.items():
+                if len(b) > size:
+                    continue
+                for x in pool:
+                    new = tuple(sorted(b + (x,)))
+                    if self.legal(new) and (size < 5 or ok(new)):
+                        own.append(i)
+                        cand.append((new + (-1,) * (5 - size), (), (), self.zero))
+            best: dict = {}
+            for i, b, v in zip(own, cand, self.values(cand)):
+                if v > best.get(i, (0.0, None))[0]:
+                    best[i] = (float(v), b[0][:size + 1])
+            grown = {i: best[i][1] if i in best else b for i, b in grown.items() if i in best or len(b) > size}
+            size += 1
+        plain = tuple(sorted(self.G[:min(self.slots[2], len(self.G))]))
+        return [(b, tuple(sorted(self.T[:self.picks(b)])), plain, self.zero) for b in dict.fromkeys(grown.values()) if ok(b)]
+
+    def shake(self, build, value):
+        """One talent or one glyph changed, whatever it costs at first, and the points dealt anew."""
+        items, t, g, p = build
+        tries = [(items, tuple(sorted(set(t) - {a} | {b})), g, p) for a in t for b in self.T if b not in t]
+        tries += [(items, t, tuple(sorted(set(g) - {a} | {b})), p) for a in g for b in self.G if b not in g]
+
+        def one(b):
+            return self.refine(*self.step_points(b, float(self.values([b])[0])))
+
+        return max([(build, value), *self.side_by_side([lambda b=b: one(b) for b in tries])], key=lambda x: x[1])
+
+    def search(self, starts, pool, ok, forced=(), climbs=0, found=None, say=lambda _t: None):
+        """The best build of a list from the given starts and from the builds around every item. ``found`` collects the best
+        (value, build) of every sextuple."""
+        found = {} if found is None else found
+
+        def keep(build, value):
+            if value > found.get(build[0], (0.0, None))[0]:
+                found[build[0]] = (value, build)
+
+        best, passed, ends = (0.0, None), {}, {}
+
+        def end(build, value):
+            nonlocal best
+            keep(build, value)
+            if passed[build]:
+                ends[build[0]] = max(ends.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
+            best = max(best, (value, build), key=lambda x: x[0])
+
+        for build, value in self.side_by_side([lambda b=b: self.climb(b, pool, ok, passed) for b in starts]):
+            end(build, value)
+        if starts:
+            say(f"{len(starts)} starts of the scan -> {best[0]:.0f}")
+        if climbs:
+            around = self.around_items(pool, ok, forced)
+            around = self.side_by_side([lambda b=b: self.refine(b) for b in around])
+            around.sort(key=lambda x: -x[1])
+            for build, value in around:
+                keep(build, value)
+            before = best[0]
+            for build, value in self.side_by_side([lambda b=b: self.climb(b, pool, ok, passed) for b, _v in around[:climbs]]):
+                end(build, value)
+            say(f"{len(around)} builds around every item, {before:.0f} -> {best[0]:.0f}")
+        # the best builds go on, each on its own way: the second best often ends above the best
+        ends = sorted(((v, b) for v, b in ends.values()), key=lambda x: (-x[0], x[1]))[:FINISHERS]
+        known = frozenset(found)
+        for own in self.side_by_side([lambda v=v, b=b: self.finish(b, v, pool, ok, known) for v, b in ends]):
+            for value, build in own.values():
+                keep(build, value)
+        before = best[0]
+        best = max([best, *found.values()], key=lambda x: x[0])
+        if best[1] is not None:
+            say(f"neighbours of the best {len(ends)}, {before:.0f} -> {best[0]:.0f}")
+        return best
+
+    def finish(self, build, value, pool, ok, known=frozenset()):
+        """The neighbours of a build and its talents and glyphs one by one, until nothing beats it."""
+        own = {build[0]: (value, build)}
+        while True:
+            before = value
+            near = [b for b in self.around(build, pool, ok, NEIGHBOURS) if b[0][0] not in known and b[0][0] not in own]
+            for b, v in [*self.side_by_side([lambda b=b: self.refine(*b) for b in near]), self.shake(build, value)]:
+                own[b[0]] = max(own.get(b[0], (0.0, None)), (v, b), key=lambda x: x[0])
+            value, build = max(own.values(), key=lambda x: x[0])
+            if value <= before * EPS:
+                return own
+            build, value = self.climb(build, pool, ok)
+            own[build[0]] = max(own.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
 
     def around(self, build, pool, ok, count):
         """The best sextuples one swap away (with the same talents, glyphs and points)."""
@@ -332,40 +443,41 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 "points": {a: int(v) for a, v in zip(ESC_ATTRS, p)}, "polished": True}
 
     found: dict = {}
-    try:
-        for name in POOL_LISTS[job.get("pool", "mixed")]:
-            rows = payload.get(name) or []
-            if not rows:
-                continue
-            group = ALLOWED[name]
-            want = POOL_SOURCES["shop"] if group == "shop" else POOL_SOURCES["drop"] if group == "drop" else pool_sources
-            pool = [i for i in everything if src[i] in want]
+    talk = threading.Lock()
 
-            def ok(b, group=group):
-                return forced <= set(b) and (group is None or build_group([src[i] for i in b]) == group)
+    def merge():
+        for own in reached:
+            for items, x in own.items():
+                found[items] = max(found.get(items, (0.0, None)), x, key=lambda y: y[0])
 
-            best = None
-            seeds = spread(rows, SEEDS[name])
+    reached, searches = [], []
+    for name in POOL_LISTS[job.get("pool", "mixed")]:
+        rows = payload.get(name) or []
+        if not rows:
+            continue
+        group = ALLOWED[name]
+        want = POOL_SOURCES["shop"] if group == "shop" else POOL_SOURCES["drop"] if group == "drop" else pool_sources
+        pool = [i for i in everything if src[i] in want]
+        seeds, own = spread(rows, SEEDS[name]), {}
+        reached.append(own)
+
+        def ok(b, group=group):
+            return forced <= set(b) and (group is None or build_group([src[i] for i in b]) == group)
+
+        def tell(text, name=name):
+            with talk:
+                say(f"polishing {name}: {text}, fights {c.fights:,}")
+
+        def one_list(name=name, seeds=seeds, own=own, pool=pool, ok=ok, tell=tell):
             for row, value in zip(seeds, c.values([of_row(row) for row in seeds])):
                 if abs(value - row["dps"]) > 1e-6 * abs(row["dps"]):
                     raise RuntimeError(f"{name}: row {row['dps']} came out as {value}")
-            climbed = c.side_by_side([lambda b=of_row(row): c.climb(b, pool, ok) for row in seeds])
-            for n, (row, (build, value)) in enumerate(zip(seeds, climbed), start=1):
-                found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
-                best = max(best or (0.0, None), (value, build), key=lambda x: x[0])
-                say(f"polishing {name}: start {n}, {row['dps']:.0f} -> {value:.0f}, best {best[0]:.0f}, fights {c.fights:,}")
-            while True:  # a neighbour that ends above the best build becomes the new start
-                before = best[0]
-                near = [b for b in c.around(best[1], pool, ok, NEIGHBOURS) if b[0][0] not in found]
-                for build, value in c.side_by_side([lambda b=b: c.refine(*b) for b in near]):
-                    found[build[0]] = (value, build)
-                    best = max(best, (value, build), key=lambda x: x[0])
-                if best[0] <= before * EPS:
-                    break
-                build, value = c.climb(best[1], pool, ok)
-                found[build[0]] = max(found.get(build[0], (0.0, None)), (value, build), key=lambda x: x[0])
-                best = max(best, (value, build), key=lambda x: x[0])
-                say(f"polishing {name}: neighbours of the best, {before:.0f} -> {best[0]:.0f}, fights {c.fights:,}")
+            c.search([of_row(row) for row in seeds], pool, ok, forced, STARTS[name], own, tell)
+
+        searches.append(one_list)
+    try:
+        c.side_by_side(searches)  # the lists go side by side too
+        merge()
         # one sextuple can stop at different talents, glyphs and points: the listed ones also try those of the leaders
         for _ in range(2):
             ranked = sorted(found.values(), key=lambda x: -x[0])
@@ -385,6 +497,7 @@ def polish(job: dict, payload: dict, space, items: dict, box: dict | None = None
                 break
     except Stopped:
         stopped = True
+        merge()
     c.stop = lambda: False  # the bare DPS of the finished builds still needs fights
     bare = c.values([(b[0], (), (), c.zero) for _v, b in found.values()])
     new = [to_row(b, v, float(d)) for (v, b), d in zip(found.values(), bare)]
