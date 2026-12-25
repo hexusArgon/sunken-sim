@@ -153,7 +153,7 @@ KERNEL = r"""
 #define PK_MAG 1
 #define PK_PHYS 2
 #define PK_ATK 3
-#define NCH 40
+#define NCH 64
 
 typedef struct {
   double str, agi, intel, potency, mastery, damage, crit, rating, haste, aspd;
@@ -1418,6 +1418,7 @@ class BerserkerCL(C.ExactCL):
         self.cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
         return self._read5(n)
 
+    @C.with_room
     def bare(self, start: int, n: int):
         dps, group, status, mb, me = C.shared(self, start, n, [*self.host_tabs, *self._pow_host, np.int32(len(self.pow_b))],
                                               (np.float64, np.uint8, np.uint8, np.uint64, np.uint64), self._bare_card)
@@ -1432,6 +1433,7 @@ class BerserkerCL(C.ExactCL):
         self._settle(dps, group, status, mb, me, rerun)
         return dps, group, status
 
+    @C.with_room
     def rows(self, chunks, tmasks, gmasks, points, tlpoints=None):
         n = len(chunks)
         if n == 0:
@@ -1478,6 +1480,7 @@ class BerserkerCL(C.ExactCL):
         del args
         return out
 
+    @C.with_room
     def pick(self, picks, tmasks, gmasks, points):
         """DPS of explicit builds: picks (n, 6) piece indices, -1 = empty slot."""
         n = len(picks)
@@ -1509,6 +1512,7 @@ class BerserkerCL(C.ExactCL):
                  "magic_add", "phys_add", "hp", "mana_max", "mana_regen", "galactic", "cd_temp", "flat_cdr", "armor_pen")
     NSRC, MAXA = 32, 64
 
+    @C.report_with_room
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""
         from sunken_sim.esc import ESC_ATTRS
@@ -1537,7 +1541,7 @@ class BerserkerCL(C.ExactCL):
                 break
             self.pow_add(mb, me)
         if status[0]:
-            raise RuntimeError(f"berserker report status {int(status[0])}")
+            raise C.Declined(f"berserker report status {int(status[0])}")
         for k, v in outs.items():
             cl.enqueue_copy(self.queue, v, bufs[k])
         self.queue.finish()

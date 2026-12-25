@@ -12,6 +12,7 @@ same sextuple is scored on that earlier trial's fight, exactly as
 from __future__ import annotations
 
 import dataclasses
+import functools
 import itertools
 import os
 import re
@@ -294,6 +295,81 @@ def launch_size(cl, device, kernel, n: int) -> tuple:
     return ((n + local - 1) // local * local,), (local,)
 
 
+# The kernels keep what is under way (queues, live summons, chills...) in arrays of fixed size and decline a fight that needs
+# more. Such a fight is rare (one item set in tens of millions) and is counted again by the same kernel with four times the room.
+ROOMS = {
+    "berserker": ("NCH", "MAXP"), "death_knight": ("MAXS",), "demon_hunter": ("MAXQ", "MAXC"), "dragon_sentinel": ("MAXQ",),
+    "druid": ("MAXQ", "MAXF", "MAXW"), "feral_druid": ("MAXQ",), "hunter": ("MAXPET", "MAXPEND"), "mage": ("MAXQ", "MAXH"),
+    "monk": ("MAXQ",), "necromancer": ("MAXQ", "MAXS", "MAXB"), "paladin": ("MAXH",), "priest": ("MAXQ", "MAXW", "EB"),
+    "shaman": ("MAXB", "MAXS", "MAXP"), "siren": ("MAXU", "MAXM"), "tidewarrior": ("NTN",), "tinker": ("NGOB", "NQ"),
+    "warlock": ("NDEM",), "windmaster": ("NTOR",), "witch_doctor": ("NUN", "NWARD"),
+}
+
+
+class Declined(RuntimeError):
+    """The kernel has no answer for the fight."""
+
+
+def widened(source: str, hero: str) -> str:
+    """The kernel's text with four times the room (twice where there is already plenty)."""
+    for name in (*ROOMS.get(hero, ()), "INC_NBM"):
+        source, found = re.subn(rf"(#define {name} )(\d+)\b", lambda m: m[1] + str(int(m[2]) * (4 if int(m[2]) <= 256 else 2)), source)
+        if not found:
+            raise RuntimeError(f"{hero}: no #define {name} in the kernel")
+    return source
+
+
+def wide_of(engine):
+    """The engine with more room, built when it is first needed."""
+    if engine.wide_engine is None:
+        kind = type(engine)
+        wide = type("Wide" + kind.__name__, (kind,), {"KERNEL": widened(engine.KERNEL, engine.hero), "wide": True})
+        engine.wide_engine = wide(*engine.made)
+    return engine.wide_engine
+
+
+def with_room(launch):
+    """bare(), rows() and pick(): the fights the kernel declined are counted again with more room."""
+    @functools.wraps(launch)
+    def run(self, *args, **more):
+        out = launch(self, *args, **more)
+        if self.wide:
+            return out
+        bad = np.nonzero(out[2])[0]
+        if not len(bad):
+            return out
+        n = len(out[2])
+
+        def cut(a):
+            return a if a is None or np.ndim(a) == 0 else np.asarray(a)[bad]
+
+        engine = wide_of(self)
+        if launch.__name__ == "bare":
+            zero = np.zeros(len(bad), dtype=np.uint32)
+            got = engine.rows(int(args[0]) + bad.astype(np.int64), zero, zero, np.zeros((len(bad), NP), dtype=np.int32))
+        else:
+            got = getattr(engine, launch.__name__)(*[cut(a) for a in args], **{k: cut(v) for k, v in more.items()})
+        self.counts["wide_rows"] = self.counts.get("wide_rows", 0) + len(bad)
+        out = tuple(np.array(a) for a in out)
+        assert all(len(a) == n for a in out)
+        for mine, theirs in zip(out, got):
+            mine[bad] = theirs
+        return out
+    return run
+
+
+def report_with_room(report):
+    @functools.wraps(report)
+    def run(self, *args, **more):
+        try:
+            return report(self, *args, **more)
+        except Declined:
+            if self.wide:
+                raise
+            return report(wide_of(self), *args, **more)
+    return run
+
+
 def shared(engine, start: int, n: int, tables: list, kinds: tuple, card):
     """card(start, n), with the processor counting a part of it when the engine has a helper. Its failure only ends the help."""
     if engine.cpu is not None and n >= 4096:
@@ -324,6 +400,7 @@ class ExactCL:
     # p * SEEN_STEP. Such a fight is played once: every launch after the first gets only the sets that still need it.
     SEEN_STEP = 0
     launches = 1  # launches behind the last bare()
+    wide, wide_engine = False, None  # wide_of()
     cpu = None  # farm.hybrid.cpu.Helper: the scan's worker sets it when the run asks for the processor
 
     def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "") -> None:
@@ -333,6 +410,7 @@ class ExactCL:
             raise ValueError(f"{self.hero} spec {spec!r} is not modelled by the kernel")
         cl = _import_cl()
         self.cl = cl
+        self.made = (space, items, sources, targets, device, spec)
         self.spec = spec
         self.space = space
         self.items = items = level_items(items)
@@ -386,6 +464,7 @@ class ExactCL:
     def _launch(self, kernel, n: int) -> None:
         self.cl.enqueue_nd_range_kernel(self.queue, kernel, *launch_size(self.cl, self.device, kernel, n))
 
+    @with_room
     def bare(self, start: int, n: int):
         self.counts["bare_rows"] += n
         return shared(self, start, n, self.host_tabs, (np.float64, np.uint8, np.uint8), self._bare_card)
@@ -415,6 +494,7 @@ class ExactCL:
                     self.cl.enqueue_copy(self.queue, played, self.out_seen)
         return self._read(n)
 
+    @with_room
     def rows(self, chunks, tmasks, gmasks, points, tlpoints=None):
         cl = self.cl
         n = len(chunks)
@@ -467,6 +547,7 @@ class ExactCL:
         del args
         return out
 
+    @with_room
     def pick(self, picks, tmasks, gmasks, points):
         """DPS of explicit builds: picks (n, 6) piece indices, -1 = empty slot."""
         n = len(picks)
@@ -481,6 +562,7 @@ class ExactCL:
                                          np.asarray(gmasks[lo:hi]), np.asarray(points[lo:hi])))
         return tuple(np.concatenate([o[k] for o in out]) for k in range(3))
 
+    @report_with_room
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight with the sources in Ledger order, the casts, mana left and the stat sheet."""
         from sunken_sim.esc import ESC_ATTRS
@@ -507,7 +589,7 @@ class ExactCL:
             self._k_report, picks, tm, gm, pts,
             [bufs[k] for k in ("src", "ord", "nord", "mana", "act_t", "act_id", "nact", "stats")])
         if status[0]:
-            raise RuntimeError(f"{self.hero} report status {int(status[0])}")
+            raise Declined(f"{self.hero} report status {int(status[0])}")
         for k, v in outs.items():
             cl.enqueue_copy(self.queue, v, bufs[k])
         self.queue.finish()

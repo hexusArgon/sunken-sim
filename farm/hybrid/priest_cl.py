@@ -1910,6 +1910,7 @@ class PriestCL:
     hero = "priest"
     KERNEL = KERNEL
     cpu = None  # farm.hybrid.cpu.Helper
+    wide, wide_engine = False, None  # class_cl.wide_of
 
     def __init__(self, space, items: dict, sources: dict, targets: int, device=None, spec: str = "shadow") -> None:
         from farm.hybrid.mage_cl import _import_cl, pick_device
@@ -1918,6 +1919,7 @@ class PriestCL:
             raise ValueError(f"priest spec {spec!r} is not modelled by the kernel")
         cl = _import_cl()
         self.cl = cl
+        self.made = (space, items, sources, targets, device, spec)
         self.spec = spec
         self.space = space
         self.items = items = level_items(items)
@@ -2049,6 +2051,7 @@ class PriestCL:
         cl.enqueue_nd_range_kernel(self.queue, self.k_bare, *C.launch_size(self.cl, self.device, self.k_bare, n))
         return self._read(n)
 
+    @C.with_room
     def bare(self, start: int, n: int):
         """(dps float64[n], group uint8[n], status uint8[n]) for item-only chunks [start, start+n)."""
         dps, group, status, miss = C.shared(self, start, n, [*self.host_tabs, *self._exp_host, np.int32(len(self.exp_keys))],
@@ -2065,6 +2068,7 @@ class PriestCL:
         self._settle(dps, group, status, miss, rerun)
         return dps, group, status
 
+    @C.with_room
     def rows(self, chunks, tmasks, gmasks, points, tlpoints=None, mode: int = 0):
         """Explicit fights: chunk, talent mask, glyph mask, ESC points (ESC_ATTRS order), timeline points."""
         n = len(chunks)
@@ -2133,6 +2137,7 @@ class PriestCL:
         del args
         return out
 
+    @C.with_room
     def pick(self, picks, tmasks, gmasks, points, mode: int = 0):
         """Explicit pieces (piece indices, -1 = empty): (dps, group, status); mode 0 = simulate().dps."""
         n = len(picks)
@@ -2150,6 +2155,7 @@ class PriestCL:
         self._settle(dps, group, status, miss, rerun)
         return dps, group, status
 
+    @C.report_with_room
     def report(self, codes, talents=(), glyphs=(), points: dict | None = None) -> dict:
         """One fight (the best Diamond Ring binding): dps, sources in Ledger order (after armour), casts, mana left,
         the sheet, the bound spell and the Elemental Orb mode - what shadow.simulate's Report carried."""
@@ -2184,7 +2190,7 @@ class PriestCL:
                 continue
             break
         if int(outs["status"][0]):
-            raise RuntimeError(f"priest report: kernel status {int(outs['status'][0])}")
+            raise C.Declined(f"priest report: kernel status {int(outs['status'][0])}")
         nact = int(outs["nact"][0])
         if nact > self.MAXA:
             raise RuntimeError("priest report: more casts than the kernel keeps")

@@ -32,6 +32,32 @@ class PolicyTest(unittest.TestCase):
             self.assertEqual(e.launches, e.POLICIES[spec])
 
 
+class RoomTest(unittest.TestCase):
+    """A fight that overflows the kernel's arrays is counted by the same kernel with more room (class_cl.with_room)."""
+
+    def test_a_tight_kernel_gives_the_same_numbers(self) -> None:
+        import re
+
+        from farm.catalog import load
+        from farm.hybrid.berserker_cl import BerserkerCL
+        from farm.runner import source_map
+
+        class Tight(BerserkerCL):
+            KERNEL = re.sub(r"#define NCH \d+", "#define NCH 16", BerserkerCL.KERNEL)
+
+        worn = ["Darkflayer", "Mok'Nathal Vestment", "Maelstrom's Fury", "Mechanical Mace", "Elemental Orb (Frost)", "Venombite"]
+        space, items = load("berserker", "headhunter", "mixed", None, 150)
+        code = {i.name: c for c, i in items.items()}
+        build = [code[n] for n in worn]
+        roomy, tight = (kind(space, items, source_map(items), 5, None, "headhunter") for kind in (BerserkerCL, Tight))
+        args = ([roomy.picks_of(build)] * 3, [0] * 3, [0] * 3, [[0] * 11] * 3)
+        want, got = roomy.pick(*args), tight.pick(*args)
+        self.assertFalse(want[2].any())
+        self.assertTrue(same(want, got))
+        self.assertEqual(tight.counts["wide_rows"], 3)
+        self.assertEqual(tight.report(build), roomy.report(build))
+
+
 @unittest.skipUnless(importlib.util.find_spec("ziglang"), "no ziglang")
 class CpuTest(unittest.TestCase):
     def test_same_bits_as_the_card(self) -> None:

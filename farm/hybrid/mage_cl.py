@@ -2543,7 +2543,12 @@ def eval_span(start: int, stop: int) -> dict:
         for j in redo:  # exact oracle for the rare rows the kernel declines
             chunk = index + int(j)
             codes = space.decode(chunk)[0]
-            dps[j] = engine.oracle_bare(chunk)
+            try:
+                dps[j] = engine.oracle_bare(chunk)
+            except RuntimeError as exc:  # no answer even with more room: this one set is left out and reported, not its span
+                dps[j] = -1.0
+                errors += 1
+                error = error or f"{chunk} ({'+'.join(codes)}, status {int(status[j])}): {exc}"
             g = R.build_group([R._SOURCES.get(c, "drop") for c in codes])
             group[j] = {None: 0, "shop": 1, "drop": 2, "shop_random": 3}[g]
             oracle_rows += 1
