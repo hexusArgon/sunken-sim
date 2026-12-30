@@ -4,6 +4,7 @@ import { ClassView } from "./class";
 import { Draft, Form, draftOf, emptyDraft, oldDraft } from "./form";
 import { Home } from "./home";
 import { Catalog, Job, Settings, Summary, about, get, post, title } from "./lib";
+import { LoadLimits, useLimits } from "./limits";
 import { QueueView, share, stopping } from "./queue";
 
 const readRoute = () => window.location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent).filter(Boolean);
@@ -41,6 +42,7 @@ function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [lost, setLost] = useState(false);
   const [draft, putDraft] = useState<Draft>(loadDraft);
+  const load = useLimits();
   const doneBefore = useRef("");
   const setDraft = (d: Draft) => { putDraft(d); try { localStorage.setItem("draft-3", JSON.stringify(d)); } catch { /* the form still works */ } };
 
@@ -88,6 +90,7 @@ function App() {
           {nav("#/queue", page === "queue", <>Runs{live ? <span className="count">{live}</span> : null}</>)}
         </nav>
         {cat && going ? <Going cat={cat} job={going} refresh={refresh} waiting={live - 1} /> : null}
+        <LoadLimits {...load} />
         {shown.length ? <><div className="side-t">Classes</div><nav className="side-classes" aria-label="Classes">{shown.map((h) => nav(`#/class/${h.id}`, page === "class" && route[1] === h.id, h.name, h.color))}</nav></> : null}
       </aside>
       <div className="body">

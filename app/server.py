@@ -126,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
             self._answer(self.queue.views)
         elif url.path == "/api/speed":
             self._answer(self.queue.speed)
+        elif url.path == "/api/limits":
+            self._answer(self.queue.limits)
         elif url.path == "/api/gains":
             self._answer(lambda: gains(parse_qs(url.query)))
         elif url.path == "/api/runs":
@@ -155,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
             self._answer(lambda: preview(body))
         elif path == "/api/forecast":
             self._answer(lambda: forecast(self.queue, body))
+        elif path == "/api/limits":
+            self._answer(lambda: self.queue.set_limits(body))
         elif path == "/api/measure":
             self._answer(lambda: {"waiting": self.queue.measure(body if isinstance(body, list) else [])})
         elif path == "/api/measure/stop":

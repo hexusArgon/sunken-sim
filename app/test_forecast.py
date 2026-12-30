@@ -123,6 +123,30 @@ class ForecastTest(unittest.TestCase):
             self.assertIn(job, q.pace)
             self.assertLess(q.view(job)["eta"]["left"], both["runs"][0]["seconds"])
 
+    def test_load_limits(self):
+        q, card, both = J.Queue(self.root / "runs"), fury(cpu=False), fury(cpu=True)
+        for s in (card, both):
+            q.forecast.learn_measure(s, SAMPLE if s is card else {**SAMPLE, "row_s": 2e-7, "refine_s": .01})
+        full = {k: q.forecast.predict(s, 10**10)["parts"]["scan"] for k, s in (("card", card), ("both", both))}
+        with mock.patch.object(F.os, "cpu_count", return_value=16):
+            self.assertEqual(q.set_limits({"gpu": 50}), {"gpu": 50, "cpu": 100})
+            self.assertAlmostEqual(q.forecast.predict(card, 10**10)["parts"]["scan"], 2 * full["card"])
+            # the processor made a third of the speed and goes on at its own pace: 2/3 / 2 + 1/3
+            self.assertAlmostEqual(q.forecast.predict(both, 10**10)["parts"]["scan"], full["both"] / (2 / 3))
+            q.set_limits({"cpu": 50})
+            self.assertAlmostEqual(q.forecast.predict(both, 10**10)["parts"]["scan"], full["both"] / (1 / 3 + 7 / 15 / 3))
+            # a sample taken under limits is stored as if there were none
+            q.forecast.data["specs"].clear()
+            q.forecast.learn_measure(card, {**SAMPLE, "row_s": 6e-7})
+            self.assertAlmostEqual(q.forecast.data["specs"][q.forecast.key(card)]["row_s"], 3e-7)
+        self.assertEqual(J.Queue(self.root / "runs").forecast.load, {"gpu": 50, "cpu": 50})
+        self.assertEqual(q.speed()["limits"], {"gpu": 50, "cpu": 50})
+        q.limits_at = q.limits()
+        q.set_limits({"cpu": 50})
+        self.assertIsNotNone(q.limits_at)
+        q.set_limits({"cpu": 60})
+        self.assertIsNone(q.limits_at)
+
     def test_measure_list(self):
         q = J.Queue(self.root / "runs")
         self.assertEqual(q.measure([fury(), fury(), fury(spec="arms")]), 2)

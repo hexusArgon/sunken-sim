@@ -14,16 +14,19 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import statistics
 import threading
 from pathlib import Path
 
 from app import settings as S
+from farm import limits
 from farm.paths import atomic_write
 
 REPO = Path(__file__).resolve().parents[1]
 UNITS = ("row_s", "refine_s", "launch_s", "fight_s", "preflight_s", "start_s")
 SHARED = ("mage_cl.py", "class_cl.py", "incoming_cl.py", "attack_procs_cl.py")  # kernels' common parts
+HELP = {"scan": 0.2, "rest": 0.65}  # the processor's part of the speed when it was not measured (docs/opencl.md, the table of 2026-12-26)
 SPREAD = {"run": 1.12, "measure": 1.3, "near": 1.6, "rough": 2.2}  # before there are runs to compare with
 
 
@@ -56,6 +59,7 @@ class Forecast:
         self.ref = reference()
         self.lock = threading.RLock()
         self.codes: dict[str, str] = {}
+        self.load = dict(limits.FULL)  # the user's limits; the stored numbers are those without any
         try:
             self.data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -127,12 +131,31 @@ class Forecast:
             return None
         return {u: math.exp(statistics.median(x)) for u, x in rows.items()}
 
+    def slower(self, s: dict) -> dict:
+        """How many times longer each unit takes under the limits of the load."""
+        card, own = self.load["gpu"] / 100, 0.0
+        help_ = {"scan": 0.0, "rest": 0.0}
+        if s.get("cpu"):
+            most = max(1, (os.cpu_count() or 2) - 1)
+            own = limits.working(most, self.load["cpu"]) / most
+            help_ = dict(HELP)
+            with self.lock:
+                known = self._known()
+            both, alone = known.get(self.key({**s, "cpu": True})), known.get(self.key({**s, "cpu": False}))
+            if both and alone:
+                for part, unit in (("scan", "row_s"), ("rest", "refine_s")):
+                    help_[part] = min(0.95, max(0.02, 1 - both[unit] / max(alone[unit], 1e-12)))
+        k = {part: 1 / ((1 - h) * card + h * own) for part, h in help_.items()}
+        return {"row_s": k["scan"], "refine_s": k["rest"], "launch_s": k["rest"], "fight_s": k["rest"], "preflight_s": 1.0, "start_s": 1.0}
+
     # ---- the forecast
     def predict(self, s: dict, total: int) -> dict | None:
         got = self.units(s)
         if got is None:
             return None
         u, source = got
+        slow = self.slower(s)
+        u = {**u, **{unit: u[unit] * slow[unit] for unit in UNITS}}
         polish = {**self.ref.get("polish", {"fights": 1.0e6, "launches": 17000}), **u.get("polish", {})}
         gate = refined(total, self.ref) * u.get("gate_k", 1.0)
         parts = {
@@ -179,7 +202,8 @@ class Forecast:
     def learn_measure(self, s: dict, m: dict) -> None:
         with self.lock:
             self._device(m["device"])
-            self.data["specs"][self.key(s)] = {**{u: float(m[u]) for u in UNITS}, "refine_fights": m["refine_fights"],
+            slow = self.slower(s)
+            self.data["specs"][self.key(s)] = {**{u: float(m[u]) / slow[u] for u in UNITS}, "refine_fights": m["refine_fights"],
                                                "code": self._code(s["hero"]), "source": "measure"}
             self._save()
 
@@ -216,6 +240,9 @@ class Forecast:
                 new["polish"] = {"fights": p["fights"], "launches": p["launches"]}
             elif old.get("polish"):
                 new["polish"] = old["polish"]
+            slow, polished = self.slower(s), bool(p.get("fights") and not p.get("stopped"))
+            for unit in ("row_s", "refine_s", *(("launch_s", "fight_s") if polished else ())):  # the others are known without limits
+                new[unit] /= slow[unit]
             self.data["specs"][self.key(s)] = new
             if forecast:
                 self.data["runs"] = (self.data["runs"] + [{"key": self.key(s), "source": forecast["source"], "seconds": round(forecast["seconds"], 1),

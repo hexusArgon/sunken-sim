@@ -7,3 +7,8 @@ no class has a Python fight model left for it to follow.
 HYBRID_WORKER = "local-hybrid"
 
 __all__ = ["HYBRID_WORKER"]
+
+if __import__("os").environ.get("FARM_LIMITS"):  # the app's load limits: before any launch of this process
+    from farm.limits import install
+
+    install()

@@ -361,6 +361,10 @@ class ServerTest(unittest.TestCase):
         job = self.queue.ids()[0]
         self.assertEqual(self.ask(f"/api/queue/{job}/remove", {}, **own)[0], 200)
         self.assertEqual(self.ask("/api/queue/none/remove", {}, **own)[0], 404)
+        self.assertEqual(self.ask("/api/limits")[1], {"gpu": 100, "cpu": 100})
+        self.assertEqual(self.ask("/api/limits", {"gpu": 60})[0], 403)
+        self.assertEqual(self.ask("/api/limits", {"gpu": 60, "cpu": 5}, **own)[1], {"gpu": 60, "cpu": 10})
+        self.assertEqual(self.ask("/api/limits")[1], {"gpu": 60, "cpu": 10})
         self.assertEqual(self.ask("/api/runs/none")[0], 404)
 
     def test_pages_and_old_reports(self):

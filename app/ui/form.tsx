@@ -325,7 +325,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
     return () => { on = false; window.clearInterval(timer); };
   }, []);
   // the first spec's size is known first: the others are close to it
-  const planKey = JSON.stringify([picks, { ...common, title: "" }, picks.map((p) => listOf(draft, p)), preview?.total, speed?.known, speed?.runs, speed?.measuring]);
+  const planKey = JSON.stringify([picks, { ...common, title: "" }, picks.map((p) => listOf(draft, p)), preview?.total, speed?.known, speed?.runs, speed?.measuring, speed?.limits]);
   useEffect(() => {
     if (!jobs.length) { setPlan(null); setElse(""); return; }
     if (!preview) return;
@@ -411,7 +411,7 @@ export function Form({ cat, draft, setDraft, onStarted, busy }: { cat: Catalog; 
             <span className="field-h">The legendary is in every pool</span>
           </div>
           <Switch label="Polishing" on={draft.polish} onChange={(polish) => set({ polish })} hint="After the scan, the best builds and a build around every item of the class try swaps over all items and the checked talents and glyphs" />
-          <Switch label="Use the processor too" on={draft.cpu} onChange={(cpu) => set({ cpu })} hint="It counts a part of the scan next to the graphics card and is fully loaded meanwhile. Same numbers, sooner" />
+          <Switch label="Use the processor too" on={draft.cpu} onChange={(cpu) => set({ cpu })} hint="It counts a part of the scan next to the graphics card. Same numbers, sooner. How much of it may be used: Load limits on the left" />
         </div>
       </section>
 

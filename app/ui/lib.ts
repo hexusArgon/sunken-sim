@@ -37,7 +37,8 @@ export type Plan = {
   runs: Array<{ seconds: number; low: number; high: number; source: Source; fights: number } | null>; missing: number;
   seconds?: number; low?: number; high?: number; fights?: number; sources?: Record<Source, number>;
 };
-export type Speed = { device: string; known: string[]; waiting: number; measuring: string | null; note: string; runs: number };
+export type Speed = { device: string; known: string[]; waiting: number; measuring: string | null; note: string; runs: number; limits: Limits };
+export type Limits = { gpu: number; cpu: number }; // percent of the card's time, of the processor's threads
 export type Preview = { total: number; items: string[] };
 
 export async function get<T>(path: string): Promise<T> {

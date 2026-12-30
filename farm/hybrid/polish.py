@@ -24,6 +24,7 @@ import time
 
 import numpy as np
 
+from farm import limits
 from farm.hybrid import together
 
 SEEDS = {"top": 8, "top_shop_random": 4, "top_shop": 4, "top_random": 4}
@@ -92,12 +93,12 @@ class Climber:
             if self.stop():
                 raise Stopped
             part = builds[at:at + self.rows]
-            t0 = time.perf_counter()
+            t0, slept = time.perf_counter(), limits.slept
             tm = [sum(self.tm[c] for c in b[1]) for b in part]
             gm = [sum(self.gm[c] for c in b[2]) for b in part]
             dps, _group, status = self.e.pick([list(b[0]) for b in part], tm, gm, [list(b[3]) for b in part])
             out.append(np.where((np.asarray(status) == 0) & np.isfinite(dps), dps, -1.0))
-            spent = time.perf_counter() - t0
+            spent = time.perf_counter() - t0 - (limits.slept - slept)  # the card's rests are not its work
             at += len(part)
             self.launches += 1
             if len(part) == self.rows:

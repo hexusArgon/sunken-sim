@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from farm import limits
+
 PIECE = 32  # sets a thread takes at a time
 CHECK = 512  # rows of the first launch both devices count
 SMALL = 8192  # explicit fights: launches below this go to the processor whole until both speeds are known
@@ -164,13 +166,15 @@ class Helper:
         # one thread stays for the card's driver and Python; several processes of a run share the rest
         shares = max(1, int(os.environ.get("FARM_WORKERS") or 1))
         self.threads = threads or max(1, -(-((os.cpu_count() or 2) - 1) // shares))
+        self.allowed = self.threads  # by the user's limit (farm/limits.py), at the start of every launch
+        self.card = 1.0
         self.speed: dict = {}  # (kernel, size of the launch) -> [card, processor], rows a second
         self.checked: set = set()
         self.sets = 0
         self._cond = threading.Condition()
         self._share: Share | None = None
-        for _ in range(self.threads):
-            threading.Thread(target=self._work, daemon=True).start()
+        for k in range(self.threads):
+            threading.Thread(target=self._work, args=(k,), daemon=True).start()
 
     def kernel(self, name: str):
         if name not in self.runs:
@@ -183,11 +187,11 @@ class Helper:
         return self.runs[name]
 
     # -- threads
-    def _work(self) -> None:
+    def _work(self, number: int) -> None:
         _calm()
         while True:
             with self._cond:
-                while self._share is None or self._share.next >= self._share.stop:
+                while number >= self.allowed or self._share is None or self._share.next >= self._share.stop:
                     self._cond.wait()
                 share = self._share
                 lo = share.next
@@ -205,12 +209,22 @@ class Helper:
     def start(self, name: str, first: int, n: int, args: list, kinds: tuple) -> Share:
         """Counts the rows first..n of a launch of n in the background; args are the kernel's on the host, without outputs."""
         outs = [np.zeros(max(n, 1), dtype=k) for k in kinds]
-        piece = max(1, min(PIECE, (n - first) // (4 * self.threads)))
+        piece = max(1, min(PIECE, (n - first) // (4 * self.allowed)))
         share = Share(self.kernel(name), first, n, outs, [*map(_c, args), *map(_c, outs), *(self.last if name == self.bare else [])], piece, args)
         with self._cond:
             self._share = share
             self._cond.notify_all()
         return share
+
+    def limit(self) -> None:
+        """The user's limits as they are now; the speeds learned under the old ones are carried over."""
+        allowed, card = limits.threads(self.threads), limits.card()
+        if (allowed, card) != (self.allowed, self.card):
+            for pair in self.speed.values():
+                pair[0] *= card / self.card
+                pair[1] *= allowed / self.allowed
+            with self._cond:
+                self.allowed, self.card = allowed, card
 
     def part(self, name: str, n: int) -> int:
         """How many of n rows the processor should take."""
@@ -219,7 +233,7 @@ class Helper:
             # a launch of a hundred fights takes the card as long as one of thousands; the processor has them at once
             share = own / (own + card) if own and card else 1.0 if n < SMALL else 0.5
             return n if share > 0.9 else int(n * share)
-        return int(n * own / (own + card)) // PIECE * PIECE if own and card else min(n // 8, 64 * self.threads)
+        return int(n * own / (own + card)) // PIECE * PIECE if own and card else min(n // 8, 64 * self.allowed)
 
     def learn(self, name: str, n: int, card_rows: int, card_s: float, share: Share) -> None:
         pair = self.speed.setdefault((name, n.bit_length()), [0.0, 0.0])
@@ -236,6 +250,7 @@ def helper(engine, kernel: str = "cls_bare", scan: bool = True) -> Helper | None
     try:
         t = time.perf_counter()
         got = Helper(engine, kernel)
+        limits.helped = True
         got.kernel(kernel if scan else kernel.rsplit("_", 1)[0] + "_pick")
         print(f"processor helps: {got.threads} threads, its kernel ready in {time.perf_counter() - t:.1f} s", flush=True)
         return got
@@ -246,6 +261,7 @@ def helper(engine, kernel: str = "cls_bare", scan: bool = True) -> Helper | None
 
 def together(box: Helper, name: str, n: int, args: list, kinds: tuple, card) -> list[np.ndarray]:
     """A launch of n rows on both devices. card(m) counts the first m -> arrays of the same kinds."""
+    box.limit()
     if name not in box.checked:  # the first launch: the card counts all of it, the processor its end again
         share = box.start(name, max(0, n - CHECK), n, args, kinds)
         got = card(n)
@@ -260,9 +276,10 @@ def together(box: Helper, name: str, n: int, args: list, kinds: tuple, card) -> 
     first = n - box.part(name, n)
     share = box.start(name, first, n, args, kinds)
     t = time.perf_counter()
-    got = card(first) if first else [np.empty(0, dtype=k) for k in kinds]
-    spent = time.perf_counter() - t
-    share.done.wait()
+    with limits.together():
+        got = card(first) if first else [np.empty(0, dtype=k) for k in kinds]
+        spent = time.perf_counter() - t + limits.owed()  # with its rest: so the processor gets more to do in the meantime
+        share.done.wait()
     if share.error:
         raise share.error
     box.learn(name, n, first, spent, share)

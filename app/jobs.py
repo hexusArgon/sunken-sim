@@ -22,6 +22,7 @@ from pathlib import Path
 
 from app import settings as S
 from app.forecast import Forecast, size, total_of
+from farm import limits
 from farm.catalog import own_parts
 from farm.paths import atomic_write
 
@@ -59,6 +60,8 @@ class Queue:
         self.proc: subprocess.Popen | None = None
         self.current: str | None = None
         self.forecast = Forecast(self.root)
+        self.forecast.load = self.limits()
+        self.limits_at: dict | None = None  # the limits since the start of what runs now, None: they were changed on the way
         self.to_measure: list[dict] = []  # settings whose speed is asked for; done while no run waits
         self.measuring: dict | None = None
         self.measure_note = ""
@@ -75,6 +78,21 @@ class Queue:
 
     def start(self) -> None:
         self.thread.start()
+
+    # ---- the limits of the load
+    def limits(self) -> dict:
+        return limits.clean(read(self.root / "limits.json", {}))
+
+    def set_limits(self, raw) -> dict:
+        """Counts at once, also for the run that goes: its processes read the file twice a second."""
+        with self.lock:
+            old, new = self.limits(), limits.clean({**self.limits(), **(raw if isinstance(raw, dict) else {})})
+            if new != old:
+                atomic_write(self.root / "limits.json", json.dumps(new))
+                self.forecast.load = new
+                self.limits_at = None
+                self.pace.clear()  # the pace so far says nothing about the new one
+            return new
 
     # ---- files
     def folder(self, job: str) -> Path:
@@ -232,7 +250,7 @@ class Queue:
         with self.lock:
             return {"device": self.forecast.data["device"], "known": self.forecast.measured(), "waiting": len(self.to_measure),
                     "measuring": f"{self.measuring['hero']}/{self.measuring['spec']}" if self.measuring else None,
-                    "note": self.measure_note, "runs": len(self.forecast.data["runs"])}
+                    "note": self.measure_note, "runs": len(self.forecast.data["runs"]), "limits": self.forecast.load}
 
     def pause(self, job: str) -> None:
         with self.lock:
@@ -379,8 +397,11 @@ class Queue:
             cmd += ["--cpu"]
         return cmd
 
+    def _limited(self, job: str | None, workers: int = 0) -> dict:
+        return {"FARM_LIMITS": str(self.root / "limits.json"), "FARM_LIMIT_SHARES": str(workers or self.settings(job)["workers"])}
+
     def _process(self, job: str, cmd: list[str], env: dict) -> int:
-        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", **env}
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", **self._limited(job), **env}
         with (self.folder(job) / "log.txt").open("ab") as log:
             log.write(f"\n== {time.strftime('%Y-%m-%d %H:%M:%S')} {' '.join(cmd[2:])}\n".encode())
             log.flush()
@@ -400,14 +421,17 @@ class Queue:
         cmd = [python(), "-B", str(REPO / "tools" / "measure_speed.py"), "--hero", s["hero"], "--spec", s["spec"], "--top", str(s["top"]),
                "--targets", str(s["targets"]), "--pool", s["pool"], "--workers", str(s["workers"]), "--data", str(self.root / "cache"),
                "--scenario", S.scenario(s), "--watch-stdin", *(["--cpu"] if s["cpu"] else [])]
-        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", **self._limited(None, s["workers"])}
         log = self.root / "speed.log"
+        self.limits_at = self.limits()
         with log.open("wb") as f:
             with self.lock:
                 self.proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdin=subprocess.PIPE, stdout=f, stderr=subprocess.STDOUT, creationflags=HIDDEN)
             code = self.proc.wait()
         rows = log.read_text(encoding="utf-8", errors="replace").splitlines()
-        if code == 0:
+        if code == 0 and self.limits_at is None:
+            self.measure_note = "Speed not measured: the load limits were changed on the way"
+        elif code == 0:
             self.forecast.learn_measure(s, json.loads(next(r for r in reversed(rows) if r.startswith("{"))))
         elif self.proc.stdin.closed:  # a run came first
             with self.lock:
@@ -427,6 +451,7 @@ class Queue:
                 plan = self.forecast.predict(self.settings(job), old["total"])
                 self.put(job, forecast=plan and {k: plan[k] for k in ("seconds", "source", "fights")})
             began = time.time()
+            self.limits_at = self.limits()
             self.put(job, status="running", note="", began=began)
             code = self._process(job, self.command(job), {})
             spent = self.state(job)["seconds"] + time.time() - began
@@ -482,6 +507,8 @@ class Queue:
         state = self.put(job, status="done", finished=time.time(), seconds=self.state(job)["seconds"] + spent)
         run = read(folder / "runtime.json", {}) or {}
         device = (((run.get("meta") or {}).get("hybrid")) or {}).get("name", "")
+        if self.limits_at is None:
+            return  # one speed under several limits says nothing
         try:
             self.forecast.learn_run(s, run.get("N") or 0, run.get("result") or {}, spent, device, state.get("forecast"), state["seconds"])
         except Exception as exc:  # a forecast never spoils a finished run
